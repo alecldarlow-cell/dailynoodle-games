@@ -26,3 +26,24 @@ test('GLASS-01: every promised rare find fits over many seeded layouts',()=>{
   for(let i=0;i<found.length;i++){const a=found[i];assert.ok(a.r>=6&&a.r<8&&a.c>=0&&a.c<7);for(let j=0;j<i;j++)assert.ok(Math.abs(a.r-found[j].r)+Math.abs(a.c-found[j].c)>=3);}
  }
 });
+test('STARLANES-01: the Earth & Moon ladder is well formed',()=>{
+ const src=fs.readFileSync(path.join(ROOT,'reports/2026-12-04-strategy-starlanes.html'),'utf8');
+ const a=src.indexOf('const LEVELS=['),b=src.indexOf('];',a)+2;assert.ok(a>=0&&b>a);
+ const LEVELS=vm.runInNewContext("const ALL=['lane','ship','gate','bay'];"+src.slice(a,b)+'\nLEVELS;',{});
+ assert.equal(LEVELS.length,8);
+ const ITEMS=new Set(['lane','ship','gate','bay']);let firstBelt=-1,firstShop=-1;
+ LEVELS.forEach((L,i)=>{
+  assert.ok(L.n&&L.tag&&L.text,'level '+(i+1)+' has a name, a tag and intro text');
+  assert.equal(L.stars.length,3);assert.ok(L.stars[0]<L.stars[1]&&L.stars[1]<L.stars[2],'level '+(i+1)+' star targets rise');
+  if(i)assert.ok(L.stars[2]>LEVELS[i-1].stars[2],'three-star target climbs with the ladder at level '+(i+1));
+  assert.ok(L.shapes.length>=2&&L.shapes.every(t=>[0,1,2,3].includes(t)));
+  assert.ok(L.start.length>=3&&L.start.length<=L.maxP&&L.start.every(([t])=>L.shapes.includes(t)),'level '+(i+1)+' start ports use its shapes');
+  assert.ok(L.maxP===L.start.length||(L.first>0&&L.every>0),'level '+(i+1)+' spawns ports only with a timer');
+  assert.ok(L.lanes>=1&&L.lanes<=6&&L.shop.every(k=>ITEMS.has(k)));
+  assert.ok(L.pod[0]>=L.pod[1]&&L.pod[1]>0&&L.pod[2]>=0);
+  if(L.belt){assert.ok(L.gates>=1,'belt levels start with a gate');if(firstBelt<0)firstBelt=i;}else assert.equal(L.gates,0);
+  if(L.shop.length&&firstShop<0)firstShop=i;
+  if(i<2)assert.equal(L.over,0,'the first two levels cannot be lost');
+ });
+ assert.equal(firstBelt,4,'the belt arrives at level 5');assert.equal(firstShop,5,'the shop arrives at level 6');
+});

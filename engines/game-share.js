@@ -34,7 +34,8 @@
     'campfire-watch': ['🔥', 'Campfire Watch'],
     'two-dots-landscape': ['⚫', 'Two Dots'],
     'paper-planes': ['✈️', 'Paper Planes'],
-    'yarn': ['🧶', 'Yarn']
+    'yarn': ['🧶', 'Yarn'],
+    'starlanes': ['🚀', 'Starlanes']
   };
   var GAME_RE = /\/reports\/\d{4}-\d{2}-\d{2}-(?:arcade|strategy|quiz)-([a-z0-9-]+)\.html$/;
   var m = location.pathname.match(GAME_RE);
@@ -60,6 +61,10 @@
     } else if (SLUG === 'lighthouse-keeper') {
       // the game's own names: coast headlands 1-12, then "Open sea N" (level 99 = Open sea 87)
       if (lv) parts.push(lv <= LK_COAST.length ? LK_COAST[lv - 1] : 'Open sea ' + (lv - LK_COAST.length));
+    } else if (SLUG === 'starlanes') {
+      // Starlanes scores in deliveries, not points
+      if (lv) parts.push('level ' + lv);
+      if (sc !== null) parts.push(fmt(sc) + (sc === 1 ? ' delivery' : ' deliveries'));
     } else if (SLUG === 'ancient-cities') {
       if (sc !== null) parts.push(fmt(sc) + ' pts');
       if (n(x.margin) !== null) parts.push(x.win ? 'won by ' + Math.abs(n(x.margin)) : 'lost by ' + Math.abs(n(x.margin)));
