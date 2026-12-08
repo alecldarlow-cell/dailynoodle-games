@@ -49,7 +49,7 @@ let fails=0;const ok=(c,msg)=>{console.log((c?'PASS ':'FAIL ')+msg);if(!c)fails+
    await tv.reload();await sleep(1500);const t2=await tv.evaluate(()=>__dg.state());ok(t2.code===ts.code&&t2.qi===4&&t2.ph==='q'&&t2.pl.length===2,'TV reloaded and kept the game');await sleep(1200);
    a=await A.evaluate(()=>__dg.state());ok(a.view==='vQ'&&a.up,'phones stay in after the TV reload')}
   if(q===6){ // the link drops for everyone
-   relay.send('drop');await sleep(2500);a=await A.evaluate(()=>__dg.state());const t3=await tv.evaluate(()=>document.getElementById('tlink').textContent);ok(a.up&&a.view==='vQ'&&t3==='','everyone reconnects after the link drops')}
+   relay.send('drop');await sleep(2500);a=await A.evaluate(()=>__dg.state());const t3=await tv.evaluate(()=>document.getElementById('tlink').textContent);ok(a.up&&a.view==='vQ'&&!/Connecting/.test(t3)&&/2 in/.test(t3),'everyone reconnects after the link drops (TV status: '+t3+')')}
   // Alec: exact answer via a real drag-free path (hook sets the slider, real tap locks)
   ok(await A.evaluate(v=>__dg.guess(v),ans),'Alec can set a guess');await A.tap('#act');await sleep(450);
   ts=await tv.evaluate(()=>__dg.state());ok(ts.pl[0].lk===1&&ts.ph==='q'&&ts.hurAt>0,'TV shows Alec locked, hurry-up running, no reveal yet');
@@ -75,7 +75,7 @@ let fails=0;const ok=(c,msg)=>{console.log((c?'PASS ':'FAIL ')+msg);if(!c)fails+
  await sleep(900);await tv.screenshot({path:SHOTS+'/tv-end.png'});await A.screenshot({path:SHOTS+'/ph-end.png'});await B.screenshot({path:SHOTS+'/ph-end-b.png'});
  const ea=await A.evaluate(()=>__ev),eb=await B.evaluate(()=>__ev);
  ok(ea.filter(e=>e[0]==='game_start').length===1&&ea.filter(e=>e[0]==='game_end').length===1,'Alec’s phone sent one game_start and one game_end');
- const ge=ea.find(e=>e[0]==='game_end')[1];ok(ge.game==='ballpark-party'&&ge.win===true&&ge.score===1250&&ge.players===2&&ge.level===2&&ge.mode==='party'&&ge.secs>=0,'Alec’s game_end: '+JSON.stringify(ge));
+ const ge=ea.find(e=>e[0]==='game_end')[1];ok(ge.game==='ballpark-party'&&ge.win===true&&ge.score===1250&&ge.players===2&&ge.level===2&&ge.mode==='ballpark'&&ge.secs>=0,'Alec’s game_end: '+JSON.stringify(ge));
  const gb=eb.filter(e=>e[0]==='game_end');ok(gb.length===1&&gb[0][1].win===false,'Sam’s phone sent one game_end, a loss (his reload opened a new page: starts '+eb.filter(e=>e[0]==='game_start').length+')');
  // play again
  await B.tap('#vEnd [data-act="start"]');await sleep(900);ts=await tv.evaluate(()=>__dg.state());ok(ts.ph==='q'&&ts.n===2&&ts.pl.every(p=>p.sc===0),'Play again starts match 2 from zero');

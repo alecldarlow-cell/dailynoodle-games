@@ -52,6 +52,8 @@ test('PARTY-01: Ballpark Party is built from its source and asks Ballpark’s ow
  const out=fs.readFileSync(bp.OUT,'utf8'),solo=fs.readFileSync(path.join(ROOT,'reports/2026-10-15-quiz-ballpark.html'),'utf8');
  assert.equal(bp.strip(out),bp.build(),'run node toolchain/ballpark-party/build.js (after any change to its src.html or to Ballpark’s PACKS)');
  assert.ok(out.includes(bp.packs()),'the fact bank is Ballpark’s, byte for byte');
+ assert.ok(out.includes(bp.lands()),'the atlas is Borderline’s, byte for byte');
+ assert.ok(/function gdist\(a,b\)\{[^}]+\}/.test(out)&&fs.readFileSync(path.join(ROOT,'reports/2026-10-05-quiz-borderline.html'),'utf8').includes(out.match(/function gdist\(a,b\)\{[^\n]+\n[^\n]+\}/)[0]),'same nearest-neighbour distance as Borderline');
  const pick=(s,re)=>{const m=s.match(re);assert.ok(m,String(re));return m[1].replace(/\s+/g,'')};
  assert.equal(pick(out,/const BAND=(\[[^\]]+\])/),pick(solo,/const BAND=(\[[^\]]+\])/),'same bands');
  assert.equal(pick(out,/PTS=(\[[^\]]+\])/),pick(solo,/PTS=(\[[^\]]+\])/),'same points');

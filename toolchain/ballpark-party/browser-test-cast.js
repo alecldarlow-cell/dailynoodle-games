@@ -1,4 +1,4 @@
-// Ballpark Party: the Cast receiver (?tv) and the Start on the TV button, against stand-ins for Google's two Cast scripts.
+// Noodle TV: the Cast receiver (?tv) and the Start on the TV button, against stand-ins for Google's two Cast scripts.
 // Run as browser-test.js (see its header). Real casting can only be tested on a registered Chromecast.
 const {chromium}=require('playwright-core'),{fork}=require('child_process');
 const path=require('path'),os=require('os'),fs=require('fs');
@@ -27,7 +27,7 @@ const TX=`window.chrome=window.chrome||{};chrome.cast={AutoJoinPolicy:{ORIGIN_SC
  const rx=await tv.evaluate(()=>({o:__rx.opts,ns:__rx.ns,pill:document.getElementById('tpill').hidden,v:!!document.getElementById('awk'),playing:document.getElementById('awk')&&!document.getElementById('awk').paused}));
  ok(tv.reqs.some(u=>/caf_receiver\/v3\/cast_receiver_framework\.js/.test(u)),'?tv loads the Cast receiver framework');
  ok(rx.o&&rx.o.disableIdleTimeout===true&&rx.o.skipPlayersLoad===true&&rx.o.customNamespaces['urn:x-cast:uk.co.dailynoodle.tv']==='JSON'&&rx.ns==='urn:x-cast:uk.co.dailynoodle.tv','receiver starts as a non-media app with the Noodle TV message channel');
- ok(rx.pill&&rx.v,'on the Chromecast: corner buttons hidden, keep-awake video added (playing: '+rx.playing+')');
+ ok(rx.pill&&!rx.v,'on the Chromecast: corner buttons hidden, no keep-awake video unless asked for');
  await tv.evaluate(()=>__rx.msg({senderId:'s1',data:{t:'hello'}}));const sent=await tv.evaluate(()=>__rx.sent);
  ok(sent&&sent[0][1]==='s1'&&sent[0][2].t==='room'&&sent[0][2].code===code,'asked for the room, the TV answers with its code '+code);
  await tv.screenshot({path:SHOTS+'/cast-tv.png'});
