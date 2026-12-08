@@ -1,0 +1,56 @@
+// Run as browser-test.js (see its header).
+// Noodle TV in the Christmas season: the switch, the Christmas sets of Like Minds, Sketch and Yarn; and what happens when players drift off.
+const {chromium}=require('playwright-core'),{fork}=require('child_process'),path=require('path'),os=require('os'),fs=require('fs');
+const ROOT=path.resolve(__dirname,'../..'),SHOTS=fs.mkdtempSync(path.join(os.tmpdir(),'ntv-xmas-')),CHROME=process.env.CHROME||'/usr/bin/google-chrome',PORT=8136,BASE='http://localhost:'+PORT+'/reports/2026-12-08-quiz-ballpark-party.html';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
+(async()=>{
+ const relay=fork(__dirname+'/relay.js',[ROOT,PORT],{silent:true});await sleep(700);
+ const br=await chromium.launch({executablePath:CHROME,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
+ const init=`window.__DGTEST=true;window.__DGXMAS=true;window.__DGYT=6000;window.__DGLT=5000;window.__DGST=7000;window.__DGSP=3000;window.__DGGONE=5000;window.__DGWS='ws://localhost:${PORT}/realtime/v1/websocket?vsn=1.0.0';`;
+ const mk=async(o)=>{const c=await br.newContext(o);await c.addInitScript(init);await c.route(/gstatic\.com\/(cast|cv)\//,r=>r.abort());const p=await c.newPage();p.on('pageerror',e=>{console.log('PAGEERROR',e.message);fails++});return p};
+ const phone=async n=>{const p=await mk({viewport:{width:390,height:780},hasTouch:true,isMobile:true});await p.goto(BASE+'#j='+code);await sleep(300);await p.fill('#nameI',n);await p.tap('#joinB');await sleep(800);return p};
+ const tv=await mk({viewport:{width:1280,height:720}});await tv.goto(BASE+'?screen#new');await sleep(900);
+ let ts=await tv.evaluate(()=>__dg.state());const code=ts.code,X=await tv.evaluate(()=>__dg.xmas());
+ ok(X.season&&ts.xm===1&&X.lmx.length===42&&X.skx.length===60&&Object.keys(X.yxm).length>=60,'in season: Christmas is on; 42 questions, 60 things to draw, '+Object.keys(X.yxm).length+' Yarn boards');
+ const A=await phone('Alec'),B=await phone('Alec');ts=await tv.evaluate(()=>__dg.state());
+ ok(ts.pl[0].name==='Alec'&&ts.pl[1].name==='Alec 2','two players called Alec: the second is “Alec 2”');
+ ok(await tv.evaluate(()=>!!document.querySelector('.xtag')&&document.querySelectorAll('#snow i').length===26)&&await A.evaluate(()=>{const b=document.getElementById('xmB');return !b.hidden&&b.getAttribute('aria-checked')==='true'}),'the TV has its Christmas tag and snow; the phones show the switch, on');
+ await tv.screenshot({path:SHOTS+'/tv-home-xmas.png'});await A.screenshot({path:SHOTS+'/ph-lobby-xmas.png'});
+ // Like Minds: Christmas questions
+ await A.tap('[data-act="game"][data-k="lm"]');await sleep(400);await A.tap('#startB');await sleep(600);
+ let all=true;for(let q=0;q<8;q++){const pr=await tv.evaluate(()=>__dg.prompt());if(X.lmx.indexOf(pr)<0)all=false;if(q===0)await tv.screenshot({path:SHOTS+'/tv-lm-xmas.png'});
+  await A.evaluate(()=>__dg.lmans('sprouts'));await B.evaluate(()=>__dg.lmans('Sprout'));await sleep(1900);await A.tap('#lnext');await sleep(450)}
+ ts=await tv.evaluate(()=>__dg.state());ok(all&&ts.ph==='end'&&new Set(ts.ids).size===8,'Like Minds asks eight different Christmas questions');
+ await sleep(600);await tv.screenshot({path:SHOTS+'/tv-end-xmas.png'});ok(await tv.evaluate(()=>document.querySelectorAll('#snow i').length)===26,'snow on the final scores');
+ // Sketch: Christmas things to draw
+ await A.tap('[data-act="tolobby"]');await sleep(400);await A.tap('[data-act="game"][data-k="sk"]');await sleep(400);await A.tap('#startB');await sleep(600);ts=await tv.evaluate(()=>__dg.state());
+ const names=await tv.evaluate(()=>{const s=__dg.state(),w=__dg.words().length,x=__dg.xmas().skx;return s.sk.opts.map(i=>x[i-w])});
+ ok(names.every(n=>X.skx.indexOf(n)>=0)&&await tv.evaluate(()=>!document.getElementById('snow')),'Sketch offers three Christmas things ('+names.join(', ')+'); no snow during play');
+ const D=ts.sk.dr===ts.pl[0].id?A:B;await D.screenshot({path:SHOTS+'/ph-sk-xmas.png'});
+ await tv.evaluate(()=>__dg.end(true));await sleep(700);
+ // Yarn: boards with a Christmas word, worth double
+ await A.tap('[data-act="tolobby"]');await sleep(400);await A.tap('[data-act="game"][data-k="yn"]');await sleep(400);await A.tap('#startB');await sleep(500);ts=await tv.evaluate(()=>__dg.state());
+ ok(ts.ids.every(i=>X.yxm[i]),'Yarn deals three boards that hide a Christmas word: '+ts.ids.map(i=>X.yxm[i]).join(', '));
+ for(let k=0;k<40;k++){if(await A.evaluate(()=>__dg.ylive()))break;await sleep(150)}
+ const xw=X.yxm[ts.ids[0]],star=await tv.evaluate(()=>__dg.ystar());ok(await A.evaluate(w=>__dg.yword(w),xw),'Alec finds “'+xw+'”');
+ ok(/Christmas word/.test(await tv.evaluate(()=>document.querySelector('.yhint').textContent))&&/Christmas word/.test(await A.evaluate(()=>document.getElementById('ycur').textContent)),'the TV says one is hiding; the phone says he found it');
+ await sleep(300);await tv.screenshot({path:SHOTS+'/tv-yn-xmas.png'});await A.screenshot({path:SHOTS+'/ph-yn-xmas.png'});
+ for(let k=0;k<60;k++){await sleep(250);ts=await tv.evaluate(()=>__dg.state());if(ts.ph==='r')break}
+ ok(ts.ph==='r'&&ts.pl[0].p[0]===(xw.length-2)*2&&new RegExp('Christmas word: '+xw,'i').test(await tv.evaluate(()=>document.querySelector('.ylong').textContent)),'it scores double ('+ts.pl[0].p[0]+') and the TV names it at the bell'+(xw===star?' (it is also the longest)':''));
+ await sleep(900);await tv.screenshot({path:SHOTS+'/tv-yn-xmas-r.png'});
+ // everyone walks off mid-game: the TV goes home
+ const t0=Date.now();await A.context().close();await B.context().close();for(let k=0;k<60;k++){await sleep(500);ts=await tv.evaluate(()=>__dg.state());if(ts.ph==='lobby')break}
+ ok(ts.ph==='lobby'&&ts.pl.length===2,'both phones gone mid-game: after '+Math.round((Date.now()-t0)/1000)+' s the TV is back on its home screen, seats kept');
+ // the switch
+ const C=await phone('Chloe');await C.tap('#xmB');await sleep(500);ts=await tv.evaluate(()=>__dg.state());
+ ok(ts.xm===0&&await tv.evaluate(()=>!document.querySelector('.xtag')&&!document.getElementById('snow'))&&await C.evaluate(()=>document.getElementById('xmB').getAttribute('aria-checked')==='false'),'a phone switches Christmas off: tag and snow go');
+ const E=await phone('Eve');await C.tap('[data-act="game"][data-k="lm"]');await sleep(400);await C.tap('#startB');await sleep(600);
+ ok(X.lmx.indexOf(await tv.evaluate(()=>__dg.prompt()))<0,'and Like Minds is back to its everyday questions');
+ // Sketch skips a drawer who is away
+ await tv.evaluate(()=>__dg.end(true));await sleep(500);const F=await phone('Fay');await C.tap('[data-act="tolobby"]');await sleep(300);
+ ts=await tv.evaluate(()=>__dg.state());const here=ts.pl.filter(p=>!p.aw).map(p=>p.name);
+ await C.tap('[data-act="game"][data-k="sk"]');await sleep(300);await C.tap('#startB');await sleep(500);ts=await tv.evaluate(()=>__dg.state());
+ const drs=[];for(let q=0;q<4;q++){ts=await tv.evaluate(()=>__dg.state());if(ts.ph==='end')break;drs.push(ts.pl.find(p=>p.id===ts.sk.dr).name);await tv.evaluate(()=>{const s=__dg.state();});
+  for(let k=0;k<80;k++){await sleep(250);ts=await tv.evaluate(()=>__dg.state());if(ts.ph==='r')break}await sleep(1600);await C.tap('#snext');await sleep(500)}
+ ok(drs.length===4&&drs.every(n=>here.indexOf(n)>=0),'Sketch turns go only to players who are there ('+drs.join(', ')+'), never to the two Alecs who left');
+ await br.close();relay.kill();console.log('screenshots in '+SHOTS);console.log(fails?fails+' FAILED':'ALL PASSED');process.exit(fails?1:0)})().catch(e=>{console.log('CRASH',e);process.exit(2)});

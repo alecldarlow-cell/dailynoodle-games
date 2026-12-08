@@ -7,7 +7,7 @@ const YT=9000;
 (async()=>{
  const relay=fork(__dirname+'/relay.js',[ROOT,PORT],{silent:true});await sleep(700);
  const br=await chromium.launch({executablePath:CHROME,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
- const init=`window.__DGTEST=true;window.__DGYT=${YT};window.__DGWS='ws://localhost:${PORT}/realtime/v1/websocket?vsn=1.0.0';window.__ev=[];for(const k of ['game_start','game_end'])document.addEventListener('dn:'+k,e=>window.__ev.push([k,e.detail]));`;
+ const init=`window.__DGTEST=true;window.__DGXMAS=false;window.__DGYT=${YT};window.__DGWS='ws://localhost:${PORT}/realtime/v1/websocket?vsn=1.0.0';window.__ev=[];for(const k of ['game_start','game_end'])document.addEventListener('dn:'+k,e=>window.__ev.push([k,e.detail]));`;
  const mk=async(o)=>{const c=await br.newContext(o);await c.addInitScript(init);await c.route(/gstatic\.com\/(cast|cv)\//,r=>r.abort());const p=await c.newPage();p.on('pageerror',e=>{console.log('PAGEERROR',e.message);fails++});return p};
  const tv=await mk({viewport:{width:1280,height:720}});await tv.goto(BASE+'?screen#new');await sleep(900);
  let ts=await tv.evaluate(()=>__dg.state());const code=ts.code;

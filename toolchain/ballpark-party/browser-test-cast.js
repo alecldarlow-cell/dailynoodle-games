@@ -17,7 +17,7 @@ const TX=`window.chrome=window.chrome||{};chrome.cast={AutoJoinPolicy:{ORIGIN_SC
 (async()=>{
  const relay=fork(__dirname+'/relay.js',[ROOT,PORT],{silent:true});await sleep(700);
  const br=await chromium.launch({executablePath:CHROME,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
- const init=`window.__DGTEST=true;window.__DGWS='ws://localhost:${PORT}/realtime/v1/websocket?vsn=1.0.0';window.__ev=[];for(const k of ['game_start','game_end'])document.addEventListener('dn:'+k,e=>window.__ev.push([k,e.detail]));`;
+ const init=`window.__DGTEST=true;window.__DGXMAS=false;window.__DGWS='ws://localhost:${PORT}/realtime/v1/websocket?vsn=1.0.0';window.__ev=[];for(const k of ['game_start','game_end'])document.addEventListener('dn:'+k,e=>window.__ev.push([k,e.detail]));`;
  const mk=async(o,stub)=>{const c=await br.newContext(o);await c.addInitScript(init);const reqs=[];
   await c.route(/gstatic\.com\/(cast|cv)\//,r=>{reqs.push(r.request().url());const u=r.request().url();if(stub&&/caf_receiver/.test(u))return r.fulfill({contentType:'text/javascript',body:RX});if(stub&&/cast_sender/.test(u))return r.fulfill({contentType:'text/javascript',body:TX});return r.abort()});
   const p=await c.newPage();p.reqs=reqs;p.on('pageerror',e=>{console.log('PAGEERROR',e.message);fails++});return p};

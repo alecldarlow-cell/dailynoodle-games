@@ -155,6 +155,8 @@ a{color:inherit}
 .gm.now{outline:3px solid var(--tom);outline-offset:2px}
 .gm b{font-size:18px;font-weight:800;line-height:1.1}
 .gm small{font-size:13px;color:var(--ink2);font-weight:600;line-height:1.25}
+/* Christmas switch on the phone (shown from 1 December to 6 January) */
+.xmt{align-self:center}.xmt[aria-checked="true"]{border-color:#2E7D4F}.xmt[aria-checked="true"] i{background:#2E7D4F}
 /* Sketch on the phone */
 .spad{width:min(100%,46vh);aspect-ratio:1;margin:0 auto;background:#fff;border:1.5px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 var(--ink);overflow:hidden;touch-action:none;flex:none}
 .spad canvas{width:100%;height:100%;display:block;touch-action:none}
@@ -288,7 +290,7 @@ body.tv{font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6em;cursor:default}
 .tpl.aw{opacity:.45}
 .lobpk{margin-top:.6em;display:flex;align-items:center;gap:.6em;font-size:1.1em;font-weight:700;color:var(--ink2)}
 .lobgo{margin-top:.7em;font-size:1.15em;font-weight:700;min-height:1.5em}
-.lobR{display:flex;flex-direction:column;align-items:center;gap:.6em;width:20em}
+.lobR{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:.6em;width:20em}
 .qr{width:16em;height:16em;padding:.9em;background:#fff;border:.18em solid var(--ink);border-radius:1.6em;box-shadow:0 .4em 0 var(--ink)}
 .qr svg{display:block;width:100%;height:100%}
 .code{font-size:3.8em;font-weight:800;letter-spacing:.22em;margin-right:-.22em;line-height:1}
@@ -338,6 +340,12 @@ body.tv{font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6em;cursor:default}
 .thur{height:.5em;border-radius:.25em;background:var(--line);overflow:hidden}
 .thur i{display:block;height:100%;background:var(--tom);border-radius:.25em;width:100%}
 .tfoot{text-align:center;font-size:1em;font-weight:600;color:var(--ink2);min-height:1.4em}
+/* Christmas on the TV: snow on the home and final screens, and a tag by the name */
+.snow{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.snow i{position:absolute;top:-4%;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:#fff;border:.07em solid #B8C6DA;opacity:.9;animation:snowf var(--t) linear var(--dl) infinite;will-change:transform}
+@keyframes snowf{to{transform:translate3d(var(--dx),108vh,0)}}
+.xtag{display:inline-block;vertical-align:middle;margin-left:.5em;padding:.15em .7em;border-radius:99em;background:#2E7D4F;color:#fff;font-size:.32em;font-weight:800;font-style:normal;letter-spacing:.02em;transform:rotate(-4deg)}
+.yxm{color:#2E7D4F;font-weight:800}
 /* Sketch on the TV */
 .skz{flex:1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2.2em;align-items:center;min-height:0}
 .skcv{width:27em;height:27em;background:#fff;border:.18em solid var(--ink);border-radius:1.1em;box-shadow:0 .3em 0 var(--ink);overflow:hidden}
@@ -500,6 +508,7 @@ body.tv{font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6em;cursor:default}
   <div class="mid" id="vLobby" hidden>
    <p class="big">You're in. Pick a game.</p>
    <div class="who" id="who"></div>
+   <button class="tog xmt" role="switch" data-act="xm" id="xmB" aria-checked="false" hidden>Christmas games<i></i></button>
    <div class="gms" id="gms"></div>
    <button class="btn go act" data-act="start" id="startB">Start</button>
    <p class="sub" id="lobSub"></p>
@@ -648,7 +657,7 @@ body.tv{font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6em;cursor:default}
 /*@@PACKS@@*/
 const MIX={k:'mix',name:'Mixed bag',sub:'Ten from every pack',c:'#1E2433',ic:'<path d="M12 1.5l2.6 7.9 7.9 2.6-7.9 2.6-2.6 7.9-2.6-7.9L1.5 12l7.9-2.6z"/>'};
 const NP=PACKS.length;
-const NQ=10, CLEAR=600, S2=700, S3=780, MAXKIND=3, BONUS=25, HURRY=20000, MAXPL=6, AWAYDROP=30*60000;
+const NQ=10, CLEAR=600, S2=700, S3=780, MAXKIND=3, BONUS=25, HURRY=20000, MAXPL=6, AWAYDROP=30*60000, ALLGONE=(window.__DGTEST===true&&window.__DGGONE)||5*60000;
 const BAND=[1.2,1.6,2.2,3], PTS=[100,80,60,40,20], ZN=['Bullseye','Close','Ballpark','In range','Miss'];
 const ZC=['var(--z0)','var(--z1)','var(--z2)','var(--z3)','var(--zm)'];
 const MANT=[1,1.05,1.1,1.15,1.2,1.25,1.3,1.35,1.4,1.5,1.6,1.7,1.8,1.9,2,2.1,2.2,2.3,2.4,2.5,2.6,2.8,3,3.2,3.4,3.6,3.8,4,4.2,4.4,4.6,4.8,5,5.2,5.4,5.6,5.8,6,6.25,6.5,6.75,7,7.25,7.5,7.75,8,8.25,8.5,8.75,9,9.25,9.5,9.75];
@@ -667,7 +676,7 @@ function gdist(a,b){const r=Math.PI/180,s1=Math.sin((b.la-a.la)*r/2),s2=Math.sin
 /* ---------- Yarn's word list and boards, copied in by the build (never edit here). Unpacked only when Yarn is first played. ---------- */
 /*@@YARN@@*/
 const YROUNDS=3, YTIME=(window.__DGTEST===true&&window.__DGYT)||90000, YLEAD=3500, MINLEN=3, YSOLO=[.08,.15,.22];   // three boards of 90 s; alone, stars at a share of the boards' common-word points
-const ypts=(w,star)=>(w.length-2)*(w===star?2:1);            // Yarn's points: a point a letter past two, double for the board's longest word
+const ypts=(w,star,xw)=>(w.length-2)*(w===star||(xw&&w===xw)?2:1);            // Yarn's points: a point a letter past two, double for the board's longest word
 const NB4=(()=>{const a=[];for(let r=0;r<4;r++)for(let c=0;c<4;c++){const s=[];for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
   const r2=r+dr,c2=c+dc;if((dr||dc)&&r2>=0&&r2<4&&c2>=0&&c2<4)s.push(r2*4+c2);}a.push(s);}return a;})();
 let YW=null;
@@ -687,8 +696,15 @@ function ypath(tiles,w){const go=(i,pos,used)=>{const t=tiles[i];if(!w.startsWit
     if(p2===w.length)return[i];for(const j of NB4[i])if(!(used>>j&1)){const r=go(j,p2,used|1<<j);if(r)return[i].concat(r);}return null;};
   for(let i=0;i<16;i++){const r=go(i,0,1<<i);if(r)return r;}return null;}
 const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000-1e-9));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+/* ---------- Christmas (1 December to 6 January by this device's clock; Alec's picks of 8 Dec 2026) ---------- */
+const XSEASON=(()=>{if(window.__DGTEST===true&&window.__DGXMAS!=null)return !!window.__DGXMAS;const d=new Date(),m=d.getMonth();return m===11||(m===0&&d.getDate()<=6)})();
+const LMX=['Something on top of the Christmas tree','A Christmas film everyone has seen','The first chocolate to go from the tin','Something you leave out for Father Christmas','A reindeer','Something on a Christmas dinner plate','The worst Christmas present','A Christmas carol','Something inside a cracker','A job for Christmas Eve','A board game that comes out at Christmas','Something that\'s always on telly at Christmas','A present for a grandad','The first thing you do on Christmas morning','Something you\'d find in a stocking','A Christmas smell','Something that goes wrong at Christmas dinner','A Christmas song you hear too much','The best thing about Boxing Day','A good name for an elf','Something you\'d put on a snowman','Something families argue about at Christmas','A Christmas drink','The colour of Christmas','A present a child asks for every year','Something a pet does to the Christmas tree','A pantomime','Something you eat on Boxing Day','Something you only eat at Christmas','Something on a Christmas jumper','A New Year\'s resolution','A place to hide presents','The most useless thing in a cracker','Something you write in a Christmas card','A Christmas decoration','Someone in the Nativity','Something left over in January','Who falls asleep after Christmas dinner','Something under the tree on Christmas morning','A winter sport','A present you\'d give a teacher','Something you say when you open socks'];      // Like Minds' Christmas questions
+const SKX=['snowman','Christmas tree','reindeer','sleigh','stocking','cracker','bauble','tinsel','mince pie','Christmas pudding','turkey','sprouts','candy cane','gingerbread man','snowflake','snowball fight','chimney','fireplace','wreath','holly','mistletoe','angel','star','candle','present','wrapping paper','elf','Father Christmas','sack of toys','carol singers','nativity','donkey','shepherd','three kings','robin','penguin','polar bear','ice skating','sledging','snow globe','Christmas jumper','advent calendar','paper hat','party popper','fairy lights','nutcracker','sleigh bells','bobble hat','scarf','mittens','hot chocolate','roast potatoes','pigs in blankets','trifle','selection box','pantomime horse','North Pole','Christmas card','icicle','snow angel'];     // Sketch's Christmas things to draw
+// Yarn boards that happen to hide a Christmas word (board number: word). In a Christmas game that word scores double, as the board's longest does.
+const YXM={};'5:festive 11:angel 16:feast 17:tinsel 54:tinsel 62:wreath 69:elves 70:angel 94:tinsel 100:carols 101:manger 108:gifts 113:icicle 124:manger 132:cracker 139:sprouts 153:panto 162:choir 177:mince 181:skating 186:frost 194:scarf 195:panto 209:tinsel 228:dasher 229:choir 234:angel 241:angel 247:parsnip 252:stocking 271:grotto 282:tinsel 284:panto 300:tinsel 304:carol 313:present 319:berries 328:trifle 335:tinsel 339:mince 342:gifts 348:angel 371:frosted 390:angel 391:carol 397:winter 403:feast 427:feast 432:mince 434:carol 443:carols 445:lights 453:panto 466:elves 477:winter 497:winter 508:carol 514:choir 515:panto 526:stable 539:panto 543:angel 569:stable 576:manger 592:frost 594:ginger 598:robin 604:winter 607:sledge 608:angel 610:tinsel 612:frost 616:panto 628:angel 629:robin 640:feast 658:sleigh 660:stable 679:angel 706:panto 707:tinsel 710:feast'.split(' ').forEach(x=>{const k=x.split(':');YXM[+k[0]]=k[1]});
 /* ---------- Sketch: one player draws a word on their phone, the drawing appears on the TV, everyone else guesses ---------- */
 const SKW=['cat','dog','house','tree','sun','moon','star','fish','bird','car','bus','train','boat','aeroplane','bicycle','umbrella','hat','shoe','sock','glasses','key','door','window','chair','table','bed','lamp','clock','phone','book','pencil','scissors','cup of tea','teapot','kettle','toaster','fridge','banana','apple','pizza','burger','ice cream','birthday cake','fried egg','cheese','carrot','mushroom','pineapple','sausage','fish and chips','sandwich','lollipop','snowman','rainbow','cloud','lightning','mountain','volcano','desert island','beach','river','bridge','castle','lighthouse','tent','windmill','church','igloo','pyramid','rocket','robot','alien','ghost','dragon','mermaid','pirate','king','queen','wizard','clown','baby','dentist','firefighter','astronaut','cowboy','elephant','giraffe','snail','spider','butterfly','bee','octopus','shark','whale','penguin','owl','duck','frog','snake','crocodile','monkey','lion','rabbit','hedgehog','horse','cow','pig','sheep','chicken','mouse','tortoise','kangaroo','football','tennis','swimming','skiing','fishing','camping','guitar','drum','piano','trumpet','balloon','kite','teddy bear','jigsaw','dice','crown','ring','treasure chest','anchor','ladder','hammer','saw','bucket','spade','wheelbarrow','watering can','scarecrow','tractor','traffic lights','roundabout','postbox','bus stop','washing line','bath','toothbrush','toilet','vacuum cleaner','ironing board','sunglasses','flip-flops','sandcastle','deckchair','seagull','crab','jellyfish','snorkel','campfire','fireworks','haircut','sneeze','traffic jam','queue','selfie','sunburn','hiccups','tug of war','hide and seek','leapfrog','double-decker bus','wheelie bin','car park','speed camera','zebra crossing','hot air balloon','roller coaster','bouncy castle','paddling pool','garden gnome','bird table','dog walk','school run','lie-in','packed lunch','sock puppet','sleepwalking','daydream'];
+const SKALL=SKW.concat(SKX);
 const SKTIME=(window.__DGTEST===true&&window.__DGST)||60000, SKPICK=(window.__DGTEST===true&&window.__DGSP)||10000, SKMAXPT=5000;
 const SKCOL=['#1E2433','#D2452D','#2B6FD6','#2E9E5B','#E8A317','#8B5A2B'];
 const skRounds=n=>n<=3?n*2:n;                                  // everyone draws twice with up to three players, once with more
@@ -713,6 +729,7 @@ function lmDist(a,b){if(Math.abs(a.length-b.length)>2)return 9;let prev=[];for(l
   for(let i=1;i<=a.length;i++){const cur=[i];for(let j=1;j<=b.length;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=cur}return prev[b.length]}
 const lmSame=(a,b)=>{if(a===b)return true;const n=Math.min(a.length,b.length);return n>=5&&lmDist(a,b)<=(n>=9?2:1)};
 const lmPts=(size,n)=>n<2||size<2?0:Math.round(100*(size-1)/(n-1)/5)*5;      // 100 when everyone said it; a share when only some did
+const LMALL=LMQ.concat(LMX);                                // S.ids index this: the everyday questions, then the Christmas ones
 const lmVerdict=met=>met>=LMROUNDS?'One mind':met>=6?'Practically telepathic':met>=4?'On the same page, mostly':met>=2?'Different wavelengths':'Have you two met?';
 /* the games on Noodle TV */
 const GAMES={
@@ -866,13 +883,14 @@ function tvMain(){
   let S=T.S;
   if(!S||!S.code||Date.now()-T.ts>3*3600e3||/[#&]new\b/.test(hs)||(TEST&&window.__DGCODE&&S.code!==window.__DGCODE))
     S={code:(TEST&&window.__DGCODE)||newCode(),ph:'lobby',game:'bp',pk:'mix',n:0,qi:0,ids:[],lo:[],opts:[],pl:[],hurAt:0,tot:HURRY,qAt:0,rvAt:0,seq:0};
-  if(!GAMES[S.game])S.game='bp';if(!Array.isArray(S.opts))S.opts=[];if(!Array.isArray(T.ageB))T.ageB=[];
+  if(!GAMES[S.game])S.game='bp';if(!Array.isArray(S.opts))S.opts=[];if(S.xm==null||!XSEASON)S.xm=XSEASON?1:0;      // Christmas games are on by default in the season; any phone can switch them off
+ if(!Array.isArray(T.ageB))T.ageB=[];
   if(/[#&]new\b/.test(hs)){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}     // #new is used once: a reload keeps the new room
   S.pl.forEach(p=>{p.seen=Date.now()});     // give everyone a moment to come back after a reload
   T.S=S;
   let link=null,lastSnap=0,vkey='',castRx=false;const T0=Date.now();
 
-  const pub=()=>({code:S.code,ph:S.ph,game:S.game,pk:S.pk,n:S.n,qi:S.qi,ids:S.ids,lo:S.lo,opts:S.opts,seq:S.seq,tot:S.tot,ymax:S.ymax||0,nr:S.nr||0,sk:S.game==='sk'&&S.sk?{dr:S.sk.dr,opts:S.sk.opts,w:S.sk.w,got:Object.keys(S.sk.got),h:S.sk.h}:null,lg:S.ph==='r'&&S.lg?S.lg:null,lv:S.ph==='r'&&S.lv?S.lv:null,
+  const pub=()=>({code:S.code,ph:S.ph,game:S.game,pk:S.pk,n:S.n,qi:S.qi,ids:S.ids,lo:S.lo,opts:S.opts,seq:S.seq,tot:S.tot,ymax:S.ymax||0,xm:S.xm?1:0,xs:XSEASON?1:0,nr:S.nr||0,sk:S.game==='sk'&&S.sk?{dr:S.sk.dr,opts:S.sk.opts,w:S.sk.w,got:Object.keys(S.sk.got),h:S.sk.h}:null,lg:S.ph==='r'&&S.lg?S.lg:null,lv:S.ph==='r'&&S.lv?S.lv:null,
     hl:S.ph==='q'&&S.hurAt?Math.max(0,S.hurAt-Date.now()):0,ra:S.ph==='r'?Date.now()-S.rvAt:0,
     pl:S.pl.map(p=>({id:p.id,name:p.name,c:p.c,sc:p.sc,g:p.g,z:p.z,p:p.p,b:p.b,lk:p.lk,aw:p.aw,nw:p.nw||0,yn:(p.yw||[]).length,yl:p.yl||[]}))});
   function snap(){lastSnap=Date.now();if(link)link.send({t:'s',s:pub()})}
@@ -912,11 +930,14 @@ function tvMain(){
     else if(S.game==='bl'){S.tot=BLTIME+1500;S.hurAt=S.qAt+S.tot}else{S.tot=HURRY;S.hurAt=0}     // Borderline is against the clock from the start
     changed()}
   // Sketch: whose turn to draw (in a shuffled order, skipping anyone who has left), three words to choose from, then the clock
-  function skDrawer(){const ord=(S.ord||[]).filter(id=>S.pl.some(p=>p.id===id));S.pl.forEach(p=>{if(ord.indexOf(p.id)<0)ord.push(p.id)});S.ord=ord;return ord[S.qi%ord.length]}
+  function skDrawer(){const ord=(S.ord||[]).filter(id=>S.pl.some(p=>p.id===id));S.pl.forEach(p=>{if(ord.indexOf(p.id)<0)ord.push(p.id)});S.ord=ord;
+    for(let k=0;k<ord.length;k++){const id=ord[(S.qi+k)%ord.length],p=S.pl.find(x=>x.id===id);if(p&&!p.aw)return id}      /* the turn skips anyone who is away */
+    return ord[S.qi%ord.length]}
   function skOpen(){const used=Array.isArray(T.ageS)?T.ageS:(T.ageS=[]),opts=[];
-    while(opts.length<3){const i=Math.floor(Math.random()*SKW.length);if(opts.indexOf(i)<0&&(used.indexOf(i)<0||used.length>SKW.length-12))opts.push(i)}
+    const lo=S.xm?SKW.length:0,n=S.xm?SKX.length:SKW.length,fresh=()=>{let c=0;for(let i=lo;i<lo+n;i++)if(used.indexOf(i)<0&&opts.indexOf(i)<0)c++;return c};
+    while(opts.length<3){const i=lo+Math.floor(Math.random()*n);if(opts.indexOf(i)<0&&(used.indexOf(i)<0||fresh()<1))opts.push(i)}
     S.sk={dr:skDrawer(),opts:opts,w:-1,got:{},feed:[],fn:0,h:0};SKS=[];T.sks=[];skDirty=true;S.tot=SKPICK;S.hurAt=S.qAt+SKPICK}
-  function skBegin(k){if(!S.sk||S.sk.w>=0)return;S.sk.w=S.sk.opts[k>=0&&k<3?k:0];T.ageS=(T.ageS||[]).concat([S.sk.w]).slice(-(SKW.length-12));
+  function skBegin(k){if(!S.sk||S.sk.w>=0)return;S.sk.w=S.sk.opts[k>=0&&k<3?k:0];T.ageS=(T.ageS||[]).filter(i=>i!==S.sk.w).concat([S.sk.w]);{const lo=SKW.length,mine=T.ageS.filter(i=>S.xm?i>=lo:i<lo),cap=(S.xm?SKX.length:SKW.length)-12;if(mine.length>cap){const drop=mine[0];T.ageS=T.ageS.filter(i=>i!==drop)}}
     S.qAt=Date.now();S.tot=SKTIME;S.hurAt=S.qAt+SKTIME;SND.go();changed()}
   function skStroke(m,p){const i=m.i|0,c=Math.max(0,Math.min(SKCOL.length-1,m.c|0)),pts=Array.isArray(m.p)?m.p.slice(0,2400).map(v=>Math.max(0,Math.min(1000,Math.round(+v)||0))):[];
     const total=()=>SKS.reduce((a,st)=>a+(st?st.p.length:0),0);
@@ -934,11 +955,14 @@ function tvMain(){
     S.n++;S.qi=0;S.rvAt=0;
     if(S.game==='sk'){S.ord=shuffle(S.pl.map(p=>p.id));S.nr=skRounds(S.pl.length);S.ids=[];S.opts=[];S.lo=[]}
     else if(S.game==='lm'){ // eight questions this TV has not asked for a while
-      if(!Array.isArray(T.ageL))T.ageL=[];const ids=[];
-      while(ids.length<LMROUNDS){const i=Math.floor(Math.random()*LMQ.length);if(ids.indexOf(i)<0&&(T.ageL.indexOf(i)<0||T.ageL.length>LMQ.length-LMROUNDS*2))ids.push(i)}
-      T.ageL=T.ageL.concat(ids).slice(-(LMQ.length-LMROUNDS*2));S.ids=ids;S.opts=[];S.lo=[]}
+      if(!Array.isArray(T.ageL))T.ageL=[];const ids=[],lo=S.xm?LMQ.length:0,n=S.xm?LMX.length:LMQ.length;     // in a Christmas game, the Christmas questions
+      let pool=[];for(let i=lo;i<lo+n;i++)if(T.ageL.indexOf(i)<0)pool.push(i);
+      if(pool.length<LMROUNDS){T.ageL=T.ageL.filter(i=>i<lo||i>=lo+n);pool=[];for(let i=lo;i<lo+n;i++)pool.push(i)}      /* all asked: start the set again */
+      shuffle(pool).slice(0,LMROUNDS).forEach(i=>ids.push(i));
+      T.ageL=T.ageL.concat(ids);S.ids=ids;S.opts=[];S.lo=[]}
     else if(S.game==='yn'){ // three of Yarn's 720 boards, not seen on this TV for a good while
-      if(!Array.isArray(T.ageY))T.ageY=[];const ids=[];
+      if(!Array.isArray(T.ageY))T.ageY=[];const ids=[],xk=Object.keys(YXM).map(Number);
+      if(S.xm){let pool=xk.filter(i=>T.ageY.indexOf(i)<0);if(pool.length<YROUNDS){T.ageY=T.ageY.filter(i=>xk.indexOf(i)<0);pool=xk.slice()}shuffle(pool).slice(0,YROUNDS).forEach(i=>ids.push(i))}     /* Christmas: boards hiding a Christmas word */
       while(ids.length<YROUNDS){const i=Math.floor(Math.random()*LEVELS.length);if(ids.indexOf(i)<0&&(T.ageY.indexOf(i)<0||T.ageY.length>LEVELS.length-20))ids.push(i)}
       T.ageY=T.ageY.concat(ids).slice(-300);S.ids=ids;S.opts=[];S.lo=[];S.ymax=ids.reduce((a,i)=>a+yboard(i).total,0)}
     else if(S.game==='bl'){const q=pickLands();S.ids=q.ids;S.opts=q.opts;S.lo=[]}
@@ -965,10 +989,10 @@ function tvMain(){
       S.pl.forEach(p=>{const a=(p.la||'').trim(),k=lmKey(a);p.g[qi]=a&&k?a:null;if(!a||!k)return;
         const g=gs.find(x=>lmSame(x.k,k));if(g)g.ids.push(p.id);else gs.push({k:k,t:a,ids:[p.id],m:0})});
       gs.sort((a,b)=>b.ids.length-a.ids.length);S.lg=gs;S.pl.forEach(p=>{p.p[qi]=0;p.z[qi]=4;p.b[qi]=0});lmScore()}
-    else if(yn){const B=yboard(S.ids[qi]),cnt={};let top=0;
+    else if(yn){const B=yboard(S.ids[qi]),cnt={},xw=S.xm?YXM[S.ids[qi]]:null;let top=0;
       // a word only one player found scores Yarn's points; a word two or more found scores nothing for anyone
       S.pl.forEach(p=>(p.yw||[]).forEach(w=>{cnt[w]=(cnt[w]||0)+1}));
-      S.pl.forEach(p=>{const ws=(p.yw||[]).slice();if(!p.yl)p.yl=[];p.yl[qi]=ws;let sc=0;ws.forEach(w=>{if(cnt[w]===1)sc+=ypts(w,B.star)});
+      S.pl.forEach(p=>{const ws=(p.yw||[]).slice();if(!p.yl)p.yl=[];p.yl[qi]=ws;let sc=0;ws.forEach(w=>{if(cnt[w]===1)sc+=ypts(w,B.star,xw)});
         p.g[qi]=ws.length;p.p[qi]=sc;p.b[qi]=0;top=Math.max(top,sc)});
       S.pl.forEach(p=>{p.z[qi]=!p.g[qi]?4:p.p[qi]===top&&top>0?0:2})}
     else if(bl){const right=S.ids[qi];let best=null;
@@ -1002,11 +1026,13 @@ function tvMain(){
       if(!p){if(S.pl.length>=MAXPL){snap();return}
         let c=0;while(S.pl.some(x=>x.c===c))c++;
         p={id:id,name:'',c:c,sc:0,g:[],z:[],p:[],b:[],tm:[],lk:0,aw:0,cg:null,ct:0,nw:0,ng:0};S.pl.push(p);SND.join()}
-      const nm=cleanName(m.name);if(nm)p.name=nm;if(!p.name){let k=1;while(S.pl.some(x=>x.name==='Player '+k))k++;p.name='Player '+k}
+      let nm=cleanName(m.name);if(nm){const base=nm;let k=2;while(S.pl.some(x=>x!==p&&x.name===nm))nm=base.slice(0,8)+' '+(k++);p.name=nm}      /* two Alecs: the second is Alec 2 */
+     if(!p.name){let k=1;while(S.pl.some(x=>x.name==='Player '+k))k++;p.name='Player '+k}
       p.seen=now;p.aw=0;changed();return}
     if(!p)return;
     p.seen=now;if(p.aw){p.aw=0;changed()}
     if(m.t==='pack'){if((S.ph==='lobby'||S.ph==='end')&&packOf(m.k)&&(S.pk!==m.k||S.game!=='bp')){S.pk=m.k;S.game='bp';changed()}}
+    else if(m.t==='xm'){if((S.ph==='lobby'||S.ph==='end')&&XSEASON&&(!!m.v)!==(!!S.xm)){S.xm=m.v?1:0;changed()}}
     else if(m.t==='game'){if((S.ph==='lobby'||S.ph==='end')&&GAMES[m.k]&&S.game!==m.k){S.game=m.k;changed()}}
     else if(m.t==='ans'){if(S.game==='bl'&&S.ph==='q'&&m.n===S.n&&m.qi===S.qi&&!p.lk){const k=+m.k;
       if(k===0||k===1||k===2||k===3){p.cg=k;p.ct=Math.max(0,now-S.qAt);p.lk=1;SND.lock();changed();checkAll()}}}
@@ -1016,7 +1042,7 @@ function tvMain(){
       if(g>0&&isFinite(g)){p.cg=g;p.lk=1;SND.lock();if(!S.hurAt&&S.pl.some(x=>!x.aw&&!x.lk))S.hurAt=now+HURRY;changed();checkAll()}}}
     else if(m.t==='skw'){if(S.game==='sk'&&S.ph==='q'&&S.sk&&S.sk.dr===p.id&&S.sk.w<0&&m.n===S.n&&m.qi===S.qi)skBegin(+m.k)}
     else if(m.t==='sg'){if(S.game==='sk'&&S.ph==='q'&&S.sk&&S.sk.w>=0&&S.sk.dr!==p.id&&S.sk.got[p.id]==null&&m.n===S.n&&m.qi===S.qi){const g=String(m.g||'').replace(/\s+/g,' ').trim().slice(0,LMMAX);
-      if(g&&lmSame(lmKey(g),lmKey(SKW[S.sk.w]))){S.sk.got[p.id]=Math.max(0,now-S.qAt);SND.res(0,0);
+      if(g&&lmSame(lmKey(g),lmKey(SKALL[S.sk.w]))){S.sk.got[p.id]=Math.max(0,now-S.qAt);SND.res(0,0);
         if(S.pl.filter(x=>x.id!==S.sk.dr&&!x.aw).every(x=>S.sk.got[x.id]!=null))reveal();else changed()}
       else if(g&&!(S.sk.feed.length&&S.sk.feed[S.sk.feed.length-1].id===p.id&&S.sk.feed[S.sk.feed.length-1].t===g)){S.sk.feed.push({id:p.id,t:g});S.sk.feed=S.sk.feed.slice(-6);S.sk.fn++;SND.tick();changed()}}}
     else if(m.t==='sk'||m.t==='ske'||m.t==='sku'||m.t==='skc'||m.t==='skn'){if(S.game==='sk'&&S.ph==='q'&&S.sk&&S.sk.dr===p.id&&S.sk.w>=0&&m.n===S.n&&m.qi===S.qi)skStroke(m,p)}
@@ -1044,16 +1070,16 @@ function tvMain(){
   let draws=0;
   function render(){try{draw()}catch(x){vkey='';LASTERR='draw: '+String(x&&x.message||x).slice(0,70)}}
   function draw(){
-    const pk=packOf(S.pk)||MIX,G=GAMES[S.game]||GAMES.bp,sig=S.pl.map(p=>p.id+p.name+p.c+p.lk+p.aw+p.sc+(p.nw||0)+'.'+(p.yw||[]).length).join('|')+(S.lg?'#'+S.lg.map(g=>g.k+g.ids.length+'h'+(g.h||0)).join(','):'')+(S.game==='sk'&&S.sk?'$'+S.sk.dr+S.sk.w+Object.keys(S.sk.got).join()+S.sk.fn+S.sk.h:''),
+    const pk=packOf(S.pk)||MIX,G=GAMES[S.game]||GAMES.bp,sig=(S.xm?'X':'')+S.pl.map(p=>p.id+p.name+p.c+p.lk+p.aw+p.sc+(p.nw||0)+'.'+(p.yw||[]).length).join('|')+(S.lg?'#'+S.lg.map(g=>g.k+g.ids.length+'h'+(g.h||0)).join(','):'')+(S.game==='sk'&&S.sk?'$'+S.sk.dr+S.sk.w+Object.keys(S.sk.got).join()+S.sk.fn+S.sk.h:''),
       ylead=S.game==='yn'&&S.ph==='q'&&Date.now()<S.qAt+YLEAD,key=[S.ph,S.game,S.n,S.qi,S.pk,sig,ylead?'L':''].join('~');
     if(key===vkey)return;vkey=key;draws++;setTimeout(pills,0);
-    $('tv').classList.toggle('home',S.ph==='lobby');
+    $('tv').classList.toggle('home',S.ph==='lobby');snow(!!S.xm&&(S.ph==='lobby'||S.ph==='end'));
     document.documentElement.style.setProperty('--pk',pk.c);
     $('tsc').innerHTML=S.ph==='lobby'||S.ph==='end'?'':chipsTop();$('tsc').classList.toggle('many',S.pl.length>3);
     if(S.ph==='lobby'){
       $('tmid').innerHTML='';
       const any=S.pl.some(p=>p.ng);
-      $('tmain').innerHTML='<div class="lob"><div><h1>Noodle <span>TV</span></h1><p class="lobtag">Games on the TV. Your phone is the controller.</p>'+
+      $('tmain').innerHTML='<div class="lob"><div><h1>Noodle <span>TV</span>'+(S.xm?'<i class="xtag">Christmas</i>':'')+'</h1><p class="lobtag">Games on the TV. Your phone is the controller.</p>'+
         '<div class="gts" style="--gc:'+(GORDER.length>6?4:3)+'">'+GORDER.map(k=>{const g=GAMES[k];return '<div class="gt'+(S.game===k?' on':'')+'" style="--c:'+g.c+'"><span class="gti">'+icon(g)+'</span><span class="gtn">'+g.name+'</span></div>'}).join('')+'</div>'+
         '<div class="gsel"><b>'+G.name+'</b><span>'+G.tag+'</span>'+(S.game==='bp'?'<span class="gtp">'+esc(pk.name)+'</span>':'')+'</div>'+
         '<ol class="steps"><li>Scan the code</li><li>Pick a game on your phone</li><li>Press Start</li></ol>'+
@@ -1064,7 +1090,7 @@ function tvMain(){
       $('tfoot').textContent='';
       return}
     if((S.ph==='q'||S.ph==='r')&&S.game==='sk'&&S.sk){
-      const rv=S.ph==='r',qi=S.qi,k=S.sk,dr=S.pl.find(p=>p.id===k.dr),dn=dr?dr.name:'Someone',word=k.w>=0?SKW[k.w]:'',by=id=>S.pl.find(p=>p.id===id);
+      const rv=S.ph==='r',qi=S.qi,k=S.sk,dr=S.pl.find(p=>p.id===k.dr),dn=dr?dr.name:'Someone',word=k.w>=0?SKALL[k.w]:'',by=id=>S.pl.find(p=>p.id===id);
       $('tmid').innerHTML='<span class="tchip">'+icon(G)+G.name+'</span><span>Drawing '+(qi+1)+' of '+(S.nr||0)+'</span>';
       document.documentElement.style.setProperty('--pk',G.c);
       if(!rv&&k.w<0){
@@ -1087,19 +1113,19 @@ function tvMain(){
       document.documentElement.style.setProperty('--pk',G.c);
       if(rv){const gs=S.lg||[],top=gs[0],none=S.pl.filter(p=>p.g[qi]==null);
         const head=!top||top.ids.length<2?(n===2?'Not this time':'Nobody matched'):top.ids.length>=n?(n===2?'Like minds!':'Everyone said it!'):top.ids.length+' of you said it';
-        $('tmain').innerHTML='<div class="lz"><div class="lq rv">'+esc(LMQ[S.ids[qi]])+'</div><div class="lhead">'+head+'</div>'+
+        $('tmain').innerHTML='<div class="lz"><div class="lq rv">'+esc(LMALL[S.ids[qi]])+'</div><div class="lhead">'+head+'</div>'+
           '<div class="lcards'+(many?' many':'')+'">'+gs.map((g,i)=>'<div class="lcard'+(g.ids.length>1?' hit':'')+'" style="--d:'+(0.2+i*0.18)+'s"><span class="la">'+esc(g.t)+'</span>'+
             '<span class="lw">'+g.ids.map(id=>{const p=by(id);return p?'<i style="--c:'+COL[p.c%6]+'">'+esc(p.name)+'</i>':''}).join('')+(g.ids.length>1?'<span class="lp">+'+lmPts(g.ids.length,n)+' each</span>':'')+(g.h?'<span class="lh">'+'♥'.repeat(Math.min(5,g.h))+(g.f?' Favourite +'+LMFAV:'')+'</span>':'')+'</span>'+
             (g.m?'<span class="lm">counted the same as “'+esc(g.t2||'')+'”</span>':'')+'</div>').join('')+
             (none.length?'<div class="lcard" style="--d:'+(0.2+gs.length*0.18)+'s"><span class="la">No answer</span><span class="lw">'+none.map(p=>'<i style="--c:'+COL[p.c%6]+'">'+esc(p.name)+'</i>').join('')+'</span></div>':'')+'</div></div>';
         $('tfoot').textContent=(gs.length>1?'Same thing in different words? Say so on your phone. '+(n>=3?'Give a heart to your favourite. ':''):'')+(qi<LMROUNDS-1?'Press Next on a phone.':'Press See results on a phone.');
       }else{
-        $('tmain').innerHTML='<div class="lz"><div class="lq">'+esc(LMQ[S.ids[qi]])+'</div><div class="lrow"><div class="lclk" id="lclk"></div><div class="lhint">Type what you think '+(n===2?'the other one':'everyone else')+' will say.</div></div>'+
+        $('tmain').innerHTML='<div class="lz"><div class="lq">'+esc(LMALL[S.ids[qi]])+'</div><div class="lrow"><div class="lclk" id="lclk"></div><div class="lhint">Type what you think '+(n===2?'the other one':'everyone else')+' will say.</div></div>'+
           '<div class="trow'+(many?' many':'')+'">'+S.pl.map(p=>'<div class="tcard'+(p.lk?' lk':'')+(p.aw?' aw':'')+'" style="--c:'+COL[p.c%6]+'"><span class="nm">'+esc(p.name)+'</span><span class="stt">'+(p.aw?'Away':p.lk?'Locked in':'Thinking…')+'</span></div>').join('')+'</div></div>';
         $('tfoot').textContent='';lclock()}
       return}
     if((S.ph==='q'||S.ph==='r')&&S.game==='yn'){
-      const rv=S.ph==='r',qi=S.qi,B=yboard(S.ids[qi]),many=S.pl.length>3;
+      const rv=S.ph==='r',qi=S.qi,B=yboard(S.ids[qi]),many=S.pl.length>3,xw=S.xm?YXM[S.ids[qi]]:null;
       $('tmid').innerHTML='<span class="tchip">'+icon(G)+G.name+'</span><span>Board '+(qi+1)+' of '+YROUNDS+'</span>';
       document.documentElement.style.setProperty('--pk',G.c);
       const bd='<div class="ybd'+(ylead?' lead':'')+'">'+B.tiles.map(t=>'<span class="yt">'+(ylead?'':t==='qu'?'Qu':t.toUpperCase())+'</span>').join('')+'</div>';
@@ -1108,13 +1134,13 @@ function tvMain(){
         const cols=S.pl.map((p,i)=>{const ws=(p.yl[qi]||[]).slice().sort((a,b)=>(cnt[a]>1)-(cnt[b]>1)||b.length-a.length||(a<b?-1:1)),mine=ws.filter(w=>cnt[w]===1).length,cap=many?14:30;
           return '<div class="ycol" style="--c:'+COL[p.c%6]+';--d:'+(0.15+i*0.15)+'s"><div class="ych"><span>'+esc(p.name)+'</span><b>+'+p.p[qi]+'</b></div>'+
             '<div class="ycs">'+(ws.length?mine+' of '+ws.length+' word'+(ws.length===1?'':'s')+' count'+(mine===1&&S.pl.length>1?'s':''):'No words')+'</div>'+
-            '<div class="ywl">'+ws.slice(0,cap).map(w=>'<span class="yw'+(cnt[w]>1?' x':'')+'">'+esc(w)+(cnt[w]>1?'':'<small>+'+ypts(w,B.star)+'</small>')+'</span>').join('')+(ws.length>cap?'<span class="yw">+'+(ws.length-cap)+' more</span>':'')+'</div></div>'}).join('');
-        $('tmain').innerHTML='<div class="qz"><div class="yz yrv"><div class="yleft">'+bd+'<div class="ylong">'+(best?'Longest found: <b>'+esc(best)+'</b>. ':'')+'The board’s longest: <b>'+esc(B.star)+'</b>.</div></div>'+
+            '<div class="ywl">'+ws.slice(0,cap).map(w=>'<span class="yw'+(cnt[w]>1?' x':'')+'">'+esc(w)+(cnt[w]>1?'':'<small>+'+ypts(w,B.star,xw)+'</small>')+'</span>').join('')+(ws.length>cap?'<span class="yw">+'+(ws.length-cap)+' more</span>':'')+'</div></div>'}).join('');
+        $('tmain').innerHTML='<div class="qz"><div class="yz yrv"><div class="yleft">'+bd+'<div class="ylong">'+(best?'Longest found: <b>'+esc(best)+'</b>. ':'')+'The board’s longest: <b>'+esc(B.star)+'</b>.'+(xw?' <span class="yxm">The Christmas word: <b>'+esc(xw)+'</b>'+(cnt[xw]?'':', which nobody found')+'.</span>':'')+'</div></div>'+
           '<div class="ycols'+(many?' many':'')+'">'+cols+'</div></div></div>';
         $('tfoot').textContent=(S.pl.length>1?'Crossed-out words were found by more than one of you. ':'')+(qi<YROUNDS-1?'Press Next on a phone.':'Press See results on a phone.');
       }else{
         $('tmain').innerHTML='<div class="qz"><div class="yz">'+bd+'<div class="yside"><div class="yclk" id="yclk"></div>'+
-          '<div class="yhint">'+(ylead?'Get ready…':'Trace words on your phone, three letters or more.'+(S.pl.length>1?' Words you both find cancel out.':''))+'</div>'+
+          '<div class="yhint">'+(ylead?'Get ready…':'Trace words on your phone, three letters or more.'+(S.pl.length>1?' Words you both find cancel out.':'')+(xw?' <span class="yxm">A Christmas word is hiding in here, for double points.</span>':''))+'</div>'+
           '<div class="ycards'+(many?' many':'')+'">'+S.pl.map(p=>'<div class="tcard'+(p.aw?' aw':'')+'" style="--c:'+COL[p.c%6]+'"><span class="nm">'+esc(p.name)+'</span><span class="gv">'+(p.yw||[]).length+'</span><span class="stt">word'+((p.yw||[]).length===1?'':'s')+'</span></div>').join('')+'</div></div></div></div>';
         $('tfoot').textContent='';yclock()}
       return}
@@ -1194,6 +1220,9 @@ function tvMain(){
     for(let k=0;k<60;k++){const s=document.createElement('span');s.className='conf';s.style.left=(Math.random()*100)+'vw';s.style.background=cs[k%cs.length];
       s.style.animationDuration=(1.8+Math.random()*1.8)+'s';s.style.animationDelay=(Math.random()*0.9)+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),4800)}}
 
+  function snow(on){let e=$('snow');if(!on){if(e)e.remove();return}if(e)return;e=document.createElement('div');e.id='snow';e.className='snow';let h='';
+    for(let i=0;i<26;i++){const sz=(0.35+Math.random()*0.5).toFixed(2),t=(9+Math.random()*10).toFixed(1);h+='<i style="--x:'+(Math.random()*100).toFixed(1)+'%;--s:'+sz+'em;--t:'+t+'s;--dl:-'+(Math.random()*19).toFixed(1)+'s;--dx:'+((Math.random()*8-4).toFixed(1))+'vw"></i>'}
+    e.innerHTML=h;$('tv').insertBefore(e,$('tv').firstChild)}
   function lclock(){const e=$('lclk');if(!e||S.ph!=='q')return;const left=S.hurAt-Date.now();e.textContent=String(Math.max(0,Math.ceil(left/1000)));e.classList.toggle('low',left<=5000)}
   function yclock(){const e=$('yclk');if(!e||S.ph!=='q')return;const now=Date.now(),lead=S.qAt+YLEAD-now;
     e.textContent=lead>0?String(Math.ceil(lead/1000)):mmss(S.hurAt-now);e.classList.toggle('low',lead<=0&&S.hurAt-now<=10000)}
@@ -1203,6 +1232,7 @@ function tvMain(){
     S.pl.forEach(p=>{const aw=now-(p.seen||0)>12000?1:0;if(aw!==p.aw){p.aw=aw;ch=true}});
     // someone who has gone quiet keeps their seat and tonight's wins, shown as away; only after half an hour at the hub are they dropped
     if(S.ph==='lobby'){const n=S.pl.length;S.pl=S.pl.filter(p=>now-(p.seen||0)<AWAYDROP);if(S.pl.length!==n)ch=true}
+    else if(S.pl.length&&S.pl.every(p=>now-(p.seen||0)>ALLGONE)){S.ph='lobby';S.hurAt=0;ch=true}      /* everyone has walked off mid-game: back to the home screen */
     if(ch){changed();checkAll()}
     if(S.ph==='q'&&S.hurAt){const left=S.hurAt-now,bar=$('thur'),fl=$('thurf');
       if(bar&&fl){bar.style.visibility='visible';fl.style.width=Math.max(0,Math.min(100,left/(S.game==='bl'?BLTIME:S.game==='lm'?LMTIME:S.game==='sk'?S.tot:HURRY)*100))+'%'}
@@ -1266,9 +1296,10 @@ function tvMain(){
         else if(S.game==='bl'){const r=S.opts[S.qi].indexOf(S.ids[S.qi]);S.pl.forEach((p,i)=>{p.cg=win&&i===0?r:(r+1)%4;p.ct=2000+i*500;p.lk=1})}
         else{const a=fact(S.ids[S.qi]).a;S.pl.forEach((p,i)=>{p.cg=win&&i===0?a:a*40;p.lk=1})}
         reveal()}S.rvAt=0;nextQ()}},
-    sk:()=>S.sk?Object.assign({},S.sk,{word:S.sk.w>=0?SKW[S.sk.w]:'',strokes:SKS.length,pts:SKS.reduce((a,st)=>a+st.p.length/2,0),ink:(()=>{const cv=$('skc');if(!cv)return -1;const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>0)n++;return n})()}):null,
+    sk:()=>S.sk?Object.assign({},S.sk,{word:S.sk.w>=0?SKALL[S.sk.w]:'',strokes:SKS.length,pts:SKS.reduce((a,st)=>a+st.p.length/2,0),ink:(()=>{const cv=$('skc');if(!cv)return -1;const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>0)n++;return n})()}):null,
     words:()=>SKW.slice(), skMask:skMask, skGuessPts:skGuessPts,
-    prompt:()=>S.game==='lm'&&S.ids.length?LMQ[S.ids[S.qi]]:'', prompts:()=>LMQ.slice(), lmKey:lmKey, lmSame:(a,b)=>lmSame(lmKey(a),lmKey(b)), lmPts:lmPts,
+    xmas:()=>({season:XSEASON,lmx:LMX.slice(),skx:SKX.slice(),yxm:Object.assign({},YXM)}),
+    prompt:()=>S.game==='lm'&&S.ids.length?LMALL[S.ids[S.qi]]:'', prompts:()=>LMQ.slice(), lmKey:lmKey, lmSame:(a,b)=>lmSame(lmKey(a),lmKey(b)), lmPts:lmPts,
     lands:()=>CTRY.length, land:i=>CTRY[i]&&CTRY[i].n,
     facts:()=>PACKS.map(p=>({k:p.k,n:p.q.length})), zone:zone,
     ask(id){if(S.game==='bl'||S.ph!=='q'||!fact(id))return false;S.ids[S.qi]=id;S.lo[S.qi]=mkLo(fact(id));changed();return true},
@@ -1347,6 +1378,7 @@ function phMain(){
     if(S.ph==='lobby'){view('vLobby');$('qn').textContent='Game '+S.code;
       const pk=packOf(S.pk)||MIX,bl=S.game==='bl';
       $('who').innerHTML=S.pl.map(p=>'<span class="pchip'+(p.aw?' aw':'')+'" style="--c:'+COL[p.c%6]+'">'+esc(p.name)+'</span>').join('');
+      $('xmB').hidden=!S.xs;$('xmB').setAttribute('aria-checked',String(!!S.xm));
       if($('gms').dataset.k!==S.game){$('gms').dataset.k=S.game;
         $('gms').innerHTML=GORDER.map(k=>{const g=GAMES[k];return '<button class="gm'+(S.game===k?' now':'')+'" data-act="game" data-k="'+k+'"><span class="pic" style="background:'+g.c+'">'+icon(g)+'</span><b>'+g.name+'</b><small>'+g.tag+'</small></button>'}).join('')}
       const yn=S.game==='yn',lm=S.game==='lm',sk=S.game==='sk',short=(lm||sk)&&S.pl.length<2;
@@ -1439,20 +1471,20 @@ function phMain(){
   skCv.addEventListener('pointerup',skUp);skCv.addEventListener('pointercancel',skUp);
   setInterval(()=>{if(SK&&SK.cur&&link)skFlush(false)},90);
   function skGuess(){if(!S||S.game!=='sk'||S.ph!=='q'||!S.sk||S.sk.w<0||S.sk.dr===P.id||sRight)return false;const g=$('skI').value.replace(/\s+/g,' ').trim().slice(0,LMMAX);$('skI').value='';if(!g)return false;
-    first();const hit=lmSame(lmKey(g),lmKey(SKW[S.sk.w]));skMsg('sg',{g:g});sSent=Date.now();
+    first();const hit=lmSame(lmKey(g),lmKey(SKALL[S.sk.w]));skMsg('sg',{g:g});sSent=Date.now();
     if(hit){sRight=g;SND.res(0);buzz([30,60,30,60,45]);try{$('skI').blur()}catch(_){}}
     else{sMiss.unshift(g);sMiss=sMiss.slice(0,8);$('smiss').innerHTML=sMiss.map(x=>'<span class="yw x">'+esc(x)+'</span>').join('');SND.tick();buzz(12)}
     render();return hit}
   $('skI').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();skGuess()}});
   function renderS(m,others){view('vS');const key=kOf(),k=S.sk,qi=S.qi;if(!k)return;
-    const iDraw=k.dr===P.id,dr=S.pl.find(p=>p.id===k.dr),dn=dr?dr.name:'Someone',word=k.w>=0?SKW[k.w]:'',nm=id=>{const p=S.pl.find(x=>x.id===id);return p?p.name:''};
+    const iDraw=k.dr===P.id,dr=S.pl.find(p=>p.id===k.dr),dn=dr?dr.name:'Someone',word=k.w>=0?SKALL[k.w]:'',nm=id=>{const p=S.pl.find(x=>x.id===id);return p?p.name:''};
     if(key!==sKey){sKey=key;SK={strokes:[],col:0,cur:null,sent:0,pid:-1};sShown='';sMiss=[];sRight=null;$('skI').value='';$('smiss').innerHTML='';$('sfb').hidden=true;$('snext').hidden=true;$('smsg').textContent='';$('sopts').dataset.k='';
       [].forEach.call($('stools').querySelectorAll('.sco'),(b,i)=>b.classList.toggle('on',i===0));skRepaint();$('vS').scrollTop=0}
     if(S.ph==='q'){const hk=key+':'+k.w;if(S.hl>0&&hurKey!==hk){hurKey=hk;hurEnd=performance.now()+S.hl}
       const pick=k.w<0,got=k.got.indexOf(P.id)>=0||!!sRight,left=hurEnd-performance.now();
       $('sbar').hidden=!(S.hl>0);$('sopts').hidden=!(iDraw&&pick);$('spad').hidden=$('stools').hidden=!(iDraw&&!pick);$('sin').hidden=iDraw||pick||got;$('smiss').hidden=iDraw||pick||got;
       if(iDraw&&pick){$('sqT').textContent='Your turn to draw. Pick one:';
-        if($('sopts').dataset.k!==key){$('sopts').dataset.k=key;$('sopts').innerHTML=k.opts.map((w,i)=>'<button class="sop" data-act="skpick" data-k="'+i+'">'+esc(SKW[w])+'</button>').join('')}
+        if($('sopts').dataset.k!==key){$('sopts').dataset.k=key;$('sopts').innerHTML=k.opts.map((w,i)=>'<button class="sop" data-act="skpick" data-k="'+i+'">'+esc(SKALL[w])+'</button>').join('')}
         $('smsg').textContent='Nobody else can see these.'}
       else if(iDraw){$('sqT').textContent='Draw: '+cap1(word);skFit();const g=k.got.map(nm).filter(Boolean);
         if(left<=0){if(SK.cur)skFlush(true);$('smsg').textContent='Time’s up.'}
@@ -1477,7 +1509,7 @@ function phMain(){
   $('lmI').addEventListener('input',()=>{if(!S||S.game!=='lm'||S.ph!=='q'||lMine)return;first();clearTimeout(lDraftT);lDraftT=setTimeout(()=>{if(S&&S.ph==='q'&&!lMine)lmSend(true)},350)});
   $('lmI').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();lmLock()}});
   function renderL(m,others){view('vL');const key=kOf(),qi=S.qi,n=S.pl.length;
-    if(key!==lKey){lKey=key;lMine=null;lShown='';$('lmI').value='';$('lqT').textContent=LMQ[S.ids[qi]]||'';$('lfb').hidden=true;$('lgs').innerHTML='';$('lnext').hidden=true;$('lmsg').textContent='';$('vL').scrollTop=0}
+    if(key!==lKey){lKey=key;lMine=null;lShown='';$('lmI').value='';$('lqT').textContent=LMALL[S.ids[qi]]||'';$('lfb').hidden=true;$('lgs').innerHTML='';$('lnext').hidden=true;$('lmsg').textContent='';$('vL').scrollTop=0}
     if(S.ph==='q'){if(S.hl>0&&hurKey!==key){hurKey=key;hurEnd=performance.now()+S.hl}
       const locked=!!(m.lk||lMine),over=performance.now()>=hurEnd;
       $('lin').hidden=false;$('lmI').disabled=locked||over;$('lmB').disabled=locked||over;$('lmB').textContent=locked?'Locked in':'Lock in';$('lbar').hidden=locked||!(S.hl>0);
@@ -1510,7 +1542,7 @@ function phMain(){
     if(w.length<MINLEN){ynote('Too short','meh');flash('meh');return}
     if(Y.found.indexOf(w)>=0){ynote('Already found','meh');flash('meh');return}
     if(!Y.all.has(w)){ynote('Not in Yarn’s word list','meh');flash('meh');buzz(12);return}
-    const g=ypts(w,Y.star);Y.found.push(w);Y.score+=g;flash('good');ynote((w===Y.star?'Longest word! ':'')+'+'+g+' '+w.toUpperCase(),'good');SND.lock();buzz(w===Y.star?[30,40,30]:18);
+    const xw=S.xm?YXM[S.ids[S.qi]]:null,g=ypts(w,Y.star,xw);Y.found.push(w);Y.score+=g;flash('good');ynote((w===Y.star?'Longest word! ':w===xw?'The Christmas word! ':'')+'+'+g+' '+w.toUpperCase(),'good');SND.lock();buzz(w===Y.star?[30,40,30]:18);
     const c=document.createElement('span');c.className='yw';c.textContent=w;$('ylist').insertBefore(c,$('ylist').firstChild);
     $('ysc').textContent=Y.found.length+' word'+(Y.found.length===1?'':'s')+' · '+Y.score+' pts';ysend()}
   const yhit=(x,y,inner)=>{for(let i=0;i<Y.rects.length;i++){const r=Y.rects[i],m=inner?0.15:0;if(x>=r.left+r.width*m&&x<=r.right-r.width*m&&y>=r.top+r.height*m&&y<=r.bottom-r.height*m)return i}return -1};
@@ -1546,7 +1578,7 @@ function phMain(){
       $('yfV').textContent=ws.length?(ws.length-lost)+' of '+ws.length+' count':'No words';$('yfP').textContent='+'+(m.p[qi]||0);$('yfP').style.background=m.z[qi]===0?ZC[0]:ZC[2];
       $('yfL').textContent=!ws.length?'The board’s longest word was '+Y.star.toUpperCase()+'.':lost?lost+' of your words '+(lost===1?'was':'were')+' found by someone else too.':S.pl.length>1?'Nobody else found any of your words.':'The board’s longest word was '+Y.star.toUpperCase()+'.';
       $('yfb').hidden=false;
-      $('ylist').innerHTML=ws.map(w=>'<span class="yw'+(cnt[w]>1?' x':'')+'">'+esc(w)+(cnt[w]>1?'':'<small>+'+ypts(w,Y.star)+'</small>')+'</span>').join('');
+      $('ylist').innerHTML=ws.map(w=>'<span class="yw'+(cnt[w]>1?' x':'')+'">'+esc(w)+(cnt[w]>1?'':'<small>+'+ypts(w,Y.star,S.xm?YXM[S.ids[qi]]:null)+'</small>')+'</span>').join('');
       SND.res(m.z[qi]===0?0:2);buzz(m.z[qi]===0?[30,60,30,60,45]:20)}
     $('ymsg').textContent='';const nb=$('ynext');nb.hidden=false;nb.disabled=performance.now()<rvAt;nb.textContent=qi<YROUNDS-1?'Next board':'See results'}
   /* Borderline: the outline is on the TV; the phone has the four names. One tap answers. */
@@ -1626,6 +1658,7 @@ function phMain(){
     if(a==='pack'){ac();if(link)link.send({t:'pack',id:P.id,k:b.dataset.k});return}
     if(a==='game'){ac();if(link)link.send({t:'game',id:P.id,k:b.dataset.k});return}
     if(a==='bans'){bAns(+b.dataset.k);return}
+    if(a==='xm'){if(S&&link){ac();link.send({t:'xm',id:P.id,v:S.xm?0:1})}return}
     if(a==='skpick'){if(S&&S.game==='sk'&&S.ph==='q'&&S.sk&&S.sk.dr===P.id&&S.sk.w<0){first();ac();skMsg('skw',{k:+b.dataset.k})}return}
     if(a==='skcol'){if(SK){SK.col=+b.dataset.k;[].forEach.call($('stools').querySelectorAll('.sco'),x=>x.classList.toggle('on',x===b))}return}
     if(a==='skundo'){if(skCan()&&!SK.cur&&SK.strokes.length){SK.strokes.pop();skMsg('sku',{k:SK.strokes.length});skRepaint();$('smsg').textContent=''}return}
