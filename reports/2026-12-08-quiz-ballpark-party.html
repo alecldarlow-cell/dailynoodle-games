@@ -6,7 +6,7 @@
 <title>Noodle TV</title>
 <meta name="dn:kind"       content="game">
 <meta name="dn:headline"   content="Noodle TV">
-<meta name="dn:standfirst" content="Games for the TV, with your phones as the controllers. Ballpark, Borderline, Yarn, Like Minds and Sketch so far.">
+<meta name="dn:standfirst" content="Games for the TV, with your phones as the controllers. Ballpark, Borderline, Yarn, Like Minds and Sketch so far, with Christmas games in December.">
 <meta name="dn:topic"      content="Quiz">
 <meta name="dn:date"       content="2026-12-08">
 <meta name="dn:read"       content="~5 min">
@@ -271,7 +271,8 @@ body.tv{font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6em;cursor:default}
 .gt.on{border-color:var(--ink);box-shadow:0 .3em 0 var(--ink);opacity:1}
 .gti{flex:none;width:2.2em;height:2.2em;border-radius:.6em;background:var(--c);display:flex;align-items:center;justify-content:center}
 .gti svg{width:1.4em;height:1.4em;fill:#fff}
-.gtn{font-size:1.35em;font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gtn{font-size:1.35em;font-weight:800;line-height:1.05;min-width:0;text-wrap:balance}
+.gt{min-height:3.9em}
 .gsel{margin-top:.7em;display:flex;align-items:center;gap:.6em;font-size:1.2em;font-weight:600;color:var(--ink2);min-height:1.6em}
 .gsel b{color:var(--ink);font-weight:800}
 .gtp{flex:none;padding:.1em .7em;border-radius:99em;background:var(--ink);color:var(--paper);font-size:.85em;font-weight:700}
@@ -346,6 +347,14 @@ body.tv{font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6em;cursor:default}
 @keyframes snowf{to{transform:translate3d(var(--dx),108vh,0)}}
 .xtag{display:inline-block;vertical-align:middle;margin-left:.5em;padding:.15em .7em;border-radius:99em;background:#2E7D4F;color:#fff;font-size:.32em;font-weight:800;font-style:normal;letter-spacing:.02em;transform:rotate(-4deg)}
 .yxm{color:#2E7D4F;font-weight:800}
+/* Name That Carol on the TV: the clue panel sits where Borderline's outline does */
+.ncm{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.9em;text-align:center}
+.ncn{width:9em;height:9em;border-radius:50%;background:var(--pk);display:flex;align-items:center;justify-content:center;box-shadow:0 .4em 0 var(--ink);border:.18em solid var(--ink)}
+.ncn svg{width:5em;height:5em;fill:#fff}
+.ncn.on{animation:ncb .6s ease-in-out infinite alternate}
+@keyframes ncb{to{transform:scale(1.07) rotate(4deg)}}
+.ncpips{display:flex;gap:.5em}.ncpips i{width:2.2em;height:.6em;border-radius:.3em;background:var(--line)}.ncpips i.on{background:var(--ink)}
+.ncs{font-size:1.9em;font-weight:800;line-height:1}.ncw{font-size:1.4em;font-weight:700;color:var(--ink2);min-height:1.3em}
 /* Sketch on the TV */
 .skz{flex:1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2.2em;align-items:center;min-height:0}
 .skcv{width:27em;height:27em;background:#fff;border:.18em solid var(--ink);border-radius:1.1em;box-shadow:0 .3em 0 var(--ink);overflow:hidden}
@@ -455,7 +464,7 @@ body.tv{font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6em;cursor:default}
 <meta property="og:site_name" content="The Daily Noodle">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Noodle TV">
-<meta property="og:description" content="Games for the TV, with your phones as the controllers. Ballpark, Borderline, Yarn, Like Minds and Sketch so far.">
+<meta property="og:description" content="Games for the TV, with your phones as the controllers. Ballpark, Borderline, Yarn, Like Minds and Sketch so far, with Christmas games in December.">
 <meta property="og:url" content="https://games.dailynoodle.co.uk/reports/2026-12-08-quiz-ballpark-party.html">
 <meta property="og:image" content="https://games.dailynoodle.co.uk/assets/share-card-v2.png">
 <meta property="og:image:width" content="1200">
@@ -2728,6 +2737,38 @@ const LMX=['Something on top of the Christmas tree','A Christmas film everyone h
 const SKX=['snowman','Christmas tree','reindeer','sleigh','stocking','cracker','bauble','tinsel','mince pie','Christmas pudding','turkey','sprouts','candy cane','gingerbread man','snowflake','snowball fight','chimney','fireplace','wreath','holly','mistletoe','angel','star','candle','present','wrapping paper','elf','Father Christmas','sack of toys','carol singers','nativity','donkey','shepherd','three kings','robin','penguin','polar bear','ice skating','sledging','snow globe','Christmas jumper','advent calendar','paper hat','party popper','fairy lights','nutcracker','sleigh bells','bobble hat','scarf','mittens','hot chocolate','roast potatoes','pigs in blankets','trifle','selection box','pantomime horse','North Pole','Christmas card','icicle','snow angel'];     // Sketch's Christmas things to draw
 // Yarn boards that happen to hide a Christmas word (board number: word). In a Christmas game that word scores double, as the board's longest does.
 const YXM={};'5:festive 11:angel 16:feast 17:tinsel 54:tinsel 62:wreath 69:elves 70:angel 94:tinsel 100:carols 101:manger 108:gifts 113:icicle 124:manger 132:cracker 139:sprouts 153:panto 162:choir 177:mince 181:skating 186:frost 194:scarf 195:panto 209:tinsel 228:dasher 229:choir 234:angel 241:angel 247:parsnip 252:stocking 271:grotto 282:tinsel 284:panto 300:tinsel 304:carol 313:present 319:berries 328:trifle 335:tinsel 339:mince 342:gifts 348:angel 371:frosted 390:angel 391:carol 397:winter 403:feast 427:feast 432:mince 434:carol 443:carols 445:lights 453:panto 466:elves 477:winter 497:winter 508:carol 514:choir 515:panto 526:stable 539:panto 543:angel 569:stable 576:manger 592:frost 594:ginger 598:robin 604:winter 607:sledge 608:angel 610:tinsel 612:frost 616:panto 628:angel 629:robin 640:feast 658:sleigh 660:stable 679:angel 706:panto 707:tinsel 710:feast'.split(' ').forEach(x=>{const k=x.split(':');YXM[+k[0]]=k[1]});
+/* ---------- Name That Carol (a Christmas game): the TV plays a tune a few notes at a time; the fewer notes you need, the more you score ----------
+   Every tune was first published before 1929, so is out of copyright; they are written out by hand as [MIDI note, beats] with b seconds a beat,
+   and played by the page's own oscillators. Tunes only: no words. */
+const NCT=[{n:'Jingle Bells',b:.24,m:[[64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[62,.5],[64,4],[65,1],[65,1],[65,1.5],[65,.5],[65,1],[64,1],[64,1],[64,.5],[64,.5],[64,1],[62,1],[62,1],[64,1],[62,2],[67,2]]},
+{n:'Silent Night',b:.42,m:[[67,1.5],[69,.5],[67,1],[64,3],[67,1.5],[69,.5],[67,1],[64,3],[74,2],[74,1],[71,3],[72,2],[72,1],[67,3]]},
+{n:'Deck the Halls',b:.3,m:[[72,1.5],[70,.5],[69,1],[67,1],[65,1],[67,1],[69,1],[65,1],[67,.5],[69,.5],[70,.5],[67,.5],[69,1.5],[67,.5],[65,1],[64,1],[65,2]]},
+{n:'We Wish You a Merry Christmas',b:.3,m:[[62,1],[67,1],[67,.5],[69,.5],[67,.5],[66,.5],[64,1],[64,1],[64,1],[69,1],[69,.5],[71,.5],[69,.5],[67,.5],[66,1],[62,1],[62,1],[71,1],[71,.5],[72,.5],[71,.5],[69,.5],[67,1],[64,1],[62,.5],[62,.5],[64,1],[69,1],[66,1],[67,2]]},
+{n:'Good King Wenceslas',b:.36,m:[[67,1],[67,1],[67,1],[69,1],[67,1],[67,1],[62,2],[64,1],[62,1],[64,1],[66,1],[67,2],[67,2]]},
+{n:'O Come, All Ye Faithful',b:.4,m:[[67,1],[67,2],[62,1],[67,1],[69,2],[62,2],[71,1],[69,1],[71,1],[72,1],[71,2],[69,1],[67,1],[67,2],[66,1],[64,1],[66,1],[67,1],[69,1],[71,1],[66,2],[64,1.5],[62,.5],[62,3]]},
+{n:'Joy to the World',b:.36,m:[[72,2],[71,1.5],[69,.5],[67,3],[65,1],[64,2],[62,2],[60,3],[67,1],[69,3],[69,1],[71,3],[71,1],[72,3]]},
+{n:'Hark! The Herald Angels Sing',b:.38,m:[[62,1],[67,1],[67,1.5],[66,.5],[67,1],[71,1],[71,1],[69,1],[74,1],[74,1],[74,1.5],[72,.5],[71,1],[69,1],[71,2]]},
+{n:'The First Nowell',b:.4,m:[[66,.5],[64,.5],[62,1.5],[64,.5],[66,.5],[67,.5],[69,2],[71,.5],[73,.5],[74,1],[73,1],[71,1],[69,2],[71,.5],[73,.5],[74,1],[73,1],[71,1],[69,1],[71,1],[73,1],[74,1],[69,1],[67,1],[66,2]]},
+{n:'God Rest Ye Merry, Gentlemen',b:.34,m:[[64,1],[64,1],[71,1],[71,1],[69,1],[67,1],[66,1],[64,1],[62,1],[64,1],[66,1],[67,1],[69,1],[71,3]]},
+{n:'Away in a Manger',b:.4,m:[[72,1],[72,1.5],[70,.5],[69,1],[69,1.5],[67,.5],[65,1],[65,1],[64,1],[62,1],[60,2],[60,1],[60,1.5],[62,.5],[60,1],[60,1],[67,1],[64,1],[62,1],[60,1],[65,1],[69,2]]},
+{n:'Ding Dong Merrily on High',b:.3,m:[[67,1],[67,1],[69,.5],[67,.5],[66,.5],[64,.5],[62,3],[62,1],[64,1],[67,1],[67,1],[66,1],[67,2],[67,2],[74,1.5],[72,.5],[71,.5],[72,.5],[74,.5],[71,.5],[72,1.5],[71,.5],[69,.5],[71,.5],[72,.5],[69,.5],[71,1.5],[69,.5],[67,.5],[69,.5],[71,.5],[67,.5],[69,1.5],[67,.5],[66,.5],[67,.5],[69,.5],[66,.5],[67,2]]},
+{n:'O Christmas Tree',b:.4,m:[[60,1],[65,.75],[65,.25],[65,1],[67,1],[69,.75],[69,.25],[69,1.5],[69,.5],[67,.5],[69,.5],[70,1],[64,1],[67,1],[65,1]]},
+{n:'Once in Royal David’s City',b:.42,m:[[62,1],[66,1],[67,1.5],[67,.5],[67,.5],[66,.5],[67,.5],[69,.5],[69,1],[67,1],[67,1],[71,1],[74,1.5],[71,.5],[71,.5],[69,.5],[67,.5],[66,.5],[67,2]]},
+{n:'In the Bleak Midwinter',b:.44,m:[[69,1.5],[70,.5],[72,1],[69,1],[67,2],[65,2],[67,1.5],[69,.5],[67,1],[62,1],[67,3],[69,1.5],[70,.5],[72,1],[69,1],[67,2],[65,2],[67,1],[69,1],[67,1.5],[65,.5],[65,3]]},
+{n:'We Three Kings',b:.2,m:[[71,2],[69,1],[67,2],[64,1],[66,1],[67,1],[66,1],[64,3],[71,2],[69,1],[67,2],[64,1],[66,1],[67,1],[66,1],[64,3]]},
+{n:'Auld Lang Syne',b:.4,m:[[60,1],[65,1.5],[65,.5],[65,1],[69,1],[67,1.5],[65,.5],[67,1],[69,1],[65,1.5],[65,.5],[69,1],[72,1],[74,3]]},
+{n:'I Saw Three Ships',b:.2,m:[[62,1],[67,2],[67,1],[69,2],[71,1],[74,2],[71,1],[69,2],[72,1],[71,2],[67,1],[67,2],[71,1],[69,2],[66,1],[62,2]]},
+{n:'Carol of the Bells',b:.3,m:[[70,1],[69,.5],[70,.5],[67,1],[70,1],[69,.5],[70,.5],[67,1],[70,1],[69,.5],[70,.5],[67,1],[70,1],[69,.5],[70,.5],[67,1],[70,1],[69,.5],[70,.5],[67,1],[70,1],[69,.5],[70,.5],[67,1]]},
+{n:'Dance of the Sugar Plum Fairy',b:.34,m:[[79,.5],[76,.5],[79,1],[78,1],[75,1],[76,1],[74,.5],[74,.5],[74,1],[73,.5],[73,.5],[73,1],[72,.5],[72,.5],[72,1],[71,.5],[76,.5],[72,.5],[76,.5],[71,1]]},
+{n:'In Dulci Jubilo',b:.2,m:[[65,1],[65,2],[65,1],[69,2],[70,1],[72,2],[74,1],[72,2],[65,1],[65,2],[65,1],[69,2],[70,1],[72,2],[74,1],[72,3]]},
+{n:'O Come, O Come, Emmanuel',b:.42,m:[[64,1],[67,1],[71,1],[71,1],[71,1],[69,1],[72,1],[71,1],[69,1],[67,2],[69,1],[71,1],[67,1],[64,1],[67,1],[69,1],[66,1],[64,1],[62,1],[64,2]]},
+{n:'Angels We Have Heard on High',b:.34,m:[[69,1],[69,1],[69,1],[72,1],[72,1.5],[70,.5],[69,2],[69,1],[67,1],[69,1],[72,1],[69,1.5],[67,.5],[65,2]]}];
+const NCROUNDS=8, NCCUT=[3,5,8], NCPTS=[100,75,50,25], NCLEAD=1500, NCGAP=(window.__DGTEST===true&&window.__DGNG)||3000, NCEND=(window.__DGTEST===true&&window.__DGNE)||7000, NCK=(window.__DGTEST===true&&window.__DGNK)||1;
+// a round's clues: the first three notes, five, eight, then the whole excerpt, with a pause for thought after each
+function ncPlan(i){const t=NCT[i],cuts=NCCUT.filter(c=>c<t.m.length-2).concat([t.m.length]),st=[];let at=NCLEAD;
+  cuts.forEach(c=>{const dur=t.m.slice(0,c).reduce((a,x)=>a+x[1],0)*t.b*1000*NCK;st.push({c:c,at:at,dur:dur});at+=dur+NCGAP});return {st:st,total:at-NCGAP+NCEND}}
+const ncWorth=(idx,n)=>idx>=n-1?NCPTS[3]:NCPTS[Math.max(0,Math.min(2,idx))];
+function ncPlay(i,c,t0){const t=NCT[i];let x=t0||0.05;t.m.slice(0,c).forEach(nt=>{const f=440*Math.pow(2,(nt[0]-69)/12),d=nt[1]*t.b;tone(f,x,Math.max(0.14,d*0.95),'triangle',0.16);tone(f*2,x,Math.max(0.1,d*0.6),'sine',0.035);x+=d})}
 /* ---------- Sketch: one player draws a word on their phone, the drawing appears on the TV, everyone else guesses ---------- */
 const SKW=['cat','dog','house','tree','sun','moon','star','fish','bird','car','bus','train','boat','aeroplane','bicycle','umbrella','hat','shoe','sock','glasses','key','door','window','chair','table','bed','lamp','clock','phone','book','pencil','scissors','cup of tea','teapot','kettle','toaster','fridge','banana','apple','pizza','burger','ice cream','birthday cake','fried egg','cheese','carrot','mushroom','pineapple','sausage','fish and chips','sandwich','lollipop','snowman','rainbow','cloud','lightning','mountain','volcano','desert island','beach','river','bridge','castle','lighthouse','tent','windmill','church','igloo','pyramid','rocket','robot','alien','ghost','dragon','mermaid','pirate','king','queen','wizard','clown','baby','dentist','firefighter','astronaut','cowboy','elephant','giraffe','snail','spider','butterfly','bee','octopus','shark','whale','penguin','owl','duck','frog','snake','crocodile','monkey','lion','rabbit','hedgehog','horse','cow','pig','sheep','chicken','mouse','tortoise','kangaroo','football','tennis','swimming','skiing','fishing','camping','guitar','drum','piano','trumpet','balloon','kite','teddy bear','jigsaw','dice','crown','ring','treasure chest','anchor','ladder','hammer','saw','bucket','spade','wheelbarrow','watering can','scarecrow','tractor','traffic lights','roundabout','postbox','bus stop','washing line','bath','toothbrush','toilet','vacuum cleaner','ironing board','sunglasses','flip-flops','sandcastle','deckchair','seagull','crab','jellyfish','snorkel','campfire','fireworks','haircut','sneeze','traffic jam','queue','selfie','sunburn','hiccups','tug of war','hide and seek','leapfrog','double-decker bus','wheelie bin','car park','speed camera','zebra crossing','hot air balloon','roller coaster','bouncy castle','paddling pool','garden gnome','bird table','dog walk','school run','lie-in','packed lunch','sock puppet','sleepwalking','daydream'];
 const SKALL=SKW.concat(SKX);
@@ -2765,10 +2806,12 @@ const GAMES={
 GAMES.yn={k:'yn',name:'Yarn',slug:'yarn',tag:'Find words in the grid. Shared words cancel out.',c:'#B2486A',ic:'<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2c1.700 0 3.300.5 4.600 1.500C12.500 6.300 8.300 9 5 13.200A8 8 0 0 1 12 4zm6.200 3c.9 1 1.500 2.300 1.700 3.700-3.900.4-8.300 3.200-11.700 8.300a8 8 0 0 1-2.300-2C9.300 10.700 14 7.900 18.200 7zM20 12.700c-.2 2.300-1.400 4.300-3.100 5.600-.4-1.700-.3-3.300.5-4.600.6-.6 1.500-.9 2.600-1zM10.200 19.800c2-3 4.400-5.100 6.700-6.200-.6 1.600-.6 3.400-.1 5.200A8 8 0 0 1 12 20c-.6 0-1.200-.1-1.800-.2z"/>'};
 GAMES.lm={k:'lm',name:'Like Minds',slug:'like-minds',tag:'One question. Type what you think the others will say.',c:'#5B4BB8',ic:'<path d="M8 4a5 5 0 0 0-3.500 8.600V15a2 2 0 0 0 2 2H8v3h2v-3h.500a2 2 0 0 0 2-2V9a5 5 0 0 0-4.500-5zm8 0a5 5 0 0 0-2.200.5 7 7 0 0 1 .7 1.900A3 3 0 0 1 19 9a3 3 0 0 1-1 2.200l-.5.5V15h-3v2h1.500v3h2v-3A2 2 0 0 0 19.500 15v-2.400A5 5 0 0 0 16 4zM8 6a3 3 0 0 1 3 3v6H6.500v-3.300l-.5-.5A3 3 0 0 1 8 6z"/>'};
 GAMES.sk={k:'sk',name:'Sketch',slug:'sketch',tag:'One of you draws on their phone. The rest guess.',c:'#C2571B',ic:'<path d="M16.800 3.200a2.700 2.700 0 0 1 3.900 3.900L8.500 19.300 3.500 20.500l1.200-5zm-1.300 4L6.500 16.200l-.5 2.300 2.300-.5 9-9zm2.700-2.700a.7.7 0 0 0-1 0l-.4.4 1.300 1.300.4-.4a.7.7 0 0 0 0-1z"/>'};
-const GORDER=['bp','bl','yn','lm','sk'];
-const roundsOf=(g,st)=>g==='sk'?((st&&st.nr)||4):g==='yn'?YROUNDS:g==='lm'?LMROUNDS:NQ;
+GAMES.nc={k:'nc',name:'Name That Carol',slug:'name-that-carol',tag:'The TV plays a few notes. Name the tune first.',c:'#2E7D4F',ic:'<path d="M9 4.500v10.200A3.200 3.200 0 1 0 11 17.700V8.900l7-1.700v5.500A3.200 3.200 0 1 0 20 15.700V3z"/>'};
+const GORDER=['bp','bl','yn','lm','sk'], XGAMES=['nc'];           // XGAMES: only in a Christmas game
+const gList=st=>GORDER.concat(st&&st.xm?XGAMES:[]);
+const roundsOf=(g,st)=>g==='sk'?((st&&st.nr)||4):g==='yn'?YROUNDS:g==='lm'?LMROUNDS:g==='nc'?NCROUNDS:NQ;
 // alone there is nobody to beat, so each game has its own pass mark (Yarn's is a share of the boards' common-word points)
-const soloStars=(g,sc,max)=>g==='lm'?(sc>=700?3:sc>=500?2:sc>=300?1:0):g==='bl'?(sc>=1000?3:sc>=900?2:sc>=BLPASS?1:0):g==='yn'?YSOLO.filter(f=>sc>=Math.max(1,Math.round(f*(max||0)))).length:stars(sc);
+const soloStars=(g,sc,max)=>g==='lm'||g==='nc'?(sc>=700?3:sc>=500?2:sc>=300?1:0):g==='bl'?(sc>=1000?3:sc>=900?2:sc>=BLPASS?1:0):g==='yn'?YSOLO.filter(f=>sc>=Math.max(1,Math.round(f*(max||0)))).length:stars(sc);
 const soloPass=(g,sc,max)=>soloStars(g,sc,max)>0;
 
 /* ---------- small helpers (as Ballpark) ---------- */
@@ -2811,7 +2854,7 @@ const revDur=n=>Math.min(4200,1500+600*Math.max(1,n));     // how long the TV's 
 
 /* ---------- which screen is this? ---------- */
 const TEST=window.__DGTEST===true;
-const BUILD='07ec1';     // stamped by the build; shown small on both screens so a cached copy is easy to spot
+const BUILD='22a16';     // stamped by the build; shown small on both screens so a cached copy is easy to spot
 let LASTERR='';
 window.addEventListener('error',e=>{LASTERR=String(e&&e.message||e).slice(0,70)});
 const qs=new URLSearchParams(location.search), hs=location.hash||'';
@@ -2909,14 +2952,14 @@ function tvMain(){
   let S=T.S;
   if(!S||!S.code||Date.now()-T.ts>3*3600e3||/[#&]new\b/.test(hs)||(TEST&&window.__DGCODE&&S.code!==window.__DGCODE))
     S={code:(TEST&&window.__DGCODE)||newCode(),ph:'lobby',game:'bp',pk:'mix',n:0,qi:0,ids:[],lo:[],opts:[],pl:[],hurAt:0,tot:HURRY,qAt:0,rvAt:0,seq:0};
-  if(!GAMES[S.game])S.game='bp';if(!Array.isArray(S.opts))S.opts=[];if(S.xm==null||!XSEASON)S.xm=XSEASON?1:0;      // Christmas games are on by default in the season; any phone can switch them off
+  if(!GAMES[S.game])S.game='bp';if(!Array.isArray(S.opts))S.opts=[];if(S.xm==null||!XSEASON)S.xm=XSEASON?1:0;if(gList(S).indexOf(S.game)<0)S.game='bp';      // Christmas games are on by default in the season; any phone can switch them off
  if(!Array.isArray(T.ageB))T.ageB=[];
   if(/[#&]new\b/.test(hs)){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}     // #new is used once: a reload keeps the new room
   S.pl.forEach(p=>{p.seen=Date.now()});     // give everyone a moment to come back after a reload
   T.S=S;
   let link=null,lastSnap=0,vkey='',castRx=false;const T0=Date.now();
 
-  const pub=()=>({code:S.code,ph:S.ph,game:S.game,pk:S.pk,n:S.n,qi:S.qi,ids:S.ids,lo:S.lo,opts:S.opts,seq:S.seq,tot:S.tot,ymax:S.ymax||0,xm:S.xm?1:0,xs:XSEASON?1:0,nr:S.nr||0,sk:S.game==='sk'&&S.sk?{dr:S.sk.dr,opts:S.sk.opts,w:S.sk.w,got:Object.keys(S.sk.got),h:S.sk.h}:null,lg:S.ph==='r'&&S.lg?S.lg:null,lv:S.ph==='r'&&S.lv?S.lv:null,
+  const pub=()=>({code:S.code,ph:S.ph,game:S.game,pk:S.pk,n:S.n,qi:S.qi,ids:S.ids,lo:S.lo,opts:S.opts,seq:S.seq,tot:S.tot,ymax:S.ymax||0,xm:S.xm?1:0,xs:XSEASON?1:0,ncp:S.game==='nc'?S.ncp:null,nr:S.nr||0,sk:S.game==='sk'&&S.sk?{dr:S.sk.dr,opts:S.sk.opts,w:S.sk.w,got:Object.keys(S.sk.got),h:S.sk.h}:null,lg:S.ph==='r'&&S.lg?S.lg:null,lv:S.ph==='r'&&S.lv?S.lv:null,
     hl:S.ph==='q'&&S.hurAt?Math.max(0,S.hurAt-Date.now()):0,ra:S.ph==='r'?Date.now()-S.rvAt:0,
     pl:S.pl.map(p=>({id:p.id,name:p.name,c:p.c,sc:p.sc,g:p.g,z:p.z,p:p.p,b:p.b,lk:p.lk,aw:p.aw,nw:p.nw||0,yn:(p.yw||[]).length,yl:p.yl||[]}))});
   function snap(){lastSnap=Date.now();if(link)link.send({t:'s',s:pub()})}
@@ -2951,6 +2994,7 @@ function tvMain(){
     return{ids:ids,opts:opts}}
   function openQ(){S.pl.forEach(p=>{p.lk=0;p.cg=null;p.ct=0;p.yw=[];p.la=''});S.ph='q';S.qAt=Date.now();S.lg=null;S.lv={};
     if(S.game==='sk')skOpen();
+    else if(S.game==='nc'){const pl=ncPlan(S.ids[S.qi]);S.tot=pl.total;S.hurAt=S.qAt+pl.total;S.ncp=-1}
     else if(S.game==='lm'){S.tot=LMTIME;S.hurAt=S.qAt+LMTIME}                                       // Like Minds: thirty seconds to type
     else if(S.game==='yn'){S.tot=YTIME;S.hurAt=S.qAt+YLEAD+YTIME}                                  // Yarn: a short count-in, then the clock
     else if(S.game==='bl'){S.tot=BLTIME+1500;S.hurAt=S.qAt+S.tot}else{S.tot=HURRY;S.hurAt=0}     // Borderline is against the clock from the start
@@ -2979,7 +3023,11 @@ function tvMain(){
   function startMatch(){if(!S.pl.length)return;
     if((S.game==='lm'||S.game==='sk')&&S.pl.length<2)return;                 // nobody to be like-minded with
     S.n++;S.qi=0;S.rvAt=0;
-    if(S.game==='sk'){S.ord=shuffle(S.pl.map(p=>p.id));S.nr=skRounds(S.pl.length);S.ids=[];S.opts=[];S.lo=[]}
+    if(S.game==='nc'){ // eight tunes this TV has not played for a while, each with three other titles
+      if(!Array.isArray(T.ageN))T.ageN=[];let pool=NCT.map((_,i)=>i).filter(i=>T.ageN.indexOf(i)<0);if(pool.length<NCROUNDS){T.ageN=[];pool=NCT.map((_,i)=>i)}
+      const ids=shuffle(pool).slice(0,NCROUNDS);T.ageN=T.ageN.concat(ids);S.ids=ids;S.lo=[];
+      S.opts=ids.map(id=>shuffle([id].concat(shuffle(NCT.map((_,i)=>i).filter(i=>i!==id)).slice(0,3))))}
+    else if(S.game==='sk'){S.ord=shuffle(S.pl.map(p=>p.id));S.nr=skRounds(S.pl.length);S.ids=[];S.opts=[];S.lo=[]}
     else if(S.game==='lm'){ // eight questions this TV has not asked for a while
       if(!Array.isArray(T.ageL))T.ageL=[];const ids=[],lo=S.xm?LMQ.length:0,n=S.xm?LMX.length:LMQ.length;     // in a Christmas game, the Christmas questions
       let pool=[];for(let i=lo;i<lo+n;i++)if(T.ageL.indexOf(i)<0)pool.push(i);
@@ -3011,6 +3059,10 @@ function tvMain(){
       gu.forEach(p=>{const t=k.got[p.id],pts=t!=null?skGuessPts(t):0;p.g[qi]=t!=null?1:null;p.p[qi]=pts;p.z[qi]=t!=null?0:4;p.b[qi]=0;sum+=pts});
       if(dr){const pts=gu.length?Math.round(sum/gu.length*0.6/5)*5:0;dr.g[qi]=pts?1:null;dr.p[qi]=pts;dr.z[qi]=pts?0:4;dr.b[qi]=0}
       T.sks=SKS}
+    else if(S.game==='nc'){const right=S.ids[qi],n=ncPlan(right).st.length;
+      // right scores by how few notes had been played when you answered: 100, 75, 50, then 25 for the whole excerpt; wrong scores nothing
+      S.pl.forEach(p=>{const k=p.lk&&p.cg!=null?p.cg:null,ok=k!=null&&S.opts[qi][k]===right;if(!p.tm)p.tm=[];if(!p.ns)p.ns=[];
+        p.g[qi]=k;p.z[qi]=ok?0:4;p.p[qi]=ok?ncWorth(p.cs||0,n):0;p.b[qi]=0;p.tm[qi]=k==null?null:p.ct;p.ns[qi]=k==null?null:(p.cs||0)})}
     else if(lm){const gs=[];
       S.pl.forEach(p=>{const a=(p.la||'').trim(),k=lmKey(a);p.g[qi]=a&&k?a:null;if(!a||!k)return;
         const g=gs.find(x=>lmSame(x.k,k));if(g)g.ids.push(p.id);else gs.push({k:k,t:a,ids:[p.id],m:0})});
@@ -3034,6 +3086,7 @@ function tvMain(){
     S.pl.forEach(p=>{if(!p.yl)p.yl=[];for(let k=0;k<=qi;k++){if(yn&&!p.yl[k])p.yl[k]=[];if(p.g[k]===undefined)p.g[k]=null;if(p.z[k]===undefined)p.z[k]=4;if(p.p[k]===undefined)p.p[k]=0;if(p.b[k]===undefined)p.b[k]=0}
       p.sc=p.p.reduce((s,x)=>s+(x||0),0)});
     S.ph='r';S.rvAt=Date.now();S.hurAt=0;changed();
+    if(S.game==='nc'){SND.res(S.pl.some(p=>p.z[qi]===0)?0:4,0.1);ncPlay(S.ids[qi],NCT[S.ids[qi]].m.length,1.3);return}      /* and the whole tune, once, for everyone */
     if(sk){SND.res(Object.keys(S.sk.got).length?0:4,0.15);return}
     if(lm){SND.res(S.lg.some(g=>g.ids.length>1)?0:4,0.15);return}
     if(yn){SND.res(0,0.15);return}
@@ -3058,10 +3111,10 @@ function tvMain(){
     if(!p)return;
     p.seen=now;if(p.aw){p.aw=0;changed()}
     if(m.t==='pack'){if((S.ph==='lobby'||S.ph==='end')&&packOf(m.k)&&(S.pk!==m.k||S.game!=='bp')){S.pk=m.k;S.game='bp';changed()}}
-    else if(m.t==='xm'){if((S.ph==='lobby'||S.ph==='end')&&XSEASON&&(!!m.v)!==(!!S.xm)){S.xm=m.v?1:0;changed()}}
-    else if(m.t==='game'){if((S.ph==='lobby'||S.ph==='end')&&GAMES[m.k]&&S.game!==m.k){S.game=m.k;changed()}}
-    else if(m.t==='ans'){if(S.game==='bl'&&S.ph==='q'&&m.n===S.n&&m.qi===S.qi&&!p.lk){const k=+m.k;
-      if(k===0||k===1||k===2||k===3){p.cg=k;p.ct=Math.max(0,now-S.qAt);p.lk=1;SND.lock();changed();checkAll()}}}
+    else if(m.t==='xm'){if((S.ph==='lobby'||S.ph==='end')&&XSEASON&&(!!m.v)!==(!!S.xm)){S.xm=m.v?1:0;if(gList(S).indexOf(S.game)<0)S.game='bp';changed()}}
+    else if(m.t==='game'){if((S.ph==='lobby'||S.ph==='end')&&gList(S).indexOf(m.k)>=0&&S.game!==m.k){S.game=m.k;changed()}}
+    else if(m.t==='ans'){if((S.game==='bl'||(S.game==='nc'&&S.ncp>=0))&&S.ph==='q'&&m.n===S.n&&m.qi===S.qi&&!p.lk){const k=+m.k;
+      if(k===0||k===1||k===2||k===3){p.cg=k;p.ct=Math.max(0,now-S.qAt);p.cs=Math.max(0,S.ncp|0);p.lk=1;SND.lock();changed();checkAll()}}}
     else if(m.t==='start'){if(S.ph==='lobby'||S.ph==='end')startMatch()}
     else if(m.t==='lobby'){if(S.ph==='end'){S.ph='lobby';changed()}}
     else if(m.t==='lock'){if(S.game!=='bl'&&S.ph==='q'&&m.n===S.n&&m.qi===S.qi&&!p.lk){const g=+m.g;
@@ -3081,7 +3134,7 @@ function tvMain(){
       if(g&&g.ids.indexOf(p.id)<0&&S.lv[p.id]!==g.k){S.lv[p.id]=g.k;lmScore();SND.tick();changed()}}}
     else if(m.t==='yw'){if(S.game==='yn'&&S.ph==='q'&&m.n===S.n&&m.qi===S.qi&&Array.isArray(m.w)&&now>=S.qAt+YLEAD-800){const B=yboard(S.ids[S.qi]);let ch=false;if(!p.yw)p.yw=[];
       m.w.slice(0,300).forEach(w=>{w=String(w);if(B.all.has(w)&&p.yw.indexOf(w)<0){p.yw.push(w);ch=true}});if(ch){SND.tick();changed()}}}
-    else if(m.t==='next'){if(S.ph==='r'&&m.n===S.n&&m.qi===S.qi&&now-S.rvAt>=(S.game==='yn'||S.game==='lm'||S.game==='sk'?1500:S.game==='bl'?900:revDur(S.pl.length)-300))nextQ()}
+    else if(m.t==='next'){if(S.ph==='r'&&m.n===S.n&&m.qi===S.qi&&now-S.rvAt>=(S.game==='yn'||S.game==='lm'||S.game==='sk'?1500:S.game==='bl'||S.game==='nc'?900:revDur(S.pl.length)-300))nextQ()}
     else if(m.t==='bye'){const wasDr=S.game==='sk'&&S.ph==='q'&&S.sk&&S.sk.dr===p.id;S.pl.splice(S.pl.indexOf(p),1);if(!S.pl.length&&S.ph!=='lobby'){S.ph='lobby';S.hurAt=0}changed();if(wasDr&&S.ph==='q')reveal();checkAll()}
   }
 
@@ -3096,7 +3149,7 @@ function tvMain(){
   let draws=0;
   function render(){try{draw()}catch(x){vkey='';LASTERR='draw: '+String(x&&x.message||x).slice(0,70)}}
   function draw(){
-    const pk=packOf(S.pk)||MIX,G=GAMES[S.game]||GAMES.bp,sig=(S.xm?'X':'')+S.pl.map(p=>p.id+p.name+p.c+p.lk+p.aw+p.sc+(p.nw||0)+'.'+(p.yw||[]).length).join('|')+(S.lg?'#'+S.lg.map(g=>g.k+g.ids.length+'h'+(g.h||0)).join(','):'')+(S.game==='sk'&&S.sk?'$'+S.sk.dr+S.sk.w+Object.keys(S.sk.got).join()+S.sk.fn+S.sk.h:''),
+    const pk=packOf(S.pk)||MIX,G=GAMES[S.game]||GAMES.bp,sig=(S.xm?'X':'')+S.pl.map(p=>p.id+p.name+p.c+p.lk+p.aw+p.sc+(p.nw||0)+'.'+(p.yw||[]).length).join('|')+(S.lg?'#'+S.lg.map(g=>g.k+g.ids.length+'h'+(g.h||0)).join(','):'')+(S.game==='nc'?'n'+S.ncp:'')+(S.game==='sk'&&S.sk?'$'+S.sk.dr+S.sk.w+Object.keys(S.sk.got).join()+S.sk.fn+S.sk.h:''),
       ylead=S.game==='yn'&&S.ph==='q'&&Date.now()<S.qAt+YLEAD,key=[S.ph,S.game,S.n,S.qi,S.pk,sig,ylead?'L':''].join('~');
     if(key===vkey)return;vkey=key;draws++;setTimeout(pills,0);
     $('tv').classList.toggle('home',S.ph==='lobby');snow(!!S.xm&&(S.ph==='lobby'||S.ph==='end'));
@@ -3106,7 +3159,7 @@ function tvMain(){
       $('tmid').innerHTML='';
       const any=S.pl.some(p=>p.ng);
       $('tmain').innerHTML='<div class="lob"><div><h1>Noodle <span>TV</span>'+(S.xm?'<i class="xtag">Christmas</i>':'')+'</h1><p class="lobtag">Games on the TV. Your phone is the controller.</p>'+
-        '<div class="gts" style="--gc:'+(GORDER.length>6?4:3)+'">'+GORDER.map(k=>{const g=GAMES[k];return '<div class="gt'+(S.game===k?' on':'')+'" style="--c:'+g.c+'"><span class="gti">'+icon(g)+'</span><span class="gtn">'+g.name+'</span></div>'}).join('')+'</div>'+
+        '<div class="gts" style="--gc:'+(gList(S).length>6?4:3)+'">'+gList(S).map(k=>{const g=GAMES[k];return '<div class="gt'+(S.game===k?' on':'')+'" style="--c:'+g.c+'"><span class="gti">'+icon(g)+'</span><span class="gtn">'+g.name+'</span></div>'}).join('')+'</div>'+
         '<div class="gsel"><b>'+G.name+'</b><span>'+G.tag+'</span>'+(S.game==='bp'?'<span class="gtp">'+esc(pk.name)+'</span>':'')+'</div>'+
         '<ol class="steps"><li>Scan the code</li><li>Pick a game on your phone</li><li>Press Start</li></ol>'+
         '<div class="lobpl">'+(S.pl.length?(any?'<span class="wait">Tonight</span>':'')+S.pl.map(p=>'<span class="tpl'+(p.aw?' aw':'')+'" style="--c:'+COL[p.c%6]+'">'+esc(p.name)+(p.aw?' <small>away</small>':any?' <small>'+(p.nw||0)+'</small>':'')+'</span>').join(''):'<span class="wait">Waiting for players…</span>')+'</div>'+
@@ -3170,25 +3223,28 @@ function tvMain(){
           '<div class="ycards'+(many?' many':'')+'">'+S.pl.map(p=>'<div class="tcard'+(p.aw?' aw':'')+'" style="--c:'+COL[p.c%6]+'"><span class="nm">'+esc(p.name)+'</span><span class="gv">'+(p.yw||[]).length+'</span><span class="stt">word'+((p.yw||[]).length===1?'':'s')+'</span></div>').join('')+'</div></div></div></div>';
         $('tfoot').textContent='';yclock()}
       return}
-    if((S.ph==='q'||S.ph==='r')&&S.game==='bl'){
-      const rv=S.ph==='r',qi=S.qi,c=CTRY[S.ids[qi]],o=S.opts[qi]||[],many=S.pl.length>3;
-      $('tmid').innerHTML='<span class="tchip">'+icon(G)+G.name+'</span><span>Outline '+(qi+1)+' of '+NQ+'</span>';
+    if((S.ph==='q'||S.ph==='r')&&(S.game==='bl'||S.game==='nc')){        // Name That Carol shares Borderline's screen: a panel on the left, four names on the right
+      const nc=S.game==='nc',rv=S.ph==='r',qi=S.qi,c=nc?{i:S.ids[qi],n:NCT[S.ids[qi]].n}:CTRY[S.ids[qi]],o=S.opts[qi]||[],many=S.pl.length>3,nmOf=i=>nc?NCT[i].n:CTRY[i].n,RN=roundsOf(S.game,S);
+      $('tmid').innerHTML='<span class="tchip">'+icon(G)+G.name+'</span><span>'+(nc?'Tune ':'Outline ')+(qi+1)+' of '+RN+'</span>';
       document.documentElement.style.setProperty('--pk',G.c);
-      const opt=o.map((ci,k)=>'<div class="bo'+(rv?(ci===c.i?' ok':' no'):'')+'"><b>'+'ABCD'.charAt(k)+'</b><span>'+esc(CTRY[ci].n)+'</span><span class="bow">'+
+      const opt=o.map((ci,k)=>'<div class="bo'+(rv?(ci===c.i?' ok':' no'):'')+'"><b>'+'ABCD'.charAt(k)+'</b><span>'+esc(nmOf(ci))+'</span><span class="bow">'+
         (rv?S.pl.filter(p=>p.g[qi]===k).map(p=>'<i style="--c:'+COL[p.c%6]+'">'+esc((p.name||'?').charAt(0).toUpperCase())+'</i>').join(''):'')+'</span></div>').join('');
       const cards=S.pl.map((p,i)=>rv?
         '<div class="tcard trv" style="--c:'+COL[p.c%6]+';--d:'+(0.2+i*0.12)+'s"><span class="nm">'+esc(p.name)+'</span>'+
-          '<span class="gv">'+(p.g[qi]==null?'No answer':(p.tm&&p.tm[qi]!=null?(Math.max(0,p.tm[qi]-1500)/1000).toFixed(1)+' s':''))+'</span>'+
-          '<span class="zr"><span class="zp" style="background:'+ZC[p.z[qi]]+'">'+(many?'':(p.z[qi]===0?'Correct ':p.g[qi]==null?'':'Wrong '))+'+'+(p.z[qi]===0?100:0)+'</span>'+(p.b[qi]?'<span class="cl">'+(many?'':'Fastest ')+'+'+BONUS+'</span>':'')+'</span></div>':
+          '<span class="gv">'+(p.g[qi]==null?'No answer':nc?(p.ns&&p.ns[qi]!=null?(p.ns[qi]>=ncPlan(c.i).st.length-1?'the whole tune':'after '+ncPlan(c.i).st[p.ns[qi]].c+' notes'):''):(p.tm&&p.tm[qi]!=null?(Math.max(0,p.tm[qi]-1500)/1000).toFixed(1)+' s':''))+'</span>'+
+          '<span class="zr"><span class="zp" style="background:'+ZC[p.z[qi]]+'">'+(many?'':(p.z[qi]===0?'Correct ':p.g[qi]==null?'':'Wrong '))+'+'+(nc?(p.p[qi]||0):(p.z[qi]===0?100:0))+'</span>'+(p.b[qi]?'<span class="cl">'+(many?'':'Fastest ')+'+'+BONUS+'</span>':'')+'</span></div>':
         '<div class="tcard'+(p.lk?' lk':'')+(p.aw?' aw':'')+'" style="--c:'+COL[p.c%6]+'"><span class="nm">'+esc(p.name)+'</span><span class="stt">'+(p.lk?'Answered ✓':p.aw?'Away':'Thinking…')+'</span></div>').join('');
       const old=$('tmain').querySelector('.qz[data-k="b'+S.n+'-'+qi+'"]');
-      if(!old)$('tmain').innerHTML='<div class="qz" data-k="b'+S.n+'-'+qi+'"><div class="bz"><div class="bmap"><svg viewBox="0 0 600 600" aria-hidden="true"><path class="bland draw" pathLength="1" fill="'+landOf(c)+'" d="'+c.d+'"/></svg></div>'+
+      if(!old)$('tmain').innerHTML='<div class="qz" data-k="b'+S.n+'-'+qi+'"><div class="bz"><div class="bmap">'+(nc?'<div class="ncm" id="ncm"></div>':'<svg viewBox="0 0 600 600" aria-hidden="true"><path class="bland draw" pathLength="1" fill="'+landOf(c)+'" d="'+c.d+'"/></svg>')+'</div>'+
         '<div class="bside"><div class="bq" id="bq"></div><div id="bopts" style="display:flex;flex-direction:column;gap:.55em"></div><div class="thur" id="thur"><i id="thurf"></i></div></div></div><div class="trow"></div></div>';
       const z=$('tmain').querySelector('.qz');
-      $('bq').className='bq'+(rv?' name':'');$('bq').textContent=rv?c.n:'Which country is this?';$('bopts').innerHTML=opt;
+      $('bq').className='bq'+(rv?' name':'');$('bq').textContent=rv?c.n:nc?'Which tune is this?':'Which country is this?';$('bopts').innerHTML=opt;
+      if(nc){const pl=ncPlan(c.i),n=pl.st.length,st=S.ncp|0,on=S.ncp>=0;       // the clue panel: which clue is playing and what a right answer is worth now
+        $('ncm').innerHTML='<div class="ncn'+(on&&!rv?' on':'')+'">'+icon(G)+'</div><div class="ncpips">'+pl.st.map((x,k)=>'<i class="'+(rv||k<=S.ncp?'on':'')+'"></i>').join('')+'</div>'+
+          '<div class="ncs">'+(rv?'The whole tune':!on?'Listen…':st>=n-1?'The whole tune':'The first '+pl.st[st].c+' notes')+'</div><div class="ncw">'+(rv?'':'Worth '+ncWorth(on?st:0,n))+'</div>'}
       $('thur').style.visibility=rv?'hidden':'visible';
       const tr=z.querySelector('.trow');tr.className='trow'+(many?' many':'');tr.innerHTML=cards;
-      $('tfoot').textContent=rv?(qi<NQ-1?'Press Next on a phone.':'Press See results on a phone.'):'Answer on your phone. The fastest right answer earns '+BONUS+' more.';
+      $('tfoot').textContent=rv?(qi<RN-1?'Press Next on a phone.':'Press See results on a phone.'):nc?'Answer on your phone when you know it. One guess each: the fewer notes you need, the more you score.':'Answer on your phone. The fastest right answer earns '+BONUS+' more.';
       return}
     if(S.ph==='q'||S.ph==='r'){
       const f=fact(S.ids[S.qi]),rv=S.ph==='r',qi=S.qi,lo=S.lo[qi];
@@ -3261,13 +3317,14 @@ function tvMain(){
     else if(S.pl.length&&S.pl.every(p=>now-(p.seen||0)>ALLGONE)){S.ph='lobby';S.hurAt=0;ch=true}      /* everyone has walked off mid-game: back to the home screen */
     if(ch){changed();checkAll()}
     if(S.ph==='q'&&S.hurAt){const left=S.hurAt-now,bar=$('thur'),fl=$('thurf');
-      if(bar&&fl){bar.style.visibility='visible';fl.style.width=Math.max(0,Math.min(100,left/(S.game==='bl'?BLTIME:S.game==='lm'?LMTIME:S.game==='sk'?S.tot:HURRY)*100))+'%'}
+      if(bar&&fl){bar.style.visibility='visible';fl.style.width=Math.max(0,Math.min(100,left/(S.game==='bl'?BLTIME:S.game==='lm'?LMTIME:S.game==='sk'||S.game==='nc'?S.tot:HURRY)*100))+'%'}
       const lk=S.pl.filter(p=>p.lk).map(p=>p.name);if(S.game==='bp'&&left>0&&lk.length)$('tfoot').textContent=lk.join(', ')+(lk.length>1?' have':' has')+' locked in. '+Math.ceil(left/1000)+' seconds for everyone else.';
       if(S.game==='yn')yclock();if(S.game==='lm'||S.game==='sk')lclock();
+      if(S.game==='nc'){const pl=ncPlan(S.ids[S.qi]),el=now-S.qAt;let stg=-1;pl.st.forEach((x,k)=>{if(el>=x.at)stg=k});if(stg>S.ncp){S.ncp=stg;ncPlay(S.ids[S.qi],pl.st[stg].c);changed()}}      /* the next clue */
       if(S.game==='sk'&&S.sk&&S.sk.w>=0){const stg=left<SKTIME*0.25?2:left<SKTIME*0.5?1:0;if(stg!==S.sk.h){S.sk.h=stg;changed()}}
-      if(left<=5000&&left>0&&now-lastHur>950){lastHur=now;SND.hurry()}
+      if(left<=5000&&left>0&&now-lastHur>950&&S.game!=='nc'){lastHur=now;SND.hurry()}
       if(S.game==='sk'&&S.sk&&S.sk.w<0){if(left<=0)skBegin(0)}
-      else if(left<(S.game==='bl'?-500:S.game==='yn'?-1300:S.game==='lm'?-900:S.game==='sk'?-700:-1500))reveal()}
+      else if(left<(S.game==='bl'?-500:S.game==='yn'?-1300:S.game==='lm'?-900:S.game==='sk'?-700:S.game==='nc'?-300:-1500))reveal()}
     if(now-lastSnap>2500)snap();
     render();     // cheap when nothing changed; makes up for any draw that failed
     // status line, bottom right: connection, players, build (and the last error, if there has been one)
@@ -3313,13 +3370,14 @@ function tvMain(){
     pub:pub, url:joinURL,
     ywords:()=>S.game==='yn'&&S.ids.length?Array.from(yboard(S.ids[S.qi]).all).sort((a,b)=>b.length-a.length||(a<b?-1:1)):[],
     ystar:()=>S.game==='yn'&&S.ids.length?yboard(S.ids[S.qi]).star:'',
-    answer:()=>!S.ids.length||S.game==='yn'?null:S.game==='bl'?S.opts[S.qi].indexOf(S.ids[S.qi]):fact(S.ids[S.qi]).a,
+    tunes:()=>NCT.map((t,i)=>({n:t.n,notes:t.m.length,secs:+(t.m.reduce((a,x)=>a+x[1],0)*t.b).toFixed(1),plan:ncPlan(i)})), tune:()=>S.game==='nc'&&S.ids.length?NCT[S.ids[S.qi]].n:'',
+    answer:()=>!S.ids.length||S.game==='yn'?null:S.game==='bl'||S.game==='nc'?S.opts[S.qi].indexOf(S.ids[S.qi]):fact(S.ids[S.qi]).a,
     end(win){if(!S.pl.length)return;if(S.ph==='lobby'||S.ph==='end')startMatch();
       for(let k=0;k<NQ*2&&S.ph!=='end';k++){if(S.ph==='q'){
         if(S.game==='sk'){if(S.sk.w<0)skBegin(0);S.pl.forEach((p,i)=>{if(win&&p.id!==S.sk.dr)S.sk.got[p.id]=2000+i*6000})}
         else if(S.game==='lm')S.pl.forEach((p,i)=>{p.la=win?'tea':'tea number '+i;p.lk=1});
         else if(S.game==='yn'){const ws=Array.from(yboard(S.ids[S.qi]).all).sort((a,b)=>b.length-a.length);S.pl.forEach((p,i)=>{p.yw=win&&i===0?ws.slice(0,6):ws.slice(6,7+i)})}
-        else if(S.game==='bl'){const r=S.opts[S.qi].indexOf(S.ids[S.qi]);S.pl.forEach((p,i)=>{p.cg=win&&i===0?r:(r+1)%4;p.ct=2000+i*500;p.lk=1})}
+        else if(S.game==='bl'||S.game==='nc'){const r=S.opts[S.qi].indexOf(S.ids[S.qi]);S.pl.forEach((p,i)=>{p.cg=win&&i===0?r:(r+1)%4;p.ct=2000+i*500;p.cs=0;p.lk=1})}
         else{const a=fact(S.ids[S.qi]).a;S.pl.forEach((p,i)=>{p.cg=win&&i===0?a:a*40;p.lk=1})}
         reveal()}S.rvAt=0;nextQ()}},
     sk:()=>S.sk?Object.assign({},S.sk,{word:S.sk.w>=0?SKALL[S.sk.w]:'',strokes:SKS.length,pts:SKS.reduce((a,st)=>a+st.p.length/2,0),ink:(()=>{const cv=$('skc');if(!cv)return -1;const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>0)n++;return n})()}):null,
@@ -3405,12 +3463,12 @@ function phMain(){
       const pk=packOf(S.pk)||MIX,bl=S.game==='bl';
       $('who').innerHTML=S.pl.map(p=>'<span class="pchip'+(p.aw?' aw':'')+'" style="--c:'+COL[p.c%6]+'">'+esc(p.name)+'</span>').join('');
       $('xmB').hidden=!S.xs;$('xmB').setAttribute('aria-checked',String(!!S.xm));
-      if($('gms').dataset.k!==S.game){$('gms').dataset.k=S.game;
-        $('gms').innerHTML=GORDER.map(k=>{const g=GAMES[k];return '<button class="gm'+(S.game===k?' now':'')+'" data-act="game" data-k="'+k+'"><span class="pic" style="background:'+g.c+'">'+icon(g)+'</span><b>'+g.name+'</b><small>'+g.tag+'</small></button>'}).join('')}
-      const yn=S.game==='yn',lm=S.game==='lm',sk=S.game==='sk',short=(lm||sk)&&S.pl.length<2;
-      $('startB').textContent='Start · '+(sk?'Sketch':lm?'Like Minds':yn?'Yarn':bl?'Borderline':'Ballpark · '+(pk.sh||pk.name));$('startB').disabled=short;
-      $('lobSub').textContent=short?GAMES[S.game].name+' needs two or more players. Get someone else to scan the code on the TV.':sk?'Take turns to draw on your phone. Everyone else guesses from the TV.':lm?'Eight questions. Type what you think '+(S.pl.length===2?others[0].name:'the others')+' will say.':yn?'Three boards, 90 seconds each. Words you both find cancel out.':bl?'Ten outlines, easy to hard. Fifteen seconds each.':'Pick a pack of questions. Anyone can pick and start.';
-      $('packs').hidden=bl||yn||lm||sk;
+      if($('gms').dataset.k!==S.game+(S.xm?'x':'')){$('gms').dataset.k=S.game+(S.xm?'x':'');
+        $('gms').innerHTML=gList(S).map(k=>{const g=GAMES[k];return '<button class="gm'+(S.game===k?' now':'')+'" data-act="game" data-k="'+k+'"><span class="pic" style="background:'+g.c+'">'+icon(g)+'</span><b>'+g.name+'</b><small>'+g.tag+'</small></button>'}).join('')}
+      const yn=S.game==='yn',lm=S.game==='lm',sk=S.game==='sk',nc=S.game==='nc',short=(lm||sk)&&S.pl.length<2;
+      $('startB').textContent='Start · '+(nc?'Name That Carol':sk?'Sketch':lm?'Like Minds':yn?'Yarn':bl?'Borderline':'Ballpark · '+(pk.sh||pk.name));$('startB').disabled=short;
+      $('lobSub').textContent=short?GAMES[S.game].name+' needs two or more players. Get someone else to scan the code on the TV.':nc?'Eight tunes. The TV plays a few notes, then more. Name it early for more points; one guess each.':sk?'Take turns to draw on your phone. Everyone else guesses from the TV.':lm?'Eight questions. Type what you think '+(S.pl.length===2?others[0].name:'the others')+' will say.':yn?'Three boards, 90 seconds each. Words you both find cancel out.':bl?'Ten outlines, easy to hard. Fifteen seconds each.':'Pick a pack of questions. Anyone can pick and start.';
+      $('packs').hidden=bl||yn||lm||sk||nc;
       const key=S.pk;if($('packs').dataset.k!==key){$('packs').dataset.k=key;
         $('packs').innerHTML=[MIX].concat(PACKS).map((p,i)=>'<button class="pack'+(i===0?' wide':'')+(p.k===S.pk?' now':'')+'" data-act="pack" data-k="'+p.k+'">'+
           '<span class="pic" style="background:'+p.c+'">'+icon(p)+'</span><span>'+esc(p.sh||p.name)+'</span></button>').join('')}
@@ -3431,7 +3489,7 @@ function phMain(){
     if(S.game==='sk'){renderS(m,others);return}
     if(S.game==='lm'){renderL(m,others);return}
     if(S.game==='yn'){renderY(m,others);return}
-    if(S.game==='bl'){renderB(m,others);return}
+    if(S.game==='bl'||S.game==='nc'){renderB(m,others);return}
     const f=fact(S.ids[S.qi]);if(!f){wait('One moment…','',true);return}
     view('vQ');
     const key=kOf();
@@ -3568,7 +3626,7 @@ function phMain(){
     if(w.length<MINLEN){ynote('Too short','meh');flash('meh');return}
     if(Y.found.indexOf(w)>=0){ynote('Already found','meh');flash('meh');return}
     if(!Y.all.has(w)){ynote('Not in Yarn’s word list','meh');flash('meh');buzz(12);return}
-    const xw=S.xm?YXM[S.ids[S.qi]]:null,g=ypts(w,Y.star,xw);Y.found.push(w);Y.score+=g;flash('good');ynote((w===Y.star?'Longest word! ':w===xw?'The Christmas word! ':'')+'+'+g+' '+w.toUpperCase(),'good');SND.lock();buzz(w===Y.star?[30,40,30]:18);
+    const xw=S.xm?YXM[S.ids[S.qi]]:null,g=ypts(w,Y.star,xw);Y.found.push(w);Y.score+=g;flash('good');ynote((w===xw?'The Christmas word! ':w===Y.star?'Longest word! ':'')+'+'+g+' '+w.toUpperCase(),'good');SND.lock();buzz(w===Y.star?[30,40,30]:18);
     const c=document.createElement('span');c.className='yw';c.textContent=w;$('ylist').insertBefore(c,$('ylist').firstChild);
     $('ysc').textContent=Y.found.length+' word'+(Y.found.length===1?'':'s')+' · '+Y.score+' pts';ysend()}
   const yhit=(x,y,inner)=>{for(let i=0;i<Y.rects.length;i++){const r=Y.rects[i],m=inner?0.15:0;if(x>=r.left+r.width*m&&x<=r.right-r.width*m&&y>=r.top+r.height*m&&y<=r.bottom-r.height*m)return i}return -1};
@@ -3608,26 +3666,26 @@ function phMain(){
       SND.res(m.z[qi]===0?0:2);buzz(m.z[qi]===0?[30,60,30,60,45]:20)}
     $('ymsg').textContent='';const nb=$('ynext');nb.hidden=false;nb.disabled=performance.now()<rvAt;nb.textContent=qi<YROUNDS-1?'Next board':'See results'}
   /* Borderline: the outline is on the TV; the phone has the four names. One tap answers. */
-  function renderB(m,others){view('vB');const key=kOf(),o=S.opts[S.qi]||[],right=S.ids[S.qi];
+  function renderB(m,others){view('vB');const key=kOf(),o=S.opts[S.qi]||[],right=S.ids[S.qi],nc=S.game==='nc',nmOf=i=>nc?NCT[i].n:CTRY[i].n;
     if(key!==bKey){bKey=key;if(bMine&&(bMine.n!==S.n||bMine.qi!==S.qi))bMine=null;bShown='';
-      $('bos').innerHTML=o.map((ci,k)=>'<button class="bob" data-act="bans" data-k="'+k+'"><b>'+'ABCD'.charAt(k)+'</b><span>'+esc(CTRY[ci].n)+'</span></button>').join('');
-      $('bfb').hidden=true;$('bnext').hidden=true;$('bqT').textContent='Which country is on the TV?';$('vB').scrollTop=0}
+      $('bos').innerHTML=o.map((ci,k)=>'<button class="bob" data-act="bans" data-k="'+k+'"><b>'+'ABCD'.charAt(k)+'</b><span>'+esc(nmOf(ci))+'</span></button>').join('');
+      $('bfb').hidden=true;$('bnext').hidden=true;$('bqT').textContent=nc?'Which tune is the TV playing?':'Which country is on the TV?';$('vB').scrollTop=0}
     const btns=[].slice.call($('bos').children);
     if(S.ph==='q'){const done=!!m.lk||!!bMine,w=others.filter(p=>!p.lk&&!p.aw);
-      btns.forEach((b,k)=>{b.disabled=done;b.classList.toggle('pick',!!bMine&&bMine.k===k);b.classList.remove('ok','no')});
-      $('bmsg').innerHTML=done?(w.length?'Waiting for <b>'+esc(w.map(p=>p.name).join(', '))+'</b>…':'Eyes on the TV…'):'';
+      btns.forEach((b,k)=>{b.disabled=done||(nc&&!(S.ncp>=0));b.classList.toggle('pick',!!bMine&&bMine.k===k);b.classList.remove('ok','no')});
+      $('bmsg').innerHTML=done?(w.length?'Waiting for <b>'+esc(w.map(p=>p.name).join(', '))+'</b>…':'Eyes on the TV…'):nc?(S.ncp==null||S.ncp<0?'Listen…':'One guess. Right now it’s worth <b>'+ncWorth(S.ncp,ncPlan(right).st.length)+'</b>.'):'';
       if(S.hl>0&&hurKey!==key){hurKey=key;hurEnd=performance.now()+S.hl}
-      $('bbar').hidden=done||!(S.hl>0);return}
+      $('bbar').hidden=nc||done||!(S.hl>0);return}
     $('bbar').hidden=true;
     if(rvKey!==key){rvKey=key;rvAt=performance.now()+Math.max(0,1200-(S.ra||0))}
     const g=m.g[S.qi],ok=m.z[S.qi]===0;
     btns.forEach((b,k)=>{b.disabled=true;b.classList.toggle('ok',o[k]===right);b.classList.toggle('no',o[k]!==right);b.classList.toggle('pick',g===k&&o[k]!==right)});
     if(bShown!==key){bShown=key;
       $('bfV').textContent=g==null?'No answer':ok?'Correct':'Wrong';$('bfP').textContent='+'+(m.p[S.qi]||0);$('bfP').style.background=ok?ZC[0]:ZC[4];
-      $('bfL').textContent=g==null?'Time ran out.':ok?'Nicely spotted.':'You said '+CTRY[o[g]].n+'.';$('bfC').hidden=!m.b[S.qi];$('bfb').hidden=false;
-      $('bqT').textContent='It’s '+CTRY[right].n+'.';SND.res(ok?0:4);buzz(ok?[30,60,30,60,45]:12)}
-    $('bmsg').textContent='';const nb=$('bnext');nb.hidden=false;nb.disabled=performance.now()<rvAt;nb.textContent=S.qi<NQ-1?'Next outline':'See results'}
-  function bAns(k){if(scr!=='game'||menuOn||!S||S.game!=='bl'||S.ph!=='q'||bMine||!me()||me().lk||bKey!==kOf())return;
+      $('bfL').textContent=g==null?'Time ran out.':ok?(nc?'Good ears.':'Nicely spotted.'):'You said '+nmOf(o[g])+'.';$('bfC').hidden=!m.b[S.qi];$('bfb').hidden=false;
+      $('bqT').textContent='It’s '+nmOf(right)+'.';SND.res(ok?0:4);buzz(ok?[30,60,30,60,45]:12)}
+    $('bmsg').textContent='';const nb=$('bnext');nb.hidden=false;nb.disabled=performance.now()<rvAt;nb.textContent=S.qi<roundsOf(S.game,S)-1?(nc?'Next tune':'Next outline'):'See results'}
+  function bAns(k){if(scr!=='game'||menuOn||!S||(S.game!=='bl'&&S.game!=='nc')||(S.game==='nc'&&!(S.ncp>=0))||S.ph!=='q'||bMine||!me()||me().lk||bKey!==kOf())return;
     rndStart();ac();bMine={n:S.n,qi:S.qi,k:k};lastLock=Date.now();link.send({t:'ans',id:P.id,n:S.n,qi:S.qi,k:k});SND.lock();buzz(20);render()}
   function burst(){const t=$('trk'),x=posIn(F.a,LO);
     for(let k=0;k<16;k++){const s=document.createElement('span');s.className='burst';const ang=Math.PI*(1.05+k/15*0.9),d=40+Math.random()*50;
@@ -3737,7 +3795,7 @@ function phMain(){
           if(S.sk.dr===P.id&&SK&&!SK.cur&&now-sSync>2000){sSync=now;skMsg('skn',{k:SK.strokes.length,q:skTotal()})}}     /* does the TV have the whole drawing? */
         if(lMine&&S.ph==='q'&&S.game==='lm'&&lMine.n===S.n&&lMine.qi===S.qi&&!m.lk&&now-lSent>1500)lmSend(false);
         if(Y&&Y.found.length&&S.ph==='q'&&S.game==='yn'&&yKey===kOf()&&now-ySent>3000)ysend();     // the whole list again, in case a message was lost
-        if(bMine&&S.ph==='q'&&S.game==='bl'&&bMine.n===S.n&&bMine.qi===S.qi&&!m.lk&&now-lastLock>1500){lastLock=now;link.send({t:'ans',id:P.id,n:bMine.n,qi:bMine.qi,k:bMine.k})}}}
+        if(bMine&&S.ph==='q'&&(S.game==='bl'||S.game==='nc')&&bMine.n===S.n&&bMine.qi===S.qi&&!m.lk&&now-lastLock>1500){lastLock=now;link.send({t:'ans',id:P.id,n:bMine.n,qi:bMine.qi,k:bMine.k})}}}
     if(S&&now-lastS>9000&&link.up()){S=null;upAt=now-3000;hi()}      // the TV has gone quiet
     render()},500);
   document.addEventListener('visibilitychange',()=>{last=performance.now();

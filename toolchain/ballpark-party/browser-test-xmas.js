@@ -6,7 +6,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(c,m)=>{co
 (async()=>{
  const relay=fork(__dirname+'/relay.js',[ROOT,PORT],{silent:true});await sleep(700);
  const br=await chromium.launch({executablePath:CHROME,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
- const init=`window.__DGTEST=true;window.__DGXMAS=true;window.__DGYT=6000;window.__DGLT=5000;window.__DGST=7000;window.__DGSP=3000;window.__DGGONE=5000;window.__DGWS='ws://localhost:${PORT}/realtime/v1/websocket?vsn=1.0.0';`;
+ const init=`window.__DGTEST=true;window.__DGXMAS=true;window.__DGYT=6000;window.__DGLT=5000;window.__DGST=7000;window.__DGSP=3000;window.__DGGONE=5000;window.__DGNK=0.3;window.__DGNG=1200;window.__DGNE=1500;window.__DGWS='ws://localhost:${PORT}/realtime/v1/websocket?vsn=1.0.0';`;
  const mk=async(o)=>{const c=await br.newContext(o);await c.addInitScript(init);await c.route(/gstatic\.com\/(cast|cv)\//,r=>r.abort());const p=await c.newPage();p.on('pageerror',e=>{console.log('PAGEERROR',e.message);fails++});return p};
  const phone=async n=>{const p=await mk({viewport:{width:390,height:780},hasTouch:true,isMobile:true});await p.goto(BASE+'#j='+code);await sleep(300);await p.fill('#nameI',n);await p.tap('#joinB');await sleep(800);return p};
  const tv=await mk({viewport:{width:1280,height:720}});await tv.goto(BASE+'?screen#new');await sleep(900);
@@ -38,12 +38,35 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(c,m)=>{co
  for(let k=0;k<60;k++){await sleep(250);ts=await tv.evaluate(()=>__dg.state());if(ts.ph==='r')break}
  ok(ts.ph==='r'&&ts.pl[0].p[0]===(xw.length-2)*2&&new RegExp('Christmas word: '+xw,'i').test(await tv.evaluate(()=>document.querySelector('.ylong').textContent)),'it scores double ('+ts.pl[0].p[0]+') and the TV names it at the bell'+(xw===star?' (it is also the longest)':''));
  await sleep(900);await tv.screenshot({path:SHOTS+'/tv-yn-xmas-r.png'});
+ // Name That Carol: only in a Christmas game; fewer notes, more points
+ await tv.evaluate(()=>__dg.end(true));await sleep(600);await A.tap('[data-act="tolobby"]');await sleep(400);
+ const tunes=await tv.evaluate(()=>__dg.tunes());
+ ok(tunes.length===23&&new Set(tunes.map(x=>x.n)).size===23&&tunes.every(x=>x.notes>=13&&x.secs>=4&&x.secs<=16&&x.plan.st.length>=3&&x.plan.st[0].c===3),'23 tunes, each 13 notes or more and 4 to 16 seconds, each with three or four clues');
+ ok(await A.evaluate(()=>!!document.querySelector('[data-act="game"][data-k="nc"]'))&&/Name That Carol/.test(await tv.evaluate(()=>document.querySelector('.gts').textContent)),'Name That Carol is on the list in a Christmas game');
+ await tv.screenshot({path:SHOTS+'/tv-home-nc.png'});
+ await A.tap('[data-act="game"][data-k="nc"]');await sleep(400);await A.tap('#startB');await sleep(500);ts=await tv.evaluate(()=>__dg.state());
+ ok(ts.game==='nc'&&ts.ids.length===8&&new Set(ts.ids).size===8&&ts.opts.every((o,i)=>o.length===4&&new Set(o).size===4&&o.includes(ts.ids[i])),'eight tunes, each with four different titles including the right one');
+ ok(await A.evaluate(()=>[].every.call(document.querySelectorAll('.bob'),b=>b.disabled)),'no guessing before the first note');
+ const waitSt=async n=>{for(let k=0;k<200;k++){const s=await tv.evaluate(()=>__dg.state());if(s.ph!=='q'||s.ncp>=n)return s;await sleep(100)}};
+ const want=[[0,100],[1,75],[2,50],[9,25]];let expA=0;
+ for(let q=0;q<8;q++){ts=await tv.evaluate(()=>__dg.state());const r=await tv.evaluate(()=>__dg.answer()),nst=tunes[ts.ids[q]].plan.st.length,[stg,pts]=want[q%4],at=Math.min(stg,nst-1);
+  ts=await waitSt(at);if(q===1){await sleep(200);await tv.screenshot({path:SHOTS+'/tv-nc-q.png'});await A.screenshot({path:SHOTS+'/ph-nc-q.png'})}
+  await A.tap('.bob[data-k="'+r+'"]');await sleep(250);
+  if(q===2){ts=await tv.evaluate(()=>__dg.state());ok(ts.ph==='q'&&ts.pl[0].lk===1,'Alec has answered; the tune plays on for the other player')}
+  if(q<6)await B.tap('.bob[data-k="'+((r+1)%4)+'"]');                      // wrong; in the last two rounds Alec 2 says nothing and the clock ends it
+  for(let k=0;k<200;k++){ts=await tv.evaluate(()=>__dg.state());if(ts.ph==='r')break;await sleep(150)}
+  const exp=at>=nst-1?25:[100,75,50][at];expA+=exp;
+  ok(ts.pl[0].p[q]===exp&&ts.pl[1].p[q]===0,'tune '+(q+1)+' ('+tunes[ts.ids[q]].n+'): right after clue '+(at+1)+' of '+nst+' scores '+ts.pl[0].p[q]+'; '+(q<6?'a wrong guess':'no answer')+' scores nothing');
+  if(q===1){await sleep(500);await tv.screenshot({path:SHOTS+'/tv-nc-r.png'});await B.screenshot({path:SHOTS+'/ph-nc-r.png'})}
+  await sleep(1100);await A.tap('#bnext');await sleep(450)}
+ ts=await tv.evaluate(()=>__dg.state());ok(ts.ph==='end'&&ts.pl[0].sc===expA&&ts.pl[1].sc===0,'over after eight tunes: '+ts.pl[0].sc+' to '+ts.pl[1].sc);
+ await sleep(500);await A.tap('[data-act="tolobby"]');await sleep(400);await A.tap('[data-act="game"][data-k="yn"]');await sleep(400);await A.tap('#startB');await sleep(800);
  // everyone walks off mid-game: the TV goes home
  const t0=Date.now();await A.context().close();await B.context().close();for(let k=0;k<60;k++){await sleep(500);ts=await tv.evaluate(()=>__dg.state());if(ts.ph==='lobby')break}
  ok(ts.ph==='lobby'&&ts.pl.length===2,'both phones gone mid-game: after '+Math.round((Date.now()-t0)/1000)+' s the TV is back on its home screen, seats kept');
  // the switch
  const C=await phone('Chloe');await C.tap('#xmB');await sleep(500);ts=await tv.evaluate(()=>__dg.state());
- ok(ts.xm===0&&await tv.evaluate(()=>!document.querySelector('.xtag')&&!document.getElementById('snow'))&&await C.evaluate(()=>document.getElementById('xmB').getAttribute('aria-checked')==='false'),'a phone switches Christmas off: tag and snow go');
+ ok(ts.xm===0&&await C.evaluate(()=>!document.querySelector('[data-act="game"][data-k="nc"]'))&&await tv.evaluate(()=>!document.querySelector('.xtag')&&!document.getElementById('snow'))&&await C.evaluate(()=>document.getElementById('xmB').getAttribute('aria-checked')==='false'),'a phone switches Christmas off: the tag, the snow and Name That Carol go');
  const E=await phone('Eve');await C.tap('[data-act="game"][data-k="lm"]');await sleep(400);await C.tap('#startB');await sleep(600);
  ok(X.lmx.indexOf(await tv.evaluate(()=>__dg.prompt()))<0,'and Like Minds is back to its everyday questions');
  // Sketch skips a drawer who is away
