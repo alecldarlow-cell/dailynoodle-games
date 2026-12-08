@@ -6,7 +6,7 @@
 <title>Noodle TV</title>
 <meta name="dn:kind"       content="game">
 <meta name="dn:headline"   content="Noodle TV">
-<meta name="dn:standfirst" content="Games for the TV, with your phones as the controllers. Ballpark, Borderline, Yarn and Like Minds so far.">
+<meta name="dn:standfirst" content="Games for the TV, with your phones as the controllers. Ballpark, Borderline, Yarn, Like Minds and Sketch so far.">
 <meta name="dn:topic"      content="Quiz">
 <meta name="dn:date"       content="2026-12-08">
 <meta name="dn:read"       content="~5 min">
@@ -155,6 +155,16 @@ a{color:inherit}
 .gm.now{outline:3px solid var(--tom);outline-offset:2px}
 .gm b{font-size:18px;font-weight:800;line-height:1.1}
 .gm small{font-size:13px;color:var(--ink2);font-weight:600;line-height:1.25}
+/* Sketch on the phone */
+.spad{width:min(100%,46vh);aspect-ratio:1;margin:0 auto;background:#fff;border:1.5px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 var(--ink);overflow:hidden;touch-action:none;flex:none}
+.spad canvas{width:100%;height:100%;display:block;touch-action:none}
+.stools{display:flex;gap:7px;align-items:center;justify-content:center;flex-wrap:wrap}
+.sco{width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);background:var(--c)}
+.sco.on{outline:3px solid var(--ink);outline-offset:2px}
+.stb{padding:8px 11px;border-radius:999px;border:1.5px solid var(--ink);background:var(--paper);font-weight:700;font-size:14px}
+.sopts{display:flex;flex-direction:column;gap:10px}
+.sop{padding:16px;border-radius:14px;border:1.5px solid var(--ink);background:var(--paper);box-shadow:0 3px 0 var(--ink);font-size:20px;font-weight:800}
+.sop::first-letter{text-transform:uppercase}
 /* Like Minds on the phone */
 .lin{display:flex;flex-direction:column;gap:10px}
 .lin input{width:100%;font:inherit;font-size:22px;font-weight:700;padding:14px 16px;border-radius:14px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);box-shadow:0 3px 0 var(--ink);outline-offset:3px}
@@ -253,21 +263,24 @@ body.tv{font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6em;cursor:default}
 .tscp.aw{opacity:.45}
 #tmain{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 /* lobby */
-.gts{display:flex;gap:.8em;margin-top:.9em}
-.gt{flex:1;display:grid;grid-template-columns:auto 1fr;column-gap:.7em;align-items:center;padding:.65em .9em;border-radius:1em;background:var(--paper);border:.12em solid var(--line);opacity:.55}
+/* the games as a grid of small tiles (three across up to six games, four across beyond), with the chosen game's line underneath */
+.gts{display:grid;grid-template-columns:repeat(var(--gc,3),minmax(0,1fr));gap:.6em;margin-top:.8em}
+.gt{display:flex;align-items:center;gap:.7em;min-width:0;padding:.6em .8em;border-radius:.9em;background:var(--paper);border:.12em solid var(--line);opacity:.6}
 .gt.on{border-color:var(--ink);box-shadow:0 .3em 0 var(--ink);opacity:1}
-.gti{grid-row:1/3;width:2.7em;height:2.7em;border-radius:.7em;background:var(--c);display:flex;align-items:center;justify-content:center}
-.gti svg{width:1.7em;height:1.7em;fill:#fff}
-.gtn{font-size:1.4em;font-weight:800;line-height:1.1;align-self:end}
-.gtt{font-size:.92em;color:var(--ink2);font-weight:600;line-height:1.2;align-self:start}
-.gtp{grid-column:1/-1;justify-self:start;margin-top:.45em;padding:.1em .7em;border-radius:99em;background:var(--ink);color:var(--paper);font-size:.9em;font-weight:700}
+.gti{flex:none;width:2.2em;height:2.2em;border-radius:.6em;background:var(--c);display:flex;align-items:center;justify-content:center}
+.gti svg{width:1.4em;height:1.4em;fill:#fff}
+.gtn{font-size:1.35em;font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gsel{margin-top:.7em;display:flex;align-items:center;gap:.6em;font-size:1.2em;font-weight:600;color:var(--ink2);min-height:1.6em}
+.gsel b{color:var(--ink);font-weight:800}
+.gtp{flex:none;padding:.1em .7em;border-radius:99em;background:var(--ink);color:var(--paper);font-size:.85em;font-weight:700}
 .tpl small{font-size:.8em;font-weight:800;opacity:.9}
-.lob{flex:1;display:grid;grid-template-columns:1.3fr 1fr;gap:2.5em;align-items:center;min-height:0}
-.lob h1{margin:0;font-size:4.4em;line-height:.92;font-weight:800;letter-spacing:-.03em}
+.lob{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2.5em;align-items:center;min-height:0}
+.lob>div:first-child{min-width:0}
+.lob h1{margin:0;font-size:3.6em;line-height:.92;font-weight:800;letter-spacing:-.03em}
 .lob h1 span{color:var(--tom)}
 .lobtag{margin:.45em 0 0;font-size:1.4em;color:var(--ink2);font-weight:600}
-.steps{margin:.8em 0 0;padding:0;list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:.3em;font-size:1.12em;font-weight:600}
-.steps li{counter-increment:s;display:flex;align-items:center;gap:.7em}
+.steps{margin:.8em 0 0;padding:0;list-style:none;counter-reset:s;display:flex;flex-wrap:wrap;gap:.3em 1.4em;font-size:1.05em;font-weight:600}
+.steps li{counter-increment:s;display:flex;align-items:center;gap:.5em}
 .steps li::before{content:counter(s);display:flex;align-items:center;justify-content:center;width:1.7em;height:1.7em;border-radius:50%;background:var(--ink);color:var(--paper);font-weight:800;flex:none}
 .lobpl{margin-top:.9em;display:flex;flex-wrap:wrap;gap:.5em;align-items:center;min-height:2.3em;font-size:1.2em;font-weight:700}
 .lobpl .wait{color:var(--ink2);font-weight:600}
@@ -275,7 +288,7 @@ body.tv{font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6em;cursor:default}
 .tpl.aw{opacity:.45}
 .lobpk{margin-top:.6em;display:flex;align-items:center;gap:.6em;font-size:1.1em;font-weight:700;color:var(--ink2)}
 .lobgo{margin-top:.7em;font-size:1.15em;font-weight:700;min-height:1.5em}
-.lobR{display:flex;flex-direction:column;align-items:center;gap:.6em}
+.lobR{display:flex;flex-direction:column;align-items:center;gap:.6em;width:20em}
 .qr{width:16em;height:16em;padding:.9em;background:#fff;border:.18em solid var(--ink);border-radius:1.6em;box-shadow:0 .4em 0 var(--ink)}
 .qr svg{display:block;width:100%;height:100%}
 .code{font-size:3.8em;font-weight:800;letter-spacing:.22em;margin-right:-.22em;line-height:1}
@@ -325,6 +338,26 @@ body.tv{font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6em;cursor:default}
 .thur{height:.5em;border-radius:.25em;background:var(--line);overflow:hidden}
 .thur i{display:block;height:100%;background:var(--tom);border-radius:.25em;width:100%}
 .tfoot{text-align:center;font-size:1em;font-weight:600;color:var(--ink2);min-height:1.4em}
+/* Sketch on the TV */
+.skz{flex:1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2.2em;align-items:center;min-height:0}
+.skcv{width:27em;height:27em;background:#fff;border:.18em solid var(--ink);border-radius:1.1em;box-shadow:0 .3em 0 var(--ink);overflow:hidden}
+.skcv canvas{width:100%;height:100%;display:block}
+.skside{display:flex;flex-direction:column;gap:.9em;min-width:0}
+.skmask{display:flex;flex-wrap:wrap;gap:.3em .18em;font-size:2.5em;font-weight:800}
+.skmask i{font-style:normal;width:.85em;height:1.2em;border-bottom:.12em solid var(--ink);display:flex;align-items:center;justify-content:center;text-transform:uppercase}
+.skmask i.sp{border:0;width:.45em}.skmask i.pn{border:0;width:.4em}
+.skps{display:flex;flex-direction:column;gap:.4em}
+.skp{display:flex;justify-content:space-between;gap:1em;font-size:1.35em;font-weight:700;padding:.25em .7em;border-radius:.6em;background:var(--paper);border:.1em solid var(--line);border-left:.45em solid var(--c)}
+.skp span:last-child{color:var(--ink2);font-weight:600;white-space:nowrap}
+.skp.got span:last-child{color:var(--z0);font-weight:800}
+.skp.aw{opacity:.45}
+.skfeed{display:flex;flex-wrap:wrap;gap:.4em;font-size:1.15em;min-height:1.7em}
+.skfeed span{padding:.1em .65em;border-radius:99em;background:var(--line);font-weight:600}
+.skfeed b{color:var(--c)}
+.skwl{font-size:1.5em;font-weight:600;color:var(--ink2)}
+.skword{font-size:4em;font-weight:800;line-height:1;letter-spacing:-.02em;animation:pop .5s cubic-bezier(.3,1.5,.5,1) both}
+.skword::first-letter{text-transform:uppercase}
+.skside.many .skp{font-size:1.1em}
 /* Like Minds on the TV */
 .lz{flex:1;display:flex;flex-direction:column;justify-content:center;gap:1.1em;min-height:0}
 .lq{font-size:4.2em;font-weight:800;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;max-width:17em}
@@ -436,7 +469,7 @@ body.tv{font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6em;cursor:default}
     <li>Everyone else scans the code on the screen, or types it in here.</li>
     <li>Pick a game on your phone and press Start. Watch the TV, play on your phone.</li>
    </ol>
-   <p>One to six players. Four games so far: Ballpark (guess the number), Borderline (name the country), Yarn (find words in the grid) and Like Minds (think alike).</p>
+   <p>One to six players. Five games so far: Ballpark (guess the number), Borderline (name the country), Yarn (find words in the grid), Like Minds (think alike) and Sketch (draw and guess).</p>
   </div>
   <a class="btn" href="?screen" id="asTV">Use this screen as the TV</a>
   <div class="togs" data-togs></div>
@@ -514,6 +547,26 @@ body.tv{font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6em;cursor:default}
    <div class="bos" id="bos"></div>
    <p class="wmsg" id="bmsg"></p>
    <button class="btn ink act" data-act="bnext" id="bnext" hidden>Next</button>
+  </div>
+
+  <!-- Sketch: the drawer's pad, or the guessers' one line of text -->
+  <div class="mid" id="vS" hidden>
+   <div class="hbar" id="sbar" hidden><i id="sfill"></i></div>
+   <div class="qcard"><p class="q" id="sqT"></p></div>
+   <div class="sopts" id="sopts" hidden></div>
+   <div class="spad" id="spad" hidden><canvas id="skpad" aria-label="Drawing pad"></canvas></div>
+   <div class="stools" id="stools" hidden></div>
+   <div class="lin" id="sin" hidden>
+    <input id="skI" maxlength="24" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="Your guess" aria-label="Your guess">
+    <button class="btn go act" data-act="skguess" id="skB">Guess</button>
+   </div>
+   <div class="fb" id="sfb" role="status" aria-live="polite" hidden>
+    <div class="fbv"><b id="sfV"></b><span id="sfP"></span></div>
+    <div class="fbl" id="sfL"></div>
+   </div>
+   <div class="ylist" id="smiss"></div>
+   <p class="wmsg" id="smsg"></p>
+   <button class="btn ink act" data-act="bnext" id="snext" hidden>Next</button>
   </div>
 
   <!-- Like Minds: one line of text -->
@@ -634,6 +687,21 @@ function ypath(tiles,w){const go=(i,pos,used)=>{const t=tiles[i];if(!w.startsWit
     if(p2===w.length)return[i];for(const j of NB4[i])if(!(used>>j&1)){const r=go(j,p2,used|1<<j);if(r)return[i].concat(r);}return null;};
   for(let i=0;i<16;i++){const r=go(i,0,1<<i);if(r)return r;}return null;}
 const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000-1e-9));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+/* ---------- Sketch: one player draws a word on their phone, the drawing appears on the TV, everyone else guesses ---------- */
+const SKW=['cat','dog','house','tree','sun','moon','star','fish','bird','car','bus','train','boat','aeroplane','bicycle','umbrella','hat','shoe','sock','glasses','key','door','window','chair','table','bed','lamp','clock','phone','book','pencil','scissors','cup of tea','teapot','kettle','toaster','fridge','banana','apple','pizza','burger','ice cream','birthday cake','fried egg','cheese','carrot','mushroom','pineapple','sausage','fish and chips','sandwich','lollipop','snowman','rainbow','cloud','lightning','mountain','volcano','desert island','beach','river','bridge','castle','lighthouse','tent','windmill','church','igloo','pyramid','rocket','robot','alien','ghost','dragon','mermaid','pirate','king','queen','wizard','clown','baby','dentist','firefighter','astronaut','cowboy','elephant','giraffe','snail','spider','butterfly','bee','octopus','shark','whale','penguin','owl','duck','frog','snake','crocodile','monkey','lion','rabbit','hedgehog','horse','cow','pig','sheep','chicken','mouse','tortoise','kangaroo','football','tennis','swimming','skiing','fishing','camping','guitar','drum','piano','trumpet','balloon','kite','teddy bear','jigsaw','dice','crown','ring','treasure chest','anchor','ladder','hammer','saw','bucket','spade','wheelbarrow','watering can','scarecrow','tractor','traffic lights','roundabout','postbox','bus stop','washing line','bath','toothbrush','toilet','vacuum cleaner','ironing board','sunglasses','flip-flops','sandcastle','deckchair','seagull','crab','jellyfish','snorkel','campfire','fireworks','haircut','sneeze','traffic jam','queue','selfie','sunburn','hiccups','tug of war','hide and seek','leapfrog','double-decker bus','wheelie bin','car park','speed camera','zebra crossing','hot air balloon','roller coaster','bouncy castle','paddling pool','garden gnome','bird table','dog walk','school run','lie-in','packed lunch','sock puppet','sleepwalking','daydream'];
+const SKTIME=(window.__DGTEST===true&&window.__DGST)||60000, SKPICK=(window.__DGTEST===true&&window.__DGSP)||10000, SKMAXPT=5000;
+const SKCOL=['#1E2433','#D2452D','#2B6FD6','#2E9E5B','#E8A317','#8B5A2B'];
+const skRounds=n=>n<=3?n*2:n;                                  // everyone draws twice with up to three players, once with more
+const skGuessPts=ms=>Math.max(30,Math.round((100-70*Math.min(1,ms/SKTIME))/5)*5);    // a guesser's points: 100 at once, falling to 30 at the bell
+// the word as blanks for the TV; a letter is given at half time and another with a quarter left
+function skMask(w,stage){const idx=[];for(let i=0;i<w.length;i++)if(/[a-z]/i.test(w[i]))idx.push(i);const show={};
+  if(stage>=1)show[idx[0]]=1;if(stage>=2)show[idx[Math.floor(idx.length/2)]]=1;
+  return w.split('').map((ch,i)=>/[a-z]/i.test(ch)?(show[i]?ch:'_'):ch).join('')}
+// strokes are {c: colour, p: [x,y,x,y…]} on a 1000 by 1000 pad
+function skPaint(cv,strokes){const x=cv.getContext('2d'),k=cv.width/1000;x.clearRect(0,0,cv.width,cv.height);x.lineCap='round';x.lineJoin='round';
+  for(const st of strokes){if(!st||!st.p||st.p.length<2)continue;x.strokeStyle=x.fillStyle=SKCOL[st.c]||SKCOL[0];x.lineWidth=9*k;
+    if(st.p.length===2){x.beginPath();x.arc(st.p[0]*k,st.p[1]*k,5*k,0,7);x.fill();continue}
+    x.beginPath();x.moveTo(st.p[0]*k,st.p[1]*k);for(let i=2;i<st.p.length;i+=2)x.lineTo(st.p[i]*k,st.p[i+1]*k);x.stroke()}}
 /* ---------- Like Minds: everyone answers the same question in a word or two, and scores for matching ---------- */
 const LMQ=['A biscuit you\'d dunk in tea','Something in the kitchen drawer nobody sorts out','A pizza topping','Something people forget to pack for a holiday','An excuse for being late','A farm animal','A flavour of crisps','Something people shout at the telly','A chocolate bar','A film everyone has seen','Something you do when you can\'t sleep','A famous Tom','A job children want when they grow up','One thing you\'d take to a desert island','A sandwich filling','The best day of the week','A smell that takes you back to school','Something that\'s always in the fridge','A superhero','A breed of dog','A board game that causes arguments','Something you hide before guests arrive','A vegetable children refuse to eat','A cheese','A British seaside town','A country you\'d love to visit','Something people buy and never use','A colour for a front door','An excuse for skipping the gym','A drink you\'d order in a pub','Something in a pencil case','A fruit that\'s a faff to eat','An Olympic sport worth watching','A good name for a goldfish','Something at the bottom of a handbag','A fairground ride','Something you only do on holiday','An ice cream flavour','A TV quiz show','A noise that\'s instantly annoying','Something dads say','Something you\'d find in a shed','A takeaway','A reason the train is late','A famous painter','A food that\'s better cold','A breakfast cereal','A language you wish you spoke','A planet','Something you\'re always losing','A capital city','A wild animal you wouldn\'t want to meet','A flower','Something you put on toast','A school subject','Something that comes in pairs','An instrument that\'s awkward to carry','A number from 1 to 10','A herb or spice','Something you\'d wish for from a genie','A fictional detective','A shop on every high street','The best month for a wedding','A baby\'s first word','An insect','A way to cook an egg','A famous queen','A tree','A cartoon from your childhood','A pasta shape','Something people collect','A dance move','A colour for a car','Something in a doctor\'s waiting room','A soup','A bird you\'d see in the garden','A magic word','A character from a children\'s book','Something that goes with chips','A hot drink','A way to get to work','A day out with the kids','A dinosaur','A sweet from the pick and mix','A river','Something you\'d grow in a vegetable patch','Something people do on a Sunday','A famous double act','Something that\'s impossible to fold','Something with wheels','A pudding','A weather forecast nobody wants','A household job everyone avoids','Something in a picnic basket','A thing you\'d find on a beach','A sport played with a ball','Something that\'s always smaller than you expected','A reason to phone a plumber','A word for money','A fizzy drink'];
 const LMROUNDS=8, LMTIME=(window.__DGTEST===true&&window.__DGLT)||30000, LMMAX=24, LMFAV=25;   // LMFAV: for the answer the others liked best (three or more players)
@@ -653,8 +721,9 @@ const GAMES={
 };
 GAMES.yn={k:'yn',name:'Yarn',slug:'yarn',tag:'Find words in the grid. Shared words cancel out.',c:'#B2486A',ic:'<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2c1.700 0 3.300.5 4.600 1.500C12.500 6.300 8.300 9 5 13.200A8 8 0 0 1 12 4zm6.200 3c.9 1 1.500 2.300 1.700 3.700-3.900.4-8.300 3.200-11.700 8.300a8 8 0 0 1-2.300-2C9.300 10.700 14 7.900 18.200 7zM20 12.700c-.2 2.300-1.400 4.300-3.100 5.600-.4-1.700-.3-3.300.5-4.600.6-.6 1.500-.9 2.600-1zM10.200 19.800c2-3 4.400-5.100 6.700-6.200-.6 1.600-.6 3.400-.1 5.200A8 8 0 0 1 12 20c-.6 0-1.200-.1-1.800-.2z"/>'};
 GAMES.lm={k:'lm',name:'Like Minds',slug:'like-minds',tag:'One question. Type what you think the others will say.',c:'#5B4BB8',ic:'<path d="M8 4a5 5 0 0 0-3.500 8.600V15a2 2 0 0 0 2 2H8v3h2v-3h.500a2 2 0 0 0 2-2V9a5 5 0 0 0-4.500-5zm8 0a5 5 0 0 0-2.200.5 7 7 0 0 1 .7 1.900A3 3 0 0 1 19 9a3 3 0 0 1-1 2.200l-.5.5V15h-3v2h1.500v3h2v-3A2 2 0 0 0 19.500 15v-2.400A5 5 0 0 0 16 4zM8 6a3 3 0 0 1 3 3v6H6.500v-3.300l-.5-.5A3 3 0 0 1 8 6z"/>'};
-const GORDER=['bp','bl','yn','lm'];
-const roundsOf=g=>g==='yn'?YROUNDS:g==='lm'?LMROUNDS:NQ;
+GAMES.sk={k:'sk',name:'Sketch',slug:'sketch',tag:'One of you draws on their phone. The rest guess.',c:'#C2571B',ic:'<path d="M16.800 3.200a2.700 2.700 0 0 1 3.900 3.900L8.500 19.300 3.500 20.500l1.200-5zm-1.300 4L6.500 16.200l-.5 2.300 2.300-.5 9-9zm2.700-2.700a.7.7 0 0 0-1 0l-.4.4 1.300 1.300.4-.4a.7.7 0 0 0 0-1z"/>'};
+const GORDER=['bp','bl','yn','lm','sk'];
+const roundsOf=(g,st)=>g==='sk'?((st&&st.nr)||4):g==='yn'?YROUNDS:g==='lm'?LMROUNDS:NQ;
 // alone there is nobody to beat, so each game has its own pass mark (Yarn's is a share of the boards' common-word points)
 const soloStars=(g,sc,max)=>g==='lm'?(sc>=700?3:sc>=500?2:sc>=300?1:0):g==='bl'?(sc>=1000?3:sc>=900?2:sc>=BLPASS?1:0):g==='yn'?YSOLO.filter(f=>sc>=Math.max(1,Math.round(f*(max||0)))).length:stars(sc);
 const soloPass=(g,sc,max)=>soloStars(g,sc,max)>0;
@@ -791,6 +860,7 @@ function tvMain(){
   const TKEY='digi-ballpark-party-tv-v1';
   let T={v:1,S:null,age:[],ts:0};
   try{const j=JSON.parse(localStorage.getItem(TKEY)||'null');if(j&&j.v===1){T=Object.assign(T,j);if(!Array.isArray(T.age))T.age=[]}}catch(e){}
+  let SKS=Array.isArray(T.sks)?T.sks:[],skDirty=true;         // Sketch: the drawing so far
   const keep=()=>{T.ts=Date.now();try{localStorage.setItem(TKEY,JSON.stringify(T))}catch(e){}};
   const newCode=()=>{let c='';for(let i=0;i<4;i++)c+=CODEAB[Math.floor(Math.random()*CODEAB.length)];return c};
   let S=T.S;
@@ -802,7 +872,7 @@ function tvMain(){
   T.S=S;
   let link=null,lastSnap=0,vkey='',castRx=false;const T0=Date.now();
 
-  const pub=()=>({code:S.code,ph:S.ph,game:S.game,pk:S.pk,n:S.n,qi:S.qi,ids:S.ids,lo:S.lo,opts:S.opts,seq:S.seq,tot:S.tot,ymax:S.ymax||0,lg:S.ph==='r'&&S.lg?S.lg:null,lv:S.ph==='r'&&S.lv?S.lv:null,
+  const pub=()=>({code:S.code,ph:S.ph,game:S.game,pk:S.pk,n:S.n,qi:S.qi,ids:S.ids,lo:S.lo,opts:S.opts,seq:S.seq,tot:S.tot,ymax:S.ymax||0,nr:S.nr||0,sk:S.game==='sk'&&S.sk?{dr:S.sk.dr,opts:S.sk.opts,w:S.sk.w,got:Object.keys(S.sk.got),h:S.sk.h}:null,lg:S.ph==='r'&&S.lg?S.lg:null,lv:S.ph==='r'&&S.lv?S.lv:null,
     hl:S.ph==='q'&&S.hurAt?Math.max(0,S.hurAt-Date.now()):0,ra:S.ph==='r'?Date.now()-S.rvAt:0,
     pl:S.pl.map(p=>({id:p.id,name:p.name,c:p.c,sc:p.sc,g:p.g,z:p.z,p:p.p,b:p.b,lk:p.lk,aw:p.aw,nw:p.nw||0,yn:(p.yw||[]).length,yl:p.yl||[]}))});
   function snap(){lastSnap=Date.now();if(link)link.send({t:'s',s:pub()})}
@@ -836,14 +906,34 @@ function tvMain(){
     T.ageB=T.ageB.filter(i=>ids.indexOf(i)<0).concat(ids).slice(-120);
     return{ids:ids,opts:opts}}
   function openQ(){S.pl.forEach(p=>{p.lk=0;p.cg=null;p.ct=0;p.yw=[];p.la=''});S.ph='q';S.qAt=Date.now();S.lg=null;S.lv={};
-    if(S.game==='lm'){S.tot=LMTIME;S.hurAt=S.qAt+LMTIME}                                       // Like Minds: thirty seconds to type
+    if(S.game==='sk')skOpen();
+    else if(S.game==='lm'){S.tot=LMTIME;S.hurAt=S.qAt+LMTIME}                                       // Like Minds: thirty seconds to type
     else if(S.game==='yn'){S.tot=YTIME;S.hurAt=S.qAt+YLEAD+YTIME}                                  // Yarn: a short count-in, then the clock
     else if(S.game==='bl'){S.tot=BLTIME+1500;S.hurAt=S.qAt+S.tot}else{S.tot=HURRY;S.hurAt=0}     // Borderline is against the clock from the start
     changed()}
+  // Sketch: whose turn to draw (in a shuffled order, skipping anyone who has left), three words to choose from, then the clock
+  function skDrawer(){const ord=(S.ord||[]).filter(id=>S.pl.some(p=>p.id===id));S.pl.forEach(p=>{if(ord.indexOf(p.id)<0)ord.push(p.id)});S.ord=ord;return ord[S.qi%ord.length]}
+  function skOpen(){const used=Array.isArray(T.ageS)?T.ageS:(T.ageS=[]),opts=[];
+    while(opts.length<3){const i=Math.floor(Math.random()*SKW.length);if(opts.indexOf(i)<0&&(used.indexOf(i)<0||used.length>SKW.length-12))opts.push(i)}
+    S.sk={dr:skDrawer(),opts:opts,w:-1,got:{},feed:[],fn:0,h:0};SKS=[];T.sks=[];skDirty=true;S.tot=SKPICK;S.hurAt=S.qAt+SKPICK}
+  function skBegin(k){if(!S.sk||S.sk.w>=0)return;S.sk.w=S.sk.opts[k>=0&&k<3?k:0];T.ageS=(T.ageS||[]).concat([S.sk.w]).slice(-(SKW.length-12));
+    S.qAt=Date.now();S.tot=SKTIME;S.hurAt=S.qAt+SKTIME;SND.go();changed()}
+  function skStroke(m,p){const i=m.i|0,c=Math.max(0,Math.min(SKCOL.length-1,m.c|0)),pts=Array.isArray(m.p)?m.p.slice(0,2400).map(v=>Math.max(0,Math.min(1000,Math.round(+v)||0))):[];
+    const total=()=>SKS.reduce((a,st)=>a+(st?st.p.length:0),0);
+    if(m.t==='skc')SKS=[];
+    else if(m.t==='sku')SKS.length=Math.max(0,Math.min(SKS.length,m.k|0));
+    else if(m.t==='skn'){if((m.k|0)!==SKS.length||(m.q|0)!==total())link.send({t:'skr',to:p.id});return}      /* the phone's count differs: ask it for the lot again */
+    else if(i>=0&&i<400&&total()<SKMAXPT*2+2400){
+      if(m.t==='ske')SKS[i]={c:c,p:pts};
+      else{const st=SKS[i]||(SKS[i]={c:c,p:[]}),o=m.o|0;if(o<=st.p.length){st.p.length=o;for(const v of pts)st.p.push(v)}}
+      for(let j=0;j<SKS.length;j++)if(!SKS[j])SKS[j]={c:0,p:[]}}
+    skDirty=true;if(m.t!=='sk'){T.sks=SKS;keep()}}
+  (function raf(){if(skDirty){const cv=$('skc');if(cv){skDirty=false;skPaint(cv,SKS)}}requestAnimationFrame(raf)})();
   function startMatch(){if(!S.pl.length)return;
-    if(S.game==='lm'&&S.pl.length<2)return;                 // nobody to be like-minded with
+    if((S.game==='lm'||S.game==='sk')&&S.pl.length<2)return;                 // nobody to be like-minded with
     S.n++;S.qi=0;S.rvAt=0;
-    if(S.game==='lm'){ // eight questions this TV has not asked for a while
+    if(S.game==='sk'){S.ord=shuffle(S.pl.map(p=>p.id));S.nr=skRounds(S.pl.length);S.ids=[];S.opts=[];S.lo=[]}
+    else if(S.game==='lm'){ // eight questions this TV has not asked for a while
       if(!Array.isArray(T.ageL))T.ageL=[];const ids=[];
       while(ids.length<LMROUNDS){const i=Math.floor(Math.random()*LMQ.length);if(ids.indexOf(i)<0&&(T.ageL.indexOf(i)<0||T.ageL.length>LMQ.length-LMROUNDS*2))ids.push(i)}
       T.ageL=T.ageL.concat(ids).slice(-(LMQ.length-LMROUNDS*2));S.ids=ids;S.opts=[];S.lo=[]}
@@ -855,7 +945,7 @@ function tvMain(){
     else{S.ids=pickIds(S.pk);S.lo=S.ids.map(id=>mkLo(fact(id)));S.opts=[]}
     S.pl.forEach(p=>{p.sc=0;p.g=[];p.z=[];p.p=[];p.b=[];p.tm=[];p.yl=[]});
     SND.go();openQ()}
-  function checkAll(){if(S.ph!=='q'||S.game==='yn')return;const here=S.pl.filter(p=>!p.aw);if(here.length&&here.every(p=>p.lk))reveal()}
+  function checkAll(){if(S.ph!=='q'||S.game==='yn'||S.game==='sk')return;const here=S.pl.filter(p=>!p.aw);if(here.length&&here.every(p=>p.lk))reveal()}
   // Like Minds: the answers in groups, and what each group is worth. Run again whenever a player says two answers are the same thing.
   function lmScore(){const qi=S.qi,n=S.pl.length;
     // hearts: each player may give one to an answer that is not their own. With three or more players the best-liked answer earns LMFAV
@@ -865,8 +955,13 @@ function tvMain(){
     const topH=Math.max.apply(null,gs.map(g=>g.h).concat([0]));gs.forEach(g=>{g.f=n>=3&&topH>0&&g.h===topH?1:0});
     S.pl.forEach(p=>{const g=gs.find(x=>x.ids.indexOf(p.id)>=0),size=g?g.ids.length:0;
       p.p[qi]=lmPts(size,n)+(g&&g.f?LMFAV:0);p.z[qi]=!g?4:size>=n?0:size>1?1:3;p.b[qi]=g&&g.f?1:0;p.sc=p.p.reduce((s,x)=>s+(x||0),0)})}
-  function reveal(){if(S.ph!=='q')return;const qi=S.qi,bl=S.game==='bl',yn=S.game==='yn',lm=S.game==='lm';
-    if(lm){const gs=[];
+  function reveal(){if(S.ph!=='q')return;const qi=S.qi,bl=S.game==='bl',yn=S.game==='yn',lm=S.game==='lm',sk=S.game==='sk';
+    if(sk){const k=S.sk,dr=S.pl.find(p=>p.id===k.dr),gu=S.pl.filter(p=>p.id!==k.dr);let sum=0;if(k.w<0)k.w=k.opts[0];
+      // a guesser scores by how fast; the drawer gets 60% of the guessers' average, so a drawing everyone gets quickly is worth most
+      gu.forEach(p=>{const t=k.got[p.id],pts=t!=null?skGuessPts(t):0;p.g[qi]=t!=null?1:null;p.p[qi]=pts;p.z[qi]=t!=null?0:4;p.b[qi]=0;sum+=pts});
+      if(dr){const pts=gu.length?Math.round(sum/gu.length*0.6/5)*5:0;dr.g[qi]=pts?1:null;dr.p[qi]=pts;dr.z[qi]=pts?0:4;dr.b[qi]=0}
+      T.sks=SKS}
+    else if(lm){const gs=[];
       S.pl.forEach(p=>{const a=(p.la||'').trim(),k=lmKey(a);p.g[qi]=a&&k?a:null;if(!a||!k)return;
         const g=gs.find(x=>lmSame(x.k,k));if(g)g.ids.push(p.id);else gs.push({k:k,t:a,ids:[p.id],m:0})});
       gs.sort((a,b)=>b.ids.length-a.ids.length);S.lg=gs;S.pl.forEach(p=>{p.p[qi]=0;p.z[qi]=4;p.b[qi]=0});lmScore()}
@@ -889,13 +984,14 @@ function tvMain(){
     S.pl.forEach(p=>{if(!p.yl)p.yl=[];for(let k=0;k<=qi;k++){if(yn&&!p.yl[k])p.yl[k]=[];if(p.g[k]===undefined)p.g[k]=null;if(p.z[k]===undefined)p.z[k]=4;if(p.p[k]===undefined)p.p[k]=0;if(p.b[k]===undefined)p.b[k]=0}
       p.sc=p.p.reduce((s,x)=>s+(x||0),0)});
     S.ph='r';S.rvAt=Date.now();S.hurAt=0;changed();
+    if(sk){SND.res(Object.keys(S.sk.got).length?0:4,0.15);return}
     if(lm){SND.res(S.lg.some(g=>g.ids.length>1)?0:4,0.15);return}
     if(yn){SND.res(0,0.15);return}
     if(bl){SND.res(S.pl.some(p=>p.z[qi]===0)?0:4,0.15);return}
     const got=S.pl.filter(p=>p.g[qi]!=null);got.forEach((p,i)=>SND.drop(i,0.3+i*0.5));
     SND.res(Math.min.apply(null,S.pl.map(p=>p.z[qi]).concat([4])),0.3+got.length*0.5+0.55)}
   function nextQ(){if(S.ph!=='r')return;
-    if(S.qi<roundsOf(S.game)-1){S.qi++;openQ()}
+    if(S.qi<roundsOf(S.game,S)-1){S.qi++;openQ()}
     else{ // tonight's tally: a win for the top score (shared on a tie), whenever there was someone to beat
       if(S.pl.length>1&&!(S.game==='lm'&&S.pl.length===2)){/* a pair playing Like Minds are on the same side: no win to count */const top=Math.max.apply(null,S.pl.map(p=>p.sc));S.pl.forEach(p=>{p.ng=(p.ng||0)+1;if(p.sc===top)p.nw=(p.nw||0)+1})}
       S.ph='end';changed();SND.win();confetti()}}
@@ -918,6 +1014,12 @@ function tvMain(){
     else if(m.t==='lobby'){if(S.ph==='end'){S.ph='lobby';changed()}}
     else if(m.t==='lock'){if(S.game!=='bl'&&S.ph==='q'&&m.n===S.n&&m.qi===S.qi&&!p.lk){const g=+m.g;
       if(g>0&&isFinite(g)){p.cg=g;p.lk=1;SND.lock();if(!S.hurAt&&S.pl.some(x=>!x.aw&&!x.lk))S.hurAt=now+HURRY;changed();checkAll()}}}
+    else if(m.t==='skw'){if(S.game==='sk'&&S.ph==='q'&&S.sk&&S.sk.dr===p.id&&S.sk.w<0&&m.n===S.n&&m.qi===S.qi)skBegin(+m.k)}
+    else if(m.t==='sg'){if(S.game==='sk'&&S.ph==='q'&&S.sk&&S.sk.w>=0&&S.sk.dr!==p.id&&S.sk.got[p.id]==null&&m.n===S.n&&m.qi===S.qi){const g=String(m.g||'').replace(/\s+/g,' ').trim().slice(0,LMMAX);
+      if(g&&lmSame(lmKey(g),lmKey(SKW[S.sk.w]))){S.sk.got[p.id]=Math.max(0,now-S.qAt);SND.res(0,0);
+        if(S.pl.filter(x=>x.id!==S.sk.dr&&!x.aw).every(x=>S.sk.got[x.id]!=null))reveal();else changed()}
+      else if(g&&!(S.sk.feed.length&&S.sk.feed[S.sk.feed.length-1].id===p.id&&S.sk.feed[S.sk.feed.length-1].t===g)){S.sk.feed.push({id:p.id,t:g});S.sk.feed=S.sk.feed.slice(-6);S.sk.fn++;SND.tick();changed()}}}
+    else if(m.t==='sk'||m.t==='ske'||m.t==='sku'||m.t==='skc'||m.t==='skn'){if(S.game==='sk'&&S.ph==='q'&&S.sk&&S.sk.dr===p.id&&S.sk.w>=0&&m.n===S.n&&m.qi===S.qi)skStroke(m,p)}
     else if(m.t==='la'){if(S.game==='lm'&&S.ph==='q'&&m.n===S.n&&m.qi===S.qi&&!p.lk){const a=String(m.a||'').replace(/\s+/g,' ').trim().slice(0,LMMAX);
       p.la=a;if(!m.d&&a&&lmKey(a)){p.lk=1;SND.tick();changed();checkAll()}}}      // d: a draft as it is typed, so an unlocked answer still counts at the bell
     else if(m.t==='lmm'){if(S.game==='lm'&&S.ph==='r'&&m.n===S.n&&m.qi===S.qi&&S.lg){const a=S.lg.find(g=>g.k===m.a),b=S.lg.find(g=>g.k===m.b);
@@ -927,8 +1029,8 @@ function tvMain(){
       if(g&&g.ids.indexOf(p.id)<0&&S.lv[p.id]!==g.k){S.lv[p.id]=g.k;lmScore();SND.tick();changed()}}}
     else if(m.t==='yw'){if(S.game==='yn'&&S.ph==='q'&&m.n===S.n&&m.qi===S.qi&&Array.isArray(m.w)&&now>=S.qAt+YLEAD-800){const B=yboard(S.ids[S.qi]);let ch=false;if(!p.yw)p.yw=[];
       m.w.slice(0,300).forEach(w=>{w=String(w);if(B.all.has(w)&&p.yw.indexOf(w)<0){p.yw.push(w);ch=true}});if(ch){SND.tick();changed()}}}
-    else if(m.t==='next'){if(S.ph==='r'&&m.n===S.n&&m.qi===S.qi&&now-S.rvAt>=(S.game==='yn'||S.game==='lm'?1500:S.game==='bl'?900:revDur(S.pl.length)-300))nextQ()}
-    else if(m.t==='bye'){S.pl.splice(S.pl.indexOf(p),1);if(!S.pl.length&&S.ph!=='lobby'){S.ph='lobby';S.hurAt=0}changed();checkAll()}
+    else if(m.t==='next'){if(S.ph==='r'&&m.n===S.n&&m.qi===S.qi&&now-S.rvAt>=(S.game==='yn'||S.game==='lm'||S.game==='sk'?1500:S.game==='bl'?900:revDur(S.pl.length)-300))nextQ()}
+    else if(m.t==='bye'){const wasDr=S.game==='sk'&&S.ph==='q'&&S.sk&&S.sk.dr===p.id;S.pl.splice(S.pl.indexOf(p),1);if(!S.pl.length&&S.ph!=='lobby'){S.ph='lobby';S.hurAt=0}changed();if(wasDr&&S.ph==='q')reveal();checkAll()}
   }
 
   /* ---- drawing ---- */
@@ -942,7 +1044,7 @@ function tvMain(){
   let draws=0;
   function render(){try{draw()}catch(x){vkey='';LASTERR='draw: '+String(x&&x.message||x).slice(0,70)}}
   function draw(){
-    const pk=packOf(S.pk)||MIX,G=GAMES[S.game]||GAMES.bp,sig=S.pl.map(p=>p.id+p.name+p.c+p.lk+p.aw+p.sc+(p.nw||0)+'.'+(p.yw||[]).length).join('|')+(S.lg?'#'+S.lg.map(g=>g.k+g.ids.length+'h'+(g.h||0)).join(','):''),
+    const pk=packOf(S.pk)||MIX,G=GAMES[S.game]||GAMES.bp,sig=S.pl.map(p=>p.id+p.name+p.c+p.lk+p.aw+p.sc+(p.nw||0)+'.'+(p.yw||[]).length).join('|')+(S.lg?'#'+S.lg.map(g=>g.k+g.ids.length+'h'+(g.h||0)).join(','):'')+(S.game==='sk'&&S.sk?'$'+S.sk.dr+S.sk.w+Object.keys(S.sk.got).join()+S.sk.fn+S.sk.h:''),
       ylead=S.game==='yn'&&S.ph==='q'&&Date.now()<S.qAt+YLEAD,key=[S.ph,S.game,S.n,S.qi,S.pk,sig,ylead?'L':''].join('~');
     if(key===vkey)return;vkey=key;draws++;setTimeout(pills,0);
     $('tv').classList.toggle('home',S.ph==='lobby');
@@ -952,15 +1054,33 @@ function tvMain(){
       $('tmid').innerHTML='';
       const any=S.pl.some(p=>p.ng);
       $('tmain').innerHTML='<div class="lob"><div><h1>Noodle <span>TV</span></h1><p class="lobtag">Games on the TV. Your phone is the controller.</p>'+
-        '<div class="gts">'+GORDER.map(k=>{const g=GAMES[k];return '<div class="gt'+(S.game===k?' on':'')+'" style="--c:'+g.c+'"><span class="gti">'+icon(g)+'</span><span class="gtn">'+g.name+'</span><span class="gtt">'+g.tag+'</span>'+
-          (k==='bp'&&S.game==='bp'?'<span class="gtp">'+esc(pk.name)+'</span>':'')+'</div>'}).join('')+'</div>'+
-        '<ol class="steps"><li>Scan the code with your phone’s camera</li><li>Pick a game on your phone</li><li>Press Start</li></ol>'+
+        '<div class="gts" style="--gc:'+(GORDER.length>6?4:3)+'">'+GORDER.map(k=>{const g=GAMES[k];return '<div class="gt'+(S.game===k?' on':'')+'" style="--c:'+g.c+'"><span class="gti">'+icon(g)+'</span><span class="gtn">'+g.name+'</span></div>'}).join('')+'</div>'+
+        '<div class="gsel"><b>'+G.name+'</b><span>'+G.tag+'</span>'+(S.game==='bp'?'<span class="gtp">'+esc(pk.name)+'</span>':'')+'</div>'+
+        '<ol class="steps"><li>Scan the code</li><li>Pick a game on your phone</li><li>Press Start</li></ol>'+
         '<div class="lobpl">'+(S.pl.length?(any?'<span class="wait">Tonight</span>':'')+S.pl.map(p=>'<span class="tpl'+(p.aw?' aw':'')+'" style="--c:'+COL[p.c%6]+'">'+esc(p.name)+(p.aw?' <small>away</small>':any?' <small>'+(p.nw||0)+'</small>':'')+'</span>').join(''):'<span class="wait">Waiting for players…</span>')+'</div>'+
-        '<div class="lobgo">'+(S.game==='lm'&&S.pl.length===1?'Like Minds needs two or more players.':S.pl.length?'Everyone in? Press Start on a phone.':'')+'</div></div>'+
+        '<div class="lobgo">'+((S.game==='lm'||S.game==='sk')&&S.pl.length===1?GAMES[S.game].name+' needs two or more players.':S.pl.length?'Everyone in? Press Start on a phone.':'')+'</div></div>'+
         '<div class="lobR"><div class="qr">'+qrSVG(joinURL())+'</div><div class="code">'+S.code+'</div>'+
         '<div class="codeh">No camera? Open Noodle TV at games.dailynoodle.co.uk on your phone and type this code.</div></div></div>';
       $('tfoot').textContent='';
       return}
+    if((S.ph==='q'||S.ph==='r')&&S.game==='sk'&&S.sk){
+      const rv=S.ph==='r',qi=S.qi,k=S.sk,dr=S.pl.find(p=>p.id===k.dr),dn=dr?dr.name:'Someone',word=k.w>=0?SKW[k.w]:'',by=id=>S.pl.find(p=>p.id===id);
+      $('tmid').innerHTML='<span class="tchip">'+icon(G)+G.name+'</span><span>Drawing '+(qi+1)+' of '+(S.nr||0)+'</span>';
+      document.documentElement.style.setProperty('--pk',G.c);
+      if(!rv&&k.w<0){
+        $('tmain').innerHTML='<div class="lz"><div class="lq">'+esc(dn)+' is choosing what to draw</div><div class="lrow"><div class="lclk" id="lclk"></div><div class="lhint">Everyone else: watch here, and guess on your phone.</div></div></div>';
+        $('tfoot').textContent='';lclock();return}
+      const row=(p,txt,cls)=>'<div class="skp'+(cls||'')+(p.aw?' aw':'')+'" style="--c:'+COL[p.c%6]+'"><span>'+esc(p.name)+'</span><span>'+txt+'</span></div>';
+      let side;
+      if(rv)side='<div class="skwl">'+(Object.keys(k.got).length?'It was':'Nobody got it. It was')+'</div><div class="skword">'+esc(word)+'</div>'+
+        '<div class="skps">'+S.pl.map(p=>row(p,(p.id===k.dr?'drew it · ':'')+'+'+(p.p[qi]||0),p.p[qi]?' got':'')).join('')+'</div>';
+      else side='<div class="lrow"><div class="lclk" id="lclk"></div><div class="lhint">'+esc(dn)+' is drawing</div></div>'+
+        '<div class="skmask">'+skMask(word,k.h).split('').map(ch=>ch===' '?'<i class="sp"></i>':ch==='_'?'<i></i>':/[a-z]/i.test(ch)?'<i>'+ch+'</i>':'<i class="pn">'+esc(ch)+'</i>').join('')+'</div>'+
+        '<div class="skps">'+S.pl.filter(p=>p.id!==k.dr).map(p=>row(p,k.got[p.id]!=null?'Got it!':'guessing…',k.got[p.id]!=null?' got':'')).join('')+'</div>'+
+        '<div class="skfeed">'+k.feed.map(f=>{const p=by(f.id);return p?'<span><b style="--c:'+COL[p.c%6]+'">'+esc(p.name)+'</b> '+esc(f.t)+'?</span>':''}).join('')+'</div>';
+      $('tmain').innerHTML='<div class="skz"><div class="skcv"><canvas id="skc" width="1000" height="1000"></canvas></div><div class="skside'+(S.pl.length>4?' many':'')+'">'+side+'</div></div>';
+      $('tfoot').textContent=rv?(qi<(S.nr||0)-1?'Press Next on a phone.':'Press See results on a phone.'):'';
+      skDirty=true;if(!rv)lclock();return}
     if((S.ph==='q'||S.ph==='r')&&S.game==='lm'){
       const rv=S.ph==='r',qi=S.qi,n=S.pl.length,many=n>3,by=id=>S.pl.find(p=>p.id===id);
       $('tmid').innerHTML='<span class="tchip">'+icon(G)+G.name+'</span><span>Question '+(qi+1)+' of '+LMROUNDS+'</span>';
@@ -1063,7 +1183,7 @@ function tvMain(){
       else if(tied)h='<h2>It’s a tie!</h2><p class="by">'+top.sc+' points each</p>';
       else h='<h2><span style="--c:'+COL[top.c%6]+'">'+esc(top.name)+'</span> wins!</h2><p class="by">by '+(top.sc-ord[1].sc)+' point'+(top.sc-ord[1].sc===1?'':'s')+'</p>';
       h+='<div class="ecs'+(ord.length>4?' many':ord.length===4?' n4':'')+'">'+ord.map((p,i)=>'<div class="ec" style="--c:'+COL[p.c%6]+';--d:'+(0.3+i*0.2)+'s"><span class="nm">'+esc(p.name)+'</span><span class="sc2">'+p.sc+'</span>'+
-        '<span class="pp">'+Array.from({length:roundsOf(S.game)},(_,k)=>'<i style="background:'+(p.z[k]==null?'var(--line)':ZC[p.z[k]])+'"></i>').join('')+'</span>'+
+        '<span class="pp">'+Array.from({length:roundsOf(S.game,S)},(_,k)=>'<i style="background:'+(p.z[k]==null?'var(--line)':ZC[p.z[k]])+'"></i>').join('')+'</span>'+
         (solo?'<span class="stars">'+[1,2,3].map(k=>STAR.replace('<svg','<svg class="'+(st1(p.sc)>=k?'on':'')+'"')).join('')+'</span>':'')+'</div>').join('')+'</div>';
       if(!solo&&!(lmPair&&!S.pl.some(p=>p.ng)))h+='<p class="tonight">Tonight: '+S.pl.slice().sort((a,b)=>(b.nw||0)-(a.nw||0)).map(p=>esc(p.name)+' '+(p.nw||0)).join(' · ')+'</p>';
       $('tmain').innerHTML='<div class="endz">'+h+'</div>';
@@ -1085,11 +1205,13 @@ function tvMain(){
     if(S.ph==='lobby'){const n=S.pl.length;S.pl=S.pl.filter(p=>now-(p.seen||0)<AWAYDROP);if(S.pl.length!==n)ch=true}
     if(ch){changed();checkAll()}
     if(S.ph==='q'&&S.hurAt){const left=S.hurAt-now,bar=$('thur'),fl=$('thurf');
-      if(bar&&fl){bar.style.visibility='visible';fl.style.width=Math.max(0,Math.min(100,left/(S.game==='bl'?BLTIME:S.game==='lm'?LMTIME:HURRY)*100))+'%'}
+      if(bar&&fl){bar.style.visibility='visible';fl.style.width=Math.max(0,Math.min(100,left/(S.game==='bl'?BLTIME:S.game==='lm'?LMTIME:S.game==='sk'?S.tot:HURRY)*100))+'%'}
       const lk=S.pl.filter(p=>p.lk).map(p=>p.name);if(S.game==='bp'&&left>0&&lk.length)$('tfoot').textContent=lk.join(', ')+(lk.length>1?' have':' has')+' locked in. '+Math.ceil(left/1000)+' seconds for everyone else.';
-      if(S.game==='yn')yclock();if(S.game==='lm')lclock();
+      if(S.game==='yn')yclock();if(S.game==='lm'||S.game==='sk')lclock();
+      if(S.game==='sk'&&S.sk&&S.sk.w>=0){const stg=left<SKTIME*0.25?2:left<SKTIME*0.5?1:0;if(stg!==S.sk.h){S.sk.h=stg;changed()}}
       if(left<=5000&&left>0&&now-lastHur>950){lastHur=now;SND.hurry()}
-      if(left<(S.game==='bl'?-500:S.game==='yn'?-1300:S.game==='lm'?-900:-1500))reveal()}
+      if(S.game==='sk'&&S.sk&&S.sk.w<0){if(left<=0)skBegin(0)}
+      else if(left<(S.game==='bl'?-500:S.game==='yn'?-1300:S.game==='lm'?-900:S.game==='sk'?-700:-1500))reveal()}
     if(now-lastSnap>2500)snap();
     render();     // cheap when nothing changed; makes up for any draw that failed
     // status line, bottom right: connection, players, build (and the last error, if there has been one)
@@ -1138,11 +1260,14 @@ function tvMain(){
     answer:()=>!S.ids.length||S.game==='yn'?null:S.game==='bl'?S.opts[S.qi].indexOf(S.ids[S.qi]):fact(S.ids[S.qi]).a,
     end(win){if(!S.pl.length)return;if(S.ph==='lobby'||S.ph==='end')startMatch();
       for(let k=0;k<NQ*2&&S.ph!=='end';k++){if(S.ph==='q'){
-        if(S.game==='lm')S.pl.forEach((p,i)=>{p.la=win?'tea':'tea number '+i;p.lk=1});
+        if(S.game==='sk'){if(S.sk.w<0)skBegin(0);S.pl.forEach((p,i)=>{if(win&&p.id!==S.sk.dr)S.sk.got[p.id]=2000+i*6000})}
+        else if(S.game==='lm')S.pl.forEach((p,i)=>{p.la=win?'tea':'tea number '+i;p.lk=1});
         else if(S.game==='yn'){const ws=Array.from(yboard(S.ids[S.qi]).all).sort((a,b)=>b.length-a.length);S.pl.forEach((p,i)=>{p.yw=win&&i===0?ws.slice(0,6):ws.slice(6,7+i)})}
         else if(S.game==='bl'){const r=S.opts[S.qi].indexOf(S.ids[S.qi]);S.pl.forEach((p,i)=>{p.cg=win&&i===0?r:(r+1)%4;p.ct=2000+i*500;p.lk=1})}
         else{const a=fact(S.ids[S.qi]).a;S.pl.forEach((p,i)=>{p.cg=win&&i===0?a:a*40;p.lk=1})}
         reveal()}S.rvAt=0;nextQ()}},
+    sk:()=>S.sk?Object.assign({},S.sk,{word:S.sk.w>=0?SKW[S.sk.w]:'',strokes:SKS.length,pts:SKS.reduce((a,st)=>a+st.p.length/2,0),ink:(()=>{const cv=$('skc');if(!cv)return -1;const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>0)n++;return n})()}):null,
+    words:()=>SKW.slice(), skMask:skMask, skGuessPts:skGuessPts,
     prompt:()=>S.game==='lm'&&S.ids.length?LMQ[S.ids[S.qi]]:'', prompts:()=>LMQ.slice(), lmKey:lmKey, lmSame:(a,b)=>lmSame(lmKey(a),lmKey(b)), lmPts:lmPts,
     lands:()=>CTRY.length, land:i=>CTRY[i]&&CTRY[i].n,
     facts:()=>PACKS.map(p=>({k:p.k,n:p.q.length})), zone:zone,
@@ -1177,6 +1302,7 @@ function phMain(){
   let armedN=-1,endedN=-1,played=0;                 // tracking: which match is armed / ended on this phone
   let F=null,LAD=[],LOGS=[],CI=0,LO=0,qk='',mine=null,dragging=false,rvKey='',rvAt=0,rvShown='',hurEnd=0,hurKey='',lastHi=0,lastLock=0,lastPing=0;
   let bKey='',bMine=null,bShown='';                 // Borderline: this phone's answer to the outline on the TV
+  let sKey='',SK=null,sShown='',sMiss=[],sRight=null,sSent=0,sSync=0;     // Sketch: this phone's drawing, or its guesses
   let lKey='',lMine=null,lShown='',lDraftT=0,lSent=0;       // Like Minds: this phone's answer to the question on the TV
   let yKey='',Y=null,yShown='',ytiles=[],ySent=0,yNoteT=0;     // Yarn: this phone's board and the words found on it
   const gameSlug=()=>(GAMES[S&&S.game]||GAMES.bp).slug;
@@ -1191,11 +1317,11 @@ function phMain(){
     document.querySelectorAll('[data-togs]').forEach(el=>{el.innerHTML=h})}
   function renderHome(){$('bld').textContent='Build '+BUILD+'.';$('nameI').value=P.name||'';if(joinCode&&!$('codeI').value)$('codeI').value=joinCode;renderTogs();
     $('asTV').hidden=false}
-  function view(v){['vWait','vLobby','vQ','vB','vY','vL','vEnd'].forEach(id=>{$(id).hidden=id!==v});$('qCtl').hidden=v!=='vQ'}
+  function view(v){['vWait','vLobby','vQ','vB','vY','vL','vS','vEnd'].forEach(id=>{$(id).hidden=id!==v});$('qCtl').hidden=v!=='vQ'}
   function wait(t,s,spin){view('vWait');$('wT').textContent=t;$('wS').textContent=s||'';$('wspin').hidden=!spin;$('qn').textContent='';$('sc').textContent=''}
 
   /* ---- joining and leaving ---- */
-  function join(code){room=code;P.room=code;P.rt=Date.now();store();S=null;lastS=0;upAt=0;mine=null;qk='';rvKey='';armedN=-1;bKey='';bMine=null;yKey='';Y=null;lKey='';lMine=null;
+  function join(code){room=code;P.room=code;P.rt=Date.now();store();S=null;lastS=0;upAt=0;mine=null;qk='';rvKey='';armedN=-1;bKey='';bMine=null;yKey='';Y=null;lKey='';lMine=null;sKey='';SK=null;
     if(link)link.close();link=Link(code,onMsg,u=>{if(u){upAt=Date.now();hi()}render()});
     document.documentElement.style.setProperty('--me','#1E2433');$('mename').textContent=P.name||'Joining';
     show('game');render();awake()}
@@ -1203,7 +1329,8 @@ function phMain(){
     room='';P.room='';store();S=null;rnd.armed=false;rnd.open=false;menu(false);exitFS();
     try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}show('home')}
   function hi(){lastHi=Date.now();if(link)link.send({t:'hi',id:P.id,name:P.name})}
-  function onMsg(m){if(!m||m.t!=='s'||!m.s||m.s.code!==room||!Array.isArray(m.s.pl))return;
+  function onMsg(m){if(m&&m.t==='skr'){if(m.to===P.id)skResend();return}
+    if(!m||m.t!=='s'||!m.s||m.s.code!==room||!Array.isArray(m.s.pl))return;
     if(S&&m.s.n===S.n&&m.s.seq<S.seq)return;              // an older message arriving late
     S=m.s;lastS=Date.now();render()}
 
@@ -1222,10 +1349,10 @@ function phMain(){
       $('who').innerHTML=S.pl.map(p=>'<span class="pchip'+(p.aw?' aw':'')+'" style="--c:'+COL[p.c%6]+'">'+esc(p.name)+'</span>').join('');
       if($('gms').dataset.k!==S.game){$('gms').dataset.k=S.game;
         $('gms').innerHTML=GORDER.map(k=>{const g=GAMES[k];return '<button class="gm'+(S.game===k?' now':'')+'" data-act="game" data-k="'+k+'"><span class="pic" style="background:'+g.c+'">'+icon(g)+'</span><b>'+g.name+'</b><small>'+g.tag+'</small></button>'}).join('')}
-      const yn=S.game==='yn',lm=S.game==='lm',short=lm&&S.pl.length<2;
-      $('startB').textContent='Start · '+(lm?'Like Minds':yn?'Yarn':bl?'Borderline':'Ballpark · '+(pk.sh||pk.name));$('startB').disabled=short;
-      $('lobSub').textContent=short?'Like Minds needs two or more players. Get someone else to scan the code on the TV.':lm?'Eight questions. Type what you think '+(S.pl.length===2?others[0].name:'the others')+' will say.':yn?'Three boards, 90 seconds each. Words you both find cancel out.':bl?'Ten outlines, easy to hard. Fifteen seconds each.':'Pick a pack of questions. Anyone can pick and start.';
-      $('packs').hidden=bl||yn||lm;
+      const yn=S.game==='yn',lm=S.game==='lm',sk=S.game==='sk',short=(lm||sk)&&S.pl.length<2;
+      $('startB').textContent='Start · '+(sk?'Sketch':lm?'Like Minds':yn?'Yarn':bl?'Borderline':'Ballpark · '+(pk.sh||pk.name));$('startB').disabled=short;
+      $('lobSub').textContent=short?GAMES[S.game].name+' needs two or more players. Get someone else to scan the code on the TV.':sk?'Take turns to draw on your phone. Everyone else guesses from the TV.':lm?'Eight questions. Type what you think '+(S.pl.length===2?others[0].name:'the others')+' will say.':yn?'Three boards, 90 seconds each. Words you both find cancel out.':bl?'Ten outlines, easy to hard. Fifteen seconds each.':'Pick a pack of questions. Anyone can pick and start.';
+      $('packs').hidden=bl||yn||lm||sk;
       const key=S.pk;if($('packs').dataset.k!==key){$('packs').dataset.k=key;
         $('packs').innerHTML=[MIX].concat(PACKS).map((p,i)=>'<button class="pack'+(i===0?' wide':'')+(p.k===S.pk?' now':'')+'" data-act="pack" data-k="'+p.k+'">'+
           '<span class="pic" style="background:'+p.c+'">'+icon(p)+'</span><span>'+esc(p.sh||p.name)+'</span></button>').join('')}
@@ -1242,7 +1369,8 @@ function phMain(){
       return}
     /* a question, or its reveal */
     if(armedN!==S.n&&S.ph==='q'){armedN=S.n;LEVEL=S.game==='bp'?levelOf(S.pk):1;rndArm(played++?'retry':'new')}
-    $('qn').textContent=(S.qi+1)+'/'+roundsOf(S.game);
+    $('qn').textContent=(S.qi+1)+'/'+roundsOf(S.game,S);
+    if(S.game==='sk'){renderS(m,others);return}
     if(S.game==='lm'){renderL(m,others);return}
     if(S.game==='yn'){renderY(m,others);return}
     if(S.game==='bl'){renderB(m,others);return}
@@ -1289,6 +1417,57 @@ function phMain(){
       $('wmsg').textContent=''}
     const b=$('act');b.disabled=false;b.textContent=S.qi<NQ-1?'Next question':'See results';b.classList.add('nx');
   }
+  /* Sketch: the drawer picks one of three words and draws it on this pad; each stroke goes to the TV as it is drawn (a few points at a time,
+     then the whole stroke again when the finger lifts, so a lost message mends itself). Everyone else watches the TV and types guesses. */
+  const skCv=$('skpad'),cap1=w=>w.charAt(0).toUpperCase()+w.slice(1);
+  $('stools').innerHTML=SKCOL.map((c,i)=>'<button class="sco'+(i?'':' on')+'" data-act="skcol" data-k="'+i+'" style="--c:'+c+'" aria-label="Colour '+(i+1)+'"></button>').join('')+'<button class="stb" data-act="skundo">Undo</button><button class="stb" data-act="skclear">Clear</button>';
+  const skTotal=()=>SK?SK.strokes.reduce((a,st)=>a+st.p.length,0):0;
+  function skRepaint(){if(SK&&skCv.width)skPaint(skCv,SK.strokes)}
+  function skFit(){const r=skCv.getBoundingClientRect();if(!r.width)return;const w=Math.round(r.width*Math.min(2,window.devicePixelRatio||1));if(skCv.width!==w){skCv.width=w;skCv.height=w;skRepaint()}}
+  const skXY=e=>{const r=skCv.getBoundingClientRect();return [Math.max(0,Math.min(1000,Math.round((e.clientX-r.left)/r.width*1000))),Math.max(0,Math.min(1000,Math.round((e.clientY-r.top)/r.height*1000)))]};
+  const skCan=()=>scr==='game'&&!menuOn&&!!S&&S.game==='sk'&&S.ph==='q'&&!!S.sk&&S.sk.dr===P.id&&S.sk.w>=0&&!!SK&&sKey===kOf()&&performance.now()<hurEnd;
+  const skMsg=(t,x)=>{if(link&&S)link.send(Object.assign({t:t,id:P.id,n:S.n,qi:S.qi},x))};
+  function skFlush(end){const c=SK&&SK.cur;if(!c)return;const i=SK.strokes.length-1;
+    if(end){skMsg('ske',{i:i,c:c.c,p:c.p});SK.cur=null;SK.sent=0}
+    else if(c.p.length>SK.sent){skMsg('sk',{i:i,c:c.c,o:SK.sent,p:c.p.slice(SK.sent)});SK.sent=c.p.length}}
+  function skResend(){if(!skCan()||SK.cur)return;skMsg('skc',{});SK.strokes.forEach((st,i)=>skMsg('ske',{i:i,c:st.c,p:st.p}))}
+  skCv.addEventListener('pointerdown',e=>{if(!skCan()||SK.cur)return;e.preventDefault();
+    if(skTotal()>=SKMAXPT*2){$('smsg').textContent='Out of ink. Undo or Clear to draw more.';return}
+    first();try{skCv.setPointerCapture(e.pointerId)}catch(_){}const xy=skXY(e);SK.cur={c:SK.col,p:[xy[0],xy[1]]};SK.pid=e.pointerId;SK.strokes.push(SK.cur);SK.sent=0;skRepaint()});
+  skCv.addEventListener('pointermove',e=>{const c=SK&&SK.cur;if(!c||e.pointerId!==SK.pid)return;const xy=skXY(e),n=c.p.length;if(n>=2400||Math.hypot(xy[0]-c.p[n-2],xy[1]-c.p[n-1])<6)return;c.p.push(xy[0],xy[1]);skRepaint()});
+  const skUp=e=>{if(SK&&SK.cur&&e.pointerId===SK.pid)skFlush(true)};
+  skCv.addEventListener('pointerup',skUp);skCv.addEventListener('pointercancel',skUp);
+  setInterval(()=>{if(SK&&SK.cur&&link)skFlush(false)},90);
+  function skGuess(){if(!S||S.game!=='sk'||S.ph!=='q'||!S.sk||S.sk.w<0||S.sk.dr===P.id||sRight)return false;const g=$('skI').value.replace(/\s+/g,' ').trim().slice(0,LMMAX);$('skI').value='';if(!g)return false;
+    first();const hit=lmSame(lmKey(g),lmKey(SKW[S.sk.w]));skMsg('sg',{g:g});sSent=Date.now();
+    if(hit){sRight=g;SND.res(0);buzz([30,60,30,60,45]);try{$('skI').blur()}catch(_){}}
+    else{sMiss.unshift(g);sMiss=sMiss.slice(0,8);$('smiss').innerHTML=sMiss.map(x=>'<span class="yw x">'+esc(x)+'</span>').join('');SND.tick();buzz(12)}
+    render();return hit}
+  $('skI').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();skGuess()}});
+  function renderS(m,others){view('vS');const key=kOf(),k=S.sk,qi=S.qi;if(!k)return;
+    const iDraw=k.dr===P.id,dr=S.pl.find(p=>p.id===k.dr),dn=dr?dr.name:'Someone',word=k.w>=0?SKW[k.w]:'',nm=id=>{const p=S.pl.find(x=>x.id===id);return p?p.name:''};
+    if(key!==sKey){sKey=key;SK={strokes:[],col:0,cur:null,sent:0,pid:-1};sShown='';sMiss=[];sRight=null;$('skI').value='';$('smiss').innerHTML='';$('sfb').hidden=true;$('snext').hidden=true;$('smsg').textContent='';$('sopts').dataset.k='';
+      [].forEach.call($('stools').querySelectorAll('.sco'),(b,i)=>b.classList.toggle('on',i===0));skRepaint();$('vS').scrollTop=0}
+    if(S.ph==='q'){const hk=key+':'+k.w;if(S.hl>0&&hurKey!==hk){hurKey=hk;hurEnd=performance.now()+S.hl}
+      const pick=k.w<0,got=k.got.indexOf(P.id)>=0||!!sRight,left=hurEnd-performance.now();
+      $('sbar').hidden=!(S.hl>0);$('sopts').hidden=!(iDraw&&pick);$('spad').hidden=$('stools').hidden=!(iDraw&&!pick);$('sin').hidden=iDraw||pick||got;$('smiss').hidden=iDraw||pick||got;
+      if(iDraw&&pick){$('sqT').textContent='Your turn to draw. Pick one:';
+        if($('sopts').dataset.k!==key){$('sopts').dataset.k=key;$('sopts').innerHTML=k.opts.map((w,i)=>'<button class="sop" data-act="skpick" data-k="'+i+'">'+esc(SKW[w])+'</button>').join('')}
+        $('smsg').textContent='Nobody else can see these.'}
+      else if(iDraw){$('sqT').textContent='Draw: '+cap1(word);skFit();const g=k.got.map(nm).filter(Boolean);
+        if(left<=0){if(SK.cur)skFlush(true);$('smsg').textContent='Time’s up.'}
+        else if(!/^Out of ink/.test($('smsg').textContent)||skTotal()<SKMAXPT*2)$('smsg').textContent=g.length?g.join(' and ')+(g.length>1?' have':' has')+' got it!':'No letters or numbers: just draw.'}
+      else if(pick){$('sqT').textContent=dn+' is choosing what to draw…';$('smsg').textContent='Get ready to guess.'}
+      else{$('sqT').textContent=got?'You got it!':dn+' is drawing. Watch the TV.';$('smsg').textContent=got?'Watch the TV.':'';$('skI').disabled=$('skB').disabled=left<=0}
+      return}
+    $('sbar').hidden=true;$('sopts').hidden=$('spad').hidden=$('stools').hidden=$('sin').hidden=$('smiss').hidden=true;
+    if(rvKey!==key){rvKey=key;rvAt=performance.now()+Math.max(0,1500-(S.ra||0))}
+    if(sShown!==key){sShown=key;const g=k.got.map(nm).filter(Boolean),pts=m.p[qi]||0,mine=k.got.indexOf(P.id)>=0;
+      $('sqT').textContent='It was: '+cap1(word);$('sfV').textContent=iDraw?(g.length?'Nice drawing':'Nobody got it'):mine?'Got it!':'Missed it';
+      $('sfP').textContent='+'+pts;$('sfP').style.background=pts?ZC[0]:ZC[4];
+      $('sfL').textContent=iDraw?(g.length?g.join(' and ')+' got it.':'Better luck next time.'):mine?'The quicker you guess, the more you score.':dn+' drew “'+word+'”.';
+      $('sfb').hidden=false;SND.res(pts?0:4);buzz(pts?[30,60,30,60,45]:20)}
+    $('smsg').textContent='';const nb=$('snext');nb.hidden=false;nb.disabled=performance.now()<rvAt;nb.textContent=qi<(S.nr||0)-1?'Next drawing':'See results'}
   /* Like Minds: the question is on the TV and here. One short answer; at the bell the TV groups the answers and scores the matches.
      If two answers mean the same thing in different words, someone who gave one of them can say so. */
   function lmSend(draft){const a=$('lmI').value.replace(/\s+/g,' ').trim().slice(0,LMMAX);if(!S||!link)return;lSent=Date.now();link.send({t:'la',id:P.id,n:S.n,qi:S.qi,a:a,d:draft?1:0})}
@@ -1447,6 +1626,11 @@ function phMain(){
     if(a==='pack'){ac();if(link)link.send({t:'pack',id:P.id,k:b.dataset.k});return}
     if(a==='game'){ac();if(link)link.send({t:'game',id:P.id,k:b.dataset.k});return}
     if(a==='bans'){bAns(+b.dataset.k);return}
+    if(a==='skpick'){if(S&&S.game==='sk'&&S.ph==='q'&&S.sk&&S.sk.dr===P.id&&S.sk.w<0){first();ac();skMsg('skw',{k:+b.dataset.k})}return}
+    if(a==='skcol'){if(SK){SK.col=+b.dataset.k;[].forEach.call($('stools').querySelectorAll('.sco'),x=>x.classList.toggle('on',x===b))}return}
+    if(a==='skundo'){if(skCan()&&!SK.cur&&SK.strokes.length){SK.strokes.pop();skMsg('sku',{k:SK.strokes.length});skRepaint();$('smsg').textContent=''}return}
+    if(a==='skclear'){if(skCan()&&!SK.cur){SK.strokes=[];skMsg('skc',{});skRepaint();$('smsg').textContent=''}return}
+    if(a==='skguess'){skGuess();return}
     if(a==='lmlock'){lmLock();return}
     if(a==='lmfav'){if(S&&S.ph==='r'&&S.lg){ac();buzz(12);link.send({t:'lmv',id:P.id,n:S.n,qi:S.qi,k:b.dataset.k})}return}
     if(a==='lmsame'){if(S&&S.ph==='r'&&S.lg){const g=S.lg.find(x=>x.ids.indexOf(P.id)>=0);if(g){ac();link.send({t:'lmm',id:P.id,n:S.n,qi:S.qi,a:g.k,b:b.dataset.k})}}return}
@@ -1468,12 +1652,14 @@ function phMain(){
   /* ---- the phone's clock: say hello until the TV has us, keep in touch, resend an unheard lock, run the hurry-up ---- */
   let last=performance.now();
   function loop(t){const dt=Math.min(0.25,Math.max(0,(t-last)/1000));last=t;
-    if(rnd.open&&scr==='game'&&S&&S.game!=='yn'&&S.game!=='lm'&&S.ph==='q'&&me()&&!me().lk&&!mine&&!bMine&&!document.hidden)rnd.secs+=dt;
+    if(rnd.open&&scr==='game'&&S&&S.game!=='yn'&&S.game!=='lm'&&S.game!=='sk'&&S.ph==='q'&&me()&&!me().lk&&!mine&&!bMine&&!document.hidden)rnd.secs+=dt;
     if(scr==='game'&&S&&S.game==='yn'&&S.ph==='q'&&Y&&!$('vY').hidden){const left=hurEnd-performance.now(),lead=left-S.tot;
       $('yclock').textContent=lead>0?'Ready… '+Math.ceil(lead/1000):mmss(left);$('yboard').classList.toggle('lead',lead>0);$('yboard').classList.toggle('off',left<=0);
       if(rnd.open&&lead<=0&&left>0&&!document.hidden)rnd.secs+=dt;
       if(left<=0&&Y.path.length){Y.path=[];Y.drag=null;ypaint()}
       if(left<=0&&!Y.last){Y.last=1;ysend()}}
+    if(scr==='game'&&S&&S.game==='sk'&&S.ph==='q'&&S.sk&&!$('vS').hidden){const left=hurEnd-performance.now();if(!$('sbar').hidden)$('sfill').style.transform='scaleX('+Math.max(0,Math.min(1,left/S.tot))+')';
+      if(rnd.open&&left>0&&S.sk.w>=0&&!sRight&&S.sk.got.indexOf(P.id)<0&&!document.hidden)rnd.secs+=dt}
     if(scr==='game'&&S&&S.game==='lm'&&S.ph==='q'&&!$('vL').hidden){const left=hurEnd-performance.now();if(!$('lbar').hidden)$('lfill').style.transform='scaleX('+Math.max(0,Math.min(1,left/S.tot))+')';
       if(rnd.open&&left>0&&!lMine&&!document.hidden)rnd.secs+=dt}
     if(scr==='game'&&S&&S.ph==='q'&&!$('bbar').hidden)$('bfill').style.transform='scaleX('+Math.max(0,Math.min(1,(hurEnd-performance.now())/BLTIME))+')';
@@ -1487,6 +1673,9 @@ function phMain(){
       if(!m){if(now-lastHi>2000)hi()}
       else{if(now-lastPing>4000){lastPing=now;link.send({t:'p',id:P.id})}
         if(mine&&S.ph==='q'&&mine.n===S.n&&mine.qi===S.qi&&!m.lk&&now-lastLock>1500){lastLock=now;link.send({t:'lock',id:P.id,n:mine.n,qi:mine.qi,g:mine.g})}
+        if(S.game==='sk'&&S.ph==='q'&&S.sk&&S.sk.w>=0&&sKey===kOf()){
+          if(sRight&&S.sk.got.indexOf(P.id)<0&&now-sSent>1500){sSent=now;skMsg('sg',{g:sRight})}                    /* a right guess the TV has not heard yet */
+          if(S.sk.dr===P.id&&SK&&!SK.cur&&now-sSync>2000){sSync=now;skMsg('skn',{k:SK.strokes.length,q:skTotal()})}}     /* does the TV have the whole drawing? */
         if(lMine&&S.ph==='q'&&S.game==='lm'&&lMine.n===S.n&&lMine.qi===S.qi&&!m.lk&&now-lSent>1500)lmSend(false);
         if(Y&&Y.found.length&&S.ph==='q'&&S.game==='yn'&&yKey===kOf()&&now-ySent>3000)ysend();     // the whole list again, in case a message was lost
         if(bMine&&S.ph==='q'&&S.game==='bl'&&bMine.n===S.n&&bMine.qi===S.qi&&!m.lk&&now-lastLock>1500){lastLock=now;link.send({t:'ans',id:P.id,n:bMine.n,qi:bMine.qi,k:bMine.k})}}}
@@ -1537,12 +1726,16 @@ function phMain(){
     // No TV in a single-page check: open a round if none is running, then run the real finish path once.
     end(win){if(!rnd.open){if(!rnd.armed)rndArm('new');rndStart()}finish({win:!!win,score:win?700:200})},
     state:()=>({scr:scr,room:room,up:!!(link&&link.up()),S:S?JSON.parse(JSON.stringify(S)):null,me:me()||null,mine:mine,open:rnd.open,armed:rnd.armed,secs:rnd.secs,
-      view:['vWait','vLobby','vQ','vB','vY','vL','vEnd'].find(id=>!$(id).hidden)||'',lad:LAD.length,P:JSON.parse(JSON.stringify(P))}),
+      view:['vWait','vLobby','vQ','vB','vY','vL','vS','vEnd'].find(id=>!$(id).hidden)||'',lad:LAD.length,P:JSON.parse(JSON.stringify(P))}),
     answer:()=>F&&F.a,
     guess(v){if(!canGuess())return false;first();touched=qk;setIdx(nearest(L10(v)),true);return true},
     lock:()=>lockIn(), next:()=>act(), pick:k=>bAns(k), join:join, leave:leave,
     yword(w){if(!Y||!yLive())return false;const p=ypath(Y.tiles,String(w));if(!p)return false;first();const n=Y.found.length;ysubmit(p);return Y.found.length>n},
     yfound:()=>Y?Y.found.slice():[], ylive:()=>yLive(),
+    skpick(k){if(!S||S.game!=='sk'||S.ph!=='q'||!S.sk||S.sk.dr!==P.id||S.sk.w>=0)return false;first();skMsg('skw',{k:k});return true},
+    skline(pts,col){if(!skCan()||SK.cur)return false;first();if(col!=null)SK.col=col;SK.cur={c:SK.col,p:[]};SK.strokes.push(SK.cur);SK.sent=0;
+      pts.forEach((xy,i)=>{SK.cur.p.push(xy[0],xy[1]);if(i===Math.floor(pts.length/2))skFlush(false)});skFlush(true);skRepaint();return true},
+    skguess(g){$('skI').value=String(g);return skGuess()}, sk:()=>SK?{strokes:SK.strokes.length,pts:skTotal()/2,can:skCan()}:null,
     lmtype(a){if(!S||S.game!=='lm'||S.ph!=='q'||lMine)return false;first();$('lmI').value=String(a);$('lmI').dispatchEvent(new Event('input'));return true},
     lmans(a){if(!S||S.game!=='lm'||S.ph!=='q'||lMine)return false;$('lmI').value=String(a);return lmLock()}
   };
