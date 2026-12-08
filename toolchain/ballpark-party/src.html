@@ -67,6 +67,8 @@ a{color:inherit}
 .fld input:focus{box-shadow:0 0 0 3px rgba(207,71,47,.3)}
 #codeI{text-transform:uppercase;letter-spacing:.35em;text-align:center;font-size:28px}
 .err{margin:0;color:#B8402B;font-weight:700;font-size:14px;text-align:center}
+.err.info{color:var(--ink2)}
+.orl{margin:2px 0 0;text-align:center;font-size:14px;font-weight:600;color:var(--ink2)}
 .togs{display:flex;flex-wrap:wrap;gap:8px}
 .tog{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 12px 0 14px;border-radius:22px;border:1.5px solid var(--line);
   background:var(--paper);font-weight:600;font-size:15px}
@@ -301,21 +303,23 @@ body.tv{font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6em;cursor:default}
    <p class="tag">The question's on the TV. Your guess is on your phone.</p>
   </div>
   <form class="jf" id="jf" autocomplete="off">
-   <label class="fld">Code on the TV<input id="codeI" inputmode="text" maxlength="4" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="····" aria-label="Game code"></label>
    <label class="fld">Your name<input id="nameI" maxlength="10" autocapitalize="words" autocorrect="off" spellcheck="false" placeholder="Player" aria-label="Your name"></label>
+   <button class="btn ink" type="button" id="castB" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M3 5.5A2.500 2.500 0 0 1 5.500 3h13A2.500 2.500 0 0 1 21 5.500v11a2.500 2.500 0 0 1-2.500 2.500H14v-2h4.500a.5.5 0 0 0 .5-.5v-11a.5.5 0 0 0-.5-.5h-13a.5.5 0 0 0-.5.5V8H3zM3 17.500A1.500 1.500 0 0 1 4.500 19H3zM3 14a5 5 0 0 1 5 5H6a3 3 0 0 0-3-3zm0-3.500A8.500 8.500 0 0 1 11.500 19h-2A6.500 6.500 0 0 0 3 12.500z"/></svg>Start on the TV</button>
+   <p class="orl" id="castOr" hidden>or join a game that’s already on a screen</p>
+   <label class="fld">Code on the TV<input id="codeI" inputmode="text" maxlength="4" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="····" aria-label="Game code"></label>
    <p class="err" id="jerr" hidden></p>
    <button class="btn go" type="submit" id="joinB">Join the game</button>
   </form>
   <div class="card">
    <h2>How it works</h2>
    <ol>
-    <li>Open this page on the big screen: a laptop, or a Chrome tab cast to the TV. It shows a code.</li>
-    <li>Everyone scans the code, or types it in here.</li>
+    <li>Put it on the TV: tap Start on the TV and choose your Chromecast. No Chromecast? Open this page on a laptop instead.</li>
+    <li>Everyone else scans the code on the screen, or types it in here.</li>
     <li>Pick a pack and press Start. Guess on your phone; the TV shows who was closest.</li>
    </ol>
    <p>One to six players. Each guess scores as in Ballpark, and the closest guess earns 25 more.</p>
   </div>
-  <a class="btn" href="?tv" id="asTV">Use this screen as the TV</a>
+  <a class="btn" href="?screen" id="asTV">Use this screen as the TV</a>
   <div class="togs" data-togs></div>
   <div class="foot">Names are only shown to the people in your game.</div>
  </div>
@@ -476,7 +480,10 @@ const qs=new URLSearchParams(location.search), hs=location.hash||'';
 const coarse=(()=>{try{return matchMedia('(pointer: coarse)').matches}catch(e){return false}})();
 const isCast=/CrKey/.test(navigator.userAgent);
 const joinCode=cleanCode((hs.match(/[#&]j=([A-Za-z]{4})/)||[])[1]);
-const MODE=joinCode.length===4||qs.has('play')?'ph':(qs.has('tv')||isCast)?'tv':(!coarse&&window.innerWidth>=800?'tv':'ph');
+const MODE=joinCode.length===4||qs.has('play')?'ph':(qs.has('tv')||qs.has('screen')||isCast)?'tv':(!coarse&&window.innerWidth>=800?'tv':'ph');
+/* Google Cast: the app registered as "Noodle TV" in Alec's Cast console loads this page with ?tv on the Chromecast. */
+const CAST_APP='33DA3C4D', CAST_NS='urn:x-cast:uk.co.dailynoodle.tv';
+function addScript(src,onload){try{const s=document.createElement('script');s.src=src;s.async=true;if(onload)s.onload=onload;s.onerror=()=>{};document.head.appendChild(s)}catch(e){}}
 
 /* ---------- the live link: a Supabase Realtime broadcast channel named after the room code ----------
    The TV holds the game. Phones send small messages (join, guess, next) and the TV sends everyone the
@@ -565,7 +572,7 @@ function tvMain(){
     S={code:(TEST&&window.__DGCODE)||newCode(),ph:'lobby',pk:'mix',n:0,qi:0,ids:[],lo:[],pl:[],hurAt:0,rvAt:0,seq:0};
   S.pl.forEach(p=>{p.seen=Date.now()});     // give everyone a moment to come back after a reload
   T.S=S;
-  let link=null,lastSnap=0,vkey='';
+  let link=null,lastSnap=0,vkey='',castRx=false;
 
   const pub=()=>({code:S.code,ph:S.ph,pk:S.pk,n:S.n,qi:S.qi,ids:S.ids,lo:S.lo,seq:S.seq,
     hl:S.ph==='q'&&S.hurAt?Math.max(0,S.hurAt-Date.now()):0,ra:S.ph==='r'?Date.now()-S.rvAt:0,
@@ -718,18 +725,33 @@ function tvMain(){
   },250);
 
   /* ---- corner controls for a laptop (a cast TV has no pointer, so they are hidden there) ---- */
-  function pills(){if(isCast){$('tpill').hidden=true;return}
+  function pills(){if(isCast||castRx){$('tpill').hidden=true;return}
     const a=ac(),need=!a||a.state!=='running';
     $('tpill').innerHTML=(need?'<button data-tv="snd">Click for sound</button>':'')+(fsOK&&!isFS()?'<button data-tv="fs">Full screen</button>':'')+
       (S.ph==='lobby'?'<button data-tv="new">New code</button><a href="?play">Play on this device instead</a>':'')}
   document.addEventListener('click',e=>{ac();awake();const b=e.target.closest('[data-tv]');
     if(b){const a=b.dataset.tv;if(a==='fs')goFS('landscape');
-      if(a==='new'){S.pl=[];S.code=newCode();S.ph='lobby';keep();location.replace(location.pathname+'?tv')}}
+      if(a==='new'){S.pl=[];S.code=newCode();S.ph='lobby';keep();location.replace(location.pathname+'?screen')}}
     setTimeout(pills,150)});
   document.addEventListener('fullscreenchange',pills);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){awake();if(link)link.kick()}});
   window.addEventListener('pagehide',keep);
 
+  /* ---- Cast receiver: only at the registered address (?tv). It tells a casting phone the room code, and never closes itself:
+          the game carries on over the live link when the phone that cast it sleeps. Stop casting from the phone ends it. ---- */
+  function keepVideo(){try{if($('awk'))return;const v=document.createElement('video');v.id='awk';v.muted=true;v.loop=true;v.autoplay=true;v.setAttribute('playsinline','');
+    v.src='data:video/mp4;base64,@@AWAKE@@';v.style.cssText='position:fixed;right:0;bottom:0;width:8px;height:8px;opacity:.02;pointer-events:none;z-index:1';
+    document.body.appendChild(v);const go=()=>{try{const p=v.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}};go();
+    v.addEventListener('pause',()=>setTimeout(go,500));v.addEventListener('ended',go)}catch(e){}}
+  if(qs.has('tv'))addScript('https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js',()=>{try{
+    const fw=window.cast.framework,ctx=fw.CastReceiverContext.getInstance(),o=new fw.CastReceiverOptions();
+    o.disableIdleTimeout=true;o.maxInactivity=3600;o.skipPlayersLoad=true;o.statusText='Ballpark Party';
+    o.customNamespaces={};o.customNamespaces[CAST_NS]=fw.system.MessageType.JSON;
+    const tell=id=>{try{ctx.sendCustomMessage(CAST_NS,id,{t:'room',code:S.code})}catch(e){}};
+    ctx.addCustomMessageListener(CAST_NS,e=>tell(e&&e.senderId));
+    ctx.addEventListener(fw.system.EventType.SENDER_CONNECTED,e=>setTimeout(()=>tell(e&&e.senderId),300));
+    ctx.addEventListener(fw.system.EventType.READY,()=>{castRx=true;pills();keepVideo()});
+    ctx.start(o)}catch(e){}});
   link=Link(S.code,onMsg,u=>{if(u)snap()});
   ac();awake();render();pills();setInterval(pills,3000);keep();
 
@@ -915,8 +937,8 @@ function phMain(){
   /* ---- taps (click: the only place full screen is asked for) ---- */
   const wantFS=()=>{if(P.fs)goFS('portrait')};
   $('jf').addEventListener('submit',e=>{e.preventDefault();const c=cleanCode($('codeI').value);P.name=cleanName($('nameI').value);store();
-    if(c.length!==4){$('jerr').textContent='Type the four letters shown on the TV.';$('jerr').hidden=false;return}
-    $('jerr').hidden=true;ac();wantFS();join(c)});
+    if(c.length!==4){jmsg('Type the four letters shown on the TV.');return}
+    jmsg('');ac();wantFS();join(c)});
   $('codeI').addEventListener('input',()=>{const v=cleanCode($('codeI').value);if(v!==$('codeI').value)$('codeI').value=v});
   document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
     if(a==='minus'||a==='plus'){if(held){held=false;return}step(a==='plus'?1:-1);return}
@@ -956,6 +978,34 @@ function phMain(){
     if(document.hidden){stopHold();endDrag()}else{awake();if(link){link.kick();if(link.up()){hi()}}}});
   window.addEventListener('pagehide',store);
   window.addEventListener('resize',()=>{if(scr==='game'&&LAD.length)setIdx(CI,true)});
+
+  /* ---- Google Cast sender (Chrome on Android or a computer): Start on the TV launches the TV page on a Chromecast,
+          asks it for its room code and joins. The button only appears once Chrome says casting is possible. ---- */
+  let castOK=false,casting=false,castGot=false,castT=null;
+  const jmsg=(t,info)=>{const e=$('jerr');e.textContent=t||'';e.hidden=!t;e.classList.toggle('info',!!info)};
+  function castRoom(code){castGot=true;clearInterval(castT);
+    if(casting){casting=false;jmsg('');P.name=cleanName($('nameI').value);store();join(code)}
+    else if(scr==='home'&&!$('codeI').value)$('codeI').value=code}
+  function castHello(sess){if(!sess)return;castGot=false;
+    try{sess.addMessageListener(CAST_NS,(ns,msg)=>{let m=msg;try{if(typeof msg==='string')m=JSON.parse(msg)}catch(_){return}
+      if(m&&m.t==='room'&&cleanCode(m.code).length===4)castRoom(cleanCode(m.code))})}catch(e){}
+    let n=0;clearInterval(castT);
+    const ask=()=>{if(castGot){clearInterval(castT);return}
+      if(n++>25){clearInterval(castT);if(casting){casting=false;jmsg('The TV didn’t answer. If it shows a code, type it in below.')}return}
+      try{const p=sess.sendMessage(CAST_NS,{t:'hello'});if(p&&p.catch)p.catch(()=>{})}catch(e){}};
+    ask();castT=setInterval(ask,1000)}
+  function castStart(){if(!castOK||casting)return;ac();casting=true;castGot=false;jmsg('Starting on the TV…',true);
+    try{const cc=window.cast.framework.CastContext.getInstance(),cur=cc.getCurrentSession();
+      if(cur){castHello(cur);return}
+      cc.requestSession().then(()=>{const s=cc.getCurrentSession();if(s&&!castGot&&!castT)castHello(s)},
+        e=>{casting=false;jmsg(e==='cancel'?'':'Couldn’t start it on that TV.')})}catch(e){casting=false;jmsg('Couldn’t start it on that TV.')}}
+  $('castB').addEventListener('click',castStart);
+  window.__onGCastApiAvailable=ok=>{if(!ok)return;try{const fw=window.cast.framework,cc=fw.CastContext.getInstance();
+    cc.setOptions({receiverApplicationId:CAST_APP,autoJoinPolicy:window.chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED});
+    cc.addEventListener(fw.CastContextEventType.SESSION_STATE_CHANGED,e=>{
+      if(e.sessionState===fw.SessionState.SESSION_STARTED||e.sessionState===fw.SessionState.SESSION_RESUMED){castT=null;castHello(e.session||cc.getCurrentSession())}});
+    castOK=true;$('castB').hidden=false;$('castOr').hidden=false}catch(e){}};
+  addScript('https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1');
 
   /* ---- start: a scanned code, or a game this phone was in during the last three hours ---- */
   renderTogs();

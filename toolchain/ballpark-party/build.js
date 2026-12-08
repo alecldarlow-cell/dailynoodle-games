@@ -11,6 +11,7 @@ function packs(){const s=fs.readFileSync(path.join(ROOT,'reports/2026-10-15-quiz
 function build(){let s=fs.readFileSync(path.join(__dirname,'src.html'),'utf8');
   const put=(mark,text)=>{if(s.split(mark).length!==2)throw Error('marker '+mark+' must appear once');s=s.replace(mark,()=>text)};
   put('@@THUMB@@',Buffer.from(fs.readFileSync(path.join(__dirname,'thumb.svg'),'utf8').trim()).toString('base64'));
+  put('@@AWAKE@@',fs.readFileSync(path.join(__dirname,'awake.mp4.b64'),'utf8').trim());
   put('/*@@QR@@*/',fs.readFileSync(path.join(__dirname,'qr.min.js'),'utf8').trim());
   put('/*@@PACKS@@*/',packs());
   return s}

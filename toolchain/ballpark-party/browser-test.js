@@ -16,7 +16,7 @@ let fails=0;const ok=(c,msg)=>{console.log((c?'PASS ':'FAIL ')+msg);if(!c)fails+
  const tv=await mk({viewport:{width:1280,height:720}});
  const A=await mk({viewport:{width:390,height:780},hasTouch:true,isMobile:true});
  const B=await mk({viewport:{width:360,height:640},hasTouch:true,isMobile:true});
- await tv.goto(BASE+'?tv');await sleep(900);
+ await tv.goto(BASE+'?screen');await sleep(900);
  let ts=await tv.evaluate(()=>__dg.state());ok(ts.ph==='lobby'&&/^[BCDFGHJKLMNPQRSTVWXZ]{4}$/.test(ts.code),'TV opens a lobby with a code '+ts.code);
  await tv.screenshot({path:SHOTS+'/tv-lobby0.png'});
  // read the QR off the screen
