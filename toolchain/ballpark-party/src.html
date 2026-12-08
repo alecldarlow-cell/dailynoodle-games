@@ -6,7 +6,7 @@
 <title>Noodle TV</title>
 <meta name="dn:kind"       content="game">
 <meta name="dn:headline"   content="Noodle TV">
-<meta name="dn:standfirst" content="Games for the TV, with your phones as the controllers. Ballpark and Borderline so far.">
+<meta name="dn:standfirst" content="Games for the TV, with your phones as the controllers. Ballpark, Borderline and Yarn so far.">
 <meta name="dn:topic"      content="Quiz">
 <meta name="dn:date"       content="2026-12-08">
 <meta name="dn:read"       content="~5 min">
@@ -147,11 +147,31 @@ a{color:inherit}
 .hbar i{display:block;height:100%;width:100%;background:var(--tom);border-radius:3px;transform-origin:left}
 /* lobby on the phone */
 .gms{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gms .gm:last-child:nth-child(odd){grid-column:1/-1}
 .gm{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:10px 12px;border-radius:14px;background:var(--paper);border:1.5px solid var(--ink);box-shadow:0 3px 0 var(--ink);text-align:left;min-width:0}
 .gm:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
 .gm.now{outline:3px solid var(--tom);outline-offset:2px}
 .gm b{font-size:18px;font-weight:800;line-height:1.1}
 .gm small{font-size:13px;color:var(--ink2);font-weight:600;line-height:1.25}
+/* Yarn on the phone */
+.yhead{display:flex;justify-content:space-between;align-items:baseline}
+.yclock{font-size:34px;font-weight:800;line-height:1}
+.ysc{font-weight:700;color:var(--ink2);font-size:15px}
+.ycur{min-height:32px;text-align:center;font-size:24px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;line-height:1.3}
+.ycur.note{font-size:16px;letter-spacing:0;text-transform:none;color:var(--ink2)}
+.ycur.good{color:var(--z0)}.ycur.meh{color:#B8402B}
+.yboard{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(100%,44vh);aspect-ratio:1;margin:0 auto;touch-action:none;flex:none}
+.ytile{display:flex;align-items:center;justify-content:center;border-radius:14px;background:var(--paper);border:1.5px solid var(--ink);box-shadow:0 3px 0 var(--ink);font-size:clamp(24px,7.5vw,34px);font-weight:800}
+.ytile.on{background:var(--me);color:#fff}
+.ytile.good{background:var(--z0);color:#fff}.ytile.meh{background:var(--zm)}
+.ypath{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.ypath polyline{fill:none;stroke:var(--ink);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;opacity:.3}
+.yboard.lead .ytile{color:transparent}
+.yboard.off{opacity:.5;pointer-events:none}
+.ylist{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.ylist .yw{padding:3px 10px;border-radius:999px;background:var(--paper);border:1.5px solid var(--line);font-weight:700;font-size:14px}
+.ylist .yw.x{text-decoration:line-through;opacity:.5}
+.ylist .yw small{margin-left:4px;color:var(--z0);font-weight:800}
 /* Borderline on the phone */
 .bos{display:flex;flex-direction:column;gap:10px;margin:auto 0}
 .bob{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 14px;border-radius:14px;background:var(--paper);border:1.5px solid var(--ink);box-shadow:0 3px 0 var(--ink);font-weight:800;font-size:19px;text-align:left;line-height:1.15}
@@ -292,6 +312,35 @@ body.tv{font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6em;cursor:default}
 .thur{height:.5em;border-radius:.25em;background:var(--line);overflow:hidden}
 .thur i{display:block;height:100%;background:var(--tom);border-radius:.25em;width:100%}
 .tfoot{text-align:center;font-size:1em;font-weight:600;color:var(--ink2);min-height:1.4em}
+/* Yarn on the TV */
+.yz{flex:1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2.4em;align-items:center;min-height:0}
+.ybd{display:grid;grid-template-columns:repeat(4,1fr);gap:.22em;width:8.2em;height:8.2em;font-size:3.3em}
+.yt{display:flex;align-items:center;justify-content:center;border-radius:.3em;background:var(--paper);border:.045em solid var(--ink);box-shadow:0 .09em 0 var(--ink);font-weight:800}
+.ybd.lead .yt{background:var(--line)}
+.yside{display:flex;flex-direction:column;gap:.9em;min-width:0}
+.yclk{font-size:6.5em;font-weight:800;line-height:1;letter-spacing:-.03em}
+.yclk.low{color:var(--tom)}
+.yhint{font-size:1.35em;font-weight:600;color:var(--ink2)}
+.ycards{display:flex;flex-wrap:wrap;gap:.8em}
+.ycards .tcard .gv{font-size:2em;line-height:1}
+.ycards.many{display:grid;grid-template-columns:repeat(3,1fr);gap:.5em}
+.ycards.many .tcard{min-width:0;padding:.35em .7em;flex-direction:row;align-items:baseline;gap:.5em;border-top-width:.12em;border-left:.5em solid var(--c)}
+.ycards.many .tcard .nm{font-size:1.1em;flex:1;min-width:0}.ycards.many .tcard .gv{font-size:1.4em}.ycards.many .tcard .stt{display:none}
+.yz.yrv{align-items:stretch}
+.yz.yrv .yleft{display:flex;flex-direction:column;gap:.7em;justify-content:center}
+.yz.yrv .ybd{font-size:1.9em}
+.ylong{font-size:1.1em;font-weight:700;color:var(--ink2);max-width:14em}
+.ylong b{color:var(--ink);text-transform:uppercase;letter-spacing:.04em}
+.ycols{display:flex;gap:1em;min-width:0;min-height:0}
+.ycol{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--paper);border:.12em solid var(--line);border-top:.5em solid var(--c);border-radius:1em;padding:.6em .8em;overflow:hidden;opacity:0;animation:up .4s ease-out forwards;animation-delay:var(--d)}
+.ych{display:flex;justify-content:space-between;align-items:baseline;gap:.5em;font-size:1.4em;font-weight:800;margin-bottom:.1em}
+.ych span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ycs{font-size:.95em;font-weight:600;color:var(--ink2);margin-bottom:.5em}
+.ywl{display:flex;flex-wrap:wrap;gap:.3em;align-content:flex-start;overflow:hidden}
+.ywl .yw{font-size:1em;padding:.08em .55em;border-radius:99em;background:var(--bg);border:.08em solid var(--line);font-weight:700}
+.ywl .yw.x{text-decoration:line-through;opacity:.4}
+.ywl .yw small{color:var(--z0);margin-left:.3em;font-weight:800}
+.ycols.many{font-size:.72em;gap:.7em}.ycols.many .ych{font-size:1.2em}.ycols.many .ycol{padding:.5em .55em}
 /* Borderline on the TV */
 .bz{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:2em;min-height:0;align-items:stretch}
 .bmap{min-height:0;display:flex;align-items:center;justify-content:center;background:var(--paper);border:.12em solid var(--ink);border-radius:1.2em;box-shadow:0 .3em 0 var(--ink);padding:.9em}
@@ -352,9 +401,9 @@ body.tv{font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6em;cursor:default}
    <ol>
     <li>Put it on the TV: tap Start on the TV and choose your Chromecast. No Chromecast? Open this page on a laptop instead.</li>
     <li>Everyone else scans the code on the screen, or types it in here.</li>
-    <li>Pick a game on your phone and press Start. Watch the TV, answer on your phone.</li>
+    <li>Pick a game on your phone and press Start. Watch the TV, play on your phone.</li>
    </ol>
-   <p>One to six players. Two games so far: Ballpark (guess the number) and Borderline (name the country).</p>
+   <p>One to six players. Three games so far: Ballpark (guess the number), Borderline (name the country) and Yarn (find words in the grid).</p>
   </div>
   <a class="btn" href="?screen" id="asTV">Use this screen as the TV</a>
   <div class="togs" data-togs></div>
@@ -434,6 +483,20 @@ body.tv{font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6em;cursor:default}
    <button class="btn ink act" data-act="bnext" id="bnext" hidden>Next</button>
   </div>
 
+  <!-- Yarn: the letter grid to trace words on -->
+  <div class="mid" id="vY" hidden>
+   <div class="yhead"><span class="yclock" id="yclock"></span><span class="ysc" id="ysc"></span></div>
+   <div class="ycur" id="ycur"></div>
+   <div class="yboard" id="yboard"></div>
+   <div class="fb" id="yfb" role="status" aria-live="polite" hidden>
+    <div class="fbv"><b id="yfV"></b><span id="yfP"></span></div>
+    <div class="fbl" id="yfL"></div>
+   </div>
+   <div class="ylist" id="ylist"></div>
+   <p class="wmsg" id="ymsg"></p>
+   <button class="btn ink act" data-act="bnext" id="ynext" hidden>Next</button>
+  </div>
+
   <!-- end -->
   <div class="mid" id="vEnd" hidden>
    <p class="big" id="eT"></p>
@@ -498,14 +561,40 @@ const landOf=c=>LANDS[(c.i*7+3)%LANDS.length];
 const BLPLAN=[1,1,1,2,2,2,2,3,3,3], BLTIME=15000, BLPASS=700;      // easy to hard; 15 s an outline; alone, 7 right passes
 function gdist(a,b){const r=Math.PI/180,s1=Math.sin((b.la-a.la)*r/2),s2=Math.sin((b.lo-a.lo)*r/2);
   return 2*Math.asin(Math.min(1,Math.sqrt(s1*s1+Math.cos(a.la*r)*Math.cos(b.la*r)*s2*s2)));}
+/* ---------- Yarn's word list and boards, copied in by the build (never edit here). Unpacked only when Yarn is first played. ---------- */
+/*@@YARN@@*/
+const YROUNDS=3, YTIME=(window.__DGTEST===true&&window.__DGYT)||90000, YLEAD=3500, MINLEN=3, YSOLO=[.08,.15,.22];   // three boards of 90 s; alone, stars at a share of the boards' common-word points
+const ypts=(w,star)=>(w.length-2)*(w===star?2:1);            // Yarn's points: a point a letter past two, double for the board's longest word
+const NB4=(()=>{const a=[];for(let r=0;r<4;r++)for(let c=0;c<4;c++){const s=[];for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
+  const r2=r+dr,c2=c+dc;if((dr||dc)&&r2>=0&&r2<4&&c2>=0&&c2<4)s.push(r2*4+c2);}a.push(s);}return a;})();
+let YW=null;
+function yarnWords(){if(YW)return YW;
+  const unpack=s=>{const r=[];let prev='';const re=/(\d)([a-z]*)/g;let m;while((m=re.exec(s))){const w=prev.slice(0,+m[1])+m[2];r.push(w);prev=w;}return r;};
+  const M=unpack(DICT.M),B=unpack(DICT.B),root={};
+  for(const w of M.concat(B)){let n=root;for(const ch of w)n=n[ch]||(n[ch]={});n.$=w;}
+  YW={main:new Set(M),trie:root,cache:{},keys:[]};return YW}
+function yboard(idx){const Y=yarnWords();if(Y.cache[idx])return Y.cache[idx];
+  const L=LEVELS[idx],tiles=L.t.split('').map(c=>c==='q'?'qu':c),out=new Set();
+  const go=(i,node,used)=>{let n=node;for(const ch of tiles[i]){n=n[ch];if(!n)return;}if(n.$&&n.$.length>=MINLEN)out.add(n.$);for(const j of NB4[i])if(!(used>>j&1))go(j,n,used|1<<j);};
+  for(let i=0;i<16;i++)go(i,Y.trie,1<<i);
+  let total=0;out.forEach(w=>{if(Y.main.has(w))total+=ypts(w,L.s)});
+  Y.keys.push(idx);if(Y.keys.length>8)delete Y.cache[Y.keys.shift()];
+  return Y.cache[idx]={tiles:tiles,star:L.s,all:out,total:total}}
+function ypath(tiles,w){const go=(i,pos,used)=>{const t=tiles[i];if(!w.startsWith(t,pos))return null;const p2=pos+t.length;
+    if(p2===w.length)return[i];for(const j of NB4[i])if(!(used>>j&1)){const r=go(j,p2,used|1<<j);if(r)return[i].concat(r);}return null;};
+  for(let i=0;i<16;i++){const r=go(i,0,1<<i);if(r)return r;}return null;}
+const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000-1e-9));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 /* the games on Noodle TV */
 const GAMES={
   bp:{k:'bp',name:'Ballpark',slug:'ballpark',tag:'Guess the number. Closest wins.',c:'#CF472F',ic:'<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 3a7 7 0 1 1 0 14 7 7 0 0 1 0-14zm0 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0 2.500a1.500 1.500 0 1 1 0 3 1.500 1.500 0 0 1 0-3z"/>'},
   bl:{k:'bl',name:'Borderline',slug:'borderline',tag:'Name the country from its outline. Fastest wins.',c:'#1F3A4A',ic:'<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.900 6h-2.700a15 15 0 0 0-1.300-3.400A8 8 0 0 1 18.900 8zM12 4.100c.8 1 1.500 2.400 2 3.900h-4c.5-1.500 1.200-2.900 2-3.900zM4.300 14a8 8 0 0 1 0-4h3.200a17 17 0 0 0 0 4zm.8 2h2.700c.3 1.200.8 2.400 1.300 3.400A8 8 0 0 1 5.100 16zm2.700-8H5.100a8 8 0 0 1 4-3.400C8.600 5.600 8.100 6.800 7.800 8zM12 19.900c-.8-1-1.500-2.400-2-3.900h4c-.5 1.500-1.200 2.900-2 3.900zm2.500-5.900h-5a15 15 0 0 1 0-4h5a15 15 0 0 1 0 4zm.4 5.400c.5-1 1-2.200 1.300-3.400h2.700a8 8 0 0 1-4 3.400zm1.600-5.400a17 17 0 0 0 0-4h3.200a8 8 0 0 1 0 4z"/>'}
 };
-const GORDER=['bp','bl'];
-const soloStars=(g,sc)=>g==='bl'?(sc>=1000?3:sc>=900?2:sc>=BLPASS?1:0):stars(sc);
-const soloPass=(g,sc)=>soloStars(g,sc)>0;
+GAMES.yn={k:'yn',name:'Yarn',slug:'yarn',tag:'Find words in the grid. Shared words cancel out.',c:'#B2486A',ic:'<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2c1.700 0 3.300.5 4.600 1.500C12.500 6.300 8.300 9 5 13.200A8 8 0 0 1 12 4zm6.200 3c.9 1 1.500 2.300 1.700 3.700-3.900.4-8.300 3.200-11.700 8.300a8 8 0 0 1-2.300-2C9.300 10.700 14 7.900 18.200 7zM20 12.700c-.2 2.300-1.400 4.300-3.100 5.600-.4-1.700-.3-3.300.5-4.600.6-.6 1.500-.9 2.600-1zM10.200 19.800c2-3 4.400-5.100 6.700-6.200-.6 1.600-.6 3.400-.1 5.200A8 8 0 0 1 12 20c-.6 0-1.200-.1-1.800-.2z"/>'};
+const GORDER=['bp','bl','yn'];
+const roundsOf=g=>g==='yn'?YROUNDS:NQ;
+// alone there is nobody to beat, so each game has its own pass mark (Yarn's is a share of the boards' common-word points)
+const soloStars=(g,sc,max)=>g==='bl'?(sc>=1000?3:sc>=900?2:sc>=BLPASS?1:0):g==='yn'?YSOLO.filter(f=>sc>=Math.max(1,Math.round(f*(max||0)))).length:stars(sc);
+const soloPass=(g,sc,max)=>soloStars(g,sc,max)>0;
 
 /* ---------- small helpers (as Ballpark) ---------- */
 const $=id=>document.getElementById(id);
@@ -649,9 +738,9 @@ function tvMain(){
   T.S=S;
   let link=null,lastSnap=0,vkey='',castRx=false;const T0=Date.now();
 
-  const pub=()=>({code:S.code,ph:S.ph,game:S.game,pk:S.pk,n:S.n,qi:S.qi,ids:S.ids,lo:S.lo,opts:S.opts,seq:S.seq,tot:S.tot,
+  const pub=()=>({code:S.code,ph:S.ph,game:S.game,pk:S.pk,n:S.n,qi:S.qi,ids:S.ids,lo:S.lo,opts:S.opts,seq:S.seq,tot:S.tot,ymax:S.ymax||0,
     hl:S.ph==='q'&&S.hurAt?Math.max(0,S.hurAt-Date.now()):0,ra:S.ph==='r'?Date.now()-S.rvAt:0,
-    pl:S.pl.map(p=>({id:p.id,name:p.name,c:p.c,sc:p.sc,g:p.g,z:p.z,p:p.p,b:p.b,lk:p.lk,aw:p.aw,nw:p.nw||0}))});
+    pl:S.pl.map(p=>({id:p.id,name:p.name,c:p.c,sc:p.sc,g:p.g,z:p.z,p:p.p,b:p.b,lk:p.lk,aw:p.aw,nw:p.nw||0,yn:(p.yw||[]).length,yl:p.yl||[]}))});
   function snap(){lastSnap=Date.now();if(link)link.send({t:'s',s:pub()})}
   function changed(){S.seq++;keep();snap();render()}
 
@@ -677,18 +766,29 @@ function tvMain(){
       ids.push(c.i);opts.push(shuffle([c.i].concat(shuffle(near).slice(0,3))))}
     T.ageB=T.ageB.filter(i=>ids.indexOf(i)<0).concat(ids).slice(-120);
     return{ids:ids,opts:opts}}
-  function openQ(){S.pl.forEach(p=>{p.lk=0;p.cg=null;p.ct=0});S.ph='q';S.qAt=Date.now();
-    if(S.game==='bl'){S.tot=BLTIME+1500;S.hurAt=S.qAt+S.tot}else{S.tot=HURRY;S.hurAt=0}     // Borderline is against the clock from the start
+  function openQ(){S.pl.forEach(p=>{p.lk=0;p.cg=null;p.ct=0;p.yw=[]});S.ph='q';S.qAt=Date.now();
+    if(S.game==='yn'){S.tot=YTIME;S.hurAt=S.qAt+YLEAD+YTIME}                                  // Yarn: a short count-in, then the clock
+    else if(S.game==='bl'){S.tot=BLTIME+1500;S.hurAt=S.qAt+S.tot}else{S.tot=HURRY;S.hurAt=0}     // Borderline is against the clock from the start
     changed()}
   function startMatch(){if(!S.pl.length)return;
     S.n++;S.qi=0;S.rvAt=0;
-    if(S.game==='bl'){const q=pickLands();S.ids=q.ids;S.opts=q.opts;S.lo=[]}
+    if(S.game==='yn'){ // three of Yarn's 720 boards, not seen on this TV for a good while
+      if(!Array.isArray(T.ageY))T.ageY=[];const ids=[];
+      while(ids.length<YROUNDS){const i=Math.floor(Math.random()*LEVELS.length);if(ids.indexOf(i)<0&&(T.ageY.indexOf(i)<0||T.ageY.length>LEVELS.length-20))ids.push(i)}
+      T.ageY=T.ageY.concat(ids).slice(-300);S.ids=ids;S.opts=[];S.lo=[];S.ymax=ids.reduce((a,i)=>a+yboard(i).total,0)}
+    else if(S.game==='bl'){const q=pickLands();S.ids=q.ids;S.opts=q.opts;S.lo=[]}
     else{S.ids=pickIds(S.pk);S.lo=S.ids.map(id=>mkLo(fact(id)));S.opts=[]}
-    S.pl.forEach(p=>{p.sc=0;p.g=[];p.z=[];p.p=[];p.b=[];p.tm=[]});
+    S.pl.forEach(p=>{p.sc=0;p.g=[];p.z=[];p.p=[];p.b=[];p.tm=[];p.yl=[]});
     SND.go();openQ()}
-  function checkAll(){if(S.ph!=='q')return;const here=S.pl.filter(p=>!p.aw);if(here.length&&here.every(p=>p.lk))reveal()}
-  function reveal(){if(S.ph!=='q')return;const qi=S.qi,bl=S.game==='bl';
-    if(bl){const right=S.ids[qi];let best=null;
+  function checkAll(){if(S.ph!=='q'||S.game==='yn')return;const here=S.pl.filter(p=>!p.aw);if(here.length&&here.every(p=>p.lk))reveal()}
+  function reveal(){if(S.ph!=='q')return;const qi=S.qi,bl=S.game==='bl',yn=S.game==='yn';
+    if(yn){const B=yboard(S.ids[qi]),cnt={};let top=0;
+      // a word only one player found scores Yarn's points; a word two or more found scores nothing for anyone
+      S.pl.forEach(p=>(p.yw||[]).forEach(w=>{cnt[w]=(cnt[w]||0)+1}));
+      S.pl.forEach(p=>{const ws=(p.yw||[]).slice();if(!p.yl)p.yl=[];p.yl[qi]=ws;let sc=0;ws.forEach(w=>{if(cnt[w]===1)sc+=ypts(w,B.star)});
+        p.g[qi]=ws.length;p.p[qi]=sc;p.b[qi]=0;top=Math.max(top,sc)});
+      S.pl.forEach(p=>{p.z[qi]=!p.g[qi]?4:p.p[qi]===top&&top>0?0:2})}
+    else if(bl){const right=S.ids[qi];let best=null;
       // 100 for the right name; the fastest right answer earns a little more when there is someone to beat
       S.pl.forEach(p=>{const k=p.lk&&p.cg!=null?p.cg:null,ok=k!=null&&S.opts[qi][k]===right;if(!p.tm)p.tm=[];
         p.g[qi]=k;p.z[qi]=ok?0:4;p.p[qi]=ok?100:0;p.b[qi]=0;p.tm[qi]=k==null?null:p.ct;if(ok&&(!best||p.ct<best.ct))best=p});
@@ -698,14 +798,15 @@ function tvMain(){
         if(g!=null){const d=Math.abs(L10(g/f.a));if(d<bd-1e-9){bd=d;best=p;tie=false}else if(Math.abs(d-bd)<=1e-9)tie=true}});
       // the closest guess earns a little more, when there is someone to beat and it at least landed in range
       if(best&&!tie&&S.pl.filter(p=>p.g[qi]!=null).length>1&&best.z[qi]<=3){best.b[qi]=1;best.p[qi]+=BONUS}}
-    S.pl.forEach(p=>{for(let k=0;k<=qi;k++){if(p.g[k]===undefined)p.g[k]=null;if(p.z[k]===undefined)p.z[k]=4;if(p.p[k]===undefined)p.p[k]=0;if(p.b[k]===undefined)p.b[k]=0}
+    S.pl.forEach(p=>{if(!p.yl)p.yl=[];for(let k=0;k<=qi;k++){if(yn&&!p.yl[k])p.yl[k]=[];if(p.g[k]===undefined)p.g[k]=null;if(p.z[k]===undefined)p.z[k]=4;if(p.p[k]===undefined)p.p[k]=0;if(p.b[k]===undefined)p.b[k]=0}
       p.sc=p.p.reduce((s,x)=>s+(x||0),0)});
     S.ph='r';S.rvAt=Date.now();S.hurAt=0;changed();
+    if(yn){SND.res(0,0.15);return}
     if(bl){SND.res(S.pl.some(p=>p.z[qi]===0)?0:4,0.15);return}
     const got=S.pl.filter(p=>p.g[qi]!=null);got.forEach((p,i)=>SND.drop(i,0.3+i*0.5));
     SND.res(Math.min.apply(null,S.pl.map(p=>p.z[qi]).concat([4])),0.3+got.length*0.5+0.55)}
   function nextQ(){if(S.ph!=='r')return;
-    if(S.qi<NQ-1){S.qi++;openQ()}
+    if(S.qi<roundsOf(S.game)-1){S.qi++;openQ()}
     else{ // tonight's tally: a win for the top score (shared on a tie), whenever there was someone to beat
       if(S.pl.length>1){const top=Math.max.apply(null,S.pl.map(p=>p.sc));S.pl.forEach(p=>{p.ng=(p.ng||0)+1;if(p.sc===top)p.nw=(p.nw||0)+1})}
       S.ph='end';changed();SND.win();confetti()}}
@@ -728,7 +829,9 @@ function tvMain(){
     else if(m.t==='lobby'){if(S.ph==='end'){S.ph='lobby';changed()}}
     else if(m.t==='lock'){if(S.game!=='bl'&&S.ph==='q'&&m.n===S.n&&m.qi===S.qi&&!p.lk){const g=+m.g;
       if(g>0&&isFinite(g)){p.cg=g;p.lk=1;SND.lock();if(!S.hurAt&&S.pl.some(x=>!x.aw&&!x.lk))S.hurAt=now+HURRY;changed();checkAll()}}}
-    else if(m.t==='next'){if(S.ph==='r'&&m.n===S.n&&m.qi===S.qi&&now-S.rvAt>=(S.game==='bl'?900:revDur(S.pl.length)-300))nextQ()}
+    else if(m.t==='yw'){if(S.game==='yn'&&S.ph==='q'&&m.n===S.n&&m.qi===S.qi&&Array.isArray(m.w)&&now>=S.qAt+YLEAD-800){const B=yboard(S.ids[S.qi]);let ch=false;if(!p.yw)p.yw=[];
+      m.w.slice(0,300).forEach(w=>{w=String(w);if(B.all.has(w)&&p.yw.indexOf(w)<0){p.yw.push(w);ch=true}});if(ch){SND.tick();changed()}}}
+    else if(m.t==='next'){if(S.ph==='r'&&m.n===S.n&&m.qi===S.qi&&now-S.rvAt>=(S.game==='yn'?1500:S.game==='bl'?900:revDur(S.pl.length)-300))nextQ()}
     else if(m.t==='bye'){S.pl.splice(S.pl.indexOf(p),1);if(!S.pl.length&&S.ph!=='lobby'){S.ph='lobby';S.hurAt=0}changed();checkAll()}
   }
 
@@ -743,7 +846,8 @@ function tvMain(){
   let draws=0;
   function render(){try{draw()}catch(x){vkey='';LASTERR='draw: '+String(x&&x.message||x).slice(0,70)}}
   function draw(){
-    const pk=packOf(S.pk)||MIX,G=GAMES[S.game]||GAMES.bp,sig=S.pl.map(p=>p.id+p.name+p.c+p.lk+p.aw+p.sc+(p.nw||0)).join('|'),key=[S.ph,S.game,S.n,S.qi,S.pk,sig].join('~');
+    const pk=packOf(S.pk)||MIX,G=GAMES[S.game]||GAMES.bp,sig=S.pl.map(p=>p.id+p.name+p.c+p.lk+p.aw+p.sc+(p.nw||0)+'.'+(p.yw||[]).length).join('|'),
+      ylead=S.game==='yn'&&S.ph==='q'&&Date.now()<S.qAt+YLEAD,key=[S.ph,S.game,S.n,S.qi,S.pk,sig,ylead?'L':''].join('~');
     if(key===vkey)return;vkey=key;draws++;setTimeout(pills,0);
     $('tv').classList.toggle('home',S.ph==='lobby');
     document.documentElement.style.setProperty('--pk',pk.c);
@@ -760,6 +864,26 @@ function tvMain(){
         '<div class="lobR"><div class="qr">'+qrSVG(joinURL())+'</div><div class="code">'+S.code+'</div>'+
         '<div class="codeh">No camera? Open Noodle TV at games.dailynoodle.co.uk on your phone and type this code.</div></div></div>';
       $('tfoot').textContent='';
+      return}
+    if((S.ph==='q'||S.ph==='r')&&S.game==='yn'){
+      const rv=S.ph==='r',qi=S.qi,B=yboard(S.ids[qi]),many=S.pl.length>3;
+      $('tmid').innerHTML='<span class="tchip">'+icon(G)+G.name+'</span><span>Board '+(qi+1)+' of '+YROUNDS+'</span>';
+      document.documentElement.style.setProperty('--pk',G.c);
+      const bd='<div class="ybd'+(ylead?' lead':'')+'">'+B.tiles.map(t=>'<span class="yt">'+(ylead?'':t==='qu'?'Qu':t.toUpperCase())+'</span>').join('')+'</div>';
+      if(rv){const cnt={};S.pl.forEach(p=>(p.yl[qi]||[]).forEach(w=>{cnt[w]=(cnt[w]||0)+1}));
+        const found=Object.keys(cnt),best=found.sort((a,b)=>b.length-a.length||(a<b?-1:1))[0];
+        const cols=S.pl.map((p,i)=>{const ws=(p.yl[qi]||[]).slice().sort((a,b)=>(cnt[a]>1)-(cnt[b]>1)||b.length-a.length||(a<b?-1:1)),mine=ws.filter(w=>cnt[w]===1).length,cap=many?14:30;
+          return '<div class="ycol" style="--c:'+COL[p.c%6]+';--d:'+(0.15+i*0.15)+'s"><div class="ych"><span>'+esc(p.name)+'</span><b>+'+p.p[qi]+'</b></div>'+
+            '<div class="ycs">'+(ws.length?mine+' of '+ws.length+' word'+(ws.length===1?'':'s')+' count'+(mine===1&&S.pl.length>1?'s':''):'No words')+'</div>'+
+            '<div class="ywl">'+ws.slice(0,cap).map(w=>'<span class="yw'+(cnt[w]>1?' x':'')+'">'+esc(w)+(cnt[w]>1?'':'<small>+'+ypts(w,B.star)+'</small>')+'</span>').join('')+(ws.length>cap?'<span class="yw">+'+(ws.length-cap)+' more</span>':'')+'</div></div>'}).join('');
+        $('tmain').innerHTML='<div class="qz"><div class="yz yrv"><div class="yleft">'+bd+'<div class="ylong">'+(best?'Longest found: <b>'+esc(best)+'</b>. ':'')+'The board’s longest: <b>'+esc(B.star)+'</b>.</div></div>'+
+          '<div class="ycols'+(many?' many':'')+'">'+cols+'</div></div></div>';
+        $('tfoot').textContent=(S.pl.length>1?'Crossed-out words were found by more than one of you. ':'')+(qi<YROUNDS-1?'Press Next on a phone.':'Press See results on a phone.');
+      }else{
+        $('tmain').innerHTML='<div class="qz"><div class="yz">'+bd+'<div class="yside"><div class="yclk" id="yclk"></div>'+
+          '<div class="yhint">'+(ylead?'Get ready…':'Trace words on your phone, three letters or more.'+(S.pl.length>1?' Words you both find cancel out.':''))+'</div>'+
+          '<div class="ycards'+(many?' many':'')+'">'+S.pl.map(p=>'<div class="tcard'+(p.aw?' aw':'')+'" style="--c:'+COL[p.c%6]+'"><span class="nm">'+esc(p.name)+'</span><span class="gv">'+(p.yw||[]).length+'</span><span class="stt">word'+((p.yw||[]).length===1?'':'s')+'</span></div>').join('')+'</div></div></div></div>';
+        $('tfoot').textContent='';yclock()}
       return}
     if((S.ph==='q'||S.ph==='r')&&S.game==='bl'){
       const rv=S.ph==='r',qi=S.qi,c=CTRY[S.ids[qi]],o=S.opts[qi]||[],many=S.pl.length>3;
@@ -816,16 +940,16 @@ function tvMain(){
           '<div class="thur" id="thur" style="visibility:hidden"><i id="thurf"></i></div><div class="trow'+(S.pl.length>3?' many':'')+'">'+cards+'</div></div>'}
       return}
     if(S.ph==='end'){
-      const bl=S.game==='bl',st1=sc=>soloStars(S.game,sc);
+      const bl=S.game!=='bp',yn=S.game==='yn',st1=sc=>soloStars(S.game,sc,S.ymax);
       $('tmid').innerHTML='<span class="tchip">'+icon(bl?G:pk)+esc(bl?G.name:(pk.sh||pk.name))+'</span><span>Final scores</span>';
       document.documentElement.style.setProperty('--pk',bl?G.c:pk.c);
       const ord=S.pl.slice().sort((a,b)=>b.sc-a.sc),top=ord[0],solo=S.pl.length===1,tied=ord.length>1&&ord[1].sc===top.sc;
       let h='';
-      if(solo){const st=st1(top.sc);h='<h2><span style="--c:'+COL[top.c%6]+'">'+top.sc+'</span> points</h2><p class="by">'+(st?['',bl?'Passed':'Pack cleared',bl?'Sharp eyes':'Sharp guessing','Outstanding'][st]:bl?'Seven right to pass':'400 clears the pack')+'</p>'}
+      if(solo){const st=st1(top.sc);h='<h2><span style="--c:'+COL[top.c%6]+'">'+top.sc+'</span> points</h2><p class="by">'+(st?['',bl?'Passed':'Pack cleared',yn?'Sharp spelling':bl?'Sharp eyes':'Sharp guessing','Outstanding'][st]:yn?Math.max(1,Math.round(YSOLO[0]*(S.ymax||0)))+' points to pass':bl?'Seven right to pass':'400 clears the pack')+'</p>'}
       else if(tied)h='<h2>It’s a tie!</h2><p class="by">'+top.sc+' points each</p>';
       else h='<h2><span style="--c:'+COL[top.c%6]+'">'+esc(top.name)+'</span> wins!</h2><p class="by">by '+(top.sc-ord[1].sc)+' point'+(top.sc-ord[1].sc===1?'':'s')+'</p>';
       h+='<div class="ecs'+(ord.length>4?' many':ord.length===4?' n4':'')+'">'+ord.map((p,i)=>'<div class="ec" style="--c:'+COL[p.c%6]+';--d:'+(0.3+i*0.2)+'s"><span class="nm">'+esc(p.name)+'</span><span class="sc2">'+p.sc+'</span>'+
-        '<span class="pp">'+Array.from({length:NQ},(_,k)=>'<i style="background:'+(p.z[k]==null?'var(--line)':ZC[p.z[k]])+'"></i>').join('')+'</span>'+
+        '<span class="pp">'+Array.from({length:roundsOf(S.game)},(_,k)=>'<i style="background:'+(p.z[k]==null?'var(--line)':ZC[p.z[k]])+'"></i>').join('')+'</span>'+
         (solo?'<span class="stars">'+[1,2,3].map(k=>STAR.replace('<svg','<svg class="'+(st1(p.sc)>=k?'on':'')+'"')).join('')+'</span>':'')+'</div>').join('')+'</div>';
       if(!solo)h+='<p class="tonight">Tonight: '+S.pl.slice().sort((a,b)=>(b.nw||0)-(a.nw||0)).map(p=>esc(p.name)+' '+(p.nw||0)).join(' · ')+'</p>';
       $('tmain').innerHTML='<div class="endz">'+h+'</div>';
@@ -836,6 +960,8 @@ function tvMain(){
     for(let k=0;k<60;k++){const s=document.createElement('span');s.className='conf';s.style.left=(Math.random()*100)+'vw';s.style.background=cs[k%cs.length];
       s.style.animationDuration=(1.8+Math.random()*1.8)+'s';s.style.animationDelay=(Math.random()*0.9)+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),4800)}}
 
+  function yclock(){const e=$('yclk');if(!e||S.ph!=='q')return;const now=Date.now(),lead=S.qAt+YLEAD-now;
+    e.textContent=lead>0?String(Math.ceil(lead/1000)):mmss(S.hurAt-now);e.classList.toggle('low',lead<=0&&S.hurAt-now<=10000)}
   /* ---- the TV's clock: who has gone quiet, the hurry-up, and a state message every 2.5 s ---- */
   let lastHur=0;
   setInterval(()=>{const now=Date.now();let ch=false;
@@ -845,9 +971,10 @@ function tvMain(){
     if(ch){changed();checkAll()}
     if(S.ph==='q'&&S.hurAt){const left=S.hurAt-now,bar=$('thur'),fl=$('thurf');
       if(bar&&fl){bar.style.visibility='visible';fl.style.width=Math.max(0,Math.min(100,left/(S.game==='bl'?BLTIME:HURRY)*100))+'%'}
-      const lk=S.pl.filter(p=>p.lk).map(p=>p.name);if(S.game!=='bl'&&left>0&&lk.length)$('tfoot').textContent=lk.join(', ')+(lk.length>1?' have':' has')+' locked in. '+Math.ceil(left/1000)+' seconds for everyone else.';
+      const lk=S.pl.filter(p=>p.lk).map(p=>p.name);if(S.game==='bp'&&left>0&&lk.length)$('tfoot').textContent=lk.join(', ')+(lk.length>1?' have':' has')+' locked in. '+Math.ceil(left/1000)+' seconds for everyone else.';
+      if(S.game==='yn')yclock();
       if(left<=5000&&left>0&&now-lastHur>950){lastHur=now;SND.hurry()}
-      if(left<(S.game==='bl'?-500:-1500))reveal()}
+      if(left<(S.game==='bl'?-500:S.game==='yn'?-1300:-1500))reveal()}
     if(now-lastSnap>2500)snap();
     render();     // cheap when nothing changed; makes up for any draw that failed
     // status line, bottom right: connection, players, build (and the last error, if there has been one)
@@ -891,10 +1018,13 @@ function tvMain(){
     mode:'tv',
     state:()=>JSON.parse(JSON.stringify(S)),
     pub:pub, url:joinURL,
-    answer:()=>!S.ids.length?null:S.game==='bl'?S.opts[S.qi].indexOf(S.ids[S.qi]):fact(S.ids[S.qi]).a,
+    ywords:()=>S.game==='yn'&&S.ids.length?Array.from(yboard(S.ids[S.qi]).all).sort((a,b)=>b.length-a.length||(a<b?-1:1)):[],
+    ystar:()=>S.game==='yn'&&S.ids.length?yboard(S.ids[S.qi]).star:'',
+    answer:()=>!S.ids.length||S.game==='yn'?null:S.game==='bl'?S.opts[S.qi].indexOf(S.ids[S.qi]):fact(S.ids[S.qi]).a,
     end(win){if(!S.pl.length)return;if(S.ph==='lobby'||S.ph==='end')startMatch();
       for(let k=0;k<NQ*2&&S.ph!=='end';k++){if(S.ph==='q'){
-        if(S.game==='bl'){const r=S.opts[S.qi].indexOf(S.ids[S.qi]);S.pl.forEach((p,i)=>{p.cg=win&&i===0?r:(r+1)%4;p.ct=2000+i*500;p.lk=1})}
+        if(S.game==='yn'){const ws=Array.from(yboard(S.ids[S.qi]).all).sort((a,b)=>b.length-a.length);S.pl.forEach((p,i)=>{p.yw=win&&i===0?ws.slice(0,6):ws.slice(6,7+i)})}
+        else if(S.game==='bl'){const r=S.opts[S.qi].indexOf(S.ids[S.qi]);S.pl.forEach((p,i)=>{p.cg=win&&i===0?r:(r+1)%4;p.ct=2000+i*500;p.lk=1})}
         else{const a=fact(S.ids[S.qi]).a;S.pl.forEach((p,i)=>{p.cg=win&&i===0?a:a*40;p.lk=1})}
         reveal()}S.rvAt=0;nextQ()}},
     lands:()=>CTRY.length, land:i=>CTRY[i]&&CTRY[i].n,
@@ -930,6 +1060,7 @@ function phMain(){
   let armedN=-1,endedN=-1,played=0;                 // tracking: which match is armed / ended on this phone
   let F=null,LAD=[],LOGS=[],CI=0,LO=0,qk='',mine=null,dragging=false,rvKey='',rvAt=0,rvShown='',hurEnd=0,hurKey='',lastHi=0,lastLock=0,lastPing=0;
   let bKey='',bMine=null,bShown='';                 // Borderline: this phone's answer to the outline on the TV
+  let yKey='',Y=null,yShown='',ytiles=[],ySent=0,yNoteT=0;     // Yarn: this phone's board and the words found on it
   const gameSlug=()=>(GAMES[S&&S.game]||GAMES.bp).slug;
   const me=()=>S&&S.pl.find(p=>p.id===P.id);
   const kOf=()=>S.n+'-'+S.qi+'-'+S.ids[S.qi];
@@ -942,11 +1073,11 @@ function phMain(){
     document.querySelectorAll('[data-togs]').forEach(el=>{el.innerHTML=h})}
   function renderHome(){$('bld').textContent='Build '+BUILD+'.';$('nameI').value=P.name||'';if(joinCode&&!$('codeI').value)$('codeI').value=joinCode;renderTogs();
     $('asTV').hidden=false}
-  function view(v){['vWait','vLobby','vQ','vB','vEnd'].forEach(id=>{$(id).hidden=id!==v});$('qCtl').hidden=v!=='vQ'}
+  function view(v){['vWait','vLobby','vQ','vB','vY','vEnd'].forEach(id=>{$(id).hidden=id!==v});$('qCtl').hidden=v!=='vQ'}
   function wait(t,s,spin){view('vWait');$('wT').textContent=t;$('wS').textContent=s||'';$('wspin').hidden=!spin;$('qn').textContent='';$('sc').textContent=''}
 
   /* ---- joining and leaving ---- */
-  function join(code){room=code;P.room=code;P.rt=Date.now();store();S=null;lastS=0;upAt=0;mine=null;qk='';rvKey='';armedN=-1;bKey='';bMine=null;
+  function join(code){room=code;P.room=code;P.rt=Date.now();store();S=null;lastS=0;upAt=0;mine=null;qk='';rvKey='';armedN=-1;bKey='';bMine=null;yKey='';Y=null;
     if(link)link.close();link=Link(code,onMsg,u=>{if(u){upAt=Date.now();hi()}render()});
     document.documentElement.style.setProperty('--me','#1E2433');$('mename').textContent=P.name||'Joining';
     show('game');render();awake()}
@@ -973,9 +1104,10 @@ function phMain(){
       $('who').innerHTML=S.pl.map(p=>'<span class="pchip'+(p.aw?' aw':'')+'" style="--c:'+COL[p.c%6]+'">'+esc(p.name)+'</span>').join('');
       if($('gms').dataset.k!==S.game){$('gms').dataset.k=S.game;
         $('gms').innerHTML=GORDER.map(k=>{const g=GAMES[k];return '<button class="gm'+(S.game===k?' now':'')+'" data-act="game" data-k="'+k+'"><span class="pic" style="background:'+g.c+'">'+icon(g)+'</span><b>'+g.name+'</b><small>'+g.tag+'</small></button>'}).join('')}
-      $('startB').textContent='Start · '+(bl?'Borderline':'Ballpark · '+(pk.sh||pk.name));
-      $('lobSub').textContent=bl?'Ten outlines, easy to hard. Fifteen seconds each.':'Pick a pack of questions. Anyone can pick and start.';
-      $('packs').hidden=bl;
+      const yn=S.game==='yn';
+      $('startB').textContent='Start · '+(yn?'Yarn':bl?'Borderline':'Ballpark · '+(pk.sh||pk.name));
+      $('lobSub').textContent=yn?'Three boards, 90 seconds each. Words you both find cancel out.':bl?'Ten outlines, easy to hard. Fifteen seconds each.':'Pick a pack of questions. Anyone can pick and start.';
+      $('packs').hidden=bl||yn;
       const key=S.pk;if($('packs').dataset.k!==key){$('packs').dataset.k=key;
         $('packs').innerHTML=[MIX].concat(PACKS).map((p,i)=>'<button class="pack'+(i===0?' wide':'')+(p.k===S.pk?' now':'')+'" data-act="pack" data-k="'+p.k+'">'+
           '<span class="pic" style="background:'+p.c+'">'+icon(p)+'</span><span>'+esc(p.sh||p.name)+'</span></button>').join('')}
@@ -983,16 +1115,17 @@ function phMain(){
     if(S.ph==='end'){
       if(endedN!==S.n){endedN=S.n;finish()}
       view('vEnd');$('qn').textContent='Final scores';
-      const ord=S.pl.slice().sort((a,b)=>b.sc-a.sc),top=ord[0],solo=S.pl.length===1,tied=ord.length>1&&ord[1].sc===top.sc,win=m.sc===top.sc,bl=S.game==='bl',st=soloStars(S.game,m.sc);
+      const ord=S.pl.slice().sort((a,b)=>b.sc-a.sc),top=ord[0],solo=S.pl.length===1,tied=ord.length>1&&ord[1].sc===top.sc,win=m.sc===top.sc,bl=S.game!=='bp',yn=S.game==='yn',st=soloStars(S.game,m.sc,S.ymax);
       $('eT').textContent=solo?(st?(bl?'Passed':'Pack cleared'):'Not this time'):tied&&win?'It’s a tie!':win?'You win!':top.name+' wins';
-      $('eS').textContent=m.sc;$('eSub').textContent=solo?'out of 1,000 · '+(bl?'seven right to pass':'400 clears the pack'):win&&!tied?'by '+(m.sc-ord[1].sc)+' points':tied&&win?'Level on points':(top.sc-m.sc)+' points behind';
+      $('eS').textContent=m.sc;$('eSub').textContent=solo?(yn?Math.max(1,Math.round(YSOLO[0]*(S.ymax||0)))+' points to pass':'out of 1,000 · '+(bl?'seven right to pass':'400 clears the pack')):win&&!tied?'by '+(m.sc-ord[1].sc)+' points':tied&&win?'Level on points':(top.sc-m.sc)+' points behind';
       $('eStars').hidden=!solo;if(solo)$('eStars').innerHTML=[1,2,3].map(k=>STAR.replace('<svg','<svg class="'+(st>=k?'on':'')+'"')).join('');
       $('eNight').hidden=solo;$('eNight').textContent='Tonight: '+S.pl.slice().sort((a,b)=>(b.nw||0)-(a.nw||0)).map(p=>p.name+' '+(p.nw||0)).join(' · ');
       $('eRes').hidden=solo;$('eRes').innerHTML=ord.map(p=>'<li class="'+(p.id===P.id?'me':'')+'" style="--c:'+COL[p.c%6]+'"><i></i><span>'+esc(p.name)+'</span><b>'+p.sc+'</b></li>').join('');
       return}
     /* a question, or its reveal */
-    if(armedN!==S.n&&S.ph==='q'){armedN=S.n;LEVEL=S.game==='bl'?1:levelOf(S.pk);rndArm(played++?'retry':'new')}
-    $('qn').textContent=(S.qi+1)+'/'+NQ;
+    if(armedN!==S.n&&S.ph==='q'){armedN=S.n;LEVEL=S.game==='bp'?levelOf(S.pk):1;rndArm(played++?'retry':'new')}
+    $('qn').textContent=(S.qi+1)+'/'+roundsOf(S.game);
+    if(S.game==='yn'){renderY(m,others);return}
     if(S.game==='bl'){renderB(m,others);return}
     const f=fact(S.ids[S.qi]);if(!f){wait('One moment…','',true);return}
     view('vQ');
@@ -1037,6 +1170,59 @@ function phMain(){
       $('wmsg').textContent=''}
     const b=$('act');b.disabled=false;b.textContent=S.qi<NQ-1?'Next question':'See results';b.classList.add('nx');
   }
+  /* Yarn: the same board on the TV and on every phone. Trace words on the phone (drag, or tap letters and tap the last again);
+     the TV keeps each player's list and, at the bell, strikes out any word that more than one player found. */
+  function ynote(t,cls){const e=$('ycur');e.textContent=t;e.className='ycur '+(cls||'note');clearTimeout(yNoteT);if(cls&&cls!=='note')yNoteT=setTimeout(()=>{if(Y&&!Y.path.length)ynote('','note')},1100)}
+  function ypaint(pt){if(!Y)return;ytiles.forEach((t,i)=>t.classList.toggle('on',Y.path.indexOf(i)>=0));
+    const w=Y.path.map(i=>Y.tiles[i]).join('');if(w){clearTimeout(yNoteT);$('ycur').textContent=w;$('ycur').className='ycur'}
+    const pl=$('ypl');if(!pl)return;if(!Y.path.length||!Y.rects.length){pl.setAttribute('points','');return}
+    const br=Y.br,pts=Y.path.map(i=>{const r=Y.rects[i];return [(r.left+r.width/2-br.left),(r.top+r.height/2-br.top)]});if(pt)pts.push([pt[0]-br.left,pt[1]-br.top]);
+    pl.setAttribute('points',pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '))}
+  const yLive=()=>scr==='game'&&!menuOn&&S&&S.game==='yn'&&S.ph==='q'&&Y&&yKey===kOf()&&performance.now()>=hurEnd-S.tot&&performance.now()<hurEnd;
+  function ysend(){if(!Y||!link||!S)return;ySent=Date.now();link.send({t:'yw',id:P.id,n:S.n,qi:S.qi,w:Y.found})}
+  function ysubmit(p){if(!yLive())return;const w=p.map(i=>Y.tiles[i]).join(''),flash=c=>{p.forEach(i=>ytiles[i].classList.add(c));setTimeout(()=>p.forEach(i=>ytiles[i]&&ytiles[i].classList.remove(c)),380)};
+    if(w.length<MINLEN){ynote('Too short','meh');flash('meh');return}
+    if(Y.found.indexOf(w)>=0){ynote('Already found','meh');flash('meh');return}
+    if(!Y.all.has(w)){ynote('Not in Yarn’s word list','meh');flash('meh');buzz(12);return}
+    const g=ypts(w,Y.star);Y.found.push(w);Y.score+=g;flash('good');ynote((w===Y.star?'Longest word! ':'')+'+'+g+' '+w.toUpperCase(),'good');SND.lock();buzz(w===Y.star?[30,40,30]:18);
+    const c=document.createElement('span');c.className='yw';c.textContent=w;$('ylist').insertBefore(c,$('ylist').firstChild);
+    $('ysc').textContent=Y.found.length+' word'+(Y.found.length===1?'':'s')+' · '+Y.score+' pts';ysend()}
+  const yhit=(x,y,inner)=>{for(let i=0;i<Y.rects.length;i++){const r=Y.rects[i],m=inner?0.15:0;if(x>=r.left+r.width*m&&x<=r.right-r.width*m&&y>=r.top+r.height*m&&y<=r.bottom-r.height*m)return i}return -1};
+  const ycan=i=>i>=0&&Y.path.indexOf(i)<0&&(!Y.path.length||NB4[Y.path[Y.path.length-1]].indexOf(i)>=0);
+  const yadd=i=>{Y.path.push(i);SND.tick();buzz(8)};
+  (function(){const b=$('yboard');
+    b.addEventListener('pointerdown',e=>{if(!yLive()||Y.drag)return;Y.br=b.getBoundingClientRect();Y.rects=ytiles.map(t=>t.getBoundingClientRect());const i=yhit(e.clientX,e.clientY,false);if(i<0)return;
+      e.preventDefault();first();try{b.setPointerCapture(e.pointerId)}catch(_){}Y.drag={id:e.pointerId,start:i,moved:false,lx:e.clientX,ly:e.clientY}});
+    const stepTo=(x,y)=>{const i=yhit(x,y,true),d=Y.drag;
+      if(!d.moved){if(i<0||i===d.start)return;if(!(Y.path.length&&Y.path[Y.path.length-1]===d.start)){Y.path=[];yadd(d.start)}d.moved=true}
+      if(i>=0){if(Y.path.length>=2&&Y.path[Y.path.length-2]===i)Y.path.pop();else if(ycan(i))yadd(i)}};
+    b.addEventListener('pointermove',e=>{if(!Y||!Y.drag||e.pointerId!==Y.drag.id)return;const d=Y.drag,unit=Y.rects.length?Y.rects[0].width/6:10,dx=e.clientX-d.lx,dy=e.clientY-d.ly,n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/unit));
+      for(let k=1;k<=n;k++)stepTo(d.lx+dx*k/n,d.ly+dy*k/n);d.lx=e.clientX;d.ly=e.clientY;ypaint([e.clientX,e.clientY])});
+    const up=e=>{if(!Y||!Y.drag||e.pointerId!==Y.drag.id)return;const d=Y.drag;Y.drag=null;try{b.releasePointerCapture(e.pointerId)}catch(_){}
+      if(!yLive()){Y.path=[];ypaint();return}
+      if(d.moved){const p=Y.path.slice();Y.path=[];ypaint();if(p.length>1)ysubmit(p);return}
+      const i=d.start;                                     // a tap: add the letter, step back to it, or (on the last letter) play the word
+      if(Y.path.length&&Y.path[Y.path.length-1]===i){const p=Y.path.slice();Y.path=[];ypaint();ysubmit(p);return}
+      const k=Y.path.indexOf(i);if(k>=0)Y.path=Y.path.slice(0,k+1);else if(ycan(i))yadd(i);else{Y.path=[];yadd(i)}ypaint()};
+    b.addEventListener('pointerup',up);b.addEventListener('pointercancel',e=>{if(Y&&Y.drag&&e.pointerId===Y.drag.id){Y.drag=null;Y.path=[];ypaint()}})})();
+  function renderY(m,others){view('vY');const key=kOf(),qi=S.qi;
+    if(key!==yKey){yKey=key;const B=yboard(S.ids[qi]);Y={tiles:B.tiles,all:B.all,star:B.star,found:[],score:0,path:[],drag:null,rects:[],br:null};yShown='';
+      $('yboard').innerHTML='<svg class="ypath" aria-hidden="true"><polyline id="ypl" points=""/></svg>'+B.tiles.map((t,i)=>'<div class="ytile" data-i="'+i+'">'+(t==='qu'?'Qu':t.toUpperCase())+'</div>').join('');
+      ytiles=[].slice.call($('yboard').querySelectorAll('.ytile'));$('ylist').innerHTML='';$('ysc').textContent='';$('yfb').hidden=true;$('ynext').hidden=true;$('vY').scrollTop=0;ynote('','note')}
+    if(S.ph==='q'){if(S.hl>0&&hurKey!==key){hurKey=key;hurEnd=performance.now()+S.hl}
+      $('yboard').hidden=false;$('ymsg').textContent='';return}
+    /* the bell: this phone's words, with the shared ones struck out */
+    $('yboard').classList.add('off');$('yclock').textContent='Time';
+    if(rvKey!==key){rvKey=key;rvAt=performance.now()+Math.max(0,1500-(S.ra||0))}
+    if(yShown!==key){yShown=key;const cnt={};S.pl.forEach(p=>((p.yl&&p.yl[qi])||[]).forEach(w=>{cnt[w]=(cnt[w]||0)+1}));
+      const ws=((m.yl&&m.yl[qi])||[]).slice().sort((a,b)=>(cnt[a]>1)-(cnt[b]>1)||b.length-a.length||(a<b?-1:1)),lost=ws.filter(w=>cnt[w]>1).length;
+      $('yboard').hidden=true;ynote('','note');$('ysc').textContent='';
+      $('yfV').textContent=ws.length?(ws.length-lost)+' of '+ws.length+' count':'No words';$('yfP').textContent='+'+(m.p[qi]||0);$('yfP').style.background=m.z[qi]===0?ZC[0]:ZC[2];
+      $('yfL').textContent=!ws.length?'The board’s longest word was '+Y.star.toUpperCase()+'.':lost?lost+' of your words '+(lost===1?'was':'were')+' found by someone else too.':S.pl.length>1?'Nobody else found any of your words.':'The board’s longest word was '+Y.star.toUpperCase()+'.';
+      $('yfb').hidden=false;
+      $('ylist').innerHTML=ws.map(w=>'<span class="yw'+(cnt[w]>1?' x':'')+'">'+esc(w)+(cnt[w]>1?'':'<small>+'+ypts(w,Y.star)+'</small>')+'</span>').join('');
+      SND.res(m.z[qi]===0?0:2);buzz(m.z[qi]===0?[30,60,30,60,45]:20)}
+    $('ymsg').textContent='';const nb=$('ynext');nb.hidden=false;nb.disabled=performance.now()<rvAt;nb.textContent=qi<YROUNDS-1?'Next board':'See results'}
   /* Borderline: the outline is on the TV; the phone has the four names. One tap answers. */
   function renderB(m,others){view('vB');const key=kOf(),o=S.opts[S.qi]||[],right=S.ids[S.qi];
     if(key!==bKey){bKey=key;if(bMine&&(bMine.n!==S.n||bMine.qi!==S.qi))bMine=null;bShown='';
@@ -1067,8 +1253,8 @@ function phMain(){
   /* the real finish path: runs once when the TV says the match is over */
   function finish(over){const m=me(),o=over||{};
     const top=S?Math.max.apply(null,S.pl.map(p=>p.sc)):0,n=S?S.pl.length:1,sc=o.score!=null?o.score:(m?m.sc:0);
-    const gk=S?S.game:'bp',win=o.win!=null?o.win:(n>1?sc===top:soloPass(gk,sc));
-    rndEnd(win,{score:sc,stars:soloStars(gk,Math.min(1000,sc)),players:n,mode:gameSlug()});
+    const gk=S?S.game:'bp',mx=S?S.ymax:0,win=o.win!=null?o.win:(n>1?sc===top:soloPass(gk,sc,mx));
+    rndEnd(win,{score:sc,stars:soloStars(gk,gk==='yn'?sc:Math.min(1000,sc),mx),players:n,mode:gameSlug()});
     if(!over){if(win)SND.win();buzz(win?[40,60,40,60,80]:30)}}
 
   /* ---- the slider ---- */
@@ -1131,7 +1317,12 @@ function phMain(){
   /* ---- the phone's clock: say hello until the TV has us, keep in touch, resend an unheard lock, run the hurry-up ---- */
   let last=performance.now();
   function loop(t){const dt=Math.min(0.25,Math.max(0,(t-last)/1000));last=t;
-    if(rnd.open&&scr==='game'&&S&&S.ph==='q'&&me()&&!me().lk&&!mine&&!bMine&&!document.hidden)rnd.secs+=dt;
+    if(rnd.open&&scr==='game'&&S&&S.game!=='yn'&&S.ph==='q'&&me()&&!me().lk&&!mine&&!bMine&&!document.hidden)rnd.secs+=dt;
+    if(scr==='game'&&S&&S.game==='yn'&&S.ph==='q'&&Y&&!$('vY').hidden){const left=hurEnd-performance.now(),lead=left-S.tot;
+      $('yclock').textContent=lead>0?'Ready… '+Math.ceil(lead/1000):mmss(left);$('yboard').classList.toggle('lead',lead>0);$('yboard').classList.toggle('off',left<=0);
+      if(rnd.open&&lead<=0&&left>0&&!document.hidden)rnd.secs+=dt;
+      if(left<=0&&Y.path.length){Y.path=[];Y.drag=null;ypaint()}
+      if(left<=0&&!Y.last){Y.last=1;ysend()}}
     if(scr==='game'&&S&&S.ph==='q'&&!$('bbar').hidden)$('bfill').style.transform='scaleX('+Math.max(0,Math.min(1,(hurEnd-performance.now())/BLTIME))+')';
     if(scr==='game'&&S&&S.ph==='q'&&!$('hbar').hidden){const left=hurEnd-performance.now();
       $('hfill').style.transform='scaleX('+Math.max(0,Math.min(1,left/HURRY))+')';
@@ -1143,13 +1334,14 @@ function phMain(){
       if(!m){if(now-lastHi>2000)hi()}
       else{if(now-lastPing>4000){lastPing=now;link.send({t:'p',id:P.id})}
         if(mine&&S.ph==='q'&&mine.n===S.n&&mine.qi===S.qi&&!m.lk&&now-lastLock>1500){lastLock=now;link.send({t:'lock',id:P.id,n:mine.n,qi:mine.qi,g:mine.g})}
+        if(Y&&Y.found.length&&S.ph==='q'&&S.game==='yn'&&yKey===kOf()&&now-ySent>3000)ysend();     // the whole list again, in case a message was lost
         if(bMine&&S.ph==='q'&&S.game==='bl'&&bMine.n===S.n&&bMine.qi===S.qi&&!m.lk&&now-lastLock>1500){lastLock=now;link.send({t:'ans',id:P.id,n:bMine.n,qi:bMine.qi,k:bMine.k})}}}
     if(S&&now-lastS>9000&&link.up()){S=null;upAt=now-3000;hi()}      // the TV has gone quiet
     render()},500);
   document.addEventListener('visibilitychange',()=>{last=performance.now();
     if(document.hidden){stopHold();endDrag()}else{awake();if(link){link.kick();if(link.up()){hi()}}}});
   window.addEventListener('pagehide',store);
-  window.addEventListener('resize',()=>{if(scr==='game'&&LAD.length)setIdx(CI,true)});
+  window.addEventListener('resize',()=>{if(scr==='game'&&LAD.length&&F)setIdx(CI,true)});
 
   /* ---- Google Cast sender (Chrome on Android or a computer): Start on the TV launches the TV page on a Chromecast,
           asks it for its room code and joins. The button only appears once Chrome says casting is possible. ---- */
@@ -1191,10 +1383,12 @@ function phMain(){
     // No TV in a single-page check: open a round if none is running, then run the real finish path once.
     end(win){if(!rnd.open){if(!rnd.armed)rndArm('new');rndStart()}finish({win:!!win,score:win?700:200})},
     state:()=>({scr:scr,room:room,up:!!(link&&link.up()),S:S?JSON.parse(JSON.stringify(S)):null,me:me()||null,mine:mine,open:rnd.open,armed:rnd.armed,secs:rnd.secs,
-      view:['vWait','vLobby','vQ','vB','vEnd'].find(id=>!$(id).hidden)||'',lad:LAD.length,P:JSON.parse(JSON.stringify(P))}),
+      view:['vWait','vLobby','vQ','vB','vY','vEnd'].find(id=>!$(id).hidden)||'',lad:LAD.length,P:JSON.parse(JSON.stringify(P))}),
     answer:()=>F&&F.a,
     guess(v){if(!canGuess())return false;first();touched=qk;setIdx(nearest(L10(v)),true);return true},
-    lock:()=>lockIn(), next:()=>act(), pick:k=>bAns(k), join:join, leave:leave
+    lock:()=>lockIn(), next:()=>act(), pick:k=>bAns(k), join:join, leave:leave,
+    yword(w){if(!Y||!yLive())return false;const p=ypath(Y.tiles,String(w));if(!p)return false;first();const n=Y.found.length;ysubmit(p);return Y.found.length>n},
+    yfound:()=>Y?Y.found.slice():[], ylive:()=>yLive()
   };
 }
 
