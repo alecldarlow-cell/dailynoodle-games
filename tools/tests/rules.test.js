@@ -74,14 +74,15 @@ test('PARTY-01: Ballpark Party is built from its source and asks Ballpark’s ow
  assert.ok(out.includes(bp.lands()),'the atlas is Borderline’s, byte for byte');
  const yarn=fs.readFileSync(path.join(ROOT,'reports/2026-10-24-quiz-yarn.html'),'utf8'),yb=bp.yarn();
  assert.ok(out.includes(yb)&&yb.startsWith('const DICT={')&&/\nconst LEVELS=\[/.test(yb)&&yb.trimEnd().endsWith('];'),'the word list and boards are Yarn’s, byte for byte');
- assert.ok(/pts=w=>\(w\.length-2\)\*\(w===star\?2:1\)/.test(yarn)&&/const ypts=\(w,star,xw\)=>\(w\.length-2\)\*\(w===star\|\|\(xw&&w===xw\)\?2:1\)/.test(out),'same points a word as Yarn (plus double for a Christmas word in a Christmas game)');
+ assert.ok(/pts=w=>\(w\.length-2\)\*\(w===star\?2:1\)/.test(yarn)&&/const ypts=\(w,star,xs\)=>\(w\.length-2\)\*\(xs&&xs\.indexOf\(w\)>=0\?YXK:w===star\?2:1\)/.test(out),'same points a word as Yarn (and five times over for a Christmas word in a Christmas game)');
  { // the Christmas words Noodle TV says are hidden in Yarn's boards really are there, and are words Yarn accepts
   const {DICT,LEVELS}=new Function(yb+'\nreturn {DICT,LEVELS}')(),un=x=>{const r=[];let prev='';const re=/(\d)([a-z]*)/g;let m;while((m=re.exec(x))){const w=prev.slice(0,+m[1])+m[2];r.push(w);prev=w}return r};
   const words=new Set(un(DICT.M).concat(un(DICT.B))),NB=[];for(let r=0;r<4;r++)for(let c=0;c<4;c++){const o=[];for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const R=r+dr,C=c+dc;if((dr||dc)&&R>=0&&R<4&&C>=0&&C<4)o.push(R*4+C)}NB.push(o)}
   const can=(tiles,w)=>{const go=(i,pos,used)=>{if(!w.startsWith(tiles[i],pos))return false;const p=pos+tiles[i].length;if(p===w.length)return true;return NB[i].some(j=>!(used>>j&1)&&go(j,p,used|1<<j))};for(let i=0;i<16;i++)if(go(i,0,1<<i))return true;return false};
-  const m=out.match(/const YXM=\{\};'([^']+)'\.split/);assert.ok(m,'YXM list');const list=m[1].split(' ').map(x=>x.split(':'));
-  assert.ok(list.length>=60,'enough Christmas boards for many games ('+list.length+')');
-  for(const [i,w] of list){const L=LEVELS[+i];assert.ok(L&&L.t.length===16&&words.has(w)&&w.length>=5&&can(L.t.split('').map(c=>c==='q'?'qu':c),w),'board '+i+' hides '+w)}}
+  const m=out.match(/const YXM=\{\},YXK=5;'([^']+)'\.split/);assert.ok(m,'YXM list');const list=m[1].split(' ').map(x=>x.split(':'));
+  assert.ok(list.length>=45,'enough Christmas boards for many games ('+list.length+')');
+  for(const [i,ws] of list){const L=LEVELS[+i],xs=ws.split(',');assert.ok(L&&L.t.length===16&&xs.length>=3,'board '+i+' has three or more');
+   for(const w of xs)assert.ok(words.has(w)&&w.length>=3&&can(L.t.split('').map(c=>c==='q'?'qu':c),w),'board '+i+' hides '+w)}}
  assert.ok(/ROUND=90\b/.test(yarn)&&/MINLEN=3\b/.test(yarn)&&/\|\|90000, YLEAD/.test(out)&&/MINLEN=3\b/.test(out),'same 90 seconds and three-letter minimum as Yarn');
  assert.ok(/function gdist\(a,b\)\{[^}]+\}/.test(out)&&fs.readFileSync(path.join(ROOT,'reports/2026-10-05-quiz-borderline.html'),'utf8').includes(out.match(/function gdist\(a,b\)\{[^\n]+\n[^\n]+\}/)[0]),'same nearest-neighbour distance as Borderline');
  const pick=(s,re)=>{const m=s.match(re);assert.ok(m,String(re));return m[1].replace(/\s+/g,'')};

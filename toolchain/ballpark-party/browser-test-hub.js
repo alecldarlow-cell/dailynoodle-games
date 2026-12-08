@@ -20,6 +20,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(c,m)=>{co
  await A.tap('#startB');await sleep(900);ts=await tv.evaluate(()=>__dg.state());
  ok(ts.ph==='q'&&ts.ids.length===10&&ts.opts.length===10&&ts.opts.every((o,i)=>o.length===4&&new Set(o).size===4&&o.includes(ts.ids[i])),'ten outlines, each with four different names including the right one');
  ok(ts.hurAt>0&&(await A.evaluate(()=>__dg.state())).view==='vB','the clock is running and the phone shows the four names');
+ ok(/\d km$/.test(await tv.evaluate(()=>{const e=document.querySelector('.bsc text');return e?e.textContent:''}))&&await tv.evaluate(()=>document.querySelectorAll('.bsc rect').length)===5,'the outline has Borderline’s scale bar: '+await tv.evaluate(()=>document.querySelector('.bsc text').textContent));
  await sleep(900);await tv.screenshot({path:SHOTS+'/tv-bl-q.png'});await A.screenshot({path:SHOTS+'/ph-bl-q.png'});
  let eA=0,eB=0;
  for(let q=0;q<10;q++){
