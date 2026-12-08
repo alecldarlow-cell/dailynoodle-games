@@ -92,6 +92,7 @@ a{color:inherit}
 .mid{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-bottom:4px}
 .qcard{background:var(--paper);border:1.5px solid var(--ink);border-radius:16px;padding:14px 16px;box-shadow:0 3px 0 var(--ink)}
 .q{margin:0;font-size:clamp(20px,2.6vh,25px);line-height:1.25;font-weight:700;text-wrap:balance}
+.q.bxq{font-size:clamp(16px,2.1vh,19px);line-height:1.32;font-weight:600;text-wrap:pretty}
 .read{margin:auto 0;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding-top:8px}
 .rc{display:flex;flex-direction:column;align-items:center}
 .rl{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.06em}
@@ -470,6 +471,10 @@ body.tv{font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6em;cursor:default}
 .bz{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:2em;min-height:0;align-items:stretch}
 .bmap{min-height:0;display:flex;align-items:center;justify-content:center;background:var(--paper);border:.12em solid var(--ink);border-radius:1.2em;box-shadow:0 .3em 0 var(--ink);padding:.9em}
 .bmap svg{width:100%;height:100%;display:block}
+.bxm{display:flex;flex-direction:column;justify-content:center;gap:.8em;height:100%;padding:.3em .7em}
+.bxm .bxh{font-size:.8em;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#C8102E}
+.bxm p{margin:0;font-size:1.7em;line-height:1.3;font-weight:700;text-wrap:pretty}
+.bmap.bxr{flex-direction:column;gap:.5em}.bmap.bxr svg{flex:1 1 0;min-height:0;height:auto}.bmap.bxr p{margin:0;font-size:.92em;line-height:1.3;text-align:center;opacity:.85;text-wrap:balance}
 .bsc rect{stroke:#1E2433;stroke-width:2}.bsc text{font-size:26px;font-weight:700;fill:var(--ink2)}
 .bland{stroke:var(--ink);stroke-width:5;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0}
 .bland.draw{animation:bdraw 1.4s cubic-bezier(.5,.1,.3,1) both}
@@ -2033,6 +2038,45 @@ function blScale(c){if(!(c.km>0))return '';const target=c.km*600*0.3,mag=Math.po
 const LANDS=['#F2C4C0','#F3DC8E','#C6DDA0','#D6C8E8','#F4C99A'];
 const landOf=c=>LANDS[(c.i*7+3)%LANDS.length];
 const BLPLAN=[1,1,1,2,2,2,2,3,3,3], BLTIME=15000, BLPASS=700;      // easy to hard; 15 s an outline; alone, 7 right passes
+// Borderline at Christmas: every other round is a tradition, and the answer is the country it comes from.
+// [country as the atlas names it, the tradition in our own words, countries never offered as wrong answers because they share it]
+const BXM=[
+ ['Austria','On 5 December a horned, hairy monster called Krampus stalks the streets beside St Nicholas, rattling chains at children who have been bad.','Germany,Czechia,Italy,Slovakia'],
+ ['Spain','In one region, children feed a smiling wooden log for weeks and keep it warm under a blanket. Then they beat it with sticks until it “poos” out presents.','Portugal,France'],
+ ['China','Friends swap apples in fancy wrapping on Christmas Eve, because the word for apple sounds like the word for peace.'],
+ ['Czechia','The Christmas Eve carp is bought alive, and often spends a day or two swimming in the family bath before dinner.','Poland,Slovakia,Austria,Germany'],
+ ['Denmark','On Christmas Eve the whole family joins hands and dances round the tree, singing carols as they go.','Sweden,Norway,Finland,Iceland'],
+ ['Ethiopia','Christmas is called Ganna and falls on 7 January. People dress in white and go to church at the end of a 43-day fast.'],
+ ['Finland','On Christmas Eve families light candles on relatives’ graves, so the snowy cemeteries glow. Then it’s time for the Christmas sauna.','Sweden,Norway,Denmark,Latvia,Iceland'],
+ ['France','On 6 January families share a puff-pastry cake with a tiny charm baked inside. Whoever finds it in their slice wears the crown.','Spain,Portugal,Mexico'],
+ ['Greece','The old Christmas decoration here is a little boat strung with lights, the karavaki. Some towns still put one up in place of a tree.'],
+ ['Guatemala','At 6pm sharp on 7 December, families pile up rubbish and paper devils in the street and set them alight: the Burning of the Devil.'],
+ ['Iceland','Thirteen mischievous Yule Lads come down from the mountains, one each night, leaving small gifts in shoes on the windowsill. Or a rotten potato.'],
+ ['Iceland','Almost everyone unwraps a new book on Christmas Eve and spends the night reading. The autumn rush of new titles is called the Christmas book flood.'],
+ ['Ireland','The season starts when children stay up late for the toy special of a Friday-night chat show, one of the most watched programmes of the year.'],
+ ['Italy','On the night before Epiphany an old woman called La Befana flies in on a broomstick, filling stockings with sweets, or coal for the naughty.'],
+ ['Japan','Christmas dinner is a bucket of fried chicken, ordered weeks ahead. It all began with a fast-food advertising campaign in 1974.'],
+ ['Latvia','Masked mummers called ķekatas go from house to house in noisy costume processions, bringing luck for the year ahead.'],
+ ['Netherlands','The big night is 5 December, when Sinterklaas brings the presents, each with a teasing poem about the person it’s for.','Germany'],
+ ['Norway','A bowl of porridge with a knob of butter is left out in the barn on Christmas Eve for the nisse, a grumpy little farm spirit.','Denmark,Sweden,Finland,Iceland'],
+ ['Philippines','The Christmas season starts on 1 September, as soon as the months ending in “ber” begin, and lasts more than four months.'],
+ ['Poland','Before the Christmas Eve meal everyone breaks a piece off a thin wafer, shares it with each person at the table and swaps good wishes.','Slovakia,Czechia,Ukraine,Latvia'],
+ ['Portugal','Christmas Eve supper is salt cod with potatoes and cabbage, and some families lay extra places at the table for relatives who have died.','Spain'],
+ ['Slovakia','The oldest man at the table flicks a spoonful of sticky poppy-seed pudding at the ceiling. The more that sticks, the better next year’s harvest.','Czechia,Ukraine,Poland'],
+ ['Syria','Presents are brought by a camel: the smallest of the camels that carried the Three Wise Men to Bethlehem.'],
+ ['Ukraine','Trees are hung with glittering spiders and webs, after a folk tale in which a poor family’s bare tree was decorated overnight by a spider.','Poland,Slovakia,Germany'],
+ ['Venezuela','In the capital, streets are closed to cars from 16 December so that people can roller-skate to early-morning church.'],
+ ['United States','Since 1966 a TV channel has spent hours at Christmas showing nothing but a log burning in a fireplace, with carols playing.'],
+ ['Australia','Christmas falls in midsummer, so crowds gather outdoors on warm evenings for Carols by Candlelight, and many spend the day at the beach.'],
+ ['Sweden','One town builds a giant straw goat every December. It has been burned down or wrecked so often that its survival makes the news.','Norway,Denmark,Finland'],
+ ['Mexico','For nine nights from 16 December, neighbours walk from door to door with candles, acting out Mary and Joseph’s search for a room.','Guatemala,Venezuela,Spain,Philippines'],
+ ['Mexico','On 23 December one city holds the Night of the Radishes, when giant radishes are carved into nativity scenes for a competition.'],
+ ['Germany','The Striezelmarkt, one of the oldest Christmas markets in the world, has been held here since 1434.','Austria']];
+BXM.forEach(b=>{b.ci=CTRY.findIndex(c=>c.n===b[0])});
+const BXROUNDS=[1,3,5,7,9], BXTIME=22000;                  /* rounds 2, 4, 6, 8 and 10; longer on the clock, because there is reading to do */
+const BXC=BXM.map(b=>b.ci).filter((ci,k,a)=>ci>=0&&a.indexOf(ci)===k);
+const blx=(st,qi)=>(st&&st.game==='bl'&&st.xq&&st.xq[qi]>=0&&BXM[st.xq[qi]])||null;
+
 function gdist(a,b){const r=Math.PI/180,s1=Math.sin((b.la-a.la)*r/2),s2=Math.sin((b.lo-a.lo)*r/2);
   return 2*Math.asin(Math.min(1,Math.sqrt(s1*s1+Math.cos(a.la*r)*Math.cos(b.la*r)*s2*s2)));}
 /* ---------- Yarn's word list and boards, copied in by the build (never edit here). Unpacked only when Yarn is first played. ---------- */
@@ -2907,7 +2951,7 @@ const revDur=n=>Math.min(4200,1500+600*Math.max(1,n));     // how long the TV's 
 
 /* ---------- which screen is this? ---------- */
 const TEST=window.__DGTEST===true;
-const BUILD='ae9bd';     // stamped by the build; shown small on both screens so a cached copy is easy to spot
+const BUILD='5b68b';     // stamped by the build; shown small on both screens so a cached copy is easy to spot
 let LASTERR='';
 window.addEventListener('error',e=>{LASTERR=String(e&&e.message||e).slice(0,70)});
 const qs=new URLSearchParams(location.search), hs=location.hash||'';
@@ -3012,7 +3056,7 @@ function tvMain(){
   T.S=S;
   let link=null,lastSnap=0,vkey='',castRx=false;const T0=Date.now();
 
-  const pub=()=>({code:S.code,ph:S.ph,game:S.game,pk:S.pk,n:S.n,qi:S.qi,ids:S.ids,lo:S.lo,opts:S.opts,seq:S.seq,tot:S.tot,ymax:S.ymax||0,xm:S.xm?1:0,xs:XSEASON?1:0,ncp:S.game==='nc'?S.ncp:null,cj:S.game==='cj'&&S.cj?{st:S.cj.st,opts:(S.cj.opts||[]).map(o=>S.ph==='r'?o:{t:o.t}),nv:Object.keys(S.cj.votes||{}).length,votes:S.ph==='r'?S.cj.votes:null,hv:S.ph==='r'?S.cj.hv:null}:null,nr:S.nr||0,sk:S.game==='sk'&&S.sk?{dr:S.sk.dr,opts:S.sk.opts,w:S.sk.w,got:Object.keys(S.sk.got),h:S.sk.h}:null,lg:S.ph==='r'&&S.lg?S.lg:null,lv:S.ph==='r'&&S.lv?S.lv:null,
+  const pub=()=>({code:S.code,ph:S.ph,game:S.game,pk:S.pk,n:S.n,qi:S.qi,ids:S.ids,lo:S.lo,opts:S.opts,seq:S.seq,tot:S.tot,ymax:S.ymax||0,xm:S.xm?1:0,xs:XSEASON?1:0,xq:S.game==='bl'?S.xq||[]:null,ncp:S.game==='nc'?S.ncp:null,cj:S.game==='cj'&&S.cj?{st:S.cj.st,opts:(S.cj.opts||[]).map(o=>S.ph==='r'?o:{t:o.t}),nv:Object.keys(S.cj.votes||{}).length,votes:S.ph==='r'?S.cj.votes:null,hv:S.ph==='r'?S.cj.hv:null}:null,nr:S.nr||0,sk:S.game==='sk'&&S.sk?{dr:S.sk.dr,opts:S.sk.opts,w:S.sk.w,got:Object.keys(S.sk.got),h:S.sk.h}:null,lg:S.ph==='r'&&S.lg?S.lg:null,lv:S.ph==='r'&&S.lv?S.lv:null,
     hl:S.ph==='q'&&S.hurAt?Math.max(0,S.hurAt-Date.now()):0,ra:S.ph==='r'?Date.now()-S.rvAt:0,
     pl:S.pl.map(p=>({id:p.id,name:p.name,c:p.c,sc:p.sc,g:p.g,z:p.z,p:p.p,b:p.b,lk:p.lk,aw:p.aw,nw:p.nw||0,yn:(p.yw||[]).length,yl:p.yl||[],cr:p.cr||0,co:S.game==='cj'&&S.cj&&S.cj.opts?S.cj.opts.findIndex(o=>!o.real&&o.ids.indexOf(p.id)>=0):-1}))});
   function snap(){lastSnap=Date.now();if(link)link.send({t:'s',s:pub()})}
@@ -3038,20 +3082,27 @@ function tvMain(){
     return [ids[0]].concat(shuffle(ids.slice(1)))}
 
   // Borderline: ten outlines, easy to hard, each with three wrong names from its nearest neighbours (as Borderline does)
-  function pickLands(){const old=new Map(T.ageB.map((i,k)=>[i,k])),ids=[],opts=[];
-    for(const t of BLPLAN){let pool=CTRY.filter(c=>c.t===t&&ids.indexOf(c.i)<0);const fresh=pool.filter(c=>!old.has(c.i));if(fresh.length)pool=fresh;
+  function pickLands(av){av=av||[];const old=new Map(T.ageB.map((i,k)=>[i,k])),ids=[],opts=[];
+    for(const t of BLPLAN){let pool=CTRY.filter(c=>c.t===t&&ids.indexOf(c.i)<0&&av.indexOf(c.i)<0);const fresh=pool.filter(c=>!old.has(c.i));if(fresh.length)pool=fresh;
       const c=pool[Math.floor(Math.random()*pool.length)];
       const near=CTRY.filter(o=>o.i!==c.i).map(o=>[gdist(c,o),o.i]).sort((a,b)=>a[0]-b[0]).slice(0,8).map(x=>x[1]);
       ids.push(c.i);opts.push(shuffle([c.i].concat(shuffle(near).slice(0,3))))}
     T.ageB=T.ageB.filter(i=>ids.indexOf(i)<0).concat(ids).slice(-120);
     return{ids:ids,opts:opts}}
+  // Christmas abroad: five traditions this TV has not shown lately, each from a different country, with three other tradition countries as the wrong names
+  function blXmas(){if(!Array.isArray(T.ageX))T.ageX=[];const ok=BXM.map((b,i)=>i).filter(i=>BXM[i].ci>=0);let pool=ok.filter(i=>T.ageX.indexOf(i)<0);
+    if(pool.length<BXROUNDS.length+2){T.ageX=[];pool=ok.slice()}
+    const pick=[];shuffle(pool).forEach(i=>{if(pick.length<BXROUNDS.length&&!pick.some(j=>BXM[j].ci===BXM[i].ci))pick.push(i)});
+    T.ageX=T.ageX.concat(pick);
+    return pick.map(i=>{const b=BXM[i],bad=(b[2]||'').split(',');
+      return{i:i,ci:b.ci,o:shuffle([b.ci].concat(shuffle(BXC.filter(ci=>ci!==b.ci&&bad.indexOf(CTRY[ci].n)<0)).slice(0,3)))}})}
   function openQ(){S.pl.forEach(p=>{p.lk=0;p.cg=null;p.ct=0;p.yw=[];p.la=''});S.ph='q';S.qAt=Date.now();S.lg=null;S.lv={};
     if(S.game==='sk')skOpen();
     else if(S.game==='nc'){const pl=ncPlan(S.ids[S.qi]);S.tot=pl.total;S.hurAt=S.qAt+pl.total;S.ncp=-1}
     else if(S.game==='cj'){S.cj={st:'w'};S.pl.forEach(p=>{p.cr=0});S.tot=CJW;S.hurAt=S.qAt+CJW}
     else if(S.game==='lm'){S.tot=LMTIME;S.hurAt=S.qAt+LMTIME}                                       // Like Minds: thirty seconds to type
     else if(S.game==='yn'){S.tot=YTIME;S.hurAt=S.qAt+YLEAD+YTIME}                                  // Yarn: a short count-in, then the clock
-    else if(S.game==='bl'){S.tot=BLTIME+1500;S.hurAt=S.qAt+S.tot}else{S.tot=HURRY;S.hurAt=0}     // Borderline is against the clock from the start
+    else if(S.game==='bl'){S.tot=(blx(S,S.qi)?BXTIME:BLTIME)+1500;S.hurAt=S.qAt+S.tot}else{S.tot=HURRY;S.hurAt=0}     // Borderline is against the clock from the start
     changed()}
   // Sketch: whose turn to draw (in a shuffled order, skipping anyone who has left), three words to choose from, then the clock
   function skDrawer(){const ord=(S.ord||[]).filter(id=>S.pl.some(p=>p.id===id));S.pl.forEach(p=>{if(ord.indexOf(p.id)<0)ord.push(p.id)});S.ord=ord;
@@ -3096,7 +3147,8 @@ function tvMain(){
       if(S.xm){let pool=xk.filter(i=>T.ageY.indexOf(i)<0);if(pool.length<YROUNDS){T.ageY=T.ageY.filter(i=>xk.indexOf(i)<0);pool=xk.slice()}shuffle(pool).slice(0,YROUNDS).forEach(i=>ids.push(i))}     /* Christmas: boards hiding a Christmas word */
       while(ids.length<YROUNDS){const i=Math.floor(Math.random()*LEVELS.length);if(ids.indexOf(i)<0&&(T.ageY.indexOf(i)<0||T.ageY.length>LEVELS.length-20))ids.push(i)}
       T.ageY=T.ageY.concat(ids).slice(-300);S.ids=ids;S.opts=[];S.lo=[];S.ymax=ids.reduce((a,i)=>a+yboard(i).total,0)}
-    else if(S.game==='bl'){const q=pickLands();S.ids=q.ids;S.opts=q.opts;S.lo=[]}
+    else if(S.game==='bl'){const x=S.xm?blXmas():[],q=pickLands(x.map(r=>r.ci));S.ids=q.ids;S.opts=q.opts;S.lo=[];S.xq=q.ids.map(()=>-1);
+      x.forEach((r,k)=>{const qi=BXROUNDS[k];S.ids[qi]=r.ci;S.opts[qi]=r.o;S.xq[qi]=r.i})}       /* Christmas: every other round is a tradition */
     else{S.ids=pickIds(S.pk);S.lo=S.ids.map(id=>mkLo(fact(id)));S.opts=[]}
     S.pl.forEach(p=>{p.sc=0;p.g=[];p.z=[];p.p=[];p.b=[];p.tm=[];p.yl=[]});
     SND.go();openQ()}
@@ -3316,8 +3368,8 @@ function tvMain(){
         $('tfoot').textContent='';yclock()}
       return}
     if((S.ph==='q'||S.ph==='r')&&(S.game==='bl'||S.game==='nc')){        // Name That Carol shares Borderline's screen: a panel on the left, four names on the right
-      const nc=S.game==='nc',rv=S.ph==='r',qi=S.qi,c=nc?{i:S.ids[qi],n:NCT[S.ids[qi]].n}:CTRY[S.ids[qi]],o=S.opts[qi]||[],many=S.pl.length>3,nmOf=i=>nc?NCT[i].n:CTRY[i].n,RN=roundsOf(S.game,S);
-      $('tmid').innerHTML='<span class="tchip">'+icon(G)+G.name+'</span><span>'+(nc?'Tune ':'Outline ')+(qi+1)+' of '+RN+'</span>';
+      const nc=S.game==='nc',rv=S.ph==='r',qi=S.qi,c=nc?{i:S.ids[qi],n:NCT[S.ids[qi]].n}:CTRY[S.ids[qi]],o=S.opts[qi]||[],many=S.pl.length>3,nmOf=i=>nc?NCT[i].n:CTRY[i].n,RN=roundsOf(S.game,S),bx=blx(S,qi),bk='b'+S.n+'-'+qi+(bx&&rv?'r':'');
+      $('tmid').innerHTML='<span class="tchip">'+icon(G)+G.name+'</span><span>'+(nc?'Tune ':bx?'Tradition ':'Outline ')+(qi+1)+' of '+RN+'</span>';
       document.documentElement.style.setProperty('--pk',G.c);
       const opt=o.map((ci,k)=>'<div class="bo'+(rv?(ci===c.i?' ok':' no'):'')+'"><b>'+'ABCD'.charAt(k)+'</b><span>'+esc(nmOf(ci))+'</span><span class="bow">'+
         (rv?S.pl.filter(p=>p.g[qi]===k).map(p=>'<i style="--c:'+COL[p.c%6]+'">'+esc((p.name||'?').charAt(0).toUpperCase())+'</i>').join(''):'')+'</span></div>').join('');
@@ -3326,11 +3378,11 @@ function tvMain(){
           '<span class="gv">'+(p.g[qi]==null?'No answer':nc?(p.ns&&p.ns[qi]!=null?(p.ns[qi]>=ncPlan(c.i).st.length-1?'the whole tune':'after '+ncPlan(c.i).st[p.ns[qi]].c+' notes'):''):(p.tm&&p.tm[qi]!=null?(Math.max(0,p.tm[qi]-1500)/1000).toFixed(1)+' s':''))+'</span>'+
           '<span class="zr"><span class="zp" style="background:'+ZC[p.z[qi]]+'">'+(many?'':(p.z[qi]===0?'Correct ':p.g[qi]==null?'':'Wrong '))+'+'+(nc?(p.p[qi]||0):(p.z[qi]===0?100:0))+'</span>'+(p.b[qi]?'<span class="cl">'+(many?'':'Fastest ')+'+'+BONUS+'</span>':'')+'</span></div>':
         '<div class="tcard'+(p.lk?' lk':'')+(p.aw?' aw':'')+'" style="--c:'+COL[p.c%6]+'"><span class="nm">'+esc(p.name)+'</span><span class="stt">'+(p.lk?'Answered ✓':p.aw?'Away':'Thinking…')+'</span></div>').join('');
-      const old=$('tmain').querySelector('.qz[data-k="b'+S.n+'-'+qi+'"]');
-      if(!old)$('tmain').innerHTML='<div class="qz" data-k="b'+S.n+'-'+qi+'"><div class="bz"><div class="bmap">'+(nc?'<div class="ncm" id="ncm"></div>':'<svg viewBox="0 -6 600 646" aria-hidden="true"><path class="bland draw" pathLength="1" fill="'+landOf(c)+'" d="'+c.d+'"/>'+blScale(c)+'</svg>')+'</div>'+
+      const old=$('tmain').querySelector('.qz[data-k="'+bk+'"]');
+      if(!old)$('tmain').innerHTML='<div class="qz" data-k="'+bk+'"><div class="bz"><div class="bmap'+(bx&&rv?' bxr':'')+'">'+(bx&&!rv?'<div class="bxm"><div class="bxh">A Christmas tradition</div><p>'+esc(bx[1])+'</p></div>':nc?'<div class="ncm" id="ncm"></div>':'<svg viewBox="0 -6 600 646" aria-hidden="true"><path class="bland draw" pathLength="1" fill="'+landOf(c)+'" d="'+c.d+'"/>'+blScale(c)+'</svg>'+(bx?'<p>'+esc(bx[1])+'</p>':''))+'</div>'+
         '<div class="bside"><div class="bq" id="bq"></div><div id="bopts" style="display:flex;flex-direction:column;gap:.55em"></div><div class="thur" id="thur"><i id="thurf"></i></div></div></div><div class="trow"></div></div>';
       const z=$('tmain').querySelector('.qz');
-      $('bq').className='bq'+(rv?' name':'');$('bq').textContent=rv?c.n:nc?'Which tune is this?':'Which country is this?';$('bopts').innerHTML=opt;
+      $('bq').className='bq'+(rv?' name':'');$('bq').textContent=rv?c.n:nc?'Which tune is this?':bx?'Whose Christmas is this?':'Which country is this?';$('bopts').innerHTML=opt;
       if(nc){const pl=ncPlan(c.i),n=pl.st.length,st=S.ncp|0,on=S.ncp>=0;       // the clue panel: which clue is playing and what a right answer is worth now
         $('ncm').innerHTML='<div class="ncn'+(on&&!rv?' on':'')+'">'+icon(G)+'</div><div class="ncpips">'+pl.st.map((x,k)=>'<i class="'+(rv||k<=S.ncp?'on':'')+'"></i>').join('')+'</div>'+
           '<div class="ncs">'+(rv?'The whole tune':!on?'Listen…':st>=n-1?'The whole tune':'The first '+pl.st[st].c+' notes')+'</div><div class="ncw">'+(rv?'':'Worth '+ncWorth(on?st:0,n))+'</div>'}
@@ -3430,7 +3482,7 @@ function tvMain(){
     else if(S.pl.length&&S.pl.every(p=>now-(p.seen||0)>ALLGONE)){S.ph='lobby';S.hurAt=0;ch=true}      /* everyone has walked off mid-game: back to the home screen */
     if(ch){changed();checkAll()}
     if(S.ph==='q'&&S.hurAt){const left=S.hurAt-now,bar=$('thur'),fl=$('thurf');
-      if(bar&&fl){bar.style.visibility='visible';fl.style.width=Math.max(0,Math.min(100,left/(S.game==='bl'?BLTIME:S.game==='lm'?LMTIME:S.game==='sk'||S.game==='nc'||S.game==='cj'?S.tot:HURRY)*100))+'%'}
+      if(bar&&fl){bar.style.visibility='visible';fl.style.width=Math.max(0,Math.min(100,left/(S.game==='bl'?S.tot-1500:S.game==='lm'?LMTIME:S.game==='sk'||S.game==='nc'||S.game==='cj'?S.tot:HURRY)*100))+'%'}
       const lk=S.pl.filter(p=>p.lk).map(p=>p.name);if(S.game==='bp'&&left>0&&lk.length)$('tfoot').textContent=lk.join(', ')+(lk.length>1?' have':' has')+' locked in. '+Math.ceil(left/1000)+' seconds for everyone else.';
       if(S.game==='yn')yclock();if(S.game==='lm'||S.game==='sk'||S.game==='cj')lclock();
       if(S.game==='nc'){const pl=ncPlan(S.ids[S.qi]),el=now-S.qAt;let stg=-1;pl.st.forEach((x,k)=>{if(el>=x.at)stg=k});if(stg>S.ncp){S.ncp=stg;ncPlay(S.ids[S.qi],pl.st[stg].c);changed()}}      /* the next clue */
@@ -3497,11 +3549,12 @@ function tvMain(){
         reveal()}S.rvAt=0;nextQ()}},
     sk:()=>S.sk?Object.assign({},S.sk,{word:S.sk.w>=0?SKALL[S.sk.w]:'',strokes:SKS.length,pts:SKS.reduce((a,st)=>a+st.p.length/2,0),ink:(()=>{const cv=$('skc');if(!cv)return -1;const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>0)n++;return n})()}):null,
     words:()=>SKW.slice(), skMask:skMask, skGuessPts:skGuessPts,
-    xmas:()=>({season:XSEASON,lmx:LMX.slice(),skx:SKX.slice(),yxm:Object.assign({},YXM)}),
+    xmas:()=>({season:XSEASON,bxm:BXM.map(b=>({n:b[0],ci:b.ci,x:b[2]||'',t:b[1]})),lmx:LMX.slice(),skx:SKX.slice(),yxm:Object.assign({},YXM)}),
     cj:()=>S.cj?JSON.parse(JSON.stringify(S.cj)):null, joke:()=>S.game==='cj'&&S.ids.length?CJQ[S.ids[S.qi]].slice():null, jokes:()=>CJQ.map(j=>j.slice()),
     prompt:()=>S.game==='lm'&&S.ids.length?LMALL[S.ids[S.qi]]:'', prompts:()=>LMQ.slice(), lmKey:lmKey, lmSame:(a,b)=>lmSame(lmKey(a),lmKey(b)), lmPts:lmPts,
     lands:()=>CTRY.length, land:i=>CTRY[i]&&CTRY[i].n,
     facts:()=>PACKS.map(p=>({k:p.k,n:p.q.length})), zone:zone,
+    tradition(i){const b=BXM[i];if(S.game!=='bl'||S.ph!=='q'||!b||!(S.xq[S.qi]>=0))return false;const bad=(b[2]||'').split(',');S.xq[S.qi]=i;S.ids[S.qi]=b.ci;S.opts[S.qi]=shuffle([b.ci].concat(shuffle(BXC.filter(ci=>ci!==b.ci&&bad.indexOf(CTRY[ci].n)<0)).slice(0,3)));S.pl.forEach(p=>{p.lk=0;p.cg=null});vkey='';$('tmain').innerHTML='';changed();return true},
     ask(id){if(S.game==='bl'||S.ph!=='q'||!fact(id))return false;S.ids[S.qi]=id;S.lo[S.qi]=mkLo(fact(id));changed();return true},
     longest:()=>{let b='',n=0;PACKS.forEach(p=>p.q.forEach((f,i)=>{if(f[0].length>n){n=f[0].length;b=p.k+':'+i}}));return b}
   };
@@ -3815,10 +3868,10 @@ function phMain(){
       SND.res(m.z[qi]===0?0:2);buzz(m.z[qi]===0?[30,60,30,60,45]:20)}
     $('ymsg').textContent='';const nb=$('ynext');nb.hidden=false;nb.disabled=performance.now()<rvAt;nb.textContent=qi<YROUNDS-1?'Next board':'See results'}
   /* Borderline: the outline is on the TV; the phone has the four names. One tap answers. */
-  function renderB(m,others){view('vB');const key=kOf(),o=S.opts[S.qi]||[],right=S.ids[S.qi],nc=S.game==='nc',nmOf=i=>nc?NCT[i].n:CTRY[i].n;
+  function renderB(m,others){view('vB');const key=kOf(),o=S.opts[S.qi]||[],right=S.ids[S.qi],nc=S.game==='nc',nmOf=i=>nc?NCT[i].n:CTRY[i].n,bx=blx(S,S.qi);
     if(key!==bKey){bKey=key;if(bMine&&(bMine.n!==S.n||bMine.qi!==S.qi))bMine=null;bShown='';
       $('bos').innerHTML=o.map((ci,k)=>'<button class="bob" data-act="bans" data-k="'+k+'"><b>'+'ABCD'.charAt(k)+'</b><span>'+esc(nmOf(ci))+'</span></button>').join('');
-      $('bfb').hidden=true;$('bnext').hidden=true;$('bqT').textContent=nc?'Which tune is the TV playing?':'Which country is on the TV?';$('vB').scrollTop=0}
+      $('bfb').hidden=true;$('bnext').hidden=true;$('bqT').textContent=nc?'Which tune is the TV playing?':bx?bx[1]:'Which country is on the TV?';$('bqT').classList.toggle('bxq',!!bx);$('vB').scrollTop=0}
     const btns=[].slice.call($('bos').children);
     if(S.ph==='q'){const done=!!m.lk||!!bMine,w=others.filter(p=>!p.lk&&!p.aw);
       btns.forEach((b,k)=>{b.disabled=done||(nc&&!(S.ncp>=0));b.classList.toggle('pick',!!bMine&&bMine.k===k);b.classList.remove('ok','no')});
@@ -3832,8 +3885,8 @@ function phMain(){
     if(bShown!==key){bShown=key;
       $('bfV').textContent=g==null?'No answer':ok?'Correct':'Wrong';$('bfP').textContent='+'+(m.p[S.qi]||0);$('bfP').style.background=ok?ZC[0]:ZC[4];
       $('bfL').textContent=g==null?'Time ran out.':ok?(nc?'Good ears.':'Nicely spotted.'):'You said '+nmOf(o[g])+'.';$('bfC').hidden=!m.b[S.qi];$('bfb').hidden=false;
-      $('bqT').textContent='It’s '+nmOf(right)+'.';SND.res(ok?0:4);buzz(ok?[30,60,30,60,45]:12)}
-    $('bmsg').textContent='';const nb=$('bnext');nb.hidden=false;nb.disabled=performance.now()<rvAt;nb.textContent=S.qi<roundsOf(S.game,S)-1?(nc?'Next tune':'Next outline'):'See results'}
+      $('bqT').classList.remove('bxq');$('bqT').textContent='It’s '+nmOf(right)+'.';SND.res(ok?0:4);buzz(ok?[30,60,30,60,45]:12)}
+    $('bmsg').textContent='';const nb=$('bnext');nb.hidden=false;nb.disabled=performance.now()<rvAt;nb.textContent=S.qi<roundsOf(S.game,S)-1?(nc?'Next tune':blx(S,S.qi+1)?'Next tradition':'Next outline'):'See results'}
   function bAns(k){if(scr!=='game'||menuOn||!S||(S.game!=='bl'&&S.game!=='nc')||(S.game==='nc'&&!(S.ncp>=0))||S.ph!=='q'||bMine||!me()||me().lk||bKey!==kOf())return;
     rndStart();ac();bMine={n:S.n,qi:S.qi,k:k};lastLock=Date.now();link.send({t:'ans',id:P.id,n:S.n,qi:S.qi,k:k});SND.lock();buzz(20);render()}
   function burst(){const t=$('trk'),x=posIn(F.a,LO);
@@ -3930,7 +3983,7 @@ function phMain(){
       if(rnd.open&&left>0&&S.sk.w>=0&&!sRight&&S.sk.got.indexOf(P.id)<0&&!document.hidden)rnd.secs+=dt}
     if(scr==='game'&&S&&(S.game==='lm'||S.game==='cj')&&S.ph==='q'&&!$('vL').hidden){const left=hurEnd-performance.now();if(!$('lbar').hidden)$('lfill').style.transform='scaleX('+Math.max(0,Math.min(1,left/S.tot))+')';
       if(rnd.open&&left>0&&!lMine&&!document.hidden)rnd.secs+=dt}
-    if(scr==='game'&&S&&S.ph==='q'&&!$('bbar').hidden)$('bfill').style.transform='scaleX('+Math.max(0,Math.min(1,(hurEnd-performance.now())/BLTIME))+')';
+    if(scr==='game'&&S&&S.ph==='q'&&!$('bbar').hidden)$('bfill').style.transform='scaleX('+Math.max(0,Math.min(1,(hurEnd-performance.now())/(S.tot>1500?S.tot-1500:BLTIME)))+')';
     if(scr==='game'&&S&&S.ph==='q'&&!$('hbar').hidden){const left=hurEnd-performance.now();
       $('hfill').style.transform='scaleX('+Math.max(0,Math.min(1,left/HURRY))+')';
       if(left<=0&&canGuess()&&touched===qk)lockIn()}       // time's up: a guess you had started still counts

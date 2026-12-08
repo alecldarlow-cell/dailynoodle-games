@@ -83,6 +83,15 @@ test('PARTY-01: Ballpark Party is built from its source and asks Ballpark’s ow
   assert.ok(list.length>=45,'enough Christmas boards for many games ('+list.length+')');
   for(const [i,ws] of list){const L=LEVELS[+i],xs=ws.split(',');assert.ok(L&&L.t.length===16&&xs.length>=3,'board '+i+' has three or more');
    for(const w of xs)assert.ok(words.has(w)&&w.length>=3&&can(L.t.split('').map(c=>c==='q'?'qu':c),w),'board '+i+' hides '+w)}}
+ { // Borderline's Christmas traditions: every country is in Borderline's atlas, none is named in its own clue, and the "never offer" lists are real tradition countries
+  const DATA=new Function(bp.lands()+'\nreturn DATA')(),names=new Set(DATA.c.map(c=>c[0]));
+  const m=out.match(/\nconst BXM=\[\n([\s\S]+?)\];\n/);assert.ok(m,'BXM list');const BXM=new Function('return ['+m[1]+']')(),own=new Set(BXM.map(b=>b[0]));
+  assert.ok(BXM.length>=28&&own.size>=25,'enough traditions for several games ('+BXM.length+' from '+own.size+' countries)');
+  for(const b of BXM){assert.ok(names.has(b[0]),b[0]+' is in the atlas');assert.ok(b[1].length>=60&&b[1].length<=160,b[0]+': a length that fits the TV ('+b[1].length+')');
+   assert.ok(b[1].toLowerCase().indexOf(b[0].toLowerCase())<0,b[0]+' is not named in its own clue');
+   const bad=(b[2]||'').split(',').filter(Boolean);for(const x of bad)assert.ok(own.has(x)&&x!==b[0],b[0]+': '+x+' is a tradition country');
+   assert.ok(own.size-1-bad.length>=3,b[0]+' still has three wrong answers to offer')}
+  assert.ok(/const BXROUNDS=\[1,3,5,7,9\], BXTIME=22000;/.test(out),'every other round, 22 seconds');}
  assert.ok(/ROUND=90\b/.test(yarn)&&/MINLEN=3\b/.test(yarn)&&/\|\|90000, YLEAD/.test(out)&&/MINLEN=3\b/.test(out),'same 90 seconds and three-letter minimum as Yarn');
  assert.ok(/function gdist\(a,b\)\{[^}]+\}/.test(out)&&fs.readFileSync(path.join(ROOT,'reports/2026-10-05-quiz-borderline.html'),'utf8').includes(out.match(/function gdist\(a,b\)\{[^\n]+\n[^\n]+\}/)[0]),'same nearest-neighbour distance as Borderline');
  const pick=(s,re)=>{const m=s.match(re);assert.ok(m,String(re));return m[1].replace(/\s+/g,'')};
