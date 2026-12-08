@@ -63,7 +63,7 @@ let fails=0;const ok=(c,msg)=>{console.log((c?'PASS ':'FAIL ')+msg);if(!c)fails+
    ts=await tv.evaluate(()=>__dg.state());ok(ts.ph==='r','both locked: the TV reveals')}
   const zb=ts.pl[1].z[q],pb=ts.pl[1].p[q];expA+=ts.pl[0].p[q];expB+=pb;
   ok(ts.pl[0].z[q]===0&&ts.pl[0].p[q]===125&&ts.pl[0].b[q]===1,'Alec: bullseye 100 + closest 25');
-  if(q!==7)ok(zb<=2&&pb===[100,75,50][zb],'Sam at 1.5× scores band '+zb+' = '+pb);
+  if(q!==7)ok(zb<=2&&pb===[100,80,60][zb],'Sam at 1.5× scores band '+zb+' = '+pb);
   if(q===0){await sleep(700);await tv.screenshot({path:SHOTS+'/tv-r-mid.png'});
    // Next is not live during the TV's reveal
    ok(await A.evaluate(()=>document.getElementById('act').disabled),'Next is held back while the TV reveals')}

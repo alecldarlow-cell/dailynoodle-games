@@ -47,11 +47,30 @@ test('STARLANES-01: the Earth & Moon ladder is well formed',()=>{
  });
  assert.equal(firstBelt,4,'the belt arrives at level 5');assert.equal(firstShop,5,'the shop arrives at level 6');
 });
+test('BALLPARK-01: Ballpark plays by the daily Reckon’s rules 2 and its question mix',()=>{
+ const s=fs.readFileSync(path.join(ROOT,'reports/2026-10-15-quiz-ballpark.html'),'utf8');
+ assert.match(s,/const BAND=\[1\.2,1\.6,2\.2,3\],/,'zones 20% / 60% / 2.2× / 3×');
+ assert.match(s,/PTS=\[100,80,60,40,20\],/,'points 100 / 80 / 60 / 40, and 20 for a miss');
+ assert.match(s,/CLEAR=600, S2=700, S3=780,/,'stars at 600 / 700 / 780');
+ const a=s.indexOf('const PACKS=['),b=s.indexOf('\n];',a),m0=s.indexOf('/* reckon-mix:start'),m1=s.indexOf('/* reckon-mix:end */');
+ assert.ok(a>0&&b>a&&m0>b&&m1>m0,'bank, then the mix block');
+ const {PACKS,XQ,EASY,EXCLUDE}=new Function(s.slice(a,b+3)+'\n'+s.slice(m0,m1)+'\nreturn {PACKS,XQ,EASY,EXCLUDE}')();
+ const valid=id=>{const [k,i]=id.split(':'),p=PACKS.find(x=>x.k===k);return !!(p&&(i[0]==='r'?(XQ[k]||[])[+i.slice(1)]:p.q[+i]))};
+ assert.equal(PACKS.length,12);assert.ok(PACKS.every(p=>p.q.length===100),'the packs themselves stay at 100 (the puzzles repo copy matches byte for byte)');
+ assert.ok([...EASY].every(valid)&&[...EXCLUDE].every(valid),'every easy or excluded id is a real fact');
+ assert.ok(![...EXCLUDE].some(id=>EASY.has(id)),'no fact is both easy and excluded');
+ assert.equal(EXCLUDE.size,54);assert.equal(Object.values(XQ).reduce((n,l)=>n+l.length,0),65);assert.equal(EASY.size,372+65);
+ for(const k in XQ)for(const f of XQ[k])assert.ok(f.length===5&&typeof f[0]==='string'&&f[0].endsWith('?')&&typeof f[2]==='number'&&f[2]>0&&typeof f[3]==='string',k+': '+f[0]);
+ for(const p of PACKS){const n=[...EASY].filter(id=>id.startsWith(p.k+':')).length;assert.ok(n>=24,p.k+' has '+n+' easy facts')}
+ assert.match(s,/save\.r!==2\)\{for\(const k in save\.pk\)/,'stars earned on the old marks are kept');
+ assert.match(s,/trkE\.addEventListener\('pointerdown'/,'only the track picks a value');assert.doesNotMatch(s,/slz\.addEventListener\('pointerdown'/);
+});
 test('PARTY-01: Ballpark Party is built from its source and asks Ballpark’s own questions with Ballpark’s scoring',()=>{
  const bp=require(path.join(ROOT,'toolchain/ballpark-party/build.js'));
  const out=fs.readFileSync(bp.OUT,'utf8'),solo=fs.readFileSync(path.join(ROOT,'reports/2026-10-15-quiz-ballpark.html'),'utf8');
  assert.equal(bp.strip(out),bp.build(),'run node toolchain/ballpark-party/build.js (after any change to its src.html or to Ballpark’s PACKS)');
  assert.ok(out.includes(bp.packs()),'the fact bank is Ballpark’s, byte for byte');
+ assert.ok(out.includes(bp.mix()),'Reckon’s easy list, exclusions and extra facts are Ballpark’s copy, byte for byte');
  assert.ok(out.includes(bp.lands()),'the atlas is Borderline’s, byte for byte');
  const yarn=fs.readFileSync(path.join(ROOT,'reports/2026-10-24-quiz-yarn.html'),'utf8'),yb=bp.yarn();
  assert.ok(out.includes(yb)&&yb.startsWith('const DICT={')&&/\nconst LEVELS=\[/.test(yb)&&yb.trimEnd().endsWith('];'),'the word list and boards are Yarn’s, byte for byte');

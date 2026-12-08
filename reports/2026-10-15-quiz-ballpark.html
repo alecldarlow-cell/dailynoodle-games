@@ -114,6 +114,9 @@ a{color:inherit}
 .meter i{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink2);margin-left:-1px}
 .meter i::before{content:attr(data-s);position:absolute;bottom:13px;left:50%;transform:translateX(-50%);font-style:normal;font-size:10px;line-height:1;color:#B57B0B;white-space:nowrap;letter-spacing:.5px}
 .meter i.got{background:#B57B0B}
+/* the two- and three-star marks sit 8 points apart (700 and 780), so their labels hang either side of their ticks */
+.meter i[data-s="★★"]::before{left:auto;right:-3px;transform:none}
+.meter i[data-s="★★★"]::before{left:-3px;transform:none}
 .pips{display:flex;gap:4px;margin:-9px 0}
 .pips button{flex:1;padding:9px 0;min-width:0}
 .pips button::before{content:"";display:block;height:6px;border-radius:3px;background:var(--pc,var(--line))}
@@ -176,9 +179,12 @@ a{color:inherit}
 .fbn{margin:6px 0 0;font-size:14px;color:var(--ink2)}
 @keyframes up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
-.slz{position:relative;padding:38px 26px 0;touch-action:none;cursor:pointer}
-.slz.ro{cursor:default}
-.trk{position:relative;height:12px;border-radius:6px;background:var(--ink)}
+.slz{position:relative;padding:38px 26px 0;touch-action:none}
+/* Only the track band picks a value (as Reckon since 7 Nov 2026, after a thumb aimed at Lock in moved a guess): ::before widens
+   #trk's hit area to 46px tall, over the knob and the ticks; the labels below it and the gap above the buttons do nothing. */
+.trk{position:relative;height:12px;border-radius:6px;background:var(--ink);cursor:pointer}
+.trk::before{content:"";position:absolute;left:-22px;right:-22px;top:-20px;bottom:-14px}
+.slz.ro .trk{cursor:default}
 .zb{position:absolute;top:-16px;bottom:-16px;border-radius:6px;opacity:0;transition:opacity .35s}
 .show .zb{opacity:1}
 .tk{position:absolute;top:14px;width:2px;margin-left:-1px;height:7px;background:var(--ink2)}
@@ -283,14 +289,14 @@ a{color:inherit}
   <div class="card">
    <h2>Scoring</h2>
    <div class="bands">
-    <i style="background:var(--z0)"></i><span>Within 15%</span><b>100</b>
-    <i style="background:var(--z1)"></i><span>Within 30%</span><b>75</b>
-    <i style="background:var(--z2)"></i><span>Within 60%</span><b>50</b>
-    <i style="background:var(--z3)"></i><span>Within 3× either way</span><b>25</b>
-    <i style="background:var(--zm)"></i><span>Further out</span><b>0</b>
+    <i style="background:var(--z0)"></i><span>Within 20%</span><b>100</b>
+    <i style="background:var(--z1)"></i><span>Within 60%</span><b>80</b>
+    <i style="background:var(--z2)"></i><span>Within 2.2× either way</span><b>60</b>
+    <i style="background:var(--z3)"></i><span>Within 3× either way</span><b>40</b>
+    <i style="background:var(--zm)"></i><span>Further out</span><b>20</b>
    </div>
-   <div class="srow"><span><b>★</b> 400<small>clears the pack</small></span><span><b>★★</b> 525</span><span><b>★★★</b> 625</span></div>
-   <p>Ten questions a round from a pack of 100, with 1,000 points to play for. Clearing a pack opens the next.</p>
+   <div class="srow"><span><b>★</b> 600<small>clears the pack</small></span><span><b>★★</b> 700</span><span><b>★★★</b> 780</span></div>
+   <p>Ten questions a round from a pack of about 100, with 1,000 points to play for. Clearing a pack opens the next.</p>
    <p>Gaps are measured from the smaller number, so a guess of 80 for an answer of 100 is 25% out, and half the answer scores the same as double it.</p>
    <p>The scale is logarithmic: each big mark is ten times the last, and every question gets its own stretch of it.</p>
   </div>
@@ -308,7 +314,7 @@ a{color:inherit}
    <span class="qnav"><button class="navb" data-act="prev" id="prevB" aria-label="Previous question">‹</button><span class="qn" id="qn">1/10</span><button class="navb" data-act="fwd" id="fwdB" aria-label="Next question">›</button></span>
    <span class="sc" id="sc">0</span>
   </div>
-  <div class="meter" aria-hidden="true"><div class="mf" id="mf"></div><i data-s="★" style="left:40%"></i><i data-s="★★" style="left:52.5%"></i><i data-s="★★★" style="left:62.5%"></i></div>
+  <div class="meter" aria-hidden="true"><div class="mf" id="mf"></div><i data-s="★" style="left:60%"></i><i data-s="★★" style="left:70%"></i><i data-s="★★★" style="left:78%"></i></div>
   <div class="pips" id="pips" aria-label="Questions"></div>
   <div class="mid">
    <div class="qcard"><span class="rvt" id="rvt" hidden>Reviewing</span><p class="q" id="q"></p></div>
@@ -1597,11 +1603,92 @@ const PACKS=[
 ['How many times stronger than steel is graphene, weight for weight?','',200,'It was first isolated in 2004 at Manchester using sticky tape.',0],
 ['How many atoms are in one molecule of table sugar (sucrose)?','',45,'12 carbon, 22 hydrogen and 11 oxygen.',2]]}
 ];
+/* reckon-mix:start
+   Reckon's question mix (8 Dec 2026, Alec: line Ballpark up with the daily, which is the better tuned of the two).
+   Copied from the puzzles repo: tools/reckon-easy.json (EASY), EXCLUDE in tools/build-reckon-batch.js, and
+   tools/reckon-extra-facts.json (XQ, ids "<pack>:r<n>", append only). Keep them in step by hand, as the bank is.
+   PACKS above is untouched, so the puzzles repo's copy of it still matches byte for byte. */
+const XQ={
+space:[
+['How many Apollo missions landed people on the Moon?','',6,'Every crewed landing from Apollo 11 to 17 succeeded except Apollo 13, which had to turn back.',2],
+['For how many days did Tim Peake stay in space on his 2015–16 mission?','days',186,'He ran the London Marathon on a treadmill during the trip, strapped down by a harness.',2],
+['Roughly how many months does a spacecraft take to reach Mars?','months',7,'Launches have to wait for a window that opens only about every 26 months.',0],
+['From launch to splashdown, how many days did Apollo 11 last?','days',8,'Less than one of those days was spent on the lunar surface.',0],
+['Dwarf planets recognised by the IAU: how many are there?','',5,'Ceres is the only one in the asteroid belt; the rest lie beyond Neptune.',2],
+['Planets with no moons at all: how many are there in our solar system?','',2,'Mercury and Venus are the two without one.',2],
+['Between Sputnik 1 and the first Moon landing, how many years passed?','years',12,'The space age went from a beeping metal ball to footprints in under a generation.',0],
+['Star signs in the traditional zodiac: how many are named?','',12,'The Sun also passes through a thirteenth constellation, Ophiuchus, which astrology leaves out.',2],
+['In 1610, how many moons of Jupiter did Galileo spot?','',4,'Seeing bodies circle another planet was powerful evidence against an Earth-centred universe.',2],
+['Of the Space Shuttle orbiters, how many actually flew in space?','',5,'The prototype Enterprise only ever made test flights in the atmosphere.',2],
+['Going round the Sun takes Venus how many Earth days?','days',225,'Venus spins so slowly that its day is longer than its year.',0],
+['Aboard each Apollo Moon mission, how many astronauts flew?','',3,'Two went down to the surface while the third stayed in orbit.',2],
+['At what age did Neil Armstrong first walk on the Moon?','years old',38,'He was just over two weeks short of his next birthday.',2]],
+britain:[
+['How many prime ministers served under Queen Elizabeth II?','',15,'The first was Winston Churchill; the last, Liz Truss, took office two days before the Queen died.',2],
+['English kings called Henry: how many have there been?','',8,'No king has taken the name since Henry VIII died in 1547.',2],
+['Counting Charles III, how many monarchs has the House of Windsor had?','',5,'George V chose the name in 1917, dropping the German-sounding Saxe-Coburg and Gotha.',2],
+['Queen Victoria and Prince Albert had how many children?','',9,'So many married into Europe\'s royal houses that she became known as the grandmother of Europe.',2],
+['Aged how many did Charles III become king?','years old',73,'He is the oldest person ever to take the British throne.',2],
+['Up to and including 2012, how often had London hosted the Olympics?','',3,'The 1908 Games were moved to London after Vesuvius erupted and Rome withdrew.',2],
+['Northern Ireland has how many traditional counties?','',6,'They are Antrim, Armagh, Down, Fermanagh, Londonderry and Tyrone.',2],
+['Saints\' crosses on the Union Flag: how many are combined?','',3,'Wales is not represented, because it was already united with England.',2],
+['Shakespeare wrote roughly how many plays?','',37,'The total shifts by one or two depending on which collaborations are counted.',2],
+['Sitting in an English crown court, how many people form a jury?','',12,'Scottish criminal juries are larger, with 15 members.',2],
+['The UK is made up of how many countries?','',4,'Each has its own patron saint, though only three have devolved legislatures.',2],
+['Early England is traditionally split into how many Anglo-Saxon kingdoms?','',7,'Wessex, the survivor among them, became the core of a united England.',2],
+['What age had Elizabeth II reached when she died in 2022?','years old',96,'She had been on the throne since her twenties.',2]],
+earth:[
+['How many continents are there, as usually counted in Britain?','',7,'Some countries teach six, merging the Americas or Europe and Asia.',2],
+['Oceans of the world: how many does National Geographic now recognise?','',5,'It added the Southern Ocean to its maps in 2021.',2],
+['Together, how many lakes make up North America\'s Great Lakes?','',5,'Between them they hold about a fifth of the world\'s surface fresh water.',2],
+['Into how many hour-wide zones is the globe divided for time?','',24,'Many places add half-hour offsets, so the real number of local times is higher.',2],
+['Geologists split the Earth into how many main layers?','',4,'Only the outer core is liquid; the inner core stays solid under immense pressure.',2],
+['Most columns at the Giant\'s Causeway have how many sides?','',6,'The shape comes from lava cracking as it cooled and shrank.',2],
+['What is the latitude of the North Pole, in degrees?','°',90,'Every direction you could walk from there is south.',0],
+['Water covers what percentage of the Earth\'s surface?','%',71,'Nearly all of it is salty ocean rather than fresh water.',0],
+['How tall is Helvellyn in the Lake District, in metres?','m',950,'Striding Edge, its famous knife-edge ridge, is one of England\'s best-known scrambles.',0],
+['Germany shares land borders with how many countries?','',9,'That is more than any other country in the EU.',2],
+['Australia is divided into how many states?','',6,'It also has two mainland territories, including the one around Canberra.',2]],
+build:[
+['Lorries on UK roads can normally weigh up to how much, in tonnes?','tonnes',44,'That is roughly the weight of 30 family cars.',0],
+['LeShuttle takes how long from Folkestone to Calais, in minutes?','minutes',35,'Drivers stay in their cars while the train carries them under the Channel.',0],
+['Standing at Falkirk, how tall are the Kelpies horse heads, in metres?','m',30,'They are named after shape-shifting water spirits of Scottish folklore.',0],
+['An Airbus A380 flies on how many engines?','',4,'Airlines came to prefer cheaper-to-run twin-engined jets, which helped end production.',2],
+['Counting the dummy one, how many funnels did the Titanic have?','',4,'The rearmost was mainly for ventilation and for looks.',2],
+['Passenger capsules on the London Eye: how many are there?','',32,'They are numbered up to 33, because number 13 is skipped for luck.',2],
+['At its January 2013 anniversary, how many years old was the London Underground?','years',150,'The first line ran between Paddington and Farringdon using steam trains.',2],
+['Passenger railways reached what birthday in Britain in 2025, in years?','years',200,'The celebration dates from the Stockton and Darlington Railway of 1825.',2],
+['Reaching 2024, how many years old was the Forth Road Bridge?','years',60,'It replaced a ferry that had crossed the Firth for centuries.',2],
+['From London to New York, how long did Concorde take, in hours?','hours',3.5,'Arriving before you left, by local clock, became its famous selling point.',0],
+['On the Elizabeth Tower, how many clock faces are there?','',4,'The tower housing Big Ben was renamed in 2012 for the Diamond Jubilee.',2],
+['Sailing Dover to Calais takes about how long, in minutes?','minutes',90,'It is the shortest ferry route between England and France.',0]],
+weather:[
+['Met Office warnings come in how many colours?','',3,'Colour depends on both how likely the weather is and how severe its impact could be.',2],
+['Naming UK storms, how many letters of the alphabet are skipped?','',5,'Q, U, X, Y and Z are left out, following the US hurricane naming convention.',2],
+['If it rains on St Swithin\'s Day, legend says rain follows for how many days?','days',40,'Met Office records show this has never actually happened.',2],
+['What warming limit did the 2015 Paris Agreement aim for, in °C?','°C',1.5,'The formal goal is well below 2 °C, while pursuing this tighter limit.',0],
+['Near the Equator, how many hours of daylight are there each day?','hours',12,'Sunrise and sunset barely shift there through the year.',0],
+['Standing at the North Pole, how many months would the Sun stay up?','months',6,'The Sun rises once a year there, around the March equinox.',0],
+['On the Fahrenheit scale, at what temperature does water freeze?','°F',32,'Daniel Fahrenheit set his zero using a brine mixture, not plain water.',0]],
+animals:[
+['A cow\'s stomach has how many compartments?','',4,'The rumen, the largest, ferments grass with the help of microbes.',2],
+['Spiders walk on how many legs?','',8,'That is one way to tell them from insects, which are a separate class.',2],
+['How many wings does a butterfly have?','',4,'Forewings and hindwings overlap, so they can look like a single pair.',2],
+['Most starfish grow how many arms?','',5,'Some species have many more, and many can regrow a lost one.',2],
+['What top speed can a brown hare reach, in km per hour?','km/h',72,'Its long hind legs make it one of Britain\'s fastest land mammals.',0],
+['Kept warm, a hen\'s egg hatches after how many days?','days',21,'Chicks start calling from inside the shell before they break out.',0],
+['Adding up all four paws, how many toes does a typical cat have?','',18,'Cats with extra toes are called polydactyl, and they were favoured on ships.',2],
+['Typically, a dog\'s pregnancy lasts how many days?','days',63,'Puppies are born with their eyes closed and open them about two weeks later.',0],
+['Foals take how many months to develop inside a mare?','months',11,'A foal can stand within an hour or so of being born.',0]]};
+const EASY=new Set('animals:0 animals:1 animals:10 animals:19 animals:2 animals:20 animals:24 animals:28 animals:36 animals:38 animals:40 animals:48 animals:56 animals:57 animals:62 animals:64 animals:70 animals:71 animals:73 animals:8 animals:81 animals:91 animals:92 animals:93 animals:96 body:0 body:12 body:13 body:16 body:18 body:19 body:2 body:21 body:24 body:25 body:27 body:28 body:3 body:36 body:45 body:54 body:58 body:59 body:6 body:60 body:62 body:69 body:70 body:71 body:79 body:80 body:88 body:9 body:90 body:93 body:94 body:95 body:98 britain:19 britain:20 britain:29 britain:30 britain:34 britain:4 britain:55 britain:56 britain:64 britain:67 britain:68 britain:7 britain:77 britain:86 britain:87 britain:88 britain:89 build:10 build:12 build:16 build:18 build:26 build:27 build:3 build:30 build:32 build:33 build:55 build:7 build:72 build:74 build:76 build:8 build:81 build:84 build:85 earth:0 earth:1 earth:15 earth:16 earth:2 earth:31 earth:35 earth:36 earth:5 earth:58 earth:59 earth:60 earth:70 earth:74 earth:79 earth:80 earth:83 earth:85 earth:87 everyday:0 everyday:1 everyday:10 everyday:11 everyday:12 everyday:13 everyday:15 everyday:16 everyday:17 everyday:18 everyday:20 everyday:21 everyday:22 everyday:23 everyday:25 everyday:26 everyday:27 everyday:28 everyday:29 everyday:3 everyday:31 everyday:32 everyday:33 everyday:34 everyday:37 everyday:38 everyday:39 everyday:41 everyday:42 everyday:43 everyday:44 everyday:46 everyday:47 everyday:49 everyday:5 everyday:50 everyday:52 everyday:54 everyday:55 everyday:56 everyday:58 everyday:62 everyday:65 everyday:66 everyday:67 everyday:68 everyday:70 everyday:71 everyday:74 everyday:77 everyday:78 everyday:8 everyday:83 everyday:85 everyday:86 everyday:87 everyday:88 everyday:89 everyday:9 everyday:91 everyday:92 everyday:93 everyday:94 everyday:96 everyday:98 everyday:99 food:0 food:1 food:12 food:13 food:14 food:25 food:26 food:27 food:32 food:33 food:34 food:36 food:37 food:45 food:50 food:51 food:55 food:56 food:57 food:6 food:60 food:65 food:68 food:72 food:86 food:87 food:88 food:98 food:99 places:0 places:1 places:12 places:13 places:16 places:18 places:19 places:2 places:23 places:24 places:25 places:26 places:28 places:29 places:32 places:37 places:4 places:41 places:42 places:44 places:45 places:5 places:6 places:64 places:65 places:73 places:75 places:79 places:81 places:92 places:94 places:97 places:99 science:0 science:17 science:18 science:22 science:26 science:27 science:28 science:30 science:4 science:46 science:5 science:53 science:55 science:59 science:6 science:63 science:64 science:65 science:71 science:72 science:73 science:76 science:83 science:86 science:89 space:1 space:10 space:11 space:16 space:25 space:4 space:57 space:67 space:71 space:73 space:9 space:95 space:96 sport:0 sport:1 sport:10 sport:11 sport:12 sport:14 sport:17 sport:18 sport:19 sport:2 sport:20 sport:21 sport:22 sport:23 sport:25 sport:27 sport:29 sport:30 sport:31 sport:32 sport:33 sport:35 sport:37 sport:41 sport:42 sport:44 sport:45 sport:48 sport:49 sport:5 sport:51 sport:52 sport:55 sport:56 sport:58 sport:59 sport:60 sport:61 sport:62 sport:63 sport:64 sport:66 sport:67 sport:69 sport:7 sport:70 sport:73 sport:76 sport:77 sport:78 sport:8 sport:80 sport:81 sport:83 sport:84 sport:85 sport:88 sport:89 sport:9 sport:90 sport:91 sport:92 sport:93 sport:94 sport:95 sport:96 sport:97 sport:98 sport:99 weather:0 weather:1 weather:18 weather:2 weather:24 weather:26 weather:27 weather:3 weather:41 weather:42 weather:43 weather:45 weather:51 weather:52 weather:58 weather:61 weather:67 weather:72 weather:81 weather:84 weather:86 weather:89 weather:91 weather:98'.split(' '));
+for(const k in XQ)XQ[k].forEach((_,i)=>EASY.add(k+':r'+i));
+const EXCLUDE=new Set('science:35 weather:88 science:36 food:78 body:53 body:52 weather:64 britain:38 earth:76 space:93 food:74 food:17 food:76 body:41 body:48 body:50 body:63 body:64 body:65 body:74 body:82 body:99 build:9 earth:82 earth:84 earth:92 everyday:59 everyday:60 everyday:72 everyday:73 food:58 food:62 food:80 food:90 science:34 science:74 science:75 science:77 science:78 science:79 science:80 science:90 science:91 science:92 science:93 science:95 space:42 space:53 space:74 weather:29 weather:92 weather:97 body:78 animals:99'.split(' '));
+/* reckon-mix:end */
 const TOUR={k:'tour',name:'Grand Tour',sub:'Ten from every pack you’ve opened',c:'#1E2433',ic:'<path d="M12 1.5l2.6 7.9 7.9 2.6-7.9 2.6-2.6 7.9-2.6-7.9L1.5 12l7.9-2.6z"/>'};
 const ALLP=PACKS.concat([TOUR]);
-const NQ=10, CLEAR=400, S2=525, S3=625, MAXKIND=3;
-const BAND=[1.15,1.3,1.6,3],     // 15%, 30%, 60%, 3x (widened 18 Oct 2026 so ~10% of rounds earn 3 stars)
-      PTS=[100,75,50,25,0], ZN=['Bullseye','Close','Ballpark','In range','Miss'];
+const NQ=10, CLEAR=600, S2=700, S3=780, MAXKIND=3;   // Reckon's rules 2 (8 Dec 2026): stars set so about 6 in 10 rounds clear, 3 in 10 get two, 1 in 12 three, on Reckon's 481 rounds
+const BAND=[1.2,1.6,2.2,3],       // 20%, 60%, 2.2x, 3x: the daily Reckon's rules 2 (was 15%, 30%, 60%, 3x for 100/75/50/25/0 until 8 Dec 2026)
+      PTS=[100,80,60,40,20], ZN=['Bullseye','Close','Ballpark','In range','Miss'];
 const ZC=['var(--z0)','var(--z1)','var(--z2)','var(--z3)','var(--zm)'];
 const ZH=['#1E9E6A','#86BD4B','#F0B43C','#F08C50','#B1A99C'];
 const MANT=[1,1.05,1.1,1.15,1.2,1.25,1.3,1.35,1.4,1.5,1.6,1.7,1.8,1.9,2,2.1,2.2,2.3,2.4,2.5,2.6,2.8,3,3.2,3.4,3.6,3.8,4,4.2,4.4,4.6,4.8,5,5.2,5.4,5.6,5.8,6,6.25,6.5,6.75,7,7.25,7.5,7.75,8,8.25,8.5,8.75,9,9.25,9.5,9.75];
@@ -1620,8 +1707,9 @@ function fmt(v){const A=Math.abs(v);
 function fmtA(a){if(a>=1e6)return fmt(a);if(a>=1000)return grp(a);return String(a)}
 function withU(s,u){return u?(u==='%'?s+'%':s+' '+u):s}
 function shortLab(v){if(v>=1e12)return trim(v/1e12)+'tn';if(v>=1e9)return trim(v/1e9)+'bn';if(v>=1e6)return trim(v/1e6)+'M';if(v>=1e3)return trim(v/1e3)+'k';return trim(v)}
-function fact(id){const s=id.split(':'),p=PACKS.find(x=>x.k===s[0]),f=p.q[+s[1]];
-  return{id:id,q:f[0],u:f[1]||(/^How many people/.test(f[0])?'people':''),a:f[2],n:f[3],easy:!!(f[4]&1),int:!!(f[4]&2),pk:p}}
+function rowOf(id){const s=String(id).split(':'),p=PACKS.find(x=>x.k===s[0]);if(!p)return null;return (s[1][0]==='r'?(XQ[p.k]||[])[+s[1].slice(1)]:p.q[+s[1]])||null}   // "pack:7" is in the pack, "pack:r7" one of Reckon's extra easy facts
+function fact(id){const p=PACKS.find(x=>x.k===id.split(':')[0]),f=rowOf(id);
+  return{id:id,q:f[0],u:f[1]||(/^How many people/.test(f[0])?'people':''),a:f[2],n:f[3],easy:EASY.has(id),int:!!(f[4]&2),pk:p}}
 function zone(g,a){const r=Math.max(g/a,a/g);for(let i=0;i<BAND.length;i++)if(r<=BAND[i]+1e-9)return i;return 4}
 function stars(s){return s>=S3?3:s>=S2?2:s>=CLEAR?1:0}
 function ladder(lo,isInt){const out=[],a=Math.pow(10,lo)*0.9999,b=Math.pow(10,lo+SPAN)*1.0001;
@@ -1632,7 +1720,7 @@ function ladder(lo,isInt){const out=[],a=Math.pow(10,lo)*0.9999,b=Math.pow(10,lo
   return out}
 // The answer can sit anywhere from 0.15 to 1.85 decades up the scale (85% of it), so the middle of the
 // scale, where the slider starts, is no special hint. 0.15 keeps the 100- and 75-point zones fully on the scale.
-function mkLo(f){let lo=+(L10(f.a)-rand(0.15,1.85)).toFixed(3);if(f.int)lo=Math.max(lo,0);return lo}
+function mkLo(f){let lo=+(L10(f.a)-rand(0.21,1.79)).toFixed(3);if(f.int)lo=Math.max(lo,0);return lo}
 
 /* ---------- packs: any number, unlocked in a chain; the Grand Tour opens after the first six ---------- */
 const NP=PACKS.length, TI=NP, TOUR_NEEDS=6;
@@ -1651,10 +1739,14 @@ delete save.last;
 // rounds saved before packs were keyed: index 0-5 was a pack, 6 was the Grand Tour
 if(save.cur&&save.cur.ids&&!save.cur.k)save.cur.k=save.cur.p<6?['earth','space','places','body','build','animals'][save.cur.p]:'tour';
 if(save.cur&&save.cur.ids){save.cur.p=pIdx(save.cur.k);if(save.cur.p<0||!save.cur.ids.every(validId))save.cur=null}
-function validId(id){const s=String(id).split(':'),p=PACKS.find(x=>x.k===s[0]);return !!(p&&p.q[+s[1]])}
+function validId(id){return !!rowOf(id)}
 function store(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
 function best(k){return (save.pk[k]&&save.pk[k].b)||0}
-function cleared(i){return best(ALLP[i].k)>=CLEAR}
+// Stars are the record's own count (rec.s), so a star earned under the scoring before 8 Dec 2026 is never taken away.
+// Saves from before then (no save.r) have each pack's stars worked out once from its best on the old marks (400 / 525 / 625).
+if(save.r!==2){for(const k in save.pk){const r=save.pk[k];if(r&&typeof r==='object')r.s=Math.max(r.s||0,r.b>=625?3:r.b>=525?2:r.b>=400?1:0)}save.r=2}
+function pst(k){return (save.pk[k]&&save.pk[k].s)||0}
+function cleared(i){return pst(ALLP[i].k)>=1}
 function unlocked(i){if(i===0)return true;if(i<NP)return cleared(i-1);for(let j=0;j<TOUR_NEEDS;j++)if(!cleared(j))return false;return true}
 function nextUp(){for(let i=0;i<NP;i++)if(!cleared(i))return i;return TI}
 
@@ -1709,11 +1801,11 @@ const BG={  // 24px stroke glyphs drawn inside the medal
   explore:'<circle cx="12" cy="12" r="9"/><path d="M15.8 8.2l-2.2 5.4-5.4 2.2 2.2-5.4z"/>',
   regular:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 2.5V6.5M16 2.5V6.5M8.5 15l2.3 2.2 4.7-4.6"/>'};
 const BADGES=[
-  {k:'bull',n:'Bullseye',d:'Answers within 15%',lv:[1,25,100]},
+  {k:'bull',n:'Bullseye',d:'Answers within 20%',lv:[1,25,100]},
   {k:'spot',n:'Spot on',d:'Answers spot on',lv:[1,5,20]},
   {k:'streak',n:'Hot streak',d:'Bullseyes in a row in one round',lv:[2,3,5]},
-  {k:'clean',n:'No misses',d:'Rounds where every answer scores',lv:[1,10,25]},
-  {k:'bigr',n:'Big round',d:'Points in a single round',lv:[600,750,900]},
+  {k:'clean',n:'No misses',d:'Rounds with every answer within 3×',lv:[1,10,25]},
+  {k:'bigr',n:'Big round',d:'Points in a single round',lv:[700,800,900]},
   {k:'bign',n:'Big numbers',d:'Bullseyes on answers of a million or more',lv:[1,10,30]},
   {k:'small',n:'Small wonders',d:'Bullseyes on answers under 10',lv:[1,10,30]},
   {k:'stars',n:'Star collector',d:'Stars across all the packs',lv:[6,15,30]},
@@ -1730,8 +1822,8 @@ if(!save.bd||typeof save.bd!=='object'){
 const ANS=new Set(save.bd.ans);
 function bVal(k){const c=save.bd.c,P=Object.values(save.pk);
   if(k==='bigr')return P.reduce((m,r)=>Math.max(m,r.b||0),0);
-  if(k==='stars')return ALLP.reduce((s,p)=>s+stars(best(p.k)),0);
-  if(k==='master')return ALLP.filter(p=>stars(best(p.k))===3).length;
+  if(k==='stars')return ALLP.reduce((s,p)=>s+pst(p.k),0);
+  if(k==='master')return ALLP.filter(p=>pst(p.k)===3).length;
   if(k==='regular')return P.reduce((s,r)=>s+(r.n||0),0);
   if(k==='explore')return save.bd?save.bd.ans.length:0;
   return c[k]||0}
@@ -1784,7 +1876,7 @@ function renderHome(){
       '<span class="lt"><span class="pn">'+p.name+'</span><span class="pst">'+(i<NP?'Clear '+ALLP[i-1].name+' to open':'Clear the first six packs to open')+'</span></span></div>';
     return '<button class="pack'+wide+(i===nu?' now':'')+'" data-act="pack" data-p="'+i+'" style="--pk:'+p.c+'"><span class="pic">'+icon(p)+'</span>'+
       '<span class="pn">'+p.name+'</span><span class="ps">'+p.sub+'</span>'+
-      '<span class="pst">'+(cur&&cur.p===i?'In progress · '+(cur.i+1)+' of '+NQ:s&&s.n?starRow(stars(b))+' best '+b:'New')+'</span></button>'};
+      '<span class="pst">'+(cur&&cur.p===i?'In progress · '+(cur.i+1)+' of '+NQ:s&&s.n?starRow(pst(p.k))+' best '+b:'New')+'</span></button>'};
   const order=unlocked(TI)?[TI].concat(open,shut):open.concat(shut,[TI]);
   $('packs').innerHTML=order.map(tile).join('');
   // badges button: the three best medals so far
@@ -1831,7 +1923,7 @@ const endRev=()=>!!VR&&VR!==R;                  // reviewing a finished round fr
 
 function pickIds(p){
   const src=p<NP?[PACKS[p]]:PACKS.filter((_,i)=>unlocked(i));   // the Grand Tour draws from every pack you've opened
-  const all=[].concat.apply([],src.map(pk=>pk.q.map((_,i)=>pk.k+':'+i)));
+  const all=[].concat.apply([],src.map(pk=>pk.q.map((_,i)=>pk.k+':'+i).concat((XQ[pk.k]||[]).map((_,i)=>pk.k+':r'+i)))).filter(id=>!EXCLUDE.has(id));   // Reckon's bank: its extra easy facts in, its unfair ones out
   const kind=id=>fact(id).q.split(' ').slice(0,3).join(' ').toLowerCase();   // "how tall is", "how many people"…
   // rotation: questions never asked come first, then the ones asked longest ago
   const age=save.age[ALLP[p].k]||[],at=new Map(age.map((id,i)=>[id,i]));
@@ -1841,19 +1933,22 @@ function pickIds(p){
   const fresh=[...key.keys()].sort((x,y)=>key.get(x)-key.get(y));
   const old=all.filter(id=>at.has(id)).sort((x,y)=>at.get(x)-at.get(y));
   const pool=fresh.concat(old);
-  let ei=pool.findIndex((id,i)=>i<NQ&&fact(id).easy);              // an easy opener for an early win
-  if(ei<0)ei=pool.findIndex(id=>fact(id).easy);
-  const ids=ei>=0?[pool[ei]]:[],seen={};if(ei>=0)seen[kind(pool[ei])]=1;
   // variety: at most MAXKIND of one kind a round. Never-asked questions still come before old ones,
   // so a full pack is still asked once before anything repeats.
   // A kind too big to fit under the cap in the rounds the pack has left gets just enough room (Places' "How many people").
   const left={};fresh.forEach(id=>{left[kind(id)]=(left[kind(id)]||0)+1});const rl=Math.max(1,Math.ceil(fresh.length/NQ));
   const capOf=k=>Math.max(MAXKIND,Math.ceil((left[k]||0)/rl));
-  const take=(list,cap)=>{for(const id of list){if(ids.length>=NQ)return;if(ids.indexOf(id)>=0)continue;const k=kind(id);
+  const ids=[],seen={};
+  const take=(list,cap,n)=>{for(const id of list){if(ids.length>=n)return;if(ids.indexOf(id)>=0)continue;const k=kind(id);
     if(cap&&(seen[k]||0)>=capOf(k))continue;seen[k]=(seen[k]||0)+1;ids.push(id)}};
-  take(fresh,true);take(fresh,false);take(old,true);take(old,false);
-  if(p===TI){const first=ids[0];const rest=shuffle(ids.slice(1));rest.unshift(first);return rest}
-  return ids}
+  // Reckon's mix: easy facts in every ten, one of them the opener. Reckon has at least four a day from the whole bank; a pack
+  // has 25 to 69 easy facts of about 100, so its own share goes in each round (two to seven), spread to last the whole pack.
+  const E=l=>l.filter(id=>EASY.has(id)),H=l=>l.filter(id=>!EASY.has(id));
+  const cyc=fresh.length>=NQ?fresh:pool,want=Math.max(1,Math.round(E(cyc).length/Math.max(1,cyc.length/NQ)));
+  take(E(cyc),true,want);if(!ids.length)take(E(pool),false,1);
+  take(H(fresh),true,NQ);take(H(fresh),false,NQ);take(fresh,false,NQ);take(H(old),true,NQ);take(old,false,NQ);
+  const head=ids.findIndex(id=>EASY.has(id));if(head>0)ids.unshift(ids.splice(head,1)[0]);              // an easy opener for an early win
+  return [ids[0]].concat(shuffle(ids.slice(1)))}
 
 function startRound(p,how){
   const ids=pickIds(p);
@@ -1925,7 +2020,7 @@ function lockIn(){if(!live()||R.ph!=='g')return;first();lockedAt=performance.now
   checkBadges(true)}
 
 // Gaps are measured from the smaller number, exactly as zone() scores them (and as the rules card says),
-// so a guess of 78 for 100 reads "the answer was 28% more", which is the 50-point band.
+// so a guess of 78 for 100 reads "the answer was 28% more", which is the 80-point band.
 // Figures round up, so a gap scored as just over a band edge never reads as inside it.
 function offText(g,a){const r=g/a;if(Math.abs(r-1)<0.005)return 'Spot on.';
   const k=Math.max(r,1/r),pc=Math.ceil((k-1)*100-1e-6),x=String(Math.ceil(k*10-1e-6)/10);
@@ -2005,14 +2100,14 @@ function countUp(el,to,anim){if(!anim){el.textContent=to;return}const t0=perform
 function pause(on){paused=on;$('pause').hidden=!on;if(on){renderTogs();store()}}
 
 /* ---------- slider input ---------- */
-const slz=$('slz');let dragging=false;
+const slz=$('slz'),trkE=$('trk');let dragging=false;
 function fromX(cx){const r=$('trk').getBoundingClientRect();const fr=Math.max(0,Math.min(1,(cx-r.left)/r.width));return nearest(R.lo[R.i]+fr*SPAN)}
-slz.addEventListener('pointerdown',e=>{if(!live()||R.ph!=='g'||paused)return;first();dragging=true;slz.classList.add('drag');
-  try{slz.setPointerCapture(e.pointerId)}catch(_){}setIdx(fromX(e.clientX));e.preventDefault()});
-slz.addEventListener('pointermove',e=>{if(!dragging)return;setIdx(fromX(e.clientX))});
+trkE.addEventListener('pointerdown',e=>{if(!live()||R.ph!=='g'||paused)return;first();dragging=true;slz.classList.add('drag');
+  try{trkE.setPointerCapture(e.pointerId)}catch(_){}setIdx(fromX(e.clientX));e.preventDefault()});
+trkE.addEventListener('pointermove',e=>{if(!dragging)return;setIdx(fromX(e.clientX))});
 // a touch pointerdown doesn't unlock audio on Android; the pointerup that ends the first drag does
 const endDrag=()=>{if(!dragging)return;dragging=false;slz.classList.remove('drag');ac();store()};
-slz.addEventListener('pointerup',endDrag);slz.addEventListener('pointercancel',endDrag);slz.addEventListener('lostpointercapture',endDrag);
+trkE.addEventListener('pointerup',endDrag);trkE.addEventListener('pointercancel',endDrag);trkE.addEventListener('lostpointercapture',endDrag);
 
 /* nudge buttons: tap for one step, hold to run */
 let holdT=null,holdI=null,held=false;
@@ -2080,6 +2175,11 @@ if(window.__DGTEST===true){
     lock:()=>lockIn(), next:()=>nextQ(),
     facts:()=>PACKS.map(p=>({k:p.k,q:p.q.map(f=>({q:f[0],u:f[1],a:f[2],n:f[3],fl:f[4]}))})),
     ladder:(lo,i)=>ladder(lo,i), zone:zone, fmt:fmt, fmtA:fmtA, off:offText,
+    rules:()=>({band:BAND,pts:PTS,marks:[CLEAR,S2,S3],easy:EASY.size,out:EXCLUDE.size,extra:Object.keys(XQ).reduce((n,k)=>n+XQ[k].length,0)}),
+    isEasy:id=>EASY.has(id), isOut:id=>EXCLUDE.has(id), validId:validId,
+    // n rounds' picks for pack p from a clean slate, without touching the save
+    pickRun(p,n){const k=ALLP[p].k,keep=save.age[k];save.age[k]=[];const out=[];for(let r=0;r<n;r++){const ids=pickIds(p);out.push(ids);save.age[k]=save.age[k].filter(id=>ids.indexOf(id)<0).concat(ids)}
+      if(keep)save.age[k]=keep;else delete save.age[k];return out},
     badges:()=>BADGES.map(b=>({k:b.k,v:bVal(b.k),t:save.bd.t[b.k]||0}))
   };
 }
