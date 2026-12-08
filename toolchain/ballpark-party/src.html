@@ -165,6 +165,7 @@ a{color:inherit}
 .lg small{display:block;font-size:13px;font-weight:600;color:var(--ink2)}
 .lg span{flex:1;min-width:0}
 .lg button{flex:none;padding:8px 12px;border-radius:999px;border:1.5px solid var(--ink);background:var(--bg);font-weight:700;font-size:13px}
+.lg button.hrt{font-size:17px;line-height:1;padding:7px 11px;color:var(--tom)}.lg button.hrt.on{background:var(--tom);color:#fff;border-color:var(--tom)}
 /* Yarn on the phone */
 .yhead{display:flex;justify-content:space-between;align-items:baseline}
 .yclock{font-size:34px;font-weight:800;line-height:1}
@@ -342,6 +343,7 @@ body.tv{font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6em;cursor:default}
 .lcard .lw i{font-style:normal;font-weight:700;font-size:1.05em;padding:.1em .6em;border-radius:99em;background:var(--c);color:#fff}
 .lcard .lp{font-weight:800;font-size:1.2em;color:var(--z0)}
 .lcard .lm{font-size:.9em;font-weight:600;color:var(--ink2)}
+.lcard .lh{font-weight:800;font-size:1.1em;color:var(--tom)}
 .lcards.many{font-size:.78em}
 /* Yarn on the TV */
 .yz{flex:1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2.4em;align-items:center;min-height:0}
@@ -634,7 +636,7 @@ function ypath(tiles,w){const go=(i,pos,used)=>{const t=tiles[i];if(!w.startsWit
 const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000-1e-9));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 /* ---------- Like Minds: everyone answers the same question in a word or two, and scores for matching ---------- */
 const LMQ=['A biscuit you\'d dunk in tea','Something in the kitchen drawer nobody sorts out','A pizza topping','Something people forget to pack for a holiday','An excuse for being late','A farm animal','A flavour of crisps','Something people shout at the telly','A chocolate bar','A film everyone has seen','Something you do when you can\'t sleep','A famous Tom','A job children want when they grow up','One thing you\'d take to a desert island','A sandwich filling','The best day of the week','A smell that takes you back to school','Something that\'s always in the fridge','A superhero','A breed of dog','A board game that causes arguments','Something you hide before guests arrive','A vegetable children refuse to eat','A cheese','A British seaside town','A country you\'d love to visit','Something people buy and never use','A colour for a front door','An excuse for skipping the gym','A drink you\'d order in a pub','Something in a pencil case','A fruit that\'s a faff to eat','An Olympic sport worth watching','A good name for a goldfish','Something at the bottom of a handbag','A fairground ride','Something you only do on holiday','An ice cream flavour','A TV quiz show','A noise that\'s instantly annoying','Something dads say','Something you\'d find in a shed','A takeaway','A reason the train is late','A famous painter','A food that\'s better cold','A breakfast cereal','A language you wish you spoke','A planet','Something you\'re always losing','A capital city','A wild animal you wouldn\'t want to meet','A flower','Something you put on toast','A school subject','Something that comes in pairs','An instrument that\'s awkward to carry','A number from 1 to 10','A herb or spice','Something you\'d wish for from a genie','A fictional detective','A shop on every high street','The best month for a wedding','A baby\'s first word','An insect','A way to cook an egg','A famous queen','A tree','A cartoon from your childhood','A pasta shape','Something people collect','A dance move','A colour for a car','Something in a doctor\'s waiting room','A soup','A bird you\'d see in the garden','A magic word','A character from a children\'s book','Something that goes with chips','A hot drink','A way to get to work','A day out with the kids','A dinosaur','A sweet from the pick and mix','A river','Something you\'d grow in a vegetable patch','Something people do on a Sunday','A famous double act','Something that\'s impossible to fold','Something with wheels','A pudding','A weather forecast nobody wants','A household job everyone avoids','Something in a picnic basket','A thing you\'d find on a beach','A sport played with a ball','Something that\'s always smaller than you expected','A reason to phone a plumber','A word for money','A fizzy drink'];
-const LMROUNDS=8, LMTIME=(window.__DGTEST===true&&window.__DGLT)||30000, LMMAX=24;
+const LMROUNDS=8, LMTIME=(window.__DGTEST===true&&window.__DGLT)||30000, LMMAX=24, LMFAV=25;   // LMFAV: for the answer the others liked best (three or more players)
 // two answers are the same if they match once case, accents, punctuation, a leading "a" or "the" and plural endings are ignored, or are a slip of the thumb apart
 const lmKey=s=>{let t=String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
   t=t.replace(/^(a|an|the|some|my|your|our) (?=.)/,'');
@@ -800,7 +802,7 @@ function tvMain(){
   T.S=S;
   let link=null,lastSnap=0,vkey='',castRx=false;const T0=Date.now();
 
-  const pub=()=>({code:S.code,ph:S.ph,game:S.game,pk:S.pk,n:S.n,qi:S.qi,ids:S.ids,lo:S.lo,opts:S.opts,seq:S.seq,tot:S.tot,ymax:S.ymax||0,lg:S.ph==='r'&&S.lg?S.lg:null,
+  const pub=()=>({code:S.code,ph:S.ph,game:S.game,pk:S.pk,n:S.n,qi:S.qi,ids:S.ids,lo:S.lo,opts:S.opts,seq:S.seq,tot:S.tot,ymax:S.ymax||0,lg:S.ph==='r'&&S.lg?S.lg:null,lv:S.ph==='r'&&S.lv?S.lv:null,
     hl:S.ph==='q'&&S.hurAt?Math.max(0,S.hurAt-Date.now()):0,ra:S.ph==='r'?Date.now()-S.rvAt:0,
     pl:S.pl.map(p=>({id:p.id,name:p.name,c:p.c,sc:p.sc,g:p.g,z:p.z,p:p.p,b:p.b,lk:p.lk,aw:p.aw,nw:p.nw||0,yn:(p.yw||[]).length,yl:p.yl||[]}))});
   function snap(){lastSnap=Date.now();if(link)link.send({t:'s',s:pub()})}
@@ -833,7 +835,7 @@ function tvMain(){
       ids.push(c.i);opts.push(shuffle([c.i].concat(shuffle(near).slice(0,3))))}
     T.ageB=T.ageB.filter(i=>ids.indexOf(i)<0).concat(ids).slice(-120);
     return{ids:ids,opts:opts}}
-  function openQ(){S.pl.forEach(p=>{p.lk=0;p.cg=null;p.ct=0;p.yw=[];p.la=''});S.ph='q';S.qAt=Date.now();S.lg=null;
+  function openQ(){S.pl.forEach(p=>{p.lk=0;p.cg=null;p.ct=0;p.yw=[];p.la=''});S.ph='q';S.qAt=Date.now();S.lg=null;S.lv={};
     if(S.game==='lm'){S.tot=LMTIME;S.hurAt=S.qAt+LMTIME}                                       // Like Minds: thirty seconds to type
     else if(S.game==='yn'){S.tot=YTIME;S.hurAt=S.qAt+YLEAD+YTIME}                                  // Yarn: a short count-in, then the clock
     else if(S.game==='bl'){S.tot=BLTIME+1500;S.hurAt=S.qAt+S.tot}else{S.tot=HURRY;S.hurAt=0}     // Borderline is against the clock from the start
@@ -856,8 +858,13 @@ function tvMain(){
   function checkAll(){if(S.ph!=='q'||S.game==='yn')return;const here=S.pl.filter(p=>!p.aw);if(here.length&&here.every(p=>p.lk))reveal()}
   // Like Minds: the answers in groups, and what each group is worth. Run again whenever a player says two answers are the same thing.
   function lmScore(){const qi=S.qi,n=S.pl.length;
-    S.pl.forEach(p=>{const g=(S.lg||[]).find(x=>x.ids.indexOf(p.id)>=0),size=g?g.ids.length:0;
-      p.p[qi]=lmPts(size,n);p.z[qi]=!g?4:size>=n?0:size>1?1:3;p.b[qi]=0;p.sc=p.p.reduce((s,x)=>s+(x||0),0)})}
+    // hearts: each player may give one to an answer that is not their own. With three or more players the best-liked answer earns LMFAV
+    // (shared on a tie); a pair are on the same side, so their hearts are only hearts.
+    const lv=S.lv||{},gs=S.lg||[];gs.forEach(g=>{g.h=0});
+    Object.keys(lv).forEach(id=>{const g=gs.find(x=>x.k===lv[id]);if(!g||g.ids.indexOf(id)>=0||!S.pl.some(p=>p.id===id))delete lv[id];else g.h++});
+    const topH=Math.max.apply(null,gs.map(g=>g.h).concat([0]));gs.forEach(g=>{g.f=n>=3&&topH>0&&g.h===topH?1:0});
+    S.pl.forEach(p=>{const g=gs.find(x=>x.ids.indexOf(p.id)>=0),size=g?g.ids.length:0;
+      p.p[qi]=lmPts(size,n)+(g&&g.f?LMFAV:0);p.z[qi]=!g?4:size>=n?0:size>1?1:3;p.b[qi]=g&&g.f?1:0;p.sc=p.p.reduce((s,x)=>s+(x||0),0)})}
   function reveal(){if(S.ph!=='q')return;const qi=S.qi,bl=S.game==='bl',yn=S.game==='yn',lm=S.game==='lm';
     if(lm){const gs=[];
       S.pl.forEach(p=>{const a=(p.la||'').trim(),k=lmKey(a);p.g[qi]=a&&k?a:null;if(!a||!k)return;
@@ -915,7 +922,9 @@ function tvMain(){
       p.la=a;if(!m.d&&a&&lmKey(a)){p.lk=1;SND.tick();changed();checkAll()}}}      // d: a draft as it is typed, so an unlocked answer still counts at the bell
     else if(m.t==='lmm'){if(S.game==='lm'&&S.ph==='r'&&m.n===S.n&&m.qi===S.qi&&S.lg){const a=S.lg.find(g=>g.k===m.a),b=S.lg.find(g=>g.k===m.b);
       if(a&&b&&a!==b&&(a.ids.indexOf(p.id)>=0||b.ids.indexOf(p.id)>=0)){const keepG=a.ids.length>=b.ids.length?a:b,drop=keepG===a?b:a;   // only someone whose answer it is can say so
-        keepG.ids=keepG.ids.concat(drop.ids);keepG.m=1;keepG.t2=drop.t;S.lg.splice(S.lg.indexOf(drop),1);S.lg.sort((x,y)=>y.ids.length-x.ids.length);lmScore();SND.res(0,0);changed()}}}
+        keepG.ids=keepG.ids.concat(drop.ids);keepG.m=1;keepG.t2=drop.t;S.lg.splice(S.lg.indexOf(drop),1);Object.keys(S.lv||{}).forEach(id=>{if(S.lv[id]===drop.k)S.lv[id]=keepG.k});S.lg.sort((x,y)=>y.ids.length-x.ids.length);lmScore();SND.res(0,0);changed()}}}
+    else if(m.t==='lmv'){if(S.game==='lm'&&S.ph==='r'&&m.n===S.n&&m.qi===S.qi&&S.lg){const g=S.lg.find(x=>x.k===m.k);if(!S.lv)S.lv={};
+      if(g&&g.ids.indexOf(p.id)<0&&S.lv[p.id]!==g.k){S.lv[p.id]=g.k;lmScore();SND.tick();changed()}}}
     else if(m.t==='yw'){if(S.game==='yn'&&S.ph==='q'&&m.n===S.n&&m.qi===S.qi&&Array.isArray(m.w)&&now>=S.qAt+YLEAD-800){const B=yboard(S.ids[S.qi]);let ch=false;if(!p.yw)p.yw=[];
       m.w.slice(0,300).forEach(w=>{w=String(w);if(B.all.has(w)&&p.yw.indexOf(w)<0){p.yw.push(w);ch=true}});if(ch){SND.tick();changed()}}}
     else if(m.t==='next'){if(S.ph==='r'&&m.n===S.n&&m.qi===S.qi&&now-S.rvAt>=(S.game==='yn'||S.game==='lm'?1500:S.game==='bl'?900:revDur(S.pl.length)-300))nextQ()}
@@ -933,7 +942,7 @@ function tvMain(){
   let draws=0;
   function render(){try{draw()}catch(x){vkey='';LASTERR='draw: '+String(x&&x.message||x).slice(0,70)}}
   function draw(){
-    const pk=packOf(S.pk)||MIX,G=GAMES[S.game]||GAMES.bp,sig=S.pl.map(p=>p.id+p.name+p.c+p.lk+p.aw+p.sc+(p.nw||0)+'.'+(p.yw||[]).length).join('|')+(S.lg?'#'+S.lg.map(g=>g.k+g.ids.length).join(','):''),
+    const pk=packOf(S.pk)||MIX,G=GAMES[S.game]||GAMES.bp,sig=S.pl.map(p=>p.id+p.name+p.c+p.lk+p.aw+p.sc+(p.nw||0)+'.'+(p.yw||[]).length).join('|')+(S.lg?'#'+S.lg.map(g=>g.k+g.ids.length+'h'+(g.h||0)).join(','):''),
       ylead=S.game==='yn'&&S.ph==='q'&&Date.now()<S.qAt+YLEAD,key=[S.ph,S.game,S.n,S.qi,S.pk,sig,ylead?'L':''].join('~');
     if(key===vkey)return;vkey=key;draws++;setTimeout(pills,0);
     $('tv').classList.toggle('home',S.ph==='lobby');
@@ -960,10 +969,10 @@ function tvMain(){
         const head=!top||top.ids.length<2?(n===2?'Not this time':'Nobody matched'):top.ids.length>=n?(n===2?'Like minds!':'Everyone said it!'):top.ids.length+' of you said it';
         $('tmain').innerHTML='<div class="lz"><div class="lq rv">'+esc(LMQ[S.ids[qi]])+'</div><div class="lhead">'+head+'</div>'+
           '<div class="lcards'+(many?' many':'')+'">'+gs.map((g,i)=>'<div class="lcard'+(g.ids.length>1?' hit':'')+'" style="--d:'+(0.2+i*0.18)+'s"><span class="la">'+esc(g.t)+'</span>'+
-            '<span class="lw">'+g.ids.map(id=>{const p=by(id);return p?'<i style="--c:'+COL[p.c%6]+'">'+esc(p.name)+'</i>':''}).join('')+(g.ids.length>1?'<span class="lp">+'+lmPts(g.ids.length,n)+(g.ids.length>1?' each':'')+'</span>':'')+'</span>'+
+            '<span class="lw">'+g.ids.map(id=>{const p=by(id);return p?'<i style="--c:'+COL[p.c%6]+'">'+esc(p.name)+'</i>':''}).join('')+(g.ids.length>1?'<span class="lp">+'+lmPts(g.ids.length,n)+' each</span>':'')+(g.h?'<span class="lh">'+'♥'.repeat(Math.min(5,g.h))+(g.f?' Favourite +'+LMFAV:'')+'</span>':'')+'</span>'+
             (g.m?'<span class="lm">counted the same as “'+esc(g.t2||'')+'”</span>':'')+'</div>').join('')+
             (none.length?'<div class="lcard" style="--d:'+(0.2+gs.length*0.18)+'s"><span class="la">No answer</span><span class="lw">'+none.map(p=>'<i style="--c:'+COL[p.c%6]+'">'+esc(p.name)+'</i>').join('')+'</span></div>':'')+'</div></div>';
-        $('tfoot').textContent=(gs.length>1?'Same thing in different words? Say so on your phone. ':'')+(qi<LMROUNDS-1?'Press Next on a phone.':'Press See results on a phone.');
+        $('tfoot').textContent=(gs.length>1?'Same thing in different words? Say so on your phone. '+(n>=3?'Give a heart to your favourite. ':''):'')+(qi<LMROUNDS-1?'Press Next on a phone.':'Press See results on a phone.');
       }else{
         $('tmain').innerHTML='<div class="lz"><div class="lq">'+esc(LMQ[S.ids[qi]])+'</div><div class="lrow"><div class="lclk" id="lclk"></div><div class="lhint">Type what you think '+(n===2?'the other one':'everyone else')+' will say.</div></div>'+
           '<div class="trow'+(many?' many':'')+'">'+S.pl.map(p=>'<div class="tcard'+(p.lk?' lk':'')+(p.aw?' aw':'')+'" style="--c:'+COL[p.c%6]+'"><span class="nm">'+esc(p.name)+'</span><span class="stt">'+(p.aw?'Away':p.lk?'Locked in':'Thinking…')+'</span></div>').join('')+'</div></div>';
@@ -1298,14 +1307,14 @@ function phMain(){
       return}
     $('lbar').hidden=true;$('lin').hidden=true;
     if(rvKey!==key){rvKey=key;rvAt=performance.now()+Math.max(0,1500-(S.ra||0))}
-    const gs=S.lg||[],mineG=gs.find(g=>g.ids.indexOf(P.id)>=0),sig=key+'|'+gs.map(g=>g.k+g.ids.length).join(',');
+    const gs=S.lg||[],mineG=gs.find(g=>g.ids.indexOf(P.id)>=0),myV=(S.lv||{})[P.id]||'',sig=key+'|'+gs.map(g=>g.k+g.ids.length+'h'+(g.h||0)).join(',')+'|'+myV;
     if(lShown!==sig){const fresh=lShown.split('|')[0]!==key;lShown=sig;const nm=id=>{const p=S.pl.find(x=>x.id===id);return p?p.name:''};
       const mates=mineG?mineG.ids.filter(id=>id!==P.id).map(nm):[];
       $('lfV').textContent=mineG?mineG.ids.length>1?(n===2?'Like minds!':'Matched'):(n===2?'Not this time':'No match'):'No answer';
       $('lfP').textContent='+'+(m.p[qi]||0);$('lfP').style.background=mates.length?ZC[0]:ZC[4];
-      $('lfL').textContent=!mineG?'You ran out of time.':mates.length?'You and '+mates.join(', ')+' said “'+mineG.t+'”.':'You said “'+mineG.t+'”.';
+      $('lfL').textContent=(!mineG?'You ran out of time.':mates.length?'You and '+mates.join(', ')+' said “'+mineG.t+'”.':'You said “'+mineG.t+'”.')+(mineG&&mineG.h?' '+'♥'.repeat(Math.min(5,mineG.h))+(mineG.f?' Favourite +'+LMFAV:''):'');
       $('lfb').hidden=false;
-      $('lgs').innerHTML=gs.filter(g=>g!==mineG).map(g=>'<div class="lg"><span><b>'+esc(g.t)+'</b><small>'+g.ids.map(nm).map(esc).join(', ')+'</small></span>'+(mineG?'<button data-act="lmsame" data-k="'+esc(g.k)+'">Same as mine</button>':'')+'</div>').join('');
+      $('lgs').innerHTML=gs.filter(g=>g!==mineG).map(g=>'<div class="lg"><span><b>'+esc(g.t)+'</b><small>'+g.ids.map(nm).map(esc).join(', ')+'</small></span>'+(mineG?'<button data-act="lmsame" data-k="'+esc(g.k)+'">Same as mine</button>':'')+'<button class="hrt'+(myV===g.k?' on':'')+'" data-act="lmfav" data-k="'+esc(g.k)+'" aria-label="Favourite" aria-pressed="'+(myV===g.k)+'">♥</button></div>').join('');
       if(fresh){SND.res(mates.length?0:4);buzz(mates.length?[30,60,30,60,45]:20)}}
     $('lmsg').textContent='';const nb=$('lnext');nb.hidden=false;nb.disabled=performance.now()<rvAt;nb.textContent=qi<LMROUNDS-1?'Next question':'See results'}
   /* Yarn: the same board on the TV and on every phone. Trace words on the phone (drag, or tap letters and tap the last again);
@@ -1439,6 +1448,7 @@ function phMain(){
     if(a==='game'){ac();if(link)link.send({t:'game',id:P.id,k:b.dataset.k});return}
     if(a==='bans'){bAns(+b.dataset.k);return}
     if(a==='lmlock'){lmLock();return}
+    if(a==='lmfav'){if(S&&S.ph==='r'&&S.lg){ac();buzz(12);link.send({t:'lmv',id:P.id,n:S.n,qi:S.qi,k:b.dataset.k})}return}
     if(a==='lmsame'){if(S&&S.ph==='r'&&S.lg){const g=S.lg.find(x=>x.ids.indexOf(P.id)>=0);if(g){ac();link.send({t:'lmm',id:P.id,n:S.n,qi:S.qi,a:g.k,b:b.dataset.k})}}return}
     if(a==='bnext'){if(S&&S.ph==='r'&&performance.now()>=rvAt){ac();link.send({t:'next',id:P.id,n:S.n,qi:S.qi})}return}
     if(a==='start'){ac();wantFS();awake();if(link)link.send({t:'start',id:P.id});return}

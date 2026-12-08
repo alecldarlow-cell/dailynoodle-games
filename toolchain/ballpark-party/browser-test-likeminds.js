@@ -64,10 +64,15 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(c,m)=>{co
  await A.tap('#vEnd [data-act="start"]');await sleep(700);
  const p3=[['cat','cat','cat'],['cat','cat','dog'],['cat','dog','fish'],['a','a','a'],['a','a','a'],['a','a','a'],['a','a','a'],['b','a','a']];
  for(let q=0;q<8;q++){await A.evaluate(v=>__dg.lmans(v+'bcd'),p3[q][0]);await B.evaluate(v=>__dg.lmans(v+'bcd'),p3[q][1]);await C.evaluate(v=>__dg.lmans(v+'bcd'),p3[q][2]);await sleep(500);
+  if(q===2){ // hearts: Alec and Chloe both like Grandma's answer; nobody can heart their own
+   await sleep(1600);await A.tap('#lgs .lg:has-text("fishbcd") [data-act="lmfav"]');await B.tap('#lgs .lg:has-text("fishbcd") [data-act="lmfav"]');await C.tap('#lgs .lg:has-text("catbcd") [data-act="lmfav"]');await sleep(600);
+   ts=await tv.evaluate(()=>__dg.state());const gf=ts.lg.find(g=>g.t==='fishbcd'),gc=ts.lg.find(g=>g.t==='catbcd');
+   ok(gf.h===2&&gf.f===1&&gc.h===1&&!gc.f&&ts.pl[2].p[q]===25&&ts.pl[0].p[q]===0,'hearts: Grandma’s answer has two and is the favourite, +25; Alec’s has one');
+   await sleep(400);await tv.screenshot({path:SHOTS+'/tv-lm3-fav.png'});await C.screenshot({path:SHOTS+'/ph-lm3-fav.png'});await A.screenshot({path:SHOTS+'/ph-lm3-fav-a.png'})}
   if(q===1){await sleep(900);await tv.screenshot({path:SHOTS+'/tv-lm3-r.png'});await C.screenshot({path:SHOTS+'/ph-lm3-r.png'})}
   await sleep(1300);await A.tap('#lnext');await sleep(450)}
  ts=await tv.evaluate(()=>__dg.state());
- ok(ts.ph==='end'&&ts.pl[0].sc===100+50+0+400+0&&ts.pl[1].sc===100+50+0+400+50&&ts.pl[2].sc===100+0+0+400+50,'three players: all three 100 each, two of three 50 each, alone 0 ('+ts.pl.map(p=>p.sc).join(', ')+')');
+ ok(ts.ph==='end'&&ts.pl[0].sc===100+50+0+400+0&&ts.pl[1].sc===100+50+0+400+50&&ts.pl[2].sc===100+0+25+400+50,'three players: all three 100 each, two of three 50 each, alone 0, the favourite 25 ('+ts.pl.map(p=>p.sc).join(', ')+')');
  ok(ts.pl[1].nw===1&&!ts.pl[0].nw&&ts.pl[2].ng===1,'with three, the top score takes the win on tonight’s tally');
  await sleep(800);await tv.screenshot({path:SHOTS+'/tv-lm3-end.png'});
  // TV reload mid-question keeps the question, the clock and a locked answer
