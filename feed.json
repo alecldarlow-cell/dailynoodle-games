@@ -1,9 +1,25 @@
 {
-  "built": "2026-12-07T10:33:45.071Z",
-  "today": "2026-12-07",
+  "built": "2026-12-08T08:06:36.281Z",
+  "today": "2026-12-08",
   "timezone": "Europe/London",
-  "count": 16,
+  "count": 17,
   "items": [
+    {
+      "path": "reports/2026-12-08-quiz-ballpark-party.html",
+      "kind": "game",
+      "topic": "Quiz",
+      "headline": "Ballpark Party",
+      "standfirst": "Ballpark on the big screen. Guess in secret on your phones, then see who was closest.",
+      "date": "2026-12-08",
+      "updated": "",
+      "read": "~5 min",
+      "thumb": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48cmVjdCB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgZmlsbD0iI0Y1RUZFNCIvPjxwYXRoIGQ9Ik0wIDIwSDEyME0wIDQwSDEyME0wIDEwMEgxMjBNMjAgMFYxMjBNNDAgMFYxMjBNODAgMFYxMjBNMTAwIDBWMTIwIiBzdHJva2U9IiMxRTI0MzMiIHN0cm9rZS1vcGFjaXR5PSIuMDYiLz48cmVjdCB4PSI4IiB5PSI4IiB3aWR0aD0iMTA0IiBoZWlnaHQ9IjYwIiByeD0iNyIgZmlsbD0iI0ZGRkNGNiIgc3Ryb2tlPSIjMUUyNDMzIiBzdHJva2Utd2lkdGg9IjMiLz48cmVjdCB4PSIzOCIgeT0iMzAiIHdpZHRoPSI1NCIgaGVpZ2h0PSIxNiIgcng9IjQiIGZpbGw9IiNGMDhDNTAiLz48cmVjdCB4PSI0OCIgeT0iMzAiIHdpZHRoPSIzNiIgaGVpZ2h0PSIxNiIgcng9IjQiIGZpbGw9IiNGMEI0M0MiLz48cmVjdCB4PSI1NiIgeT0iMzAiIHdpZHRoPSIyMiIgaGVpZ2h0PSIxNiIgcng9IjQiIGZpbGw9IiM4NkJENEIiLz48cmVjdCB4PSI2MiIgeT0iMzAiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxNiIgcng9IjMiIGZpbGw9IiMxRTlFNkEiLz48cmVjdCB4PSIxNiIgeT0iMzUiIHdpZHRoPSI4OCIgaGVpZ2h0PSI2IiByeD0iMyIgZmlsbD0iIzFFMjQzMyIvPjxyZWN0IHg9IjY1LjUwMCIgeT0iMjIiIHdpZHRoPSIzIiBoZWlnaHQ9IjMyIiByeD0iMS41MDAiIGZpbGw9IiMxRTI0MzMiLz48Y2lyY2xlIGN4PSI2MyIgY3k9IjM4IiByPSI3IiBmaWxsPSIjQ0Y0NzJGIiBzdHJva2U9IiMxRTI0MzMiIHN0cm9rZS13aWR0aD0iMi41MDAiLz48Y2lyY2xlIGN4PSIzNCIgY3k9IjM4IiByPSI3IiBmaWxsPSIjMUY4QThBIiBzdHJva2U9IiMxRTI0MzMiIHN0cm9rZS13aWR0aD0iMi41MDAiLz48cmVjdCB4PSIxNiIgeT0iNTYiIHdpZHRoPSIyMCIgaGVpZ2h0PSIzMCIgcng9IjUiIGZpbGw9IiNDRjQ3MkYiIHN0cm9rZT0iIzFFMjQzMyIgc3Ryb2tlLXdpZHRoPSIyLjUwMCIvPjxyZWN0IHg9Ijg0IiB5PSI1NiIgd2lkdGg9IjIwIiBoZWlnaHQ9IjMwIiByeD0iNSIgZmlsbD0iIzFGOEE4QSIgc3Ryb2tlPSIjMUUyNDMzIiBzdHJva2Utd2lkdGg9IjIuNTAwIi8+PHBhdGggZD0iTTIxIDcwaDEwTTg5IDcwaDEwIiBzdHJva2U9IiNGRkZDRjYiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+",
+      "stat": "",
+      "statUnit": "",
+      "statLabel": "",
+      "mask": "",
+      "badge": "In development"
+    },
     {
       "path": "reports/2026-11-04-arcade-astro-drop.html",
       "kind": "game",

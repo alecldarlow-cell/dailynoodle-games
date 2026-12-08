@@ -47,3 +47,17 @@ test('STARLANES-01: the Earth & Moon ladder is well formed',()=>{
  });
  assert.equal(firstBelt,4,'the belt arrives at level 5');assert.equal(firstShop,5,'the shop arrives at level 6');
 });
+test('PARTY-01: Ballpark Party is built from its source and asks Ballpark’s own questions with Ballpark’s scoring',()=>{
+ const bp=require(path.join(ROOT,'toolchain/ballpark-party/build.js'));
+ const out=fs.readFileSync(bp.OUT,'utf8'),solo=fs.readFileSync(path.join(ROOT,'reports/2026-10-15-quiz-ballpark.html'),'utf8');
+ assert.equal(bp.strip(out),bp.build(),'run node toolchain/ballpark-party/build.js (after any change to its src.html or to Ballpark’s PACKS)');
+ assert.ok(out.includes(bp.packs()),'the fact bank is Ballpark’s, byte for byte');
+ const pick=(s,re)=>{const m=s.match(re);assert.ok(m,String(re));return m[1].replace(/\s+/g,'')};
+ assert.equal(pick(out,/const BAND=(\[[^\]]+\])/),pick(solo,/const BAND=(\[[^\]]+\])/),'same bands');
+ assert.equal(pick(out,/PTS=(\[[^\]]+\])/),pick(solo,/PTS=(\[[^\]]+\])/),'same points');
+ assert.equal(pick(out,/const MANT=(\[[^\]]+\])/),pick(solo,/const MANT=(\[[^\]]+\])/),'same slider steps');
+ for(const fn of ['function zone(','function ladder(','function mkLo(','function offText(','function fmt(']){
+  const cut=s=>{const a=s.indexOf(fn);assert.ok(a>=0,fn);let i=s.indexOf('{',a),d=0;do{if(s[i]==='{')d++;else if(s[i]==='}')d--;i++}while(d>0&&i<s.length);return s.slice(a,i).replace(/\s+/g,'')};
+  assert.equal(cut(out),cut(solo),fn+' matches Ballpark');}
+ assert.ok(!bp.build().includes('dn-track'+'.js'),'the source never names the tracker file (the site build adds it)');
+});
