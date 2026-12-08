@@ -6,7 +6,7 @@
 <title>Noodle TV</title>
 <meta name="dn:kind"       content="game">
 <meta name="dn:headline"   content="Noodle TV">
-<meta name="dn:standfirst" content="Games for the TV, with your phones as the controllers. Ballpark, Borderline, Yarn, Like Minds and Sketch so far, with Christmas games in December.">
+<meta name="dn:standfirst" content="Games for the TV, with your phones as the controllers. Ballpark, Borderline, Yarn, Like Minds and Sketch, plus Name That Carol and Cracker Jokes for Christmas.">
 <meta name="dn:topic"      content="Quiz">
 <meta name="dn:date"       content="2026-12-08">
 <meta name="dn:read"       content="~5 min">
@@ -167,6 +167,12 @@ a{color:inherit}
 .sopts{display:flex;flex-direction:column;gap:10px}
 .sop{padding:16px;border-radius:14px;border:1.5px solid var(--ink);background:var(--paper);box-shadow:0 3px 0 var(--ink);font-size:20px;font-weight:800}
 .sop::first-letter{text-transform:uppercase}
+/* Cracker Jokes on the phone: the punchlines to pick from */
+.lgo{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 12px;border-radius:12px;background:var(--paper);border:1.5px solid var(--ink);box-shadow:0 3px 0 var(--ink);font-weight:700;font-size:16px}
+.lgo>b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:center;font-size:13px}
+.lgo>span{flex:1;min-width:0;overflow-wrap:anywhere}.lgo small{font-size:12px;color:var(--ink2);font-weight:700}
+.lgo[disabled]{opacity:.55;box-shadow:none}.lgo.on{background:var(--me);color:#fff;opacity:1}.lgo.on small{color:#fff}
+.lgo.real{background:#2E7D4F;color:#fff;border-color:#1E2433;opacity:1}.lgo.real small{color:#fff}
 /* Like Minds on the phone */
 .lin{display:flex;flex-direction:column;gap:10px}
 .lin input{width:100%;font:inherit;font-size:22px;font-weight:700;padding:14px 16px;border-radius:14px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);box-shadow:0 3px 0 var(--ink);outline-offset:3px}
@@ -378,6 +384,19 @@ body.tv{font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6em;cursor:default}
 @keyframes ncb{to{transform:scale(1.07) rotate(4deg)}}
 .ncpips{display:flex;gap:.5em}.ncpips i{width:2.2em;height:.6em;border-radius:.3em;background:var(--line)}.ncpips i.on{background:var(--ink)}
 .ncs{font-size:1.9em;font-weight:800;line-height:1}.ncw{font-size:1.4em;font-weight:700;color:var(--ink2);min-height:1.3em}
+/* Cracker Jokes on the TV */
+.cjq{font-size:2em;font-weight:800;line-height:1.1;letter-spacing:-.01em;text-wrap:balance}
+.lrow.sm{gap:1em}.lrow.sm .lclk{font-size:2.8em;min-width:1.2em}
+.cjh{font-size:1.5em;font-weight:700;color:var(--ink2)}
+.cjos{display:flex;flex-direction:column;gap:.45em}
+.cjo{display:flex;align-items:center;gap:.7em;padding:.4em .8em;border-radius:.8em;background:var(--paper);border:.1em solid var(--ink);box-shadow:0 .14em 0 var(--ink);font-size:1.5em;font-weight:700;opacity:0;animation:up .35s ease-out forwards;animation-delay:var(--d)}
+.cjo>b{flex:none;width:1.5em;height:1.5em;border-radius:50%;background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:center;font-size:.8em}
+.cjt{min-width:0;overflow-wrap:anywhere}
+.cjo.real{background:#2E7D4F;color:#fff}.cjo.real>b{background:#fff;color:#2E7D4F}
+.cjw{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.3em;align-items:center;font-size:.6em;font-weight:700;white-space:nowrap}
+.cjw i{font-style:normal;padding:.1em .6em;border-radius:99em;background:var(--c);color:#fff;border:.08em solid rgba(255,255,255,.6)}
+.cjw .lh{font-size:1.1em;color:var(--tom)}.cjo.real .cjw .lh{color:#fff}
+.cjos.many{display:grid;grid-template-columns:1fr 1fr;font-size:.82em}
 /* Sketch on the TV */
 .skz{flex:1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2.2em;align-items:center;min-height:0}
 .skcv{width:27em;height:27em;background:#fff;border:.18em solid var(--ink);border-radius:1.1em;box-shadow:0 .3em 0 var(--ink);overflow:hidden}
@@ -772,6 +791,10 @@ function ncPlan(i){const t=NCT[i],cuts=NCCUT.filter(c=>c<t.m.length-2).concat([t
   cuts.forEach(c=>{const dur=t.m.slice(0,c).reduce((a,x)=>a+x[1],0)*t.b*1000*NCK;st.push({c:c,at:at,dur:dur});at+=dur+NCGAP});return {st:st,total:at-NCGAP+NCEND}}
 const ncWorth=(idx,n)=>idx>=n-1?NCPTS[3]:NCPTS[Math.max(0,Math.min(2,idx))];
 function ncPlay(i,c,t0){const t=NCT[i];let x=t0||0.05;t.m.slice(0,c).forEach(nt=>{const f=440*Math.pow(2,(nt[0]-69)/12),d=nt[1]*t.b;tone(f,x,Math.max(0.14,d*0.95),'triangle',0.16);tone(f*2,x,Math.max(0.1,d*0.6),'sine',0.035);x+=d})}
+/* ---------- Cracker Jokes (a Christmas game): everyone writes a punchline to a cracker joke, then picks the real one out of the line-up ----------
+   The jokes are the well-worn kind every cracker carries, or new ones in the same mould: [question, the real punchline]. */
+const CJQ=[['What do snowmen eat for breakfast?','Snowflakes'],['What do you get if you cross a snowman with a vampire?','Frostbite'],['Why did the turkey join the band?','It had the drumsticks'],['What do elves learn at school?','The elf-abet'],['What do you call a reindeer with no manners?','Rude-olph'],['Why was the snowman looking through the carrots?','He was picking his nose'],['What do you call a snowman in July?','A puddle'],['What does Father Christmas do in his garden?','Hoe, hoe, hoe'],['Why are Christmas trees bad at sewing?','They keep dropping their needles'],['What do you get if you eat the decorations?','Tinselitis'],['Who hides in the bakery at Christmas?','A mince spy'],['What do you call a cat on the beach at Christmas?','Sandy Claws'],['What carol do they sing in the desert?','O camel ye faithful'],['How does Good King Wenceslas like his pizza?','Deep pan, crisp and even'],['What do you call an elf who sings?','A wrapper'],['What\'s the best Christmas present of all?','A broken drum: you can\'t beat it'],['What do monkeys sing at Christmas?','Jungle bells'],['What do you call a penguin in the desert?','Lost'],['What did the stamp say to the Christmas card?','Stick with me and we\'ll go places'],['What do sheep say to each other at Christmas?','Merry Christmas to ewe'],['What\'s green, covered in tinsel and goes ribbit?','A mistle-toad'],['Why did the gingerbread man go to the doctor?','He was feeling crummy'],['What do you call a reindeer who can\'t see?','No eye deer'],['What did Adam say the day before Christmas?','It\'s Christmas, Eve'],['What falls at the North Pole and never gets hurt?','Snow'],['How do snowmen get around?','By icicle'],['Where do snowmen go to dance?','A snowball'],['What do you get if you cross a bell with a skunk?','Jingle smells'],['What does a grumpy sheep say at Christmas?','Baa, humbug'],['Why is it so cold at Christmas?','Because it\'s Decembrrr'],['What do you call Father Christmas on a tea break?','Santa Pause'],['What did one snowman say to the other?','Can you smell carrots?'],['How did the bauble get hooked on Christmas?','It was hung up on the tree'],['Which athlete is warmest in winter?','A long jumper'],['What do you get if you cross Father Christmas with a duck?','A Christmas quacker'],['Who brings presents to baby sharks?','Santa Jaws'],['What do cross mice send each other in December?','Cross mouse cards'],['What goes oh, oh, oh?','Father Christmas walking backwards'],['Why did the sprout blush?','It saw the turkey dressing'],['What do you call a snowman with a six-pack?','An abdominal snowman'],['What\'s a dog\'s favourite carol?','Bark! The herald angels sing'],['Why did no one bid for Rudolph and Blitzen?','They were two deer']];
+const CJROUNDS=6, CJMAX=40, CJW=(window.__DGTEST===true&&window.__DGCW)||45000, CJV=(window.__DGTEST===true&&window.__DGCV)||30000, CJREAL=100, CJFOOL=75;   // 100 for spotting the real one, 75 for each player your own fools
 /* ---------- Sketch: one player draws a word on their phone, the drawing appears on the TV, everyone else guesses ---------- */
 const SKW=['cat','dog','house','tree','sun','moon','star','fish','bird','car','bus','train','boat','aeroplane','bicycle','umbrella','hat','shoe','sock','glasses','key','door','window','chair','table','bed','lamp','clock','phone','book','pencil','scissors','cup of tea','teapot','kettle','toaster','fridge','banana','apple','pizza','burger','ice cream','birthday cake','fried egg','cheese','carrot','mushroom','pineapple','sausage','fish and chips','sandwich','lollipop','snowman','rainbow','cloud','lightning','mountain','volcano','desert island','beach','river','bridge','castle','lighthouse','tent','windmill','church','igloo','pyramid','rocket','robot','alien','ghost','dragon','mermaid','pirate','king','queen','wizard','clown','baby','dentist','firefighter','astronaut','cowboy','elephant','giraffe','snail','spider','butterfly','bee','octopus','shark','whale','penguin','owl','duck','frog','snake','crocodile','monkey','lion','rabbit','hedgehog','horse','cow','pig','sheep','chicken','mouse','tortoise','kangaroo','football','tennis','swimming','skiing','fishing','camping','guitar','drum','piano','trumpet','balloon','kite','teddy bear','jigsaw','dice','crown','ring','treasure chest','anchor','ladder','hammer','saw','bucket','spade','wheelbarrow','watering can','scarecrow','tractor','traffic lights','roundabout','postbox','bus stop','washing line','bath','toothbrush','toilet','vacuum cleaner','ironing board','sunglasses','flip-flops','sandcastle','deckchair','seagull','crab','jellyfish','snorkel','campfire','fireworks','haircut','sneeze','traffic jam','queue','selfie','sunburn','hiccups','tug of war','hide and seek','leapfrog','double-decker bus','wheelie bin','car park','speed camera','zebra crossing','hot air balloon','roller coaster','bouncy castle','paddling pool','garden gnome','bird table','dog walk','school run','lie-in','packed lunch','sock puppet','sleepwalking','daydream'];
 const SKALL=SKW.concat(SKX);
@@ -810,9 +833,10 @@ GAMES.yn={k:'yn',name:'Yarn',slug:'yarn',tag:'Find words in the grid. Shared wor
 GAMES.lm={k:'lm',name:'Like Minds',slug:'like-minds',tag:'One question. Type what you think the others will say.',c:'#5B4BB8',ic:'<path d="M8 4a5 5 0 0 0-3.500 8.600V15a2 2 0 0 0 2 2H8v3h2v-3h.500a2 2 0 0 0 2-2V9a5 5 0 0 0-4.500-5zm8 0a5 5 0 0 0-2.200.5 7 7 0 0 1 .7 1.900A3 3 0 0 1 19 9a3 3 0 0 1-1 2.200l-.5.5V15h-3v2h1.500v3h2v-3A2 2 0 0 0 19.500 15v-2.400A5 5 0 0 0 16 4zM8 6a3 3 0 0 1 3 3v6H6.500v-3.300l-.5-.5A3 3 0 0 1 8 6z"/>'};
 GAMES.sk={k:'sk',name:'Sketch',slug:'sketch',tag:'One of you draws on their phone. The rest guess.',c:'#C2571B',ic:'<path d="M16.800 3.200a2.700 2.700 0 0 1 3.900 3.900L8.500 19.300 3.500 20.500l1.200-5zm-1.300 4L6.500 16.200l-.5 2.300 2.300-.5 9-9zm2.700-2.700a.7.7 0 0 0-1 0l-.4.4 1.300 1.300.4-.4a.7.7 0 0 0 0-1z"/>'};
 GAMES.nc={k:'nc',name:'Name That Carol',slug:'name-that-carol',tag:'The TV plays a few notes. Name the tune first.',c:'#2E7D4F',ic:'<path d="M9 4.500v10.200A3.200 3.200 0 1 0 11 17.700V8.900l7-1.700v5.500A3.200 3.200 0 1 0 20 15.700V3z"/>'};
-const GORDER=['bp','bl','yn','lm','sk'], XGAMES=['nc'];           // XGAMES: only in a Christmas game
+GAMES.cj={k:'cj',name:'Cracker Jokes',slug:'cracker-jokes',tag:'Write the punchline. Then spot the real one.',c:'#B8402B',ic:'<path d="M2 7l4 2 2-3 2 3h4l2-3 2 3 4-2-2 5 2 5-4-2-2 3-2-3h-4l-2 3-2-3-4 2 2-5zm7.500 4v2h5v-2z"/>'};
+const GORDER=['bp','bl','yn','lm','sk'], XGAMES=['nc','cj'];           // XGAMES: only in a Christmas game
 const gList=st=>GORDER.concat(st&&st.xm?XGAMES:[]);
-const roundsOf=(g,st)=>g==='sk'?((st&&st.nr)||4):g==='yn'?YROUNDS:g==='lm'?LMROUNDS:g==='nc'?NCROUNDS:NQ;
+const roundsOf=(g,st)=>g==='sk'?((st&&st.nr)||4):g==='yn'?YROUNDS:g==='lm'?LMROUNDS:g==='nc'?NCROUNDS:g==='cj'?CJROUNDS:NQ;
 // alone there is nobody to beat, so each game has its own pass mark (Yarn's is a share of the boards' common-word points)
 const soloStars=(g,sc,max)=>g==='lm'||g==='nc'?(sc>=700?3:sc>=500?2:sc>=300?1:0):g==='bl'?(sc>=1000?3:sc>=900?2:sc>=BLPASS?1:0):g==='yn'?YSOLO.filter(f=>sc>=Math.max(1,Math.round(f*(max||0)))).length:stars(sc);
 const soloPass=(g,sc,max)=>soloStars(g,sc,max)>0;
@@ -962,9 +986,9 @@ function tvMain(){
   T.S=S;
   let link=null,lastSnap=0,vkey='',castRx=false;const T0=Date.now();
 
-  const pub=()=>({code:S.code,ph:S.ph,game:S.game,pk:S.pk,n:S.n,qi:S.qi,ids:S.ids,lo:S.lo,opts:S.opts,seq:S.seq,tot:S.tot,ymax:S.ymax||0,xm:S.xm?1:0,xs:XSEASON?1:0,ncp:S.game==='nc'?S.ncp:null,nr:S.nr||0,sk:S.game==='sk'&&S.sk?{dr:S.sk.dr,opts:S.sk.opts,w:S.sk.w,got:Object.keys(S.sk.got),h:S.sk.h}:null,lg:S.ph==='r'&&S.lg?S.lg:null,lv:S.ph==='r'&&S.lv?S.lv:null,
+  const pub=()=>({code:S.code,ph:S.ph,game:S.game,pk:S.pk,n:S.n,qi:S.qi,ids:S.ids,lo:S.lo,opts:S.opts,seq:S.seq,tot:S.tot,ymax:S.ymax||0,xm:S.xm?1:0,xs:XSEASON?1:0,ncp:S.game==='nc'?S.ncp:null,cj:S.game==='cj'&&S.cj?{st:S.cj.st,opts:(S.cj.opts||[]).map(o=>S.ph==='r'?o:{t:o.t}),nv:Object.keys(S.cj.votes||{}).length,votes:S.ph==='r'?S.cj.votes:null,hv:S.ph==='r'?S.cj.hv:null}:null,nr:S.nr||0,sk:S.game==='sk'&&S.sk?{dr:S.sk.dr,opts:S.sk.opts,w:S.sk.w,got:Object.keys(S.sk.got),h:S.sk.h}:null,lg:S.ph==='r'&&S.lg?S.lg:null,lv:S.ph==='r'&&S.lv?S.lv:null,
     hl:S.ph==='q'&&S.hurAt?Math.max(0,S.hurAt-Date.now()):0,ra:S.ph==='r'?Date.now()-S.rvAt:0,
-    pl:S.pl.map(p=>({id:p.id,name:p.name,c:p.c,sc:p.sc,g:p.g,z:p.z,p:p.p,b:p.b,lk:p.lk,aw:p.aw,nw:p.nw||0,yn:(p.yw||[]).length,yl:p.yl||[]}))});
+    pl:S.pl.map(p=>({id:p.id,name:p.name,c:p.c,sc:p.sc,g:p.g,z:p.z,p:p.p,b:p.b,lk:p.lk,aw:p.aw,nw:p.nw||0,yn:(p.yw||[]).length,yl:p.yl||[],cr:p.cr||0,co:S.game==='cj'&&S.cj&&S.cj.opts?S.cj.opts.findIndex(o=>!o.real&&o.ids.indexOf(p.id)>=0):-1}))});
   function snap(){lastSnap=Date.now();if(link)link.send({t:'s',s:pub()})}
   function changed(){S.seq++;keep();snap();render()}
 
@@ -998,6 +1022,7 @@ function tvMain(){
   function openQ(){S.pl.forEach(p=>{p.lk=0;p.cg=null;p.ct=0;p.yw=[];p.la=''});S.ph='q';S.qAt=Date.now();S.lg=null;S.lv={};
     if(S.game==='sk')skOpen();
     else if(S.game==='nc'){const pl=ncPlan(S.ids[S.qi]);S.tot=pl.total;S.hurAt=S.qAt+pl.total;S.ncp=-1}
+    else if(S.game==='cj'){S.cj={st:'w'};S.pl.forEach(p=>{p.cr=0});S.tot=CJW;S.hurAt=S.qAt+CJW}
     else if(S.game==='lm'){S.tot=LMTIME;S.hurAt=S.qAt+LMTIME}                                       // Like Minds: thirty seconds to type
     else if(S.game==='yn'){S.tot=YTIME;S.hurAt=S.qAt+YLEAD+YTIME}                                  // Yarn: a short count-in, then the clock
     else if(S.game==='bl'){S.tot=BLTIME+1500;S.hurAt=S.qAt+S.tot}else{S.tot=HURRY;S.hurAt=0}     // Borderline is against the clock from the start
@@ -1024,9 +1049,12 @@ function tvMain(){
     skDirty=true;if(m.t!=='sk'){T.sks=SKS;keep()}}
   (function raf(){if(skDirty){const cv=$('skc');if(cv){skDirty=false;skPaint(cv,SKS)}}requestAnimationFrame(raf)})();
   function startMatch(){if(!S.pl.length)return;
-    if((S.game==='lm'||S.game==='sk')&&S.pl.length<2)return;                 // nobody to be like-minded with
+    if((S.game==='lm'||S.game==='sk'||S.game==='cj')&&S.pl.length<2)return;                 // nobody to be like-minded with
     S.n++;S.qi=0;S.rvAt=0;
-    if(S.game==='nc'){ // eight tunes this TV has not played for a while, each with three other titles
+    if(S.game==='cj'){ // six jokes this TV has not told for a while
+      if(!Array.isArray(T.ageC))T.ageC=[];let pool=CJQ.map((_,i)=>i).filter(i=>T.ageC.indexOf(i)<0);if(pool.length<CJROUNDS){T.ageC=[];pool=CJQ.map((_,i)=>i)}
+      const ids=shuffle(pool).slice(0,CJROUNDS);T.ageC=T.ageC.concat(ids);S.ids=ids;S.opts=[];S.lo=[]}
+    else if(S.game==='nc'){ // eight tunes this TV has not played for a while, each with three other titles
       if(!Array.isArray(T.ageN))T.ageN=[];let pool=NCT.map((_,i)=>i).filter(i=>T.ageN.indexOf(i)<0);if(pool.length<NCROUNDS){T.ageN=[];pool=NCT.map((_,i)=>i)}
       const ids=shuffle(pool).slice(0,NCROUNDS);T.ageN=T.ageN.concat(ids);S.ids=ids;S.lo=[];
       S.opts=ids.map(id=>shuffle([id].concat(shuffle(NCT.map((_,i)=>i).filter(i=>i!==id)).slice(0,3))))}
@@ -1046,7 +1074,21 @@ function tvMain(){
     else{S.ids=pickIds(S.pk);S.lo=S.ids.map(id=>mkLo(fact(id)));S.opts=[]}
     S.pl.forEach(p=>{p.sc=0;p.g=[];p.z=[];p.p=[];p.b=[];p.tm=[];p.yl=[]});
     SND.go();openQ()}
-  function checkAll(){if(S.ph!=='q'||S.game==='yn'||S.game==='sk')return;const here=S.pl.filter(p=>!p.aw);if(here.length&&here.every(p=>p.lk))reveal()}
+  function checkAll(){if(S.ph!=='q'||S.game==='yn'||S.game==='sk')return;const here=S.pl.filter(p=>!p.aw);if(here.length&&here.every(p=>p.lk)){if(S.game==='cj'&&S.cj&&S.cj.st==='w')cjVote();else reveal()}}
+  // Cracker Jokes: the punchlines go into a line-up with the real one. Anyone who wrote the real one outright has scored already and sits the vote out.
+  function cjVote(){if(!S.cj||S.cj.st!=='w')return;const J=CJQ[S.ids[S.qi]],rk=lmKey(J[1]),opts=[{k:rk,t:J[1],ids:[],real:1}];
+    S.pl.forEach(p=>{const a=(p.la||'').trim(),k=lmKey(a);p.cr=0;p.lk=0;if(!a||!k)return;
+      if(lmSame(k,rk)){p.cr=1;p.lk=1;opts[0].ids.push(p.id);return}
+      const o=opts.find(x=>!x.real&&lmSame(x.k,k));if(o)o.ids.push(p.id);else opts.push({k:k,t:a,ids:[p.id],real:0})});
+    shuffle(opts);S.cj={st:'v',opts:opts,votes:{},hv:{}};S.qAt=Date.now();S.tot=CJV;S.hurAt=S.qAt+CJV;SND.go();changed();
+    if(opts.length<2)reveal();else checkAll()}
+  function cjScore(){const qi=S.qi,c=S.cj,n=S.pl.length,ri=c.opts.findIndex(o=>o.real);c.opts.forEach(o=>{o.h=0;o.v=[]});
+    Object.keys(c.votes).forEach(id=>{const o=c.opts[c.votes[id]];if(o)o.v.push(id)});
+    Object.keys(c.hv).forEach(id=>{const o=c.opts[c.hv[id]];if(o)o.h++});
+    const topH=Math.max.apply(null,c.opts.map(o=>o.h).concat([0]));c.opts.forEach(o=>{o.f=n>=3&&topH>0&&o.h===topH&&!o.real?1:0});
+    S.pl.forEach(p=>{let pts=0;const v=c.votes[p.id];if(p.cr||(v!=null&&v===ri))pts+=CJREAL;
+      c.opts.forEach(o=>{if(!o.real&&o.ids.indexOf(p.id)>=0)pts+=CJFOOL*o.v.length+(o.f?LMFAV:0)});
+      p.g[qi]=v==null?(p.cr?-1:null):v;p.p[qi]=pts;p.z[qi]=p.cr||(v!=null&&v===ri)?0:pts>0?1:4;p.b[qi]=0;p.sc=p.p.reduce((x,y)=>x+(y||0),0)})}
   // Like Minds: the answers in groups, and what each group is worth. Run again whenever a player says two answers are the same thing.
   function lmScore(){const qi=S.qi,n=S.pl.length;
     // hearts: each player may give one to an answer that is not their own. With three or more players the best-liked answer earns LMFAV
@@ -1062,6 +1104,7 @@ function tvMain(){
       gu.forEach(p=>{const t=k.got[p.id],pts=t!=null?skGuessPts(t):0;p.g[qi]=t!=null?1:null;p.p[qi]=pts;p.z[qi]=t!=null?0:4;p.b[qi]=0;sum+=pts});
       if(dr){const pts=gu.length?Math.round(sum/gu.length*0.6/5)*5:0;dr.g[qi]=pts?1:null;dr.p[qi]=pts;dr.z[qi]=pts?0:4;dr.b[qi]=0}
       T.sks=SKS}
+    else if(S.game==='cj'){if(!S.cj||S.cj.st!=='v'){S.cj={st:'v',opts:[{k:'',t:CJQ[S.ids[qi]][1],ids:[],real:1}],votes:{},hv:{}}}S.pl.forEach(p=>{p.p[qi]=0;p.z[qi]=4;p.b[qi]=0});cjScore()}
     else if(S.game==='nc'){const right=S.ids[qi],n=ncPlan(right).st.length;
       // right scores by how few notes had been played when you answered: 100, 75, 50, then 25 for the whole excerpt; wrong scores nothing
       S.pl.forEach(p=>{const k=p.lk&&p.cg!=null?p.cg:null,ok=k!=null&&S.opts[qi][k]===right;if(!p.tm)p.tm=[];if(!p.ns)p.ns=[];
@@ -1089,6 +1132,7 @@ function tvMain(){
     S.pl.forEach(p=>{if(!p.yl)p.yl=[];for(let k=0;k<=qi;k++){if(yn&&!p.yl[k])p.yl[k]=[];if(p.g[k]===undefined)p.g[k]=null;if(p.z[k]===undefined)p.z[k]=4;if(p.p[k]===undefined)p.p[k]=0;if(p.b[k]===undefined)p.b[k]=0}
       p.sc=p.p.reduce((s,x)=>s+(x||0),0)});
     S.ph='r';S.rvAt=Date.now();S.hurAt=0;changed();
+    if(S.game==='cj'){SND.res(S.pl.some(p=>p.z[qi]===0)?0:4,0.15);return}
     if(S.game==='nc'){SND.res(S.pl.some(p=>p.z[qi]===0)?0:4,0.1);ncPlay(S.ids[qi],NCT[S.ids[qi]].m.length,1.3);return}      /* and the whole tune, once, for everyone */
     if(sk){SND.res(Object.keys(S.sk.got).length?0:4,0.15);return}
     if(lm){SND.res(S.lg.some(g=>g.ids.length>1)?0:4,0.15);return}
@@ -1128,7 +1172,11 @@ function tvMain(){
         if(S.pl.filter(x=>x.id!==S.sk.dr&&!x.aw).every(x=>S.sk.got[x.id]!=null))reveal();else changed()}
       else if(g&&!(S.sk.feed.length&&S.sk.feed[S.sk.feed.length-1].id===p.id&&S.sk.feed[S.sk.feed.length-1].t===g)){S.sk.feed.push({id:p.id,t:g});S.sk.feed=S.sk.feed.slice(-6);S.sk.fn++;SND.tick();changed()}}}
     else if(m.t==='sk'||m.t==='ske'||m.t==='sku'||m.t==='skc'||m.t==='skn'){if(S.game==='sk'&&S.ph==='q'&&S.sk&&S.sk.dr===p.id&&S.sk.w>=0&&m.n===S.n&&m.qi===S.qi)skStroke(m,p)}
-    else if(m.t==='la'){if(S.game==='lm'&&S.ph==='q'&&m.n===S.n&&m.qi===S.qi&&!p.lk){const a=String(m.a||'').replace(/\s+/g,' ').trim().slice(0,LMMAX);
+    else if(m.t==='cjv'){if(S.game==='cj'&&S.ph==='q'&&S.cj&&S.cj.st==='v'&&m.n===S.n&&m.qi===S.qi&&!p.lk){const k=m.k|0,o=S.cj.opts[k];
+      if(o&&o.ids.indexOf(p.id)<0){S.cj.votes[p.id]=k;p.lk=1;SND.tick();changed();checkAll()}}}                     /* you cannot pick your own */
+    else if(m.t==='cjh'){if(S.game==='cj'&&S.ph==='r'&&S.cj&&m.n===S.n&&m.qi===S.qi){const k=m.k|0,o=S.cj.opts[k];
+      if(o&&!o.real&&o.ids.indexOf(p.id)<0&&S.cj.hv[p.id]!==k){S.cj.hv[p.id]=k;cjScore();SND.tick();changed()}}}
+    else if(m.t==='la'){if((S.game==='lm'||(S.game==='cj'&&S.cj&&S.cj.st==='w'))&&S.ph==='q'&&m.n===S.n&&m.qi===S.qi&&!p.lk){const a=String(m.a||'').replace(/\s+/g,' ').trim().slice(0,S.game==='cj'?CJMAX:LMMAX);
       p.la=a;if(!m.d&&a&&lmKey(a)){p.lk=1;SND.tick();changed();checkAll()}}}      // d: a draft as it is typed, so an unlocked answer still counts at the bell
     else if(m.t==='lmm'){if(S.game==='lm'&&S.ph==='r'&&m.n===S.n&&m.qi===S.qi&&S.lg){const a=S.lg.find(g=>g.k===m.a),b=S.lg.find(g=>g.k===m.b);
       if(a&&b&&a!==b&&(a.ids.indexOf(p.id)>=0||b.ids.indexOf(p.id)>=0)){const keepG=a.ids.length>=b.ids.length?a:b,drop=keepG===a?b:a;   // only someone whose answer it is can say so
@@ -1137,7 +1185,7 @@ function tvMain(){
       if(g&&g.ids.indexOf(p.id)<0&&S.lv[p.id]!==g.k){S.lv[p.id]=g.k;lmScore();SND.tick();changed()}}}
     else if(m.t==='yw'){if(S.game==='yn'&&S.ph==='q'&&m.n===S.n&&m.qi===S.qi&&Array.isArray(m.w)&&now>=S.qAt+YLEAD-800){const B=yboard(S.ids[S.qi]);let ch=false;if(!p.yw)p.yw=[];
       m.w.slice(0,300).forEach(w=>{w=String(w);if(B.all.has(w)&&p.yw.indexOf(w)<0){p.yw.push(w);ch=true}});if(ch){SND.tick();changed()}}}
-    else if(m.t==='next'){if(S.ph==='r'&&m.n===S.n&&m.qi===S.qi&&now-S.rvAt>=(S.game==='yn'||S.game==='lm'||S.game==='sk'?1500:S.game==='bl'||S.game==='nc'?900:revDur(S.pl.length)-300))nextQ()}
+    else if(m.t==='next'){if(S.ph==='r'&&m.n===S.n&&m.qi===S.qi&&now-S.rvAt>=(S.game==='yn'||S.game==='lm'||S.game==='sk'||S.game==='cj'?1500:S.game==='bl'||S.game==='nc'?900:revDur(S.pl.length)-300))nextQ()}
     else if(m.t==='bye'){const wasDr=S.game==='sk'&&S.ph==='q'&&S.sk&&S.sk.dr===p.id;S.pl.splice(S.pl.indexOf(p),1);if(!S.pl.length&&S.ph!=='lobby'){S.ph='lobby';S.hurAt=0}changed();if(wasDr&&S.ph==='q')reveal();checkAll()}
   }
 
@@ -1152,7 +1200,7 @@ function tvMain(){
   let draws=0;
   function render(){try{draw()}catch(x){vkey='';LASTERR='draw: '+String(x&&x.message||x).slice(0,70)}}
   function draw(){
-    const pk=packOf(S.pk)||MIX,G=GAMES[S.game]||GAMES.bp,sig=(S.xm?'X':'')+S.pl.map(p=>p.id+p.name+p.c+p.lk+p.aw+p.sc+(p.nw||0)+'.'+(p.yw||[]).length).join('|')+(S.lg?'#'+S.lg.map(g=>g.k+g.ids.length+'h'+(g.h||0)).join(','):'')+(S.game==='nc'?'n'+S.ncp:'')+(S.game==='sk'&&S.sk?'$'+S.sk.dr+S.sk.w+Object.keys(S.sk.got).join()+S.sk.fn+S.sk.h:''),
+    const pk=packOf(S.pk)||MIX,G=GAMES[S.game]||GAMES.bp,sig=(S.xm?'X':'')+S.pl.map(p=>p.id+p.name+p.c+p.lk+p.aw+p.sc+(p.nw||0)+'.'+(p.yw||[]).length).join('|')+(S.lg?'#'+S.lg.map(g=>g.k+g.ids.length+'h'+(g.h||0)).join(','):'')+(S.game==='nc'?'n'+S.ncp:'')+(S.game==='cj'&&S.cj?'c'+S.cj.st+(S.cj.opts?S.cj.opts.map(o=>(o.v?o.v.length:0)+'.'+(o.h||0)).join():'')+Object.keys(S.cj.votes||{}).length:'')+(S.game==='sk'&&S.sk?'$'+S.sk.dr+S.sk.w+Object.keys(S.sk.got).join()+S.sk.fn+S.sk.h:''),
       ylead=S.game==='yn'&&S.ph==='q'&&Date.now()<S.qAt+YLEAD,key=[S.ph,S.game,S.n,S.qi,S.pk,sig,ylead?'L':''].join('~');
     if(key===vkey)return;vkey=key;draws++;setTimeout(pills,0);
     $('tv').classList.toggle('home',S.ph==='lobby');snow(!!S.xm&&(S.ph==='lobby'||S.ph==='end'));
@@ -1166,7 +1214,7 @@ function tvMain(){
         '<div class="gsel"><b>'+G.name+'</b><span>'+G.tag+'</span>'+(S.game==='bp'?'<span class="gtp">'+esc(pk.name)+'</span>':'')+'</div>'+
         '<ol class="steps"><li>Scan the code</li><li>Pick a game on your phone</li><li>Press Start</li></ol>'+
         '<div class="lobpl">'+(S.pl.length?(any?'<span class="wait">Tonight</span>':'')+S.pl.map(p=>'<span class="tpl'+(p.aw?' aw':'')+'" style="--c:'+COL[p.c%6]+'">'+esc(p.name)+(p.aw?' <small>away</small>':any?' <small>'+(p.nw||0)+'</small>':'')+'</span>').join(''):'<span class="wait">Waiting for players…</span>')+'</div>'+
-        '<div class="lobgo">'+((S.game==='lm'||S.game==='sk')&&S.pl.length===1?GAMES[S.game].name+' needs two or more players.':S.pl.length?'Everyone in? Press Start on a phone.':'')+'</div></div>'+
+        '<div class="lobgo">'+((S.game==='lm'||S.game==='sk'||S.game==='cj')&&S.pl.length===1?GAMES[S.game].name+' needs two or more players.':S.pl.length?'Everyone in? Press Start on a phone.':'')+'</div></div>'+
         '<div class="lobR"><div class="qr">'+qrSVG(joinURL())+'</div><div class="code">'+S.code+'</div>'+
         '<div class="codeh">No camera? Open Noodle TV at games.dailynoodle.co.uk on your phone and type this code.</div></div></div>';
       $('tfoot').textContent='';
@@ -1189,6 +1237,21 @@ function tvMain(){
       $('tmain').innerHTML='<div class="skz"><div class="skcv"><canvas id="skc" width="1000" height="1000"></canvas></div><div class="skside'+(S.pl.length>4?' many':'')+'">'+side+'</div></div>';
       $('tfoot').textContent=rv?(qi<(S.nr||0)-1?'Press Next on a phone.':'Press See results on a phone.'):'';
       skDirty=true;if(!rv)lclock();return}
+    if((S.ph==='q'||S.ph==='r')&&S.game==='cj'&&S.cj){
+      const rv=S.ph==='r',qi=S.qi,J=CJQ[S.ids[qi]],c=S.cj,n=S.pl.length,many=n>3,chip=id=>{const p=S.pl.find(x=>x.id===id);return p?'<i style="--c:'+COL[p.c%6]+'">'+esc(p.name)+'</i>':''};
+      $('tmid').innerHTML='<span class="tchip">'+icon(G)+G.name+'</span><span>Joke '+(qi+1)+' of '+CJROUNDS+'</span>';
+      document.documentElement.style.setProperty('--pk',G.c);
+      const cards=txt=>'<div class="trow'+(many?' many':'')+'">'+S.pl.map(p=>'<div class="tcard'+(p.lk?' lk':'')+(p.aw?' aw':'')+'" style="--c:'+COL[p.c%6]+'"><span class="nm">'+esc(p.name)+'</span><span class="stt">'+(p.aw?'Away':txt(p))+'</span></div>').join('')+'</div>';
+      if(!rv&&c.st==='w'){
+        $('tmain').innerHTML='<div class="lz"><div class="lq">'+esc(J[0])+'</div><div class="lrow"><div class="lclk" id="lclk"></div><div class="lhint">Write a punchline on your phone. Make it sound like the real one.</div></div>'+cards(p=>p.lk?'Written':'Writing…')+'</div>';
+        $('tfoot').textContent='';lclock();return}
+      const os=c.opts||[];
+      $('tmain').innerHTML='<div class="lz"><div class="cjq">'+esc(J[0])+'</div>'+(rv?'':'<div class="lrow sm"><div class="lclk" id="lclk"></div><div class="cjh">Which is the real punchline? Pick on your phone.</div></div>')+
+        '<div class="cjos'+(os.length>5?' many':'')+'">'+os.map((o,k)=>'<div class="cjo'+(rv&&o.real?' real':'')+'" style="--d:'+(0.1+k*0.12)+'s"><b>'+'ABCDEFG'.charAt(k)+'</b><span class="cjt">'+esc(o.t)+'</span>'+
+          (rv?'<span class="cjw">'+(o.real?'The real one'+(o.ids.length?' · written by '+o.ids.map(chip).join(''):''):'by '+o.ids.map(chip).join(''))+((o.v||[]).length?'<span>'+(o.real?'spotted by ':'fooled ')+'</span>'+o.v.map(chip).join(''):'')+(o.h?'<span class="lh">'+'♥'.repeat(Math.min(5,o.h))+(o.f?' +'+LMFAV:'')+'</span>':'')+'</span>':'')+'</div>').join('')+'</div>'+
+        (rv?'<div class="trow'+(many?' many':'')+'">'+S.pl.map((p,i)=>'<div class="tcard trv" style="--c:'+COL[p.c%6]+';--d:'+(0.5+i*0.12)+'s"><span class="nm">'+esc(p.name)+'</span><span class="zr"><span class="zp" style="background:'+(p.p[qi]?ZC[0]:ZC[4])+'">+'+(p.p[qi]||0)+'</span></span></div>').join('')+'</div>':cards(p=>p.cr?'Wrote the real one!':p.lk?'Picked':'Choosing…').replace('class="trow','class="trow many'))+'</div>';
+      $('tfoot').textContent=rv?(n>=3?'Give a heart to the funniest on your phone. ':'')+(qi<CJROUNDS-1?'Press Next on a phone.':'Press See results on a phone.'):'';
+      if(!rv)lclock();return}
     if((S.ph==='q'||S.ph==='r')&&S.game==='lm'){
       const rv=S.ph==='r',qi=S.qi,n=S.pl.length,many=n>3,by=id=>S.pl.find(p=>p.id===id);
       $('tmid').innerHTML='<span class="tchip">'+icon(G)+G.name+'</span><span>Question '+(qi+1)+' of '+LMROUNDS+'</span>';
@@ -1341,14 +1404,15 @@ function tvMain(){
     else if(S.pl.length&&S.pl.every(p=>now-(p.seen||0)>ALLGONE)){S.ph='lobby';S.hurAt=0;ch=true}      /* everyone has walked off mid-game: back to the home screen */
     if(ch){changed();checkAll()}
     if(S.ph==='q'&&S.hurAt){const left=S.hurAt-now,bar=$('thur'),fl=$('thurf');
-      if(bar&&fl){bar.style.visibility='visible';fl.style.width=Math.max(0,Math.min(100,left/(S.game==='bl'?BLTIME:S.game==='lm'?LMTIME:S.game==='sk'||S.game==='nc'?S.tot:HURRY)*100))+'%'}
+      if(bar&&fl){bar.style.visibility='visible';fl.style.width=Math.max(0,Math.min(100,left/(S.game==='bl'?BLTIME:S.game==='lm'?LMTIME:S.game==='sk'||S.game==='nc'||S.game==='cj'?S.tot:HURRY)*100))+'%'}
       const lk=S.pl.filter(p=>p.lk).map(p=>p.name);if(S.game==='bp'&&left>0&&lk.length)$('tfoot').textContent=lk.join(', ')+(lk.length>1?' have':' has')+' locked in. '+Math.ceil(left/1000)+' seconds for everyone else.';
-      if(S.game==='yn')yclock();if(S.game==='lm'||S.game==='sk')lclock();
+      if(S.game==='yn')yclock();if(S.game==='lm'||S.game==='sk'||S.game==='cj')lclock();
       if(S.game==='nc'){const pl=ncPlan(S.ids[S.qi]),el=now-S.qAt;let stg=-1;pl.st.forEach((x,k)=>{if(el>=x.at)stg=k});if(stg>S.ncp){S.ncp=stg;ncPlay(S.ids[S.qi],pl.st[stg].c);changed()}}      /* the next clue */
       if(S.game==='sk'&&S.sk&&S.sk.w>=0){const stg=left<SKTIME*0.25?2:left<SKTIME*0.5?1:0;if(stg!==S.sk.h){S.sk.h=stg;changed()}}
       if(left<=5000&&left>0&&now-lastHur>950&&S.game!=='nc'){lastHur=now;SND.hurry()}
       if(S.game==='sk'&&S.sk&&S.sk.w<0){if(left<=0)skBegin(0)}
-      else if(left<(S.game==='bl'?-500:S.game==='yn'?-1300:S.game==='lm'?-900:S.game==='sk'?-700:S.game==='nc'?-300:-1500))reveal()}
+      else if(S.game==='cj'&&S.cj&&S.cj.st==='w'){if(left<-900)cjVote()}
+      else if(left<(S.game==='bl'?-500:S.game==='yn'?-1300:S.game==='lm'?-900:S.game==='sk'?-700:S.game==='nc'?-300:S.game==='cj'?-500:-1500))reveal()}
     if(now-lastSnap>2500)snap();
     render();     // cheap when nothing changed; makes up for any draw that failed
     // status line, bottom right: connection, players, build (and the last error, if there has been one)
@@ -1398,7 +1462,8 @@ function tvMain(){
     answer:()=>!S.ids.length||S.game==='yn'?null:S.game==='bl'||S.game==='nc'?S.opts[S.qi].indexOf(S.ids[S.qi]):fact(S.ids[S.qi]).a,
     end(win){if(!S.pl.length)return;if(S.ph==='lobby'||S.ph==='end')startMatch();
       for(let k=0;k<NQ*2&&S.ph!=='end';k++){if(S.ph==='q'){
-        if(S.game==='sk'){if(S.sk.w<0)skBegin(0);S.pl.forEach((p,i)=>{if(win&&p.id!==S.sk.dr)S.sk.got[p.id]=2000+i*6000})}
+        if(S.game==='cj'){if(S.cj.st==='w'){S.pl.forEach((p,i)=>{p.la=win&&i===0?CJQ[S.ids[S.qi]][1]:'not it '+i;p.lk=1});cjVote()}}
+        else if(S.game==='sk'){if(S.sk.w<0)skBegin(0);S.pl.forEach((p,i)=>{if(win&&p.id!==S.sk.dr)S.sk.got[p.id]=2000+i*6000})}
         else if(S.game==='lm')S.pl.forEach((p,i)=>{p.la=win?'tea':'tea number '+i;p.lk=1});
         else if(S.game==='yn'){const ws=Array.from(yboard(S.ids[S.qi]).all).sort((a,b)=>b.length-a.length);S.pl.forEach((p,i)=>{p.yw=win&&i===0?ws.slice(0,6):ws.slice(6,7+i)})}
         else if(S.game==='bl'||S.game==='nc'){const r=S.opts[S.qi].indexOf(S.ids[S.qi]);S.pl.forEach((p,i)=>{p.cg=win&&i===0?r:(r+1)%4;p.ct=2000+i*500;p.cs=0;p.lk=1})}
@@ -1407,6 +1472,7 @@ function tvMain(){
     sk:()=>S.sk?Object.assign({},S.sk,{word:S.sk.w>=0?SKALL[S.sk.w]:'',strokes:SKS.length,pts:SKS.reduce((a,st)=>a+st.p.length/2,0),ink:(()=>{const cv=$('skc');if(!cv)return -1;const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>0)n++;return n})()}):null,
     words:()=>SKW.slice(), skMask:skMask, skGuessPts:skGuessPts,
     xmas:()=>({season:XSEASON,lmx:LMX.slice(),skx:SKX.slice(),yxm:Object.assign({},YXM)}),
+    cj:()=>S.cj?JSON.parse(JSON.stringify(S.cj)):null, joke:()=>S.game==='cj'&&S.ids.length?CJQ[S.ids[S.qi]].slice():null, jokes:()=>CJQ.map(j=>j.slice()),
     prompt:()=>S.game==='lm'&&S.ids.length?LMALL[S.ids[S.qi]]:'', prompts:()=>LMQ.slice(), lmKey:lmKey, lmSame:(a,b)=>lmSame(lmKey(a),lmKey(b)), lmPts:lmPts,
     lands:()=>CTRY.length, land:i=>CTRY[i]&&CTRY[i].n,
     facts:()=>PACKS.map(p=>({k:p.k,n:p.q.length})), zone:zone,
@@ -1442,7 +1508,7 @@ function phMain(){
   let F=null,LAD=[],LOGS=[],CI=0,LO=0,qk='',mine=null,dragging=false,rvKey='',rvAt=0,rvShown='',hurEnd=0,hurKey='',lastHi=0,lastLock=0,lastPing=0;
   let bKey='',bMine=null,bShown='';                 // Borderline: this phone's answer to the outline on the TV
   let sKey='',SK=null,sShown='',sMiss=[],sRight=null,sSent=0,sSync=0;     // Sketch: this phone's drawing, or its guesses
-  let lKey='',lMine=null,lShown='',lDraftT=0,lSent=0;       // Like Minds: this phone's answer to the question on the TV
+  let lKey='',lMine=null,lShown='',lDraftT=0,lSent=0,cVote=null;       // Like Minds: this phone's answer to the question on the TV
   let yKey='',Y=null,yShown='',ytiles=[],ySent=0,yNoteT=0;     // Yarn: this phone's board and the words found on it
   const gameSlug=()=>(GAMES[S&&S.game]||GAMES.bp).slug;
   const me=()=>S&&S.pl.find(p=>p.id===P.id);
@@ -1489,10 +1555,10 @@ function phMain(){
       $('xmB').hidden=!S.xs;$('xmB').setAttribute('aria-checked',String(!!S.xm));
       if($('gms').dataset.k!==S.game+(S.xm?'x':'')){$('gms').dataset.k=S.game+(S.xm?'x':'');
         $('gms').innerHTML=gList(S).map(k=>{const g=GAMES[k];return '<button class="gm'+(S.game===k?' now':'')+'" data-act="game" data-k="'+k+'"><span class="pic" style="background:'+g.c+'">'+icon(g)+'</span><b>'+g.name+'</b><small>'+g.tag+'</small></button>'}).join('')}
-      const yn=S.game==='yn',lm=S.game==='lm',sk=S.game==='sk',nc=S.game==='nc',short=(lm||sk)&&S.pl.length<2;
-      $('startB').textContent='Start · '+(nc?'Name That Carol':sk?'Sketch':lm?'Like Minds':yn?'Yarn':bl?'Borderline':'Ballpark · '+(pk.sh||pk.name));$('startB').disabled=short;
-      $('lobSub').textContent=short?GAMES[S.game].name+' needs two or more players. Get someone else to scan the code on the TV.':nc?'Eight tunes. The TV plays a few notes, then more. Name it early for more points; one guess each.':sk?'Take turns to draw on your phone. Everyone else guesses from the TV.':lm?'Eight questions. Type what you think '+(S.pl.length===2?others[0].name:'the others')+' will say.':yn?'Three boards, 90 seconds each. Words you both find cancel out.':bl?'Ten outlines, easy to hard. Fifteen seconds each.':'Pick a pack of questions. Anyone can pick and start.';
-      $('packs').hidden=bl||yn||lm||sk||nc;
+      const yn=S.game==='yn',lm=S.game==='lm',sk=S.game==='sk',nc=S.game==='nc',cj=S.game==='cj',short=(lm||sk||cj)&&S.pl.length<2;
+      $('startB').textContent='Start · '+(cj?'Cracker Jokes':nc?'Name That Carol':sk?'Sketch':lm?'Like Minds':yn?'Yarn':bl?'Borderline':'Ballpark · '+(pk.sh||pk.name));$('startB').disabled=short;
+      $('lobSub').textContent=short?GAMES[S.game].name+' needs two or more players. Get someone else to scan the code on the TV.':cj?'Six cracker jokes. Write a punchline that sounds real, then spot the real one in the line-up.':nc?'Eight tunes. The TV plays a few notes, then more. Name it early for more points; one guess each.':sk?'Take turns to draw on your phone. Everyone else guesses from the TV.':lm?'Eight questions. Type what you think '+(S.pl.length===2?others[0].name:'the others')+' will say.':yn?'Three boards, 90 seconds each. Words you both find cancel out.':bl?'Ten outlines, easy to hard. Fifteen seconds each.':'Pick a pack of questions. Anyone can pick and start.';
+      $('packs').hidden=bl||yn||lm||sk||nc||cj;
       const key=S.pk;if($('packs').dataset.k!==key){$('packs').dataset.k=key;
         $('packs').innerHTML=[MIX].concat(PACKS).map((p,i)=>'<button class="pack'+(i===0?' wide':'')+(p.k===S.pk?' now':'')+'" data-act="pack" data-k="'+p.k+'">'+
           '<span class="pic" style="background:'+p.c+'">'+icon(p)+'</span><span>'+esc(p.sh||p.name)+'</span></button>').join('')}
@@ -1511,6 +1577,7 @@ function phMain(){
     if(armedN!==S.n&&S.ph==='q'){armedN=S.n;LEVEL=S.game==='bp'?levelOf(S.pk):1;rndArm(played++?'retry':'new')}
     $('qn').textContent=(S.qi+1)+'/'+roundsOf(S.game,S);
     if(S.game==='sk'){renderS(m,others);return}
+    if(S.game==='cj'){renderC(m,others);return}
     if(S.game==='lm'){renderL(m,others);return}
     if(S.game==='yn'){renderY(m,others);return}
     if(S.game==='bl'||S.game==='nc'){renderB(m,others);return}
@@ -1610,13 +1677,44 @@ function phMain(){
     $('smsg').textContent='';const nb=$('snext');nb.hidden=false;nb.disabled=performance.now()<rvAt;nb.textContent=qi<(S.nr||0)-1?'Next drawing':'See results'}
   /* Like Minds: the question is on the TV and here. One short answer; at the bell the TV groups the answers and scores the matches.
      If two answers mean the same thing in different words, someone who gave one of them can say so. */
-  function lmSend(draft){const a=$('lmI').value.replace(/\s+/g,' ').trim().slice(0,LMMAX);if(!S||!link)return;lSent=Date.now();link.send({t:'la',id:P.id,n:S.n,qi:S.qi,a:a,d:draft?1:0})}
-  function lmLock(){if(!S||S.game!=='lm'||S.ph!=='q'||lKey!==kOf()||lMine)return false;const a=$('lmI').value.replace(/\s+/g,' ').trim().slice(0,LMMAX);
+  const lmWr=()=>!!S&&(S.game==='lm'||(S.game==='cj'&&!!S.cj&&S.cj.st==='w')),lmMax=()=>S&&S.game==='cj'?CJMAX:LMMAX;     // Cracker Jokes' writing uses Like Minds' box
+  function lmSend(draft){const a=$('lmI').value.replace(/\s+/g,' ').trim().slice(0,lmMax());if(!S||!link)return;lSent=Date.now();link.send({t:'la',id:P.id,n:S.n,qi:S.qi,a:a,d:draft?1:0})}
+  function lmLock(){if(!lmWr()||S.ph!=='q'||lKey!==kOf()||lMine)return false;const a=$('lmI').value.replace(/\s+/g,' ').trim().slice(0,lmMax());
     if(!a||!lmKey(a)){$('lmI').focus();$('lmsg').textContent='Type an answer first.';return false}
     first();lMine={n:S.n,qi:S.qi,a:a};SND.lock();buzz(18);try{$('lmI').blur()}catch(_){}lmSend(false);render();return true}
-  $('lmI').addEventListener('input',()=>{if(!S||S.game!=='lm'||S.ph!=='q'||lMine)return;first();clearTimeout(lDraftT);lDraftT=setTimeout(()=>{if(S&&S.ph==='q'&&!lMine)lmSend(true)},350)});
+  $('lmI').addEventListener('input',()=>{if(!lmWr()||S.ph!=='q'||lMine)return;first();clearTimeout(lDraftT);lDraftT=setTimeout(()=>{if(lmWr()&&S.ph==='q'&&!lMine)lmSend(true)},350)});
   $('lmI').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();lmLock()}});
-  function renderL(m,others){view('vL');const key=kOf(),qi=S.qi,n=S.pl.length;
+  /* Cracker Jokes: write a punchline (Like Minds' box, 40 characters), then pick the real one from the line-up; you cannot pick your own.
+     At the reveal the real one is green, each line shows who wrote it, and a heart goes to the funniest. */
+  function renderC(m,others){view('vL');const key=kOf(),qi=S.qi,c=S.cj,J=CJQ[S.ids[qi]],n=S.pl.length;if(!c||!J)return;
+    if(key!==lKey){lKey=key;lMine=null;lShown='';cVote=null;$('lmI').value='';$('lqT').textContent=J[0];$('lfb').hidden=true;$('lgs').innerHTML='';$('lnext').hidden=true;$('lmsg').textContent='';$('vL').scrollTop=0}
+    $('lmI').maxLength=CJMAX;$('lmI').placeholder='Your punchline';const nm=id=>{const p=S.pl.find(x=>x.id===id);return p?p.name:''};
+    if(S.ph==='q'&&c.st==='w'){const hk=key+'w';if(S.hl>0&&hurKey!==hk){hurKey=hk;hurEnd=performance.now()+S.hl}
+      const locked=!!(m.lk||lMine),over=performance.now()>=hurEnd;
+      $('lin').hidden=false;$('lmI').disabled=locked||over;$('lmB').disabled=locked||over;$('lmB').textContent=locked?'Locked in':'Lock in';$('lbar').hidden=locked||!(S.hl>0);
+      if(locked){const w=others.filter(p=>!p.lk&&!p.aw).map(p=>p.name);$('lmsg').textContent=w.length?'Waiting for '+w.join(' and ')+'…':'Watch the TV.'}
+      else $('lmsg').textContent=over?'Time’s up.':'Make it sound like the real one, to fool the others.';
+      return}
+    $('lin').hidden=true;
+    if(S.ph==='q'){const hk=key+'v';if(S.hl>0&&hurKey!==hk){hurKey=hk;hurEnd=performance.now()+S.hl}
+      const voted=!!m.lk||cVote!=null,over=performance.now()>=hurEnd,sig=hk+'|'+(voted?1:0)+cVote+m.co+c.opts.length+(over?'o':'');
+      $('lbar').hidden=voted||!(S.hl>0);
+      if(lShown!==sig){lShown=sig;$('lgs').innerHTML=c.opts.map((o,k)=>'<button class="lgo'+(cVote===k?' on':'')+'" data-act="cjv" data-k="'+k+'"'+(k===m.co||voted||over?' disabled':'')+'><b>'+'ABCDEFG'.charAt(k)+'</b><span>'+esc(o.t)+'</span>'+(k===m.co?'<small>yours</small>':'')+'</button>').join('')}
+      $('lmsg').textContent=m.cr?'You wrote the real punchline! 100 points. Sit this one out.':voted?'Waiting for the others…':'Which is the real cracker joke?';
+      return}
+    $('lbar').hidden=true;
+    if(rvKey!==key){rvKey=key;rvAt=performance.now()+Math.max(0,1500-(S.ra||0))}
+    const os=c.opts||[],ri=os.findIndex(o=>o.real),v=(c.votes||{})[P.id],mineO=os.find(o=>!o.real&&o.ids&&o.ids.indexOf(P.id)>=0),myH=(c.hv||{})[P.id],sig=key+'r'+os.map(o=>(o.h||0)).join('')+myH;
+    if(lShown!==sig){const fresh=lShown.indexOf(key+'r')!==0;lShown=sig;const fooled=mineO?(mineO.v||[]).map(nm):[],gotIt=m.cr||(v!=null&&v===ri);
+      $('lfV').textContent=m.cr?'You wrote the real one!':gotIt?'You spotted it':v!=null&&os[v]?'Fooled by '+os[v].ids.map(nm).join(' and '):'No pick';
+      $('lfP').textContent='+'+(m.p[qi]||0);$('lfP').style.background=(m.p[qi]||0)?ZC[0]:ZC[4];
+      $('lfL').textContent='The real one: “'+J[1]+'”.'+(fooled.length?' Yours fooled '+fooled.join(' and ')+'.':'');
+      $('lfb').hidden=false;
+      $('lgs').innerHTML=os.map((o,k)=>'<div class="lg"><span><b>'+esc(o.t)+'</b><small>'+(o.real?'The real one':o.ids.map(nm).map(esc).join(', '))+(o.h?' · '+'♥'.repeat(Math.min(5,o.h)):'')+'</small></span>'+
+        (o.real||o===mineO?'':'<button class="hrt'+(myH===k?' on':'')+'" data-act="cjh" data-k="'+k+'" aria-label="Funniest" aria-pressed="'+(myH===k)+'">♥</button>')+'</div>').join('');
+      if(fresh){SND.res(gotIt?0:4);buzz(gotIt?[30,60,30,60,45]:20)}}
+    $('lmsg').textContent='';const nb=$('lnext');nb.hidden=false;nb.disabled=performance.now()<rvAt;nb.textContent=qi<CJROUNDS-1?'Next joke':'See results'}
+  function renderL(m,others){view('vL');$('lmI').maxLength=LMMAX;$('lmI').placeholder='Your answer';const key=kOf(),qi=S.qi,n=S.pl.length;
     if(key!==lKey){lKey=key;lMine=null;lShown='';$('lmI').value='';$('lqT').textContent=LMALL[S.ids[qi]]||'';$('lfb').hidden=true;$('lgs').innerHTML='';$('lnext').hidden=true;$('lmsg').textContent='';$('vL').scrollTop=0}
     if(S.ph==='q'){if(S.hl>0&&hurKey!==key){hurKey=key;hurEnd=performance.now()+S.hl}
       const locked=!!(m.lk||lMine),over=performance.now()>=hurEnd;
@@ -1773,6 +1871,8 @@ function phMain(){
     if(a==='skundo'){if(skCan()&&!SK.cur&&SK.strokes.length){SK.strokes.pop();skMsg('sku',{k:SK.strokes.length});skRepaint();$('smsg').textContent=''}return}
     if(a==='skclear'){if(skCan()&&!SK.cur){SK.strokes=[];skMsg('skc',{});skRepaint();$('smsg').textContent=''}return}
     if(a==='skguess'){skGuess();return}
+    if(a==='cjv'){if(S&&S.game==='cj'&&S.ph==='q'&&S.cj&&S.cj.st==='v'&&cVote==null&&!me().lk){first();ac();buzz(18);cVote=+b.dataset.k;lSent=Date.now();link.send({t:'cjv',id:P.id,n:S.n,qi:S.qi,k:cVote});render()}return}
+    if(a==='cjh'){if(S&&S.game==='cj'&&S.ph==='r'){ac();buzz(12);link.send({t:'cjh',id:P.id,n:S.n,qi:S.qi,k:+b.dataset.k})}return}
     if(a==='lmlock'){lmLock();return}
     if(a==='lmfav'){if(S&&S.ph==='r'&&S.lg){ac();buzz(12);link.send({t:'lmv',id:P.id,n:S.n,qi:S.qi,k:b.dataset.k})}return}
     if(a==='lmsame'){if(S&&S.ph==='r'&&S.lg){const g=S.lg.find(x=>x.ids.indexOf(P.id)>=0);if(g){ac();link.send({t:'lmm',id:P.id,n:S.n,qi:S.qi,a:g.k,b:b.dataset.k})}}return}
@@ -1794,7 +1894,7 @@ function phMain(){
   /* ---- the phone's clock: say hello until the TV has us, keep in touch, resend an unheard lock, run the hurry-up ---- */
   let last=performance.now();
   function loop(t){const dt=Math.min(0.25,Math.max(0,(t-last)/1000));last=t;
-    if(rnd.open&&scr==='game'&&S&&S.game!=='yn'&&S.game!=='lm'&&S.game!=='sk'&&S.ph==='q'&&me()&&!me().lk&&!mine&&!bMine&&!document.hidden)rnd.secs+=dt;
+    if(rnd.open&&scr==='game'&&S&&S.game!=='yn'&&S.game!=='lm'&&S.game!=='sk'&&S.game!=='cj'&&S.ph==='q'&&me()&&!me().lk&&!mine&&!bMine&&!document.hidden)rnd.secs+=dt;
     if(scr==='game'&&S&&S.game==='yn'&&S.ph==='q'&&Y&&!$('vY').hidden){const left=hurEnd-performance.now(),lead=left-S.tot;
       $('yclock').textContent=lead>0?'Ready… '+Math.ceil(lead/1000):mmss(left);$('yboard').classList.toggle('lead',lead>0);$('yboard').classList.toggle('off',left<=0);
       if(rnd.open&&lead<=0&&left>0&&!document.hidden)rnd.secs+=dt;
@@ -1802,7 +1902,7 @@ function phMain(){
       if(left<=0&&!Y.last){Y.last=1;ysend()}}
     if(scr==='game'&&S&&S.game==='sk'&&S.ph==='q'&&S.sk&&!$('vS').hidden){const left=hurEnd-performance.now();if(!$('sbar').hidden)$('sfill').style.transform='scaleX('+Math.max(0,Math.min(1,left/S.tot))+')';
       if(rnd.open&&left>0&&S.sk.w>=0&&!sRight&&S.sk.got.indexOf(P.id)<0&&!document.hidden)rnd.secs+=dt}
-    if(scr==='game'&&S&&S.game==='lm'&&S.ph==='q'&&!$('vL').hidden){const left=hurEnd-performance.now();if(!$('lbar').hidden)$('lfill').style.transform='scaleX('+Math.max(0,Math.min(1,left/S.tot))+')';
+    if(scr==='game'&&S&&(S.game==='lm'||S.game==='cj')&&S.ph==='q'&&!$('vL').hidden){const left=hurEnd-performance.now();if(!$('lbar').hidden)$('lfill').style.transform='scaleX('+Math.max(0,Math.min(1,left/S.tot))+')';
       if(rnd.open&&left>0&&!lMine&&!document.hidden)rnd.secs+=dt}
     if(scr==='game'&&S&&S.ph==='q'&&!$('bbar').hidden)$('bfill').style.transform='scaleX('+Math.max(0,Math.min(1,(hurEnd-performance.now())/BLTIME))+')';
     if(scr==='game'&&S&&S.ph==='q'&&!$('hbar').hidden){const left=hurEnd-performance.now();
@@ -1818,7 +1918,8 @@ function phMain(){
         if(S.game==='sk'&&S.ph==='q'&&S.sk&&S.sk.w>=0&&sKey===kOf()){
           if(sRight&&S.sk.got.indexOf(P.id)<0&&now-sSent>1500){sSent=now;skMsg('sg',{g:sRight})}                    /* a right guess the TV has not heard yet */
           if(S.sk.dr===P.id&&SK&&!SK.cur&&now-sSync>2000){sSync=now;skMsg('skn',{k:SK.strokes.length,q:skTotal()})}}     /* does the TV have the whole drawing? */
-        if(lMine&&S.ph==='q'&&S.game==='lm'&&lMine.n===S.n&&lMine.qi===S.qi&&!m.lk&&now-lSent>1500)lmSend(false);
+        if(lMine&&S.ph==='q'&&lmWr()&&lMine.n===S.n&&lMine.qi===S.qi&&!m.lk&&now-lSent>1500)lmSend(false);
+        if(S.game==='cj'&&S.ph==='q'&&S.cj&&S.cj.st==='v'&&cVote!=null&&lKey===kOf()&&!m.lk&&now-lSent>1500){lSent=now;link.send({t:'cjv',id:P.id,n:S.n,qi:S.qi,k:cVote})}
         if(Y&&Y.found.length&&S.ph==='q'&&S.game==='yn'&&yKey===kOf()&&now-ySent>3000)ysend();     // the whole list again, in case a message was lost
         if(bMine&&S.ph==='q'&&(S.game==='bl'||S.game==='nc')&&bMine.n===S.n&&bMine.qi===S.qi&&!m.lk&&now-lastLock>1500){lastLock=now;link.send({t:'ans',id:P.id,n:bMine.n,qi:bMine.qi,k:bMine.k})}}}
     if(S&&now-lastS>9000&&link.up()){S=null;upAt=now-3000;hi()}      // the TV has gone quiet
@@ -1878,8 +1979,9 @@ function phMain(){
     skline(pts,col){if(!skCan()||SK.cur)return false;first();if(col!=null)SK.col=col;SK.cur={c:SK.col,p:[]};SK.strokes.push(SK.cur);SK.sent=0;
       pts.forEach((xy,i)=>{SK.cur.p.push(xy[0],xy[1]);if(i===Math.floor(pts.length/2))skFlush(false)});skFlush(true);skRepaint();return true},
     skguess(g){$('skI').value=String(g);return skGuess()}, sk:()=>SK?{strokes:SK.strokes.length,pts:skTotal()/2,can:skCan()}:null,
-    lmtype(a){if(!S||S.game!=='lm'||S.ph!=='q'||lMine)return false;first();$('lmI').value=String(a);$('lmI').dispatchEvent(new Event('input'));return true},
-    lmans(a){if(!S||S.game!=='lm'||S.ph!=='q'||lMine)return false;$('lmI').value=String(a);return lmLock()}
+    cjvote(k){const b=$('lgs').querySelector('[data-act="cjv"][data-k="'+k+'"]');if(!b||b.disabled)return false;b.click();return cVote===k},
+    lmtype(a){if(!lmWr()||S.ph!=='q'||lMine)return false;first();$('lmI').value=String(a);$('lmI').dispatchEvent(new Event('input'));return true},
+    lmans(a){if(!lmWr()||S.ph!=='q'||lMine)return false;$('lmI').value=String(a);return lmLock()}
   };
 }
 
