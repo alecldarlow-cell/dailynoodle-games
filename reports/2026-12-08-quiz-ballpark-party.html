@@ -2122,7 +2122,7 @@ const XPACK={k:'xmas',name:'Christmas',sub:'Records, weather and the Twelve Days
 ['How many items are in the world’s largest collection of Santa Claus memorabilia?','',25104,'Collected since 1988 by a man in Canada, and counted in 2010.',2]]};
 const APACKS=PACKS.concat([XPACK]);
 '0 1 5 6 9 20'.split(' ').forEach(i=>EASY.add('xmas:'+i));          /* its easy ones, so every ten opens gently, as Reckon's mix does */
-const NQ=10, CLEAR=600, S2=700, S3=780, MAXKIND=3, BONUS=25, HURRY=20000, MAXPL=6, AWAYDROP=30*60000, ALLGONE=(window.__DGTEST===true&&window.__DGGONE)||5*60000;
+const NQ=10, CLEAR=600, S2=700, S3=780, MAXKIND=3, BONUS=25, HURRY=20000, MAXPL=6, AWAYDROP=30*60000, CASTIDLE=(window.__DGTEST===true&&window.__DGCI)||30*60000, CASTOLD=(window.__DGTEST===true&&window.__DGCO)||10*60000, ALLGONE=(window.__DGTEST===true&&window.__DGGONE)||5*60000;
 const BAND=[1.2,1.6,2.2,3], PTS=[100,80,60,40,20], ZN=['Bullseye','Close','Ballpark','In range','Miss'];
 const ZC=['var(--z0)','var(--z1)','var(--z2)','var(--z3)','var(--zm)'];
 const MANT=[1,1.05,1.1,1.15,1.2,1.25,1.3,1.35,1.4,1.5,1.6,1.7,1.8,1.9,2,2.1,2.2,2.3,2.4,2.5,2.6,2.8,3,3.2,3.4,3.6,3.8,4,4.2,4.4,4.6,4.8,5,5.2,5.4,5.6,5.8,6,6.25,6.5,6.75,7,7.25,7.5,7.75,8,8.25,8.5,8.75,9,9.25,9.5,9.75];
@@ -3102,7 +3102,7 @@ const revDur=n=>Math.min(4200,1500+600*Math.max(1,n));     // how long the TV's 
 
 /* ---------- which screen is this? ---------- */
 const TEST=window.__DGTEST===true;
-const BUILD='5590c';     // stamped by the build; shown small on both screens so a cached copy is easy to spot
+const BUILD='924c7';     // stamped by the build; shown small on both screens so a cached copy is easy to spot
 let LASTERR='';
 window.addEventListener('error',e=>{LASTERR=String(e&&e.message||e).slice(0,70)});
 const qs=new URLSearchParams(location.search), hs=location.hash||'';
@@ -3205,7 +3205,10 @@ function tvMain(){
   if(/[#&]new\b/.test(hs)){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}     // #new is used once: a reload keeps the new room
   S.pl.forEach(p=>{p.seen=Date.now()});     // give everyone a moment to come back after a reload
   T.S=S;
-  let link=null,lastSnap=0,vkey='',castRx=false;const T0=Date.now();
+  let link=null,lastSnap=0,vkey='',castRx=false,castCtx=null,castGone=false,lastAny=Date.now();const T0=Date.now();
+  /* On a Chromecast the page must not outlive the evening: left running, it sat there for 22 hours (8 to 9 Dec 2026) and the next cast joined the old copy,
+     which never answered. So the receiver closes itself once no phone has spoken for half an hour, or when a phone with a newer copy asks and nobody is playing. */
+  function castOff(){if(castGone)return;castGone=true;try{castCtx.stop()}catch(e){try{window.close()}catch(_){}}}
 
   let GB={},GA={},GFX=[],gStat=null,gKnock=0;      /* Crazy Golf: the balls, where players are aiming, splashes; TV only */
   let AV={};      /* Astro Drop: what each phone last reported of its field (TV only, never broadcast) */
@@ -3388,7 +3391,7 @@ function tvMain(){
       if(S.pl.length>1&&!(S.game==='lm'&&S.pl.length===2)){/* a pair playing Like Minds are on the same side: no win to count */const top=Math.max.apply(null,S.pl.map(p=>p.sc));S.pl.forEach(p=>{p.ng=(p.ng||0)+1;if(p.sc===top)p.nw=(p.nw||0)+1})}
       S.ph='end';changed();SND.win();confetti()}}
 
-  function onMsg(m){if(!m||typeof m!=='object'||m.t==='s')return;const now=Date.now(),id=String(m.id||'').slice(0,40);if(!id)return;
+  function onMsg(m){if(!m||typeof m!=='object'||m.t==='s')return;const now=Date.now(),id=String(m.id||'').slice(0,40);if(!id)return;lastAny=now;
     let p=S.pl.find(x=>x.id===id);
     if(m.t==='hi'){
       if(!p){if(S.pl.length>=MAXPL){snap();return}
@@ -3766,6 +3769,7 @@ function tvMain(){
     if(S.ph==='lobby'){const n=S.pl.length;S.pl=S.pl.filter(p=>now-(p.seen||0)<AWAYDROP);if(S.pl.length!==n)ch=true}
     else if(S.pl.length&&S.pl.every(p=>now-(p.seen||0)>ALLGONE)){S.ph='lobby';S.hurAt=0;ch=true}      /* everyone has walked off mid-game: back to the home screen */
     if(ch){changed();checkAll()}
+    if(castRx&&now-lastAny>CASTIDLE)castOff();
     if(S.ph==='q'&&S.hurAt){const left=S.hurAt-now,bar=$('thur'),fl=$('thurf');
       if(bar&&fl){bar.style.visibility='visible';fl.style.width=Math.max(0,Math.min(100,left/(S.game==='bl'?S.tot-1500:S.game==='lm'?LMTIME:S.game==='sk'||S.game==='nc'||S.game==='cj'?S.tot:HURRY)*100))+'%'}
       const lk=S.pl.filter(p=>p.lk).map(p=>p.name);if(S.game==='bp'&&left>0&&lk.length)$('tfoot').textContent=lk.join(', ')+(lk.length>1?' have':' has')+' locked in. '+Math.ceil(left/1000)+' seconds for everyone else.';
@@ -3806,8 +3810,11 @@ function tvMain(){
     const fw=window.cast.framework,ctx=fw.CastReceiverContext.getInstance(),o=new fw.CastReceiverOptions();
     o.disableIdleTimeout=true;o.maxInactivity=3600;o.skipPlayersLoad=true;o.statusText='Noodle TV';
     o.customNamespaces={};o.customNamespaces[CAST_NS]=fw.system.MessageType.JSON;
-    const tell=id=>{try{ctx.sendCustomMessage(CAST_NS,id,{t:'room',code:S.code})}catch(e){}};
-    ctx.addCustomMessageListener(CAST_NS,e=>tell(e&&e.senderId));
+    castCtx=ctx;
+    const tell=id=>{try{ctx.sendCustomMessage(CAST_NS,id,{t:'room',code:S.code,b:BUILD})}catch(e){}};
+    ctx.addCustomMessageListener(CAST_NS,e=>{let d=e&&e.data;const id=e&&e.senderId;if(typeof d==='string'){try{d=JSON.parse(d)}catch(_){d=null}}
+      if(d&&d.b&&d.b!==BUILD&&Date.now()-T0>CASTOLD&&!S.pl.some(p=>!p.aw)){try{ctx.sendCustomMessage(CAST_NS,id,{t:'stale'})}catch(_){}setTimeout(castOff,600);return}
+      tell(id)});
     ctx.addEventListener(fw.system.EventType.SENDER_CONNECTED,e=>setTimeout(()=>tell(e&&e.senderId),300));
     // the keep-awake clip is off unless the receiver address carries &awake: on Alec's Chromecast the screen stopped redrawing with it on (8 Dec 2026)
     ctx.addEventListener(fw.system.EventType.READY,()=>{castRx=true;pills();if(qs.has('awake'))keepVideo()});
@@ -4369,22 +4376,24 @@ function phMain(){
 
   /* ---- Google Cast sender (Chrome on Android or a computer): Start on the TV launches the TV page on a Chromecast,
           asks it for its room code and joins. The button only appears once Chrome says casting is possible. ---- */
-  let castOK=false,casting=false,castGot=false,castT=null;
+  let castOK=false,casting=false,castGot=false,castT=null,castAt=0;      /* castAt: when the TV was last asked for its room and has not yet answered (0 once it has) */
   const jmsg=(t,info)=>{const e=$('jerr');e.textContent=t||'';e.hidden=!t;e.classList.toggle('info',!!info)};
-  function castRoom(code){castGot=true;clearInterval(castT);
+  function castRoom(code){castGot=true;castAt=0;clearInterval(castT);
     if(casting){casting=false;jmsg('');P.name=cleanName($('nameI').value);store();join(code)}
     else if(scr==='home'&&!$('codeI').value)$('codeI').value=code}
-  function castHello(sess){if(!sess)return;castGot=false;
+  function castHello(sess,tries){if(!sess)return;castGot=false;castAt=Date.now();
     try{sess.addMessageListener(CAST_NS,(ns,msg)=>{let m=msg;try{if(typeof msg==='string')m=JSON.parse(msg)}catch(_){return}
-      if(m&&m.t==='room'&&cleanCode(m.code).length===4)castRoom(cleanCode(m.code))})}catch(e){}
+      if(m&&m.t==='room'&&cleanCode(m.code).length===4)castRoom(cleanCode(m.code));
+      else if(m&&m.t==='stale'&&!castGot){clearInterval(castT);castAt=1;if(casting){casting=false;jmsg('The TV had an older copy of Noodle TV and has closed it. Tap Start on the TV again.')}}})}catch(e){}
     let n=0;clearInterval(castT);
     const ask=()=>{if(castGot){clearInterval(castT);return}
-      if(n++>25){clearInterval(castT);if(casting){casting=false;jmsg('The TV didn’t answer. If it shows a code, type it in below.')}return}
-      try{const p=sess.sendMessage(CAST_NS,{t:'hello'});if(p&&p.catch)p.catch(()=>{})}catch(e){}};
+      if(n++>(tries||25)){clearInterval(castT);if(casting){casting=false;jmsg('The TV didn’t answer. Tap Start on the TV again to restart it, or if it shows a code, type that in below.')}return}
+      try{const p=sess.sendMessage(CAST_NS,{t:'hello',b:BUILD});if(p&&p.catch)p.catch(()=>{})}catch(e){}};
     ask();castT=setInterval(ask,1000)}
-  function castStart(){if(!castOK||casting)return;ac();casting=true;castGot=false;jmsg('Starting on the TV…',true);
+  function castStart(){if(!castOK||casting)return;ac();const dead=castAt&&!castGot&&Date.now()-castAt>4000;casting=true;castGot=false;jmsg('Starting on the TV…',true);
     try{const cc=window.cast.framework.CastContext.getInstance(),cur=cc.getCurrentSession();
-      if(cur){castHello(cur);return}
+      if(cur&&!dead){castHello(cur,8);return}      /* a TV that is already running answers at once: eight seconds is plenty */
+      if(cur){clearInterval(castT);castT=null;castAt=0;try{cc.endCurrentSession(true)}catch(e){}}      /* asked and silent: a TV left over from before. Stop it and start afresh, inside this same tap */
       cc.requestSession().then(()=>{const s=cc.getCurrentSession();if(s&&!castGot&&!castT)castHello(s)},
         e=>{casting=false;jmsg(e==='cancel'?'':'Couldn’t start it on that TV.')})}catch(e){casting=false;jmsg('Couldn’t start it on that TV.')}}
   $('castB').addEventListener('click',castStart);
