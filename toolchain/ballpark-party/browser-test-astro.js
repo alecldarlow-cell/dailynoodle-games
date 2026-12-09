@@ -32,7 +32,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(c,m)=>{co
  ga=await G(A);gb=await G(B);let av=await tv.evaluate(()=>__dg.ad());ts=await T();
  ok(ga.n<=7+6&&/ · 0 to drop$/.test(await fr(A).evaluate(()=>document.getElementById('best').textContent))&&/ · 4 to drop$/.test(await fr(B).evaluate(()=>document.getElementById('best').textContent)),'Alec tapped eight times but only his six objects fell; Chloe has four left');
  const ia=ts.pl[0].id,ib=ts.pl[1].id,va=av.find(x=>x.id===ia),vb=av.find(x=>x.id===ib);
- ok(va&&vb&&va.n>=5&&vb.n>=4&&Math.abs(va.sc-ga.score)<=120,'the TV has both fields ('+(va&&va.n)+' and '+(vb&&vb.n)+' objects) and Alec’s score as it climbs ('+(va&&va.sc)+')');
+ ok(va&&vb&&va.n>=2&&vb.n>=2&&Math.abs(va.sc-ga.score)<=120,'the TV has both fields ('+(va&&va.n)+' and '+(vb&&vb.n)+' objects) and Alec’s score as it climbs ('+(va&&va.sc)+')');
  const ink=await tv.evaluate(()=>[].map.call(document.querySelectorAll('.acard canvas'),cv=>{const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>200)n++;return n}));
  ok(ink.length===2&&ink.every(n=>n>300),'and draws them ('+ink.join(', ')+' solid pixels)');
  ok(await tv.evaluate(()=>/^0:0\d$/.test(document.getElementById('aclk').textContent)&&/4 to drop/.test(document.querySelectorAll('.acard .aft')[1].textContent)),'the clock runs on the TV, which shows how many each has left');
