@@ -13,10 +13,10 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(c,m)=>{co
  const T=()=>tv.evaluate(()=>__dg.state());const code=(await T()).code;
  const phone=async nm=>{const p=await mk({viewport:{width:390,height:780},hasTouch:true,isMobile:true});await p.goto(BASE+'#j='+code);await sleep(300);await p.fill('#nameI',nm);await p.tap('#joinB');await sleep(800);return p};
  const A=await phone('Alec'),B=await phone('Beth');
- const mus=()=>tv.evaluate(()=>(window.__tones||[]).filter(t=>t[2]==='sine'&&t[3]<=0.035).length),tones=()=>tv.evaluate(()=>(window.__tones||[]).slice());
+ const mus=()=>tv.evaluate(()=>(window.__tones||[]).filter(t=>t[2]==='pad'||t[2]==='hat'||(t[2]==='pluck'&&t[3]===0.03)).length),tones=()=>tv.evaluate(()=>(window.__tones||[]).slice());
  // lobby music
- await sleep(2600);let m1=await mus();const bass=await tv.evaluate(()=>(window.__tones||[]).filter(t=>t[2]==='sine'&&t[0]<140).length);
- ok(m1>=12&&bass>=1&&await tv.evaluate(()=>(window.__tones||[]).every(t=>t[3]<=0.1)),'on the home screen the TV plays a soft loop ('+m1+' notes in the first few seconds, a bass note a bar, nothing louder than the game’s own sounds)');
+ await sleep(2600);let m1=await mus();const bass=await tv.evaluate(()=>(window.__tones||[]).filter(t=>t[2]==='bass').length),kit=await tv.evaluate(()=>['kick','snare','hat','pad','pluck'].every(k=>(window.__tones||[]).some(t=>t[2]===k)));
+ ok(m1>=12&&bass>=1&&kit&&await tv.evaluate(()=>(window.__tones||[]).filter(t=>t[2]==='pad'||t[2]==='hat'||t[2]==='pluck').every(t=>t[3]<=0.06)),'on the home screen the TV plays a soft loop: kick, brushed snare, hats, bass, a pad and broken chords ('+m1+' notes in the first few seconds, all quiet)');
  ok(await A.evaluate(()=>{const b=document.getElementById('muB');return b&&!b.hidden&&b.getAttribute('aria-checked')==='true'&&b.getBoundingClientRect().right<=innerWidth}),'the phone’s lobby has a TV music switch, on');
  await A.tap('#muB');await sleep(1300);const m2=await mus();await sleep(1600);const m3=await mus();
  ok((await T()).mu===0&&m3===m2&&await B.evaluate(()=>document.getElementById('muB').getAttribute('aria-checked')==='false'),'any phone turns it off: the music stops and every phone shows the switch off');
@@ -33,21 +33,28 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(c,m)=>{co
  await sleep(2600);c=await chips();await tv.screenshot({path:SHOTS+'/tv-reveal-counted.png'});await sleep(900);const c2=await chips();
  ok(c2[0].t===String(s1[0])&&c2[1].t===String(s1[1])&&c.some(x=>/^\+\d/.test(x.add)),'then they count up to the new scores, with what each player gained ('+c.map(x=>x.add||'nothing').join(', ')+')');
  ok(!(await tv.evaluate(()=>document.getElementById('tlead').classList.contains('on'))),'no lead flash after the first question: someone has to be overtaken');
- let tn=await tones();ok(tn.filter(t=>t[2]==='triangle'&&t[0]>=700&&t[0]<=1200&&t[3]===0.045).length>=5,'blips as the scores count up');
+ let tn=await tones();ok(tn.filter(t=>t[2]==='pluck'&&t[0]>=700&&t[0]<=1200&&t[3]===0.12).length>=5,'blips as the scores count up');
  // second question: Alec overtakes Beth
  await sleep(1200);await A.tap('#act');for(let j=0;j<40;j++){await sleep(100);ts=await T();if(ts.ph==='q'&&ts.qi===1)break}
  await round(1,40);await sleep(4200);const lead=await tv.evaluate(()=>({on:document.getElementById('tlead').classList.contains('on'),t:document.getElementById('tlead').textContent,r:document.getElementById('tlead').getBoundingClientRect().top}));s1=await sc();c=await chips();
  ok(s1[0]>s1[1]&&lead.on&&lead.t==='Alec takes the lead'&&lead.r>=0&&c[0].lead&&!c[1].lead,'Alec goes in front ('+s1.join(' v ')+'): the TV says "Alec takes the lead" and rings his score');
  await tv.screenshot({path:SHOTS+'/tv-lead-flash.png'});
- tn=await tones();ok(tn.some(t=>t[0]===1319&&t[3]===0.07),'with a rising sting');
+ tn=await tones();ok(tn.some(t=>t[2]==='brass'&&t[0]===1319&&t[3]===0.17)&&tn.some(t=>t[2]==='crash'),'with a rising brass sting and a cymbal');
  // third question: one locks in, and the last five seconds tick down
  await sleep(1500);await A.tap('#act');for(let j=0;j<40;j++){await sleep(100);ts=await T();if(ts.ph==='q'&&ts.qi===2)break}
  const a3=await tv.evaluate(()=>__dg.answer());await B.evaluate(v=>__dg.guess(v),a3);await B.tap('#act');const n0=(await tones()).length;
- for(let j=0;j<230;j++){await sleep(100);ts=await T();if(ts.ph==='r')break}tn=(await tones()).slice(n0).filter(t=>t[2]==='square');
- ok(ts.ph==='r'&&tn.filter(t=>t[0]===880).length>=2&&tn.filter(t=>t[0]===1047).length>=5&&tn.some(t=>t[0]===1319),'the last five seconds of a round tick down: single ticks at five and four, double at three, two and one, and a last pip');
+ for(let j=0;j<230;j++){await sleep(100);ts=await T();if(ts.ph==='r')break}tn=(await tones()).slice(n0).filter(t=>t[2]==='block');
+ ok(ts.ph==='r'&&tn.filter(t=>t[0]===990).length>=2&&tn.filter(t=>t[0]===1320).length>=5&&tn.some(t=>t[0]===1760),'the last five seconds of a round tick down: single ticks at five and four, double at three, two and one, and a last pip');
  // the fanfare
  const n1=(await tones()).length;await tv.evaluate(()=>__dg.end(true));await sleep(700);tn=(await tones()).slice(n1);
- ok((await T()).ph==='end'&&tn.some(t=>t[0]===2093)&&tn.filter(t=>t[1]===0.62).length===4,'the win fanfare runs up, holds a chord and adds a sparkle');
+ ok((await T()).ph==='end'&&tn.some(t=>t[2]==='bell'&&t[0]===2093)&&tn.filter(t=>t[1]===0.62&&t[2]==='brass').length===4&&tn.some(t=>t[2]==='crash'),'the win fanfare runs up on brass, holds a chord with a crash and adds a sparkle of bells');
  await sleep(1500);const m6=await mus();await sleep(1500);ok(await mus()<=m6+1,'no music over the final scores');
  await A.tap('#vEnd [data-act="tolobby"]');await sleep(2200);ok(await mus()>m6+5,'and it comes back on the home screen');
+ // the sound check: every sound by name, on the phone or on the TV
+ await A.tap('#vLobby [data-act="sck"]');await sleep(500);const rows=await A.evaluate(()=>({open:!document.getElementById('sck').hidden,n:document.querySelectorAll('#sckL .sckr').length,tv:document.querySelectorAll('#sckL [data-sck^="t:"]').length,ph:document.querySelectorAll('#sckL [data-sck^="p:"]').length}));
+ ok(rows.open&&rows.n===16&&rows.tv===16&&rows.ph===16,'the phone’s Sound check lists sixteen sounds, each to play on the phone or on the TV');await A.screenshot({path:SHOTS+'/ph-sound-check.png'});
+ const n2=(await tones()).length;await A.tap('#sckL [data-sck="t:finale"]');await sleep(700);tn=(await tones()).slice(n2);ok(tn.filter(t=>t[2]==='snare').length>40&&tn.some(t=>t[2]==='crash'&&t[1]===6.2),'TV plays the podium’s drum rolls and crash when asked');
+ await A.tap('#sckL [data-sck="p:bull"]');await sleep(400);ok(await A.evaluate(()=>(window.__tones||[]).some(t=>t[2]==='bell'&&t[0]===1319)),'Phone plays the bullseye on the phone');
+ await A.tap('#sckL [data-sck="p:musicx"]');await sleep(400);ok(await A.evaluate(()=>(window.__tones||[]).some(t=>t[2]==='sleigh')&&(window.__tones||[]).filter(t=>t[2]==='bell'&&t[3]===0.04).length>8),'the Christmas music has its tune on bells, with sleigh bells');
+ await A.tap('#sck [data-sck="x"]');await sleep(300);ok(await A.evaluate(()=>document.getElementById('sck').hidden),'and it closes');
  await br.close();relay.kill();console.log('screenshots in '+SHOTS);console.log(fails?fails+' FAILED':'ALL PASSED');process.exit(fails?1:0)})().catch(e=>{console.log('CRASH',e);process.exit(2)});

@@ -177,7 +177,13 @@ a{color:inherit}
 .chcard small{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#0F766E}.chcard b{font-size:30px;line-height:1.1;letter-spacing:-.01em;text-wrap:balance}
 .chwho{display:grid;grid-template-columns:1fr 1fr;gap:8px}.chb{min-height:56px;padding:8px 10px;border-radius:14px;border:0;background:var(--c);color:#fff;font:inherit;font-size:16px;font-weight:600;box-shadow:0 3px 0 rgba(30,36,51,.35)}.chb b{font-weight:800}.chb:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(30,36,51,.35)}
 .chwho .chb:only-child{grid-column:1/-1}.chres b{font-size:14px;font-weight:700;color:var(--ink2)}
-.togs{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.togs .tog{font-size:14px;padding:0 10px 0 12px;min-height:40px}.xmt[aria-checked="true"]{border-color:#2E7D4F}.xmt[aria-checked="true"] i{background:#2E7D4F}
+.sck{position:fixed;inset:0;z-index:60;background:rgba(30,36,51,.45);display:flex;align-items:flex-end}.sck[hidden]{display:none}
+.sckin{width:100%;max-height:88%;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:16px 16px 28px;display:flex;flex-direction:column;gap:8px}
+.sckh{display:flex;align-items:center;justify-content:space-between}.sckh b{font-size:20px}.sckh .btn{min-height:40px;padding:6px 14px}
+.sckr{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.sckr span{flex:1;font-weight:600;font-size:15px}
+.sckr button{min-width:64px;min-height:40px;padding:0 12px;border-radius:12px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);font:inherit;font-weight:700;font-size:14px}
+.lnk{background:none;border:0;font:inherit;font-size:14px;font-weight:700;color:var(--ink2);text-decoration:underline;padding:8px;align-self:center}
+.ltogs{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.ltogs .tog{font-size:14px;padding:0 10px 0 12px;min-height:40px}.xmt[aria-checked="true"]{border-color:#2E7D4F}.xmt[aria-checked="true"] i{background:#2E7D4F}
 /* Sketch on the phone */
 .spad{width:min(100%,46vh);aspect-ratio:1;margin:0 auto;background:#fff;border:1.5px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 var(--ink);overflow:hidden;touch-action:none;flex:none}
 .spad canvas{width:100%;height:100%;display:block;touch-action:none}
@@ -325,6 +331,14 @@ body.tv{font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6em;cursor:default}
 .lobpl{margin-top:.9em;display:flex;flex-wrap:wrap;gap:.5em;align-items:center;min-height:2.3em;font-size:1.2em;font-weight:700}
 .lobpl .wait{color:var(--ink2);font-weight:600}
 .lobpl.many{font-size:1em}
+.hof{flex:1;display:flex;gap:2em;min-height:0;align-items:flex-start;padding-top:.4em}.hcol{flex:1;display:flex;flex-direction:column;gap:.5em;min-width:0}.hcol.w{flex:1.25}.hof .nh{font-size:1.9em}.hof .hg{margin-top:.4em}
+.hrow{display:flex;align-items:center;gap:.8em;height:3em;background:var(--paper);border:.12em solid var(--line);border-left:.6em solid var(--c,var(--rule));border-radius:.9em;padding:0 .9em}
+.hnm{flex:1;font-weight:800;font-size:1.45em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hcr{display:flex;align-items:center;gap:.1em;font-weight:800;color:#B57B0B}.hcr .kn{width:1.4em;height:1.4em}.hn{font-weight:800;font-size:1.6em;width:1.3em;text-align:right}
+.hrow.hline{height:auto;min-height:2.7em;padding:.5em .9em;font-size:1.15em;font-weight:600;color:var(--ink2);line-height:1.3}.hrow.hline b{color:var(--ink)}
+.hrecs{display:flex;flex-direction:column;gap:.45em}.hrecs.many{font-size:.8em}
+.hrec{display:flex;align-items:center;gap:.7em;background:var(--paper);border:.12em solid var(--line);border-radius:.8em;padding:.38em .8em}.hrec i{width:1.9em;height:1.9em;border-radius:.5em;background:var(--c);display:flex;align-items:center;justify-content:center;flex:none}.hrec i svg{width:1.2em;height:1.2em;fill:#fff}
+.hrec b{font-size:1.15em;flex:1;white-space:nowrap}.hrec span{font-weight:800;font-size:1.2em}.hrec small{color:var(--ink2);font-weight:700;font-size:.9em;width:6.2em;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hrec.new{border-color:#C9932B;box-shadow:0 0 0 .18em #F3DFA6}.hrec em{font-style:normal;background:#C9932B;color:#fff;font-size:.68em;font-weight:800;letter-spacing:.08em;padding:.2em .6em;border-radius:1em;white-space:nowrap}
 .gnite{display:flex;align-items:center;gap:.5em;margin-top:.7em;white-space:nowrap;font-size:1.1em;font-weight:600;color:#7A5206}.gnite svg{width:1.1em;height:1.1em;fill:#B57B0B;flex:none}.gnite b{font-weight:800;white-space:nowrap}.gnite span{color:var(--ink2)}
 .tpl{display:inline-flex;align-items:center;gap:.4em;padding:.3em 1em;border-radius:99em;background:var(--c);color:#fff;font-weight:800;animation:pop .4s cubic-bezier(.3,1.7,.5,1) both}
 .tpl.aw{opacity:.45}
@@ -623,6 +637,8 @@ body.tv{font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6em;cursor:default}
 </head>
 <body>
 
+<div id="sck" class="sck" hidden><div class="sckin"><div class="sckh"><b>Sound check</b><button class="btn" data-sck="x">Close</button></div>
+ <p class="sub" id="sckS"></p><div id="sckL"></div></div></div>
 <!-- ============ PHONE: HOME ============ -->
 <section id="home" class="scr scroll" aria-label="Noodle TV">
  <div class="wrap">
@@ -642,15 +658,16 @@ body.tv{font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6em;cursor:default}
   <div class="card">
    <h2>How it works</h2>
    <ol>
-    <li>Put it on the TV: tap Start on the TV and choose your Chromecast. No Chromecast? Open this page on a laptop instead.</li>
+    <li>Put it on a big screen. With a Chromecast or Google TV: tap Start on the TV here and choose it. Without one: open this page on a laptop plugged into the TV and tap Use this screen as the TV.</li>
     <li>Everyone else scans the code on the screen, or types it in here.</li>
     <li>Pick a game on your phone and press Start. Watch the TV, play on your phone.</li>
    </ol>
-   <p>One to six players. Seven games: Ballpark (guess the number), Borderline (name the country), Yarn (find words in the grid), Like Minds (think alike), Sketch (draw and guess), Astro Drop (merge planets) and Crazy Golf, with two more at Christmas.</p>
+   <p><b>What you need:</b> one big screen, a phone each, and everyone on the internet. Nothing to install and no accounts.</p>
+   <p>One to six players. Eight games: Ballpark (guess the number), Borderline (name the country), Yarn (find words in the grid), Like Minds (think alike), Sketch (draw and guess), Charades (act it out), Astro Drop (merge planets) and Crazy Golf, with two more at Christmas. Or play a Noodle Night: several games back to back with one winner.</p>
   </div>
   <a class="btn" href="?screen" id="asTV">Use this screen as the TV</a>
   <div class="togs" data-togs></div>
-  <div class="foot">Names are only shown to the people in your game. <span id="bld"></span></div>
+  <div class="foot">Names are only shown to the people in your game. <span id="bld"></span> <button class="lnk" data-act="sck">Sound check</button></div>
  </div>
 </section>
 
@@ -677,11 +694,13 @@ body.tv{font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6em;cursor:default}
   <div class="mid" id="vLobby" hidden>
    <p class="big">You're in. Pick a game.</p>
    <div class="who" id="who"></div>
-   <div class="togs"><button class="tog xmt" role="switch" data-act="xm" id="xmB" aria-checked="false" hidden>Christmas games<i></i></button><button class="tog" role="switch" data-act="mus" id="muB" aria-checked="true">TV music<i></i></button></div>
+   <div class="ltogs"><button class="tog xmt" role="switch" data-act="xm" id="xmB" aria-checked="false" hidden>Christmas games<i></i></button><button class="tog" role="switch" data-act="mus" id="muB" aria-checked="true">TV music<i></i></button></div>
    <div class="ntrow" id="ntRow"><b><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>Noodle Night</b><span>games</span><button class="ntb" data-act="night" data-n="3">3</button><button class="ntb" data-act="night" data-n="5">5</button><button class="ntb" data-act="night" data-n="7">7</button></div>
    <div class="gms" id="gms"></div>
    <button class="btn go act" data-act="start" id="startB">Start</button>
    <p class="sub" id="lobSub"></p>
+   <button class="btn ghost" data-act="hall" id="hallB">Hall of fame</button>
+   <button class="lnk" data-act="sck">Sound check</button>
    <div class="packs" id="packs"></div>
   </div>
 
@@ -831,6 +850,7 @@ body.tv{font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6em;cursor:default}
    <div class="ctl2" id="nCtl"><button class="btn go" data-act="ngo">Start now</button><button class="btn" data-act="npz" id="nPz">Pause</button></div>
    <div class="ctl2" id="nCtl2"><button class="btn" data-act="nskip">Skip this game</button><button class="btn" data-act="tolobby">End the night</button></div>
    <div class="ctl2" id="nEnd" hidden><button class="btn go" data-act="night" data-n="5" id="nAgain">Another night</button><button class="btn" data-act="tolobby">Other games</button></div>
+   <button class="btn" data-act="share" id="nShare" hidden>Share the result</button>
   </div>
   <div class="mid" id="vEnd" hidden>
    <p class="big" id="eT"></p>
@@ -3163,6 +3183,22 @@ const GORDER=['bp','bl','yn','lm','sk','ch','ad','gf'], XGAMES=['nc','cj'];
 const NPTS=[10,7,5,3,2,1], NLENS=[3,5,7], NSHORT={yn:2,ad:2,gf:4}, NCAT=[['bp','bl','nc'],['yn','lm','sk','ch','cj'],['ad','gf']];
 const NINTRO=(window.__DGTEST===true&&window.__DGNI)||9000, NTABLE=(window.__DGTEST===true&&window.__DGNB)||13000;
 const nth=n=>n+(n===1?'st':n===2?'nd':n===3?'rd':'th');
+/* Hall of fame (9 Dec 2026): kept on the TV and on every player's phone, with nothing on a server. It is a list of events, one a match ('g') and one a night ('n'),
+   each with an id of its own, never a set of counters: so two copies are merged by taking the union, and it does not matter who met whom in what order.
+   A match is {i,k:'g',g,t,r:[[player id,name,colour,score]],s:1 if trimmed for a night,nw:1 if nobody can win it}; a night is {i,k:'n',t,len,ord,r:[[id,name,colour,night points]],won:[ids]}. */
+const HMAX=250;
+const hallClean=e=>{try{if(!e||typeof e.i!=='string'||e.i.length>40||(e.k!=='g'&&e.k!=='n')||!Array.isArray(e.r)||!e.r.length||e.r.length>8||!(e.t>0))return null;
+  const r=e.r.map(x=>Array.isArray(x)&&typeof x[0]==='string'&&x[0].length<=40?[x[0],String(x[1]||'').replace(/[<>&"]/g,'').slice(0,12),(+x[2]||0)%6,Math.round(+x[3]||0)]:null);if(r.some(x=>!x))return null;
+  return e.k==='g'?(typeof e.g==='string'&&e.g.length<4?{i:e.i,k:'g',g:e.g,t:+e.t,r:r,s:e.s?1:0,nw:e.nw?1:0}:null):{i:e.i,k:'n',t:+e.t,len:+e.len||r.length,ord:Array.isArray(e.ord)?e.ord.filter(g=>typeof g==='string'&&g.length<4).slice(0,9):[],r:r,won:Array.isArray(e.won)?e.won.filter(x=>typeof x==='string').slice(0,8):[]}}catch(x){return null}};
+const hallMerge=(a,b)=>{const seen={},out=[];(a||[]).concat(b||[]).forEach(e=>{if(e&&!seen[e.i]){seen[e.i]=1;out.push(e)}});out.sort((x,y)=>x.t-y.t||(x.i<y.i?-1:1));return out.slice(-HMAX)};
+const hallKey=ev=>{let h=0;(ev||[]).forEach(e=>{let k=7;for(let i=0;i<e.i.length;i++)k=(k*31+e.i.charCodeAt(i))>>>0;h=(h+k)>>>0});return (ev||[]).length+'.'+h.toString(36)};
+const hallStats=ev=>{const pl={},rec={},cnt={},who=id=>pl[id]||(pl[id]={id:id,name:'',c:0,nights:0,games:0,played:0});let nights=0,games=0;
+  (ev||[]).forEach(e=>{e.r.forEach(r=>{const p=who(r[0]);p.name=r[1];p.c=r[2]});
+    if(e.k==='n'){nights++;e.won.forEach(id=>{who(id).nights++})}
+    else{games++;const top=Math.max.apply(null,e.r.map(r=>r[3]));e.r.forEach(r=>{who(r[0]).played++;if(!e.nw&&e.r.length>1&&r[3]===top)who(r[0]).games++});
+      if(!e.s){cnt[e.g]=(cnt[e.g]||0)+1;const b=e.r.reduce((x,r)=>r[3]>x[3]?r:x,e.r[0]);if(b[3]>0&&(!rec[e.g]||b[3]>rec[e.g].sc))rec[e.g]={sc:b[3],id:b[0],t:e.t,n:0}}}});      /* a record needs a whole match: not one trimmed for a night */
+  Object.keys(rec).forEach(g=>{rec[g].name=pl[rec[g].id]?pl[rec[g].id].name:'';rec[g].n=cnt[g]});
+  return {pl:Object.keys(pl).map(k=>pl[k]),rec:rec,nights:nights,games:games}};
 const CROWN='<svg class="kn" viewBox="0 0 24 24"><path d="M3 17.5h18l1.5-10-5.5 4-5-7-5 7-5.5-4zM4 19h16v2H4z"/></svg>';
 const nf=v=>(+v||0).toLocaleString('en-GB');           // XGAMES: only in a Christmas game
 const gList=st=>GORDER.concat(st&&st.xm?XGAMES:[]);
@@ -3211,7 +3247,7 @@ const revDur=n=>Math.min(4200,1500+600*Math.max(1,n));     // how long the TV's 
 
 /* ---------- which screen is this? ---------- */
 const TEST=window.__DGTEST===true;
-const BUILD='97729';     // stamped by the build; shown small on both screens so a cached copy is easy to spot
+const BUILD='0e813';     // stamped by the build; shown small on both screens so a cached copy is easy to spot
 let LASTERR='';
 window.addEventListener('error',e=>{LASTERR=String(e&&e.message||e).slice(0,70)});
 const qs=new URLSearchParams(location.search), hs=location.hash||'';
@@ -3258,27 +3294,74 @@ function ac(){if(!sndOn)return null;try{if(!AC){const C=window.AudioContext||win
   if(AC.state==='suspended')AC.resume().catch(()=>{})}catch(e){return null}return AC}
 function tone(f,t0,dur,type,vol){if(window.__DGTEST===true)(window.__tones=window.__tones||[]).push([Math.round(f),+(t0||0).toFixed(2),type||'sine',vol||0.1]);const a=ac();if(!a||a.state!=='running')return;try{const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+(t0||0);
   o.type=type||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.1,t+0.012);
-  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+0.03)}catch(e){}}
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(bus()||a.destination);o.start(t);o.stop(t+dur+0.03)}catch(e){}}
 let lastTick=0;
+/* ---- Instruments (9 Dec 2026; Alec chose "Fuller synth + sound check"). Everything is still made here from oscillators and noise, with no sound files,
+   but through voices with a filter and an envelope each, a drum kit, a little room reverb and a compressor, so it sounds like instruments and not like beeps.
+   Nobody had heard any of Noodle TV's sound when this was written: the sound check on the phone (sfxPlay) plays each sound by name so Alec can say which are wrong. ---- */
+let OUT=null,REV=null,NOISE=null;
+function bus(){const a=ac();if(!a)return null;if(OUT&&OUT.context===a)return OUT;
+  try{const comp=a.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;comp.connect(a.destination);OUT=a.createGain();OUT.gain.value=0.9;OUT.connect(comp);
+    const len=Math.floor(a.sampleRate*1.4),ir=a.createBuffer(2,len,a.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}
+    const cv=a.createConvolver();cv.buffer=ir;REV=a.createGain();REV.gain.value=0.22;REV.connect(cv);cv.connect(comp);
+    if(window.__DGTEST===true){const an=a.createAnalyser();an.fftSize=2048;comp.connect(an);window.__an=an}      /* (test) a tap on the output, to measure that each sound is there and how loud */
+    NOISE=a.createBuffer(1,a.sampleRate,a.sampleRate);const nd=NOISE.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1}catch(e){OUT=null}
+  return OUT}
+const tlog=(k,f,t,v)=>{if(window.__DGTEST===true)(window.__tones=window.__tones||[]).push([Math.round(f),+(t||0).toFixed(2),k,v])};
+function voice(kind,f,t0,dur,vol,o){tlog(kind,f,t0,vol);const a=ac();if(!a||a.state!=='running'||!bus())return;o=o||{};try{const t=a.currentTime+(t0||0),g=a.createGain(),flt=a.createBiquadFilter();
+  flt.type=o.ft||'lowpass';flt.frequency.setValueAtTime(o.f0||4000,t);if(o.f1)flt.frequency.exponentialRampToValueAtTime(o.f1,t+dur);flt.Q.value=o.q||0.7;
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+(o.att||0.008));g.gain.exponentialRampToValueAtTime(0.0001,t+dur);flt.connect(g);g.connect(OUT);if(o.rev)g.connect(REV);
+  (o.osc||[['triangle',1,1]]).forEach(w=>{const os=a.createOscillator(),og=a.createGain();os.type=w[0];os.frequency.setValueAtTime(f*w[1],t);if(o.bend)os.frequency.exponentialRampToValueAtTime(f*w[1]*o.bend,t+(o.bt||dur));if(w[3])os.detune.value=w[3];
+    og.gain.value=w[2];os.connect(og);og.connect(flt);os.start(t);os.stop(t+dur+0.05)})}catch(e){window.__sndErr=(window.__sndErr||0)+1}}
+function noise(kind,t0,dur,vol,o){tlog(kind,0,t0,vol);const a=ac();if(!a||a.state!=='running'||!bus())return;o=o||{};try{const t=a.currentTime+(t0||0),src=a.createBufferSource(),flt=a.createBiquadFilter(),g=a.createGain();src.buffer=NOISE;src.loop=true;
+  flt.type=o.ft||'highpass';flt.frequency.value=o.f0||6000;flt.Q.value=o.q||0.7;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+(o.att||0.004));g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  src.connect(flt);flt.connect(g);g.connect(OUT);if(o.rev)g.connect(REV);src.start(t,Math.random()*0.5);src.stop(t+dur+0.05)}catch(e){window.__sndErr=(window.__sndErr||0)+1}}
+const INS={
+  kick:(t,v)=>voice('kick',150,t,0.22,v||0.5,{osc:[['sine',1,1]],bend:0.3,bt:0.12,f0:900}),
+  snare:(t,v)=>{noise('snare',t,0.16,v||0.25,{ft:'bandpass',f0:1900,q:0.8,rev:1});voice('snaret',190,t,0.09,(v||0.25)*0.6,{bend:0.7})},
+  hat:(t,v,open)=>noise('hat',t,open?0.22:0.045,v||0.08,{f0:7500}),
+  crash:(t,v)=>noise('crash',t,1.6,v||0.2,{f0:5200,rev:1}),
+  sleigh:(t,v)=>noise('sleigh',t,0.07,v||0.03,{f0:9000,q:2}),
+  bass:(f,t,d,v)=>voice('bass',f,t,d,v||0.28,{osc:[['triangle',1,1],['sine',0.5,0.5]],f0:700,f1:260}),
+  pluck:(f,t,d,v)=>voice('pluck',f,t,d||0.4,v||0.12,{osc:[['triangle',1,1],['sawtooth',1,0.25,6],['sine',2,0.2]],f0:3600,f1:900,rev:1}),
+  bell:(f,t,d,v)=>voice('bell',f,t,d||0.9,v||0.1,{osc:[['sine',1,1],['sine',2.76,0.35],['sine',5.4,0.12]],f0:9000,rev:1,att:0.003}),
+  brass:(f,t,d,v)=>voice('brass',f,t,d||0.4,v||0.12,{osc:[['sawtooth',1,1],['sawtooth',1,0.6,9],['square',0.5,0.2]],f0:900,f1:2600,q:1.2,att:0.03,rev:1}),
+  pad:(f,t,d,v)=>voice('pad',f,t,d,v||0.05,{osc:[['triangle',1,1],['sine',2,0.3,5]],f0:1800,att:Math.min(0.4,d/3),rev:1}),
+  block:(f,t,v)=>voice('block',f,t,0.07,v||0.2,{osc:[['sine',1,1],['triangle',2.4,0.3]],f0:5000,att:0.002})
+};
 const SND={
   tick(){const n=performance.now();if(n-lastTick<45)return;lastTick=n;tone(1500,0,0.025,'triangle',0.03)},
-  lock(){tone(440,0,0.08,'triangle',0.09);tone(660,0.07,0.1,'triangle',0.07)},
-  join(){tone(660,0,0.1,'triangle',0.09);tone(880,0.09,0.16,'triangle',0.09)},
-  drop(i,t){tone(392+i*70,t,0.16,'triangle',0.09)},
-  res(z,t){t=t||0;if(z===0){[660,830,990,1320].forEach((f,i)=>tone(f,t+i*0.07,0.22,'triangle',0.09))}
-    else if(z<=2){tone(620,t,0.14,'triangle',0.09);tone(z===1?830:740,t+0.09,0.2,'triangle',0.08)}
-    else if(z===3)tone(520,t,0.2,'triangle',0.07);else tone(150,t,0.25,'sine',0.14)},
-  go(){tone(523,0,0.1,'triangle',0.08);tone(784,0.1,0.18,'triangle',0.08)},
-  night(){[392,523,659].forEach((f,i)=>tone(f,i*0.09,0.3,'triangle',0.08));for(let i=0;i<8;i++)tone(500+i*60,1.5+i*0.13,0.06,'triangle',0.05)},      /* the table: a sting, then blips as the bars grow */
-  finale(){const roll=(t0,d)=>{for(let t=0;t<d;t+=0.055)tone(92+Math.random()*14,t0+t,0.05,'square',0.03)};      /* a drum roll into each step of the podium, then the fanfare */
-    roll(0.3,0.9);tone(392,1.2,0.35,'triangle',0.09);roll(2.1,1.1);tone(523,3.2,0.35,'triangle',0.09);roll(4.1,2.1);
-    [523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,6.2+i*0.12,0.5,'triangle',0.1));[1047,1319,1568].forEach(f=>tone(f,7.1,0.9,'triangle',0.07))},
-  hurry(s){tone(s<=3?1047:880,0,0.07,'square',0.035);if(s<=3)tone(1047,0.13,0.05,'square',0.028);if(s===1)tone(1319,0.26,0.07,'square',0.03)},      /* the last five seconds: a tick a second, doubled for three, two, one */
-  roll(d){for(let t=0;t<(d||0.3);t+=0.05)tone(92+Math.random()*14,t,0.045,'square',0.024)},      /* a short drum roll under a reveal */
-  up(n){for(let i=0;i<Math.min(8,n||6);i++)tone(700+i*70,i*0.075,0.05,'triangle',0.045)},      /* scores counting up */
-  lead(){[659,784,1047].forEach((f,i)=>tone(f,i*0.1,0.28,'triangle',0.09));tone(1319,0.34,0.5,'triangle',0.07)},
-  win(){[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*0.11,0.4,'triangle',0.09));[523,659,784,1047].forEach(f=>tone(f,0.62,1.1,'triangle',0.05));[1568,2093].forEach((f,i)=>tone(f,0.78+i*0.14,0.6,'sine',0.04))}      /* the run up, then the chord held with a sparkle on top */
+  lock(){INS.pluck(440,0,0.25,0.17);INS.pluck(660,0.08,0.3,0.15)},
+  join(){INS.bell(660,0,0.5,0.07);INS.bell(988,0.1,0.7,0.07)},
+  drop(i,t){INS.pluck(392+i*70,t,0.3,0.14)},
+  res(z,t){t=t||0;if(z===0){[659,831,988,1319].forEach((f,i)=>INS.bell(f,t+i*0.07,0.8,0.11));INS.crash(t+0.2,0.05)}
+    else if(z<=2){INS.pluck(622,t,0.25,0.13);INS.pluck(z===1?831:740,t+0.09,0.35,0.12)}
+    else if(z===3)INS.pluck(523,t,0.3,0.1);else INS.bass(110,t,0.35,0.22)},
+  go(){INS.kick(0,0.3);INS.brass(523,0,0.18,0.13);INS.brass(784,0.12,0.35,0.14)},
+  night(){[392,523,659].forEach((f,i)=>INS.brass(f,i*0.1,0.4,0.13));INS.crash(0.2,0.08);for(let i=0;i<8;i++)INS.pluck(500+i*60,1.5+i*0.13,0.15,0.1)},      /* the table: a sting, then blips as the bars grow */
+  finale(){const roll=(t0,d)=>{for(let t=0;t<d;t+=0.06)INS.snare(t0+t,0.06+0.14*t/d)};      /* a snare roll into each step of the podium, then the fanfare */
+    roll(0.3,0.9);INS.kick(1.2,0.5);INS.brass(392,1.2,0.5,0.12);roll(2.1,1.1);INS.kick(3.2,0.5);INS.brass(523,3.2,0.5,0.12);roll(4.1,2.1);INS.kick(6.2,0.45);INS.crash(6.2,0.18);
+    [523,659,784].forEach(f=>INS.brass(f,6.2,0.35,0.1));[587,698,880].forEach(f=>INS.brass(f,6.55,0.35,0.1));[659,784,1047,1319].forEach(f=>INS.brass(f,6.9,1.5,0.09));[1568,2093,2637].forEach((f,i)=>INS.bell(f,7.3+i*0.12,1,0.07))},
+  hurry(s){INS.block(s<=3?1320:990,0,0.2);if(s<=3)INS.block(1320,0.13,0.14);if(s===1)INS.block(1760,0.26,0.16)},      /* the last five seconds: a woodblock a second, doubled for three, two, one */
+  roll(d){for(let t=0;t<(d||0.3);t+=0.05)INS.snare(t,0.13)},      /* a short drum roll under a reveal */
+  up(n){for(let i=0;i<Math.min(8,n||6);i++)INS.pluck(700+i*70,i*0.075,0.12,0.12)},      /* scores counting up */
+  lead(){[659,784,1047].forEach((f,i)=>INS.brass(f,i*0.1,0.3,0.18));INS.brass(1319,0.34,0.6,0.17);INS.crash(0.34,0.09)},
+  win(){INS.kick(0,0.45);[523,659,784,1047,1319].forEach((f,i)=>INS.brass(f,i*0.11,0.4,0.11));[523,659,784,1047].forEach(f=>INS.brass(f,0.62,1.2,0.07));INS.crash(0.62,0.16);[1568,2093].forEach((f,i)=>INS.bell(f,0.78+i*0.14,0.9,0.08))}      /* the run up, then the chord held with a crash and a sparkle on top */
 };
+/* Lobby music: eight bars at 92 beats a minute. A soft kick and brushed snare, hats, a bass line, broken chords (C major 7, A minor 7, F major 7, G) under a pad, and a tune on top;
+   at Christmas the tune is on bells with sleigh bells behind. One step is a quaver; musStep schedules the step that starts `at` seconds from now. */
+const MUSB=60/92/2, MUSC=[[131,[262,330,392,494]],[110,[220,262,330,392]],[87,[175,220,262,330]],[98,[196,247,294,392]]];
+const MUSM=[659,0,784,0,659,587,523,0, 587,0,523,0,440,0,0,0, 523,0,587,659,0,523,440,0, 587,0,0,494,0,587,0,0, 784,0,880,0,784,659,587,0, 659,0,587,523,0,440,0,0, 440,0,523,0,659,0,523,440, 494,0,587,0,784,0,0,0];
+function musStep(step,at,xm){const k=step%8,bar=Math.floor(step/8)%8,ch=MUSC[bar%4],m=MUSM[bar*8+k];
+  if(k===0||k===4)INS.kick(at,0.07);if(k===2||k===6)INS.snare(at,0.02);INS.hat(at,k%2?0.02:0.012);
+  if(k===0){INS.bass(ch[0],at,MUSB*3,0.07);ch[1].forEach(f=>INS.pad(f,at,MUSB*8,0.014))}if(k===5)INS.bass(ch[0]*1.5,at,MUSB*1.5,0.045);
+  INS.pluck(ch[1][[0,2,1,3,2,1,3,2][k]],at,0.5,0.03);
+  if(m){if(xm)INS.bell(m*2,at,0.9,0.04);else INS.pluck(m,at,0.45,0.05)}if(xm)INS.sleigh(at,k%2?0.01:0.018)}
+function musDemo(xm){for(let i=0;i<32;i++)musStep(i,0.1+i*MUSB,xm)}
+/* the sound check: every sound by name, for the phone's Sound check sheet and for the TV when a phone asks */
+const SCK=[['music','Lobby music'],['musicx','Lobby music at Christmas'],['join','Someone joins'],['go','A game starts'],['lock','Locked in'],['hurry','The last five seconds'],['roll','Drum roll at a reveal'],['bull','Bullseye'],['near','A near miss'],['miss','A miss'],['up','Scores counting up'],['lead','Takes the lead'],['win','Win fanfare'],['night','Noodle Night table'],['finale','The podium'],['carol','A carol']];
+function sfxPlay(k){const f={music:()=>musDemo(false),musicx:()=>musDemo(true),join:()=>SND.join(),go:()=>SND.go(),lock:()=>SND.lock(),hurry:()=>{[5,4,3,2,1].forEach((x,i)=>setTimeout(()=>SND.hurry(x),i*1000))},roll:()=>SND.roll(0.6),
+  bull:()=>SND.res(0,0),near:()=>SND.res(1,0),miss:()=>SND.res(4,0),up:()=>SND.up(6),lead:()=>SND.lead(),win:()=>SND.win(),night:()=>SND.night(),finale:()=>SND.finale(),carol:()=>ncPlay(0,14)}[k];ac();if(f)f()}
 const isRM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
 
 /* ---------- keep the screen awake while a game is on ---------- */
@@ -3326,20 +3409,16 @@ function tvMain(){
      which never answered. So the receiver closes itself once no phone has spoken for half an hour, or when a phone with a newer copy asks and nobody is playing. */
   /* Lobby music (Alec asked for it, 9 Dec 2026): a soft loop on the home screen, written as notes like everything else here and not yet heard by anyone.
      Four bars of broken chords (C major 7, A minor 7, F major 7, G) at 84 beats a minute, a bass note a bar, sleigh bells at Christmas. Any phone can turn it off (S.mu). */
-  const MUS={on:false,t:0,step:0},MUSC=[[262,330,392,494],[220,262,330,392],[175,220,262,330],[196,247,294,392]];
+  const MUS={on:false,t:0,step:0};
   setInterval(()=>{const a=ac();if(!a||a.state!=='running'){MUS.on=false;return}
     if(!(S.ph==='lobby'&&S.mu!==0&&!document.hidden)){MUS.on=false;return}
     if(!MUS.on||MUS.t<a.currentTime-0.5){MUS.on=true;MUS.t=a.currentTime+0.15;MUS.step=0}
-    const beat=60/84/2;
-    while(MUS.t<a.currentTime+0.7){const k=MUS.step%8,ch=MUSC[Math.floor(MUS.step/8)%4],at=MUS.t-a.currentTime;
-      tone(ch[[0,1,2,3,2,1,2,1][k]]*2,at,0.55,'sine',0.02);if(k===0)tone(ch[0]/2,at,1.7,'sine',0.032);if(k===4)tone(ch[2]*4,at,0.9,'sine',0.007);
-      if(S.xm&&k%2===0)tone(k===0?3600:3200,at,0.05,'triangle',0.006);
-      MUS.step++;MUS.t+=beat}},200);
+    while(MUS.t<a.currentTime+0.7){musStep(MUS.step,MUS.t-a.currentTime,!!S.xm);MUS.step++;MUS.t+=MUSB}},200);
   function castOff(){if(castGone)return;castGone=true;try{castCtx.stop()}catch(e){try{window.close()}catch(_){}}}
 
   let GB={},GA={},GFX=[],gStat=null,gKnock=0;      /* Crazy Golf: the balls, where players are aiming, splashes; TV only */
   let AV={};      /* Astro Drop: what each phone last reported of its field (TV only, never broadcast) */
-  const pub=()=>({code:S.code,ph:S.ph,game:S.game,pk:S.pk,n:S.n,qi:S.qi,ids:S.ids,lo:S.lo,opts:S.opts,seq:S.seq,tot:S.tot,ymax:S.ymax||0,xm:S.xm?1:0,xs:XSEASON?1:0,ch:S.game==='ch'&&S.ch?{dr:S.ch.dr,w:S.ch.w,done:S.ch.done}:null,mu:S.mu===0?0:1,nt:S.nt?{len:S.nt.len,i:S.nt.i,ord:S.nt.ord,pz:S.nt.pz?1:0,won:S.nt.won||null,aw:S.nt.aw||null}:null,xq:S.game==='bl'?S.xq||[]:null,ncp:S.game==='nc'?S.ncp:null,cj:S.game==='cj'&&S.cj?{st:S.cj.st,opts:(S.cj.opts||[]).map(o=>S.ph==='r'?o:{t:o.t}),nv:Object.keys(S.cj.votes||{}).length,votes:S.ph==='r'?S.cj.votes:null,hv:S.ph==='r'?S.cj.hv:null}:null,nr:S.nr||0,sk:S.game==='sk'&&S.sk?{dr:S.sk.dr,opts:S.sk.opts,w:S.sk.w,got:Object.keys(S.sk.got),h:S.sk.h}:null,lg:S.ph==='r'&&S.lg?S.lg:null,lv:S.ph==='r'&&S.lv?S.lv:null,
+  const pub=()=>({code:S.code,ph:S.ph,game:S.game,pk:S.pk,n:S.n,qi:S.qi,ids:S.ids,lo:S.lo,opts:S.opts,seq:S.seq,tot:S.tot,ymax:S.ymax||0,xm:S.xm?1:0,xs:XSEASON?1:0,ch:S.game==='ch'&&S.ch?{dr:S.ch.dr,w:S.ch.w,done:S.ch.done}:null,mu:S.mu===0?0:1,hk:hallKey(hallEv()),hv:S.hv?1:0,nt:S.nt?{len:S.nt.len,i:S.nt.i,ord:S.nt.ord,pz:S.nt.pz?1:0,won:S.nt.won||null,aw:S.nt.aw||null,at:S.nt.at,gw:S.nt.h.map(h=>{const w=S.pl.filter(p=>h.pl[p.id]===1);return [h.g,w.length===1?w[0].name:'',h.rec||0]})}:null,xq:S.game==='bl'?S.xq||[]:null,ncp:S.game==='nc'?S.ncp:null,cj:S.game==='cj'&&S.cj?{st:S.cj.st,opts:(S.cj.opts||[]).map(o=>S.ph==='r'?o:{t:o.t}),nv:Object.keys(S.cj.votes||{}).length,votes:S.ph==='r'?S.cj.votes:null,hv:S.ph==='r'?S.cj.hv:null}:null,nr:S.nr||0,sk:S.game==='sk'&&S.sk?{dr:S.sk.dr,opts:S.sk.opts,w:S.sk.w,got:Object.keys(S.sk.got),h:S.sk.h}:null,lg:S.ph==='r'&&S.lg?S.lg:null,lv:S.ph==='r'&&S.lv?S.lv:null,
     hl:S.ph==='q'&&S.hurAt?Math.max(0,S.hurAt-Date.now()):0,ra:S.ph==='r'?Date.now()-S.rvAt:0,
     pl:S.pl.map(p=>({id:p.id,name:p.name,c:p.c,sc:p.sc,g:p.g,z:p.z,p:p.p,b:p.b,lk:p.lk,aw:p.aw,nw:p.nw||0,np:p.np||0,nd:p.nd||0,nq:p.nq||0,kn:p.kn||0,yn:(p.yw||[]).length,gn:p.gn||0,gh:p.gh||0,gm:p.gm||0,as:S.game==='ad'&&AV[p.id]?Math.round(AV[p.id].sc):0,al:S.game==='ad'&&AV[p.id]&&AV[p.id].dl>=0?AV[p.id].dl:ADDROPS,yl:p.yl||[],cr:p.cr||0,co:S.game==='cj'&&S.cj&&S.cj.opts?S.cj.opts.findIndex(o=>!o.real&&o.ids.indexOf(p.id)>=0):-1}))});
   function snap(){lastSnap=Date.now();if(link)link.send({t:'s',s:pub()})}
@@ -3420,7 +3499,7 @@ function tvMain(){
   (function raf(){if(skDirty){const cv=$('skc');if(cv){skDirty=false;skPaint(cv,SKS)}}requestAnimationFrame(raf)})();
   function startMatch(){if(!S.pl.length)return;
     if(need2(S.game)&&S.pl.length<2)return;                 // nobody to be like-minded with
-    S.n++;S.qi=0;S.rvAt=0;
+    S.n++;S.qi=0;S.rvAt=0;S.hv=0;
     if(S.game==='cj'){ // six jokes this TV has not told for a while
       if(!Array.isArray(T.ageC))T.ageC=[];let pool=CJQ.map((_,i)=>i).filter(i=>T.ageC.indexOf(i)<0);if(pool.length<CJROUNDS){T.ageC=[];pool=CJQ.map((_,i)=>i)}
       const ids=shuffle(pool).slice(0,CJROUNDS);T.ageC=T.ageC.concat(ids);S.ids=ids;S.opts=[];S.lo=[]}
@@ -3448,6 +3527,24 @@ function tvMain(){
     else{S.ids=pickIds(S.pk);S.lo=S.ids.map(id=>mkLo(fact(id)));S.opts=[]}
     S.pl.forEach(p=>{p.sc=0;p.g=[];p.z=[];p.p=[];p.b=[];p.tm=[];p.yl=[]});
     SND.go();openQ()}
+  /* ---- Hall of fame: the TV's copy, what is added to it, and the screen ---- */
+  const hallEv=()=>Array.isArray(T.hall)?T.hall:(T.hall=[]);let hallSent=0,recNew=null;
+  function banner(html){const el=$('tlead');if(!el)return;el.innerHTML=html;el.classList.remove('on');void el.offsetWidth;el.classList.add('on')}
+  function hallGame(){if(!S.pl.length)return;const before=hallStats(hallEv()).rec[S.game],short=!!(S.nt&&NSHORT[S.game]),top=S.pl.reduce((a,p)=>p.sc>a.sc?p:a,S.pl[0]),now=Date.now();
+    T.hall=hallMerge(hallEv(),[{i:S.code+'-'+S.n+'-'+now.toString(36),k:'g',g:S.game,t:now,r:S.pl.map(p=>[p.id,p.name,p.c,p.sc]),s:short?1:0,nw:S.game==='lm'&&S.pl.length===2?1:0}]);
+    recNew=!short&&before&&top.sc>before.sc?{g:S.game,sc:top.sc,name:top.name,c:top.c}:null;      /* a record is beaten, not set: the first match of a game goes up quietly */
+    if(recNew){const r=recNew;setTimeout(()=>{banner('New house record! <b style="--c:'+COL[r.c%6]+'">'+esc(r.name)+'</b> '+nf(r.sc)+' in '+GAMES[r.g].name);setTimeout(()=>SND.lead(),700)},2600)}}
+  function hallNight(){const N=S.nt,now=Date.now();T.hall=hallMerge(hallEv(),[{i:'N'+S.code+'-'+now.toString(36),k:'n',t:now,len:N.len,ord:N.ord.slice(),r:S.pl.map(p=>[p.id,p.name,p.c,p.np||0]),won:(N.won||[]).slice()}])}
+  function drawHall(){const st=hallStats(hallEv()),by=st.pl.filter(p=>p.played||p.nights),top=by.slice().sort((a,b)=>b.nights-a.nights||b.games-a.games||b.played-a.played).slice(0,5),gl=GORDER.concat(XGAMES).filter(g=>st.rec[g]);
+    $('tv').classList.remove('home');snow(false);document.documentElement.style.setProperty('--pk','#B57B0B');$('tsc').innerHTML='';
+    $('tmid').innerHTML='<span class="tchip">'+STAR+'Hall of fame</span><span>'+st.nights+' night'+(st.nights===1?'':'s')+' · '+st.games+' game'+(st.games===1?'':'s')+' so far</span>';
+    if(!st.games){$('tmain').innerHTML='<div class="lz"><div class="lq">Nothing here yet</div><div class="lrow"><div class="lhint">Play a game or a Noodle Night and the winners go up here.</div></div></div>';$('tfoot').textContent='Close it from a phone.';return}
+    $('tmain').innerHTML='<div class="hof"><div class="hcol"><h2 class="nh">Nights won</h2>'+
+      (st.nights?top.map(p=>'<div class="hrow" style="--c:'+COL[p.c%6]+'"><span class="hnm">'+esc(p.name)+'</span><span class="hcr">'+(p.nights<=4?CROWN.repeat(p.nights):CROWN+'×'+p.nights)+'</span><span class="hn">'+p.nights+'</span></div>').join(''):'<div class="hrow hline"><span>No Noodle Night played yet. Start one from a phone.</span></div>')+
+      '<h2 class="nh hg">Games won</h2><div class="hrow hline"><span>'+by.slice().sort((a,b)=>b.games-a.games||b.played-a.played).slice(0,6).map(p=>esc(p.name)+' <b>'+p.games+'</b>').join(' · ')+'</span></div></div>'+
+      '<div class="hcol w"><h2 class="nh">House records</h2><div class="hrecs'+(gl.length>7?' many':'')+'">'+gl.map(g=>{const r=st.rec[g],fresh=r.n>1&&Date.now()-r.t<6*3600e3;
+        return '<div class="hrec'+(fresh?' new':'')+'" style="--c:'+GAMES[g].c+'"><i>'+icon(GAMES[g])+'</i><b>'+GAMES[g].name+'</b>'+(fresh?'<em>NEW TONIGHT</em>':'')+'<span>'+nf(r.sc)+'</span><small>'+esc(r.name)+'</small></div>'}).join('')+'</div></div></div>';
+    $('tfoot').textContent='Close it from a phone.'}
   /* ---- Noodle Night ---- */
   const nRank=(arr,key)=>{const o={};arr.slice().sort((a,b)=>key(b)-key(a)).forEach((p,i,q)=>{o[p.id]=i&&key(q[i-1])===key(p)?o[q[i-1].id]:i+1});return o};      /* places, a tie sharing the better one: 1, 1, 3 */
   const ntDur=()=>S.nt&&S.nt.i===0?NINTRO:NTABLE;
@@ -3460,12 +3557,12 @@ function tvMain(){
     return out}
   function startNight(len){if(S.pl.filter(p=>!p.aw).length<2||NLENS.indexOf(len)<0)return;const ord=pickNight(len);if(ord.length<2)return;
     S.pl.forEach(p=>{p.np=0;p.nd=0;p.nq=0});
-    S.nt={len:ord.length,ord:ord,i:0,at:Date.now(),pz:0,sk:0,h:[],won:null,aw:null};S.game=ord[0];S.ph='nt';nbeep=0;changed();SND.night()}
+    S.hv=0;S.nt={len:ord.length,ord:ord,i:0,at:Date.now(),pz:0,sk:0,h:[],won:null,aw:null};S.game=ord[0];S.ph='nt';nbeep=0;changed();SND.night()}
   function nightNext(){if(!S.nt||S.ph!=='nt')return;S.game=S.nt.ord[S.nt.i];S.pk=S.xm?'xmas':'mix';S.nt.pz=0;startMatch();if(S.ph==='nt')S.nt.at=Date.now()}
-  function nightScore(){const N=S.nt,last=N.i===N.len-1,pl=nRank(S.pl,p=>p.sc),before=nRank(S.pl,p=>p.np||0),h={g:S.game,pl:pl,sc:{},bz:{}};
+  function nightScore(){hallGame();const N=S.nt,last=N.i===N.len-1,pl=nRank(S.pl,p=>p.sc),before=nRank(S.pl,p=>p.np||0),h={g:S.game,pl:pl,sc:{},bz:{}};
     S.pl.forEach(p=>{const add=(NPTS[pl[p.id]-1]||0)*(last?2:1);p.nq=N.i?before[p.id]:0;p.nd=add;p.np=(p.np||0)+add;h.sc[p.id]=p.sc;if(S.game==='bp')h.bz[p.id]=p.z.filter(z=>z===0).length});
-    h.st=nRank(S.pl,p=>p.np);N.h.push(h);N.i++;N.at=Date.now();N.pz=0;N.sk=0;nbeep=0;
-    if(N.i>=N.len){const top=S.pl.filter(p=>h.st[p.id]===1);N.won=top.map(p=>p.id);top.forEach(p=>{p.kn=(p.kn||0)+1;p.nw=(p.nw||0)+1});S.pl.forEach(p=>{p.ng=(p.ng||0)+1});N.aw=nightAwards();S.ph='nf'}
+    h.st=nRank(S.pl,p=>p.np);h.rec=recNew?recNew.sc:0;N.h.push(h);N.i++;N.at=Date.now();N.pz=0;N.sk=0;nbeep=0;
+    if(N.i>=N.len){const top=S.pl.filter(p=>h.st[p.id]===1);N.won=top.map(p=>p.id);top.forEach(p=>{p.kn=(p.kn||0)+1;p.nw=(p.nw||0)+1});S.pl.forEach(p=>{p.ng=(p.ng||0)+1});N.aw=nightAwards();hallNight();S.ph='nf'}
     else S.ph='nt'}
   /* three awards from the night, to three different people where that is possible */
   function nightAwards(){const N=S.nt,out=[],used={},fin=N.h[N.h.length-1].st,
@@ -3558,6 +3655,7 @@ function tvMain(){
     if(S.qi<roundsOf(S.game,S)-1){S.qi++;openQ()}
     else if(S.nt){nightScore();changed();if(S.ph==='nf'){SND.finale();setTimeout(()=>{if(S.ph==='nf')confetti()},6300)}else SND.night()}      /* in a Noodle Night a game ends on the table, and the night on the podium */
     else{ // tonight's tally: a win for the top score (shared on a tie), whenever there was someone to beat
+      hallGame();
       if(S.pl.length>1&&!(S.game==='lm'&&S.pl.length===2)){/* a pair playing Like Minds are on the same side: no win to count */const top=Math.max.apply(null,S.pl.map(p=>p.sc));S.pl.forEach(p=>{p.ng=(p.ng||0)+1;if(p.sc===top)p.nw=(p.nw||0)+1})}
       S.ph='end';changed();SND.win();confetti()}}
 
@@ -3573,6 +3671,10 @@ function tvMain(){
     if(!p)return;
     p.seen=now;if(p.aw){p.aw=0;changed()}
     if(m.t==='pack'){if((S.ph==='lobby'||S.ph==='end')&&packOf(m.k)&&(m.k!=='xmas'||S.xm)&&(S.pk!==m.k||S.game!=='bp')){S.pk=m.k;S.game='bp';changed()}}
+    else if(m.t==='hall'){if(Array.isArray(m.ev)&&m.ev.length<=HMAX){const theirs=m.ev.map(hallClean).filter(Boolean),k0=hallKey(hallEv());T.hall=hallMerge(hallEv(),theirs);const k1=hallKey(T.hall);      /* a phone's copy of the hall of fame: take what is new, and send the union back if the phone lacks any of it */
+      if(k1!==hallKey(hallMerge(theirs,[]))&&now-hallSent>3000){hallSent=now;link.send({t:'hl',ev:T.hall})}if(k1!==k0)changed()}}
+    else if(m.t==='hv'){if(S.ph==='lobby'&&(!!m.v)!==(!!S.hv)){S.hv=m.v?1:0;S.hvAt=now;changed()}}
+    else if(m.t==='sfx'){if(typeof m.k==='string')sfxPlay(m.k)}      /* the sound check: play this one on the TV */
     else if(m.t==='mus'){if((!!m.v)!==(S.mu!==0)){S.mu=m.v?1:0;changed()}}
     else if(m.t==='xm'){if((S.ph==='lobby'||S.ph==='end')&&XSEASON&&(!!m.v)!==(!!S.xm)){S.xm=m.v?1:0;if(!S.xm&&S.pk==='xmas')S.pk='mix';if(gList(S).indexOf(S.game)<0)S.game='bp';changed()}}
     else if(m.t==='game'){if((S.ph==='lobby'||S.ph==='end')&&gList(S).indexOf(m.k)>=0&&S.game!==m.k){S.game=m.k;changed()}}
@@ -3670,12 +3772,13 @@ function tvMain(){
   function draw(){
     if(S.nt&&(S.ph==='nt'||S.ph==='nf')){const nk=['N',S.ph,S.nt.i,S.nt.pz?1:0,S.nt.ord.join(''),S.pl.map(p=>p.id+p.name).join('|'),S.xm?'X':''].join('~');if(nk===vkey)return;vkey=nk;draws++;setTimeout(pills,0);drawNight();return}
     const pk=packOf(S.pk)||MIX,G=GAMES[S.game]||GAMES.bp,sig=(S.xm?'X':'')+S.pl.map(p=>p.id+p.name+p.c+p.lk+p.aw+p.sc+(p.nw||0)+'.'+(p.yw||[]).length).join('|')+(S.lg?'#'+S.lg.map(g=>g.k+g.ids.length+'h'+(g.h||0)).join(','):'')+(S.game==='nc'?'n'+S.ncp:'')+(S.game==='cj'&&S.cj?'c'+S.cj.st+(S.cj.opts?S.cj.opts.map(o=>(o.v?o.v.length:0)+'.'+(o.h||0)).join():'')+Object.keys(S.cj.votes||{}).length:'')+(S.game==='sk'&&S.sk?'$'+S.sk.dr+S.sk.w+Object.keys(S.sk.got).join()+S.sk.fn+S.sk.h:''),
-      ylead=S.game==='yn'&&S.ph==='q'&&Date.now()<S.qAt+YLEAD,key=[S.ph,S.game,S.n,S.qi,S.pk,sig,ylead?'L':'',S.game==='ch'&&S.ch?'h'+S.ch.done.length+(Date.now()<S.qAt+CHLEAD?'L':''):'',S.game==='gf'?S.pl.map(p=>'g'+(p.gn||0)+(p.gh||0)+(p.gm||0)).join(''):''].join('~');
+      ylead=S.game==='yn'&&S.ph==='q'&&Date.now()<S.qAt+YLEAD,key=[S.ph,S.game,S.n,S.qi,S.pk,sig,ylead?'L':'',S.ph==='lobby'&&S.hv?'H'+hallKey(hallEv()):'',S.game==='ch'&&S.ch?'h'+S.ch.done.length+(Date.now()<S.qAt+CHLEAD?'L':''):'',S.game==='gf'?S.pl.map(p=>'g'+(p.gn||0)+(p.gh||0)+(p.gm||0)).join(''):''].join('~');
     if(key===vkey)return;vkey=key;draws++;setTimeout(pills,0);
     $('tv').classList.toggle('home',S.ph==='lobby');snow(!!S.xm&&(S.ph==='lobby'||S.ph==='end'));
     document.documentElement.style.setProperty('--pk',pk.c);
     if(S.ph==='r'&&rvKey!==S.n+'-'+S.qi){rvKey=S.n+'-'+S.qi;const wait=S.game==='bp'?(0.3+S.pl.filter(p=>p.g[S.qi]!=null).length*0.5+1.7)*1000:1500;rvUp=performance.now()+wait;const k=rvKey;setTimeout(()=>scoresUp(k),wait);if(S.game!=='bp')SND.roll(0.3)}
     $('tsc').innerHTML=S.ph==='lobby'||S.ph==='end'?'':chipsTop();$('tsc').classList.toggle('many',S.pl.length>3);
+    if(S.ph==='lobby'&&S.hv){drawHall();return}
     if(S.ph==='lobby'){
       $('tmid').innerHTML='';
       const any=S.pl.some(p=>p.ng);
@@ -3999,6 +4102,7 @@ function tvMain(){
     // someone who has gone quiet keeps their seat and tonight's wins, shown as away; only after half an hour at the hub are they dropped
     if(S.ph==='lobby'){const n=S.pl.length;S.pl=S.pl.filter(p=>now-(p.seen||0)<AWAYDROP);if(S.pl.length!==n)ch=true}
     else if(S.pl.length&&S.pl.every(p=>now-(p.seen||0)>ALLGONE)){S.ph='lobby';S.nt=null;S.hurAt=0;ch=true}      /* everyone has walked off mid-game: back to the home screen */
+    if(S.hv&&(S.ph!=='lobby'||now-(S.hvAt||0)>90000)){S.hv=0;ch=true}      /* the hall of fame closes itself after a minute and a half */
     if(ch){changed();checkAll()}
     if(castRx&&now-lastAny>CASTIDLE)castOff();
     if(S.ph==='nt'&&S.nt){nclock();if(!S.nt.pz){const left=S.nt.at+ntDur()-now,sec=Math.ceil(left/1000);if(left>0&&left<=3000&&sec!==nbeep){nbeep=sec;tone(660,0,0.09,'triangle',0.07)}if(left<=0)nightNext()}}
@@ -4065,6 +4169,7 @@ function tvMain(){
     ystar:()=>S.game==='yn'&&S.ids.length?yboard(S.ids[S.qi]).star:'',
     tunes:()=>NCT.map((t,i)=>({n:t.n,notes:t.m.length,secs:+(t.m.reduce((a,x)=>a+x[1],0)*t.b).toFixed(1),plan:ncPlan(i)})), tune:()=>S.game==='nc'&&S.ids.length?NCT[S.ids[S.qi]].n:'',
     answer:()=>!S.ids.length||S.game==='yn'?null:S.game==='bl'||S.game==='nc'?S.opts[S.qi].indexOf(S.ids[S.qi]):fact(S.ids[S.qi]).a,
+    hall:()=>JSON.parse(JSON.stringify(hallEv())), hstats:()=>hallStats(hallEv()),
     chword:()=>S.ch&&S.ch.w>=0?CHALL[S.ch.w][0]:'', chsets:()=>[CHW.length,CHX.length],
     night(len){startNight(len)}, order(o){if(S.nt&&S.ph==='nt'){S.nt.ord=o.slice();S.nt.len=o.length;S.game=o[S.nt.i];changed()}}, rounds:(g,night)=>roundsOf(g,night?{nt:{}}:{}),
     end(win,one){if(!S.pl.length)return;if(S.ph==='lobby'||S.ph==='end')startMatch();else if(S.ph==='nt')nightNext();      /* one: stop at the first reveal */
@@ -4099,6 +4204,7 @@ function phMain(){
   const KEY='digi-ballpark-party-v1';
   let P={v:1,id:'',name:'',snd:true,hap:true,fs:coarse,tip:0,room:'',rt:0};
   try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v===1)P=Object.assign(P,j)}catch(e){}
+  if(!Array.isArray(P.hall))P.hall=[];let hallAsk='',hallAskAt=0;      /* this phone's copy of the hall of fame: it goes wherever the phone goes */
   if(!P.id){try{P.id=(crypto.randomUUID&&crypto.randomUUID())||''}catch(e){}if(!P.id)P.id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,10)}
   const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
   store();sndOn=P.snd;
@@ -4147,6 +4253,7 @@ function phMain(){
     try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}show('home')}
   function hi(){lastHi=Date.now();if(link)link.send({t:'hi',id:P.id,name:P.name})}
   function onMsg(m){if(m&&m.t==='skr'){if(m.to===P.id)skResend();return}
+    if(m&&m.t==='hl'){if(Array.isArray(m.ev)&&m.ev.length<=HMAX){P.hall=hallMerge(P.hall,m.ev.map(hallClean).filter(Boolean));store()}return}
     if(!m||m.t!=='s'||!m.s||m.s.code!==room||!Array.isArray(m.s.pl))return;
     if(S&&m.s.n===S.n&&m.s.seq<S.seq)return;              // an older message arriving late
     S=m.s;lastS=Date.now();render()}
@@ -4158,6 +4265,7 @@ function phMain(){
     if(!link||!link.up()){wait('Connecting…','Game '+room+(link&&link.why()?' · '+link.why():''),true);return}
     if(!S){if(upAt&&now-upAt>7000)wait('Can’t find game '+room,'Check the code on the TV, and that the TV page is open.',false);else wait('Looking for the TV…','Game '+room,true);return}
     if(!m){if(S.pl.length>=MAXPL)wait('This game is full','Six players are already in.',false);else wait('Joining…','Game '+room,true);return}
+    if(S.hk){const mine=hallKey(P.hall);if(S.hk!==mine&&(hallAsk!==S.hk+'|'+mine||now-hallAskAt>15000)){hallAsk=S.hk+'|'+mine;hallAskAt=now;link.send({t:'hall',id:P.id,ev:P.hall})}}      /* the TV's hall of fame differs from this phone's: swap */
     document.documentElement.style.setProperty('--me',COL[m.c%6]);$('mename').textContent=m.name;
     $('sc').textContent=S.ph==='lobby'?'':nf(m.sc);
     const others=S.pl.filter(p=>p.id!==P.id);
@@ -4165,7 +4273,7 @@ function phMain(){
       const pk=packOf(S.pk)||MIX,bl=S.game==='bl';
       $('who').innerHTML=S.pl.map(p=>'<span class="pchip'+(p.aw?' aw':'')+'" style="--c:'+COL[p.c%6]+'">'+esc(p.name)+(p.kn?CROWN:'')+'</span>').join('');
       [].forEach.call(document.querySelectorAll('#ntRow .ntb'),e=>{e.disabled=S.pl.length<2});
-      $('xmB').hidden=!S.xs;$('xmB').setAttribute('aria-checked',String(!!S.xm));$('muB').setAttribute('aria-checked',String(S.mu!==0));
+      $('xmB').hidden=!S.xs;$('xmB').setAttribute('aria-checked',String(!!S.xm));$('muB').setAttribute('aria-checked',String(S.mu!==0));$('hallB').textContent=S.hv?'Close the hall of fame':'Show the hall of fame on the TV';
       if($('gms').dataset.k!==S.game+(S.xm?'x':'')){$('gms').dataset.k=S.game+(S.xm?'x':'');
         $('gms').innerHTML=gList(S).map(k=>{const g=GAMES[k];return '<button class="gm'+(S.game===k?' now':'')+'" data-act="game" data-k="'+k+'"><span class="pic" style="background:'+g.c+'">'+icon(g)+'</span><b>'+g.name+'</b><small>'+g.tag+'</small></button>'}).join('')}
       const yn=S.game==='yn',lm=S.game==='lm',sk=S.game==='sk',nc=S.game==='nc',cj=S.game==='cj',short=need2(S.game)&&S.pl.length<2;
@@ -4186,7 +4294,7 @@ function phMain(){
       $('nS').hidden=!N.i;$('nS').textContent=m.np||0;$('nSub').textContent=myAw?'night points · your award: '+myAw.t+' ('+myAw.d+')':N.i?'night points':N.len+' games. Points for where you finish each one, and the last game counts double.';
       $('nRes').hidden=!N.i;$('nRes').innerHTML=ord.map(p=>'<li class="'+(p.id===P.id?'me':'')+'" style="--c:'+COL[p.c%6]+'"><i></i><span>'+esc(p.name)+'</span><b>'+(p.np||0)+'</b></li>').join('');
       $('nNext').hidden=fin;$('nNext').textContent=(N.pz?'Paused. ':'')+(N.i?'Next: ':'First: ')+G.name+(N.i===N.len-1?' (double points)':'')+'. '+G.tag;
-      $('nCtl').hidden=$('nCtl2').hidden=fin;$('nEnd').hidden=!fin;$('nPz').textContent=N.pz?'Resume':'Pause';$('nAgain').dataset.n=NLENS.indexOf(N.len)>=0?N.len:5;
+      $('nCtl').hidden=$('nCtl2').hidden=fin;$('nEnd').hidden=$('nShare').hidden=!fin;$('nPz').textContent=N.pz?'Resume':'Pause';$('nAgain').dataset.n=NLENS.indexOf(N.len)>=0?N.len:5;
       return}
     if(S.ph==='end'){
       if(endedN!==S.n){endedN=S.n;finish()}
@@ -4279,6 +4387,37 @@ function phMain(){
     else{sMiss.unshift(g);sMiss=sMiss.slice(0,8);$('smiss').innerHTML=sMiss.map(x=>'<span class="yw x">'+esc(x)+'</span>').join('');SND.tick();buzz(12)}
     render();return hit}
   $('skI').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();skGuess()}});
+  /* The share card: the night's podium as a picture, drawn here on the phone and handed to its share sheet (or saved, where files cannot be shared). */
+  function cardCanvas(){if(!S||!S.nt||S.ph!=='nf')return null;const N=S.nt,W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),F='"Bricolage Grotesque","Segoe UI",Roboto,system-ui,sans-serif',INK='#1E2433',INK2='#5E5B55';
+    const ord=S.pl.slice().sort((a,b)=>(b.np||0)-(a.np||0)||a.c-b.c),rk={};ord.forEach((p,i)=>{rk[p.id]=i&&(ord[i-1].np||0)===(p.np||0)?rk[ord[i-1].id]:i+1});
+    const txt=(t,px,py,font,col,al,max)=>{x.font=font;x.fillStyle=col;x.textAlign=al||'left';let s=String(t);if(max)while(s.length>2&&x.measureText(s).width>max)s=s.slice(0,-2)+'…';x.fillText(s,px,py);return x.measureText(s).width};
+    const rr=(px,py,w,h,r,col)=>{x.fillStyle=col;x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h,r);x.lineTo(px+w,py+h);x.lineTo(px,py+h);x.arcTo(px,py,px+w,py,r);x.closePath();x.fill()};
+    x.fillStyle='#F5EFE4';x.fillRect(0,0,W,H);x.fillStyle='rgba(30,36,51,.045)';for(let g=54;g<W;g+=54)x.fillRect(g,0,2,H);for(let g=54;g<H;g+=54)x.fillRect(0,g,W,2);
+    let sd=(N.at||1)%2147483647||7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,cs=['#CF472F','#7A4FB5','#1E9E6A','#F0B43C','#2A8F8F'];
+    for(let i=0;i<46;i++){const cx=rnd()*W,cy=rnd()*460;if(cx<840&&cy>36)continue;x.save();x.translate(cx,cy);x.rotate(rnd()*1.4);x.fillStyle=cs[i%5];x.fillRect(-11,-11,22,22);x.restore()}
+    const w0=txt('Noodle ',68,112,'800 52px '+F,INK);txt('TV',68+w0,112,'800 52px '+F,'#CF472F');
+    const d=new Date(N.at||Date.now());txt('Noodle Night · '+d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+' · '+N.len+' games',68,160,'700 30px '+F,INK2,'left',940);
+    const tie=N.won&&N.won.length>1,win=ord[0];
+    if(tie){txt('A tie at',68,300,'800 108px '+F,INK);txt('the top!',68,410,'800 108px '+F,INK)}
+    else{const nw=txt(win.name,68,300,'800 108px '+F,COL[win.c%6],'left',620);txt(' wins',68+nw,300,'800 108px '+F,INK);txt('the night!',68,410,'800 108px '+F,INK)}
+    const pod=ord.slice(0,3),bw=300,gap=20,x0=(W-(3*bw+2*gap))/2,base=860,hs=[216,148,104];
+    [1,0,2].forEach((pi,slot)=>{const p=pod[pi];if(!p)return;const first=rk[p.id]===1,h=hs[first?0:pi],bx=x0+slot*(bw+gap),top=base-h;rr(bx,top,bw,h,24,COL[p.c%6]);
+      txt(rk[p.id],bx+bw/2,top+88,'800 80px '+F,'#fff','center');txt((p.np||0)+' points',bx+bw/2,top-18,'700 28px '+F,INK2,'center');txt(p.name,bx+bw/2,top-54,'800 44px '+F,INK,'center',bw-10);
+      if(first){x.save();x.translate(bx+bw/2-34,top-166);x.scale(2.85,2.85);x.fillStyle='#C9932B';x.fill(new Path2D('M3 17.5h18l1.5-10-5.5 4-5-7-5 7-5.5-4zM4 19h16v2H4z'));x.restore()}});
+    (N.gw||[]).slice(0,7).forEach((g,i)=>{const G=GAMES[g[0]]||GAMES.bp,y=918+i*54;rr(68,y,44,44,12,G.c);txt(G.name+(i===N.len-1?' ×2':''),132,y+33,'700 32px '+F,INK);txt((g[1]||'A tie')+(g[2]?' · house record '+nf(g[2]):''),W-68,y+33,'700 30px '+F,INK2,'right',560)});
+    txt(ord.slice(3).map(p=>nth(rk[p.id])+' '+p.name+' '+(p.np||0)).join(' · '),68,H-62,'700 28px '+F,INK2,'left',560);txt('games.dailynoodle.co.uk',W-68,H-62,'800 28px '+F,INK,'right');
+    return c}
+  function shareCard(){const c=cardCanvas();if(!c)return;buzz(15);const w=S.pl.slice().sort((a,b)=>(b.np||0)-(a.np||0))[0];
+    c.toBlob(b=>{if(!b)return;let f=null;try{f=new File([b],'noodle-night.png',{type:'image/png'})}catch(e){}
+      if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'Noodle Night',text:(w?w.name+' won our Noodle Night. ':'')+'games.dailynoodle.co.uk'}).catch(()=>{})}
+      else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='noodle-night.png';document.body.appendChild(a);a.click();setTimeout(()=>{a.remove()},500)}},'image/png')}
+  /* the sound check sheet: each sound here on the phone, or on the TV when this phone is in a game */
+  function sckOpen(){ac();const inRoom=!!(link&&link.up()&&S&&me());$('sckS').textContent=inRoom?'Play each sound here or on the TV, and say which ones are wrong. The TV is the one that matters: its speakers are what everyone hears.':'Play each sound here. Join a game to play them on the TV as well.';
+    $('sckL').innerHTML=SCK.map(x=>'<div class="sckr"><span>'+x[1]+'</span><button data-sck="p:'+x[0]+'">Phone</button>'+(inRoom?'<button data-sck="t:'+x[0]+'">TV</button>':'')+'</div>').join('');$('sck').hidden=false}
+  $('sck').addEventListener('click',e=>{const b=e.target.closest('[data-sck]');if(!b){if(e.target===$('sck'))$('sck').hidden=true;return}const v=b.dataset.sck;
+    if(v==='x'){$('sck').hidden=true;return}const k=v.slice(2);if(v[0]==='p')sfxPlay(k);else if(link)link.send({t:'sfx',id:P.id,k:k})});
+  if(qs.has('sounds'))setTimeout(sckOpen,400);
+  const busy=(few,some,many)=>{const n=S?S.pl.length:1;return n>4?many:n>2?some:few};      /* how long to leave between chatty messages: longer as the room fills (see the note on Supabase's limits in SITE.md) */
   let chSent=-2,chSentAt=0;
   function renderH(m,others){view('vH');const key=kOf(),k=S.ch,qi=S.qi;if(!k)return;
     const act=k.dr===P.id,dr=S.pl.find(p=>p.id===k.dr),dn=dr?dr.name:'Someone',got=k.done.filter(d=>d.by),nm=id=>{const p=S.pl.find(x=>x.id===id);return p?p.name:'Someone'};
@@ -4431,7 +4570,7 @@ function phMain(){
     const aimOff=()=>{if(link&&S)link.send({t:'ga',id:P.id,n:S.n,qi:S.qi,a:0,p:0})};
     pad.addEventListener('pointerdown',e=>{if(scr!=='game'||menuOn||!gCan(me()))return;e.preventDefault();const q=pos(e);GP.drag={id:e.pointerId,sx:q[0],sy:q[1],dx:0,dy:0,z:q[2]};GP.aimAt=0;try{pad.setPointerCapture(e.pointerId)}catch(_){}ac();gPad();gTip(me())});
     pad.addEventListener('pointermove',e=>{const d=GP&&GP.drag;if(!d||e.pointerId!==d.id)return;const q=pos(e);d.dx=q[0]-d.sx;d.dy=q[1]-d.sy;gPad();gTip(me());const now=performance.now();
-      if(now-GP.aimAt>180){GP.aimAt=now;const s=gAim(d);if(link)link.send({t:'ga',id:P.id,n:S.n,qi:S.qi,a:+s.a.toFixed(3),p:+s.p.toFixed(3)})}});
+      if(now-GP.aimAt>busy(180,300,600)){GP.aimAt=now;const s=gAim(d);if(link)link.send({t:'ga',id:P.id,n:S.n,qi:S.qi,a:+s.a.toFixed(3),p:+s.p.toFixed(3)})}});
     const up=e=>{const d=GP&&GP.drag;if(!d||e.pointerId!==d.id)return;GP.drag=null;const s=gAim(d),m=me();
       if(e.type==='pointerup'&&s.p>=0.08&&gCan(m)){GP.sent={k:m.gn||0,a:+s.a.toFixed(4),p:+s.p.toFixed(4),at:Date.now()};rndStart();link.send({t:'gs',id:P.id,n:S.n,qi:S.qi,k:GP.sent.k,a:GP.sent.a,p:GP.sent.p});SND.lock();buzz(18)}else aimOff();
       gPad();gTip(m)};
@@ -4458,7 +4597,7 @@ function phMain(){
   window.addEventListener('message',e=>{const f=$('adf');if(!f||e.source!==f.contentWindow||e.origin!==location.origin)return;const d=e.data||{};if(!d.ad)return;
     if(d.k==='ready'){adReady=true;return}
     if(!A||!S||S.game!=='ad'||aKey!==kOf()||!A.go||A.fin)return;
-    if(d.k==='tick'){A.sc=d.sc;A.top=d.top;if(link&&S.ph==='q')link.send({t:'av',id:P.id,n:S.n,qi:S.qi,sc:d.sc,top:d.top,dl:d.dl,b:d.b})}
+    if(d.k==='tick'){A.sc=d.sc;A.top=d.top;const nw=Date.now();if(link&&S.ph==='q'&&nw-(A.sentAt||0)>=busy(350,700,1000)){A.sentAt=nw;link.send({t:'av',id:P.id,n:S.n,qi:S.qi,sc:d.sc,top:d.top,dl:d.dl,b:d.b})}}
     else if(d.k==='end'){$('adlay').classList.remove('on');A.fin={sc:Math.round(d.sc),top:d.top,dl:d.dl,b:d.b};A.sc=A.fin.sc;A.top=d.top;adSendFin();if(scr==='game')render()}});
   function adTick(){if(scr!=='game'||menuOn||!S||S.game!=='ad'||S.ph!=='q'||!A||aKey!==kOf()||$('vA').hidden)return;const left=hurEnd-performance.now(),lead=left-S.tot,l=$('adlay');
     if(A.fin){l.classList.remove('on');$('aleadN').textContent=A.fin.sc.toLocaleString();$('aleadT').textContent=left>1200?'All dropped. Eyes on the TV while the others finish…':'Time! Eyes on the TV…';if(Date.now()-A.sent>1500&&me()&&!me().lk)adSendFin();return}
@@ -4588,6 +4727,9 @@ function phMain(){
     if(a==='lmsame'){if(S&&S.ph==='r'&&S.lg){const g=S.lg.find(x=>x.ids.indexOf(P.id)>=0);if(g){ac();link.send({t:'lmm',id:P.id,n:S.n,qi:S.qi,a:g.k,b:b.dataset.k})}}return}
     if(a==='bnext'){if(S&&S.ph==='r'&&performance.now()>=rvAt){ac();link.send({t:'next',id:P.id,n:S.n,qi:S.qi})}return}
     if(a==='start'){ac();wantFS();awake();if(link)link.send({t:'start',id:P.id});return}
+    if(a==='sck'){sckOpen();return}
+    if(a==='hall'){if(S&&link)link.send({t:'hv',id:P.id,v:S.hv?0:1});return}
+    if(a==='share'){shareCard();return}
     if(a==='night'){ac();wantFS();awake();if(link)link.send({t:'night',id:P.id,len:+b.dataset.n});return}
     if(a==='ngo'||a==='npz'||a==='nskip'){if(link&&S&&S.nt){ac();link.send({t:a,id:P.id,i:S.nt.i})}return}
     if(a==='chgot'||a==='chpass'){if(S&&link&&S.game==='ch'&&S.ph==='q'&&S.ch&&S.ch.dr===P.id&&S.ch.w>=0&&(chSent!==S.ch.w||Date.now()-chSentAt>1500)){first();buzz(a==='chgot'?[20,30,20]:10);chSent=S.ch.w;chSentAt=Date.now();
@@ -4611,7 +4753,7 @@ function phMain(){
     if(rnd.open&&scr==='game'&&S&&S.game!=='yn'&&S.game!=='ad'&&S.game!=='gf'&&S.game!=='lm'&&S.game!=='sk'&&S.game!=='cj'&&S.ph==='q'&&me()&&!me().lk&&!mine&&!bMine&&!document.hidden)rnd.secs+=dt;
     if(S&&S.game==='ad'){adTick();if(rnd.open&&A&&A.go&&!A.fin&&S.ph==='q'&&!document.hidden)rnd.secs+=dt}
     if(scr==='game'&&S&&S.game==='gf'&&S.ph==='q'&&GP&&gKey===kOf()&&!$('vG').hidden){const m=me();gTip(m);if(rnd.open&&m&&!m.lk&&!document.hidden)rnd.secs+=dt;
-      if(GP.drag&&performance.now()-GP.aimAt>300){GP.aimAt=performance.now();const q=gAim(GP.drag);link.send({t:'ga',id:P.id,n:S.n,qi:S.qi,a:+q.a.toFixed(3),p:+q.p.toFixed(3)})}      /* a finger held still: keep the aim line on the TV */
+      if(GP.drag&&performance.now()-GP.aimAt>busy(300,600,1200)){GP.aimAt=performance.now();const q=gAim(GP.drag);link.send({t:'ga',id:P.id,n:S.n,qi:S.qi,a:+q.a.toFixed(3),p:+q.p.toFixed(3)})}      /* a finger held still: keep the aim line on the TV */
       if(GP.sent&&Date.now()-GP.sent.at>900&&m&&(m.gn||0)===GP.sent.k){GP.sent.at=Date.now();link.send({t:'gs',id:P.id,n:S.n,qi:S.qi,k:GP.sent.k,a:GP.sent.a,p:GP.sent.p})}}
     if(scr==='game'&&S&&S.game==='yn'&&S.ph==='q'&&Y&&!$('vY').hidden){const left=hurEnd-performance.now(),lead=left-S.tot;
       $('yclock').textContent=lead>0?'Ready… '+Math.ceil(lead/1000):mmss(left);$('yboard').classList.toggle('lead',lead>0);$('yboard').classList.toggle('off',left<=0);
@@ -4688,6 +4830,7 @@ function phMain(){
     mode:'ph',
     // No TV in a single-page check: open a round if none is running, then run the real finish path once.
     end(win){if(!rnd.open){if(!rnd.armed)rndArm('new');rndStart()}finish({win:!!win,score:win?700:200})},
+    card:()=>{const c=cardCanvas();return c?c.toDataURL('image/png'):''},
     state:()=>({scr:scr,room:room,up:!!(link&&link.up()),S:S?JSON.parse(JSON.stringify(S)):null,me:me()||null,mine:mine,open:rnd.open,armed:rnd.armed,secs:rnd.secs,
       view:['vWait','vLobby','vQ','vB','vY','vL','vS','vH','vN','vEnd'].find(id=>!$(id).hidden)||'',lad:LAD.length,P:JSON.parse(JSON.stringify(P))}),
     answer:()=>F&&F.a,

@@ -13,7 +13,7 @@ let LONG='',n=0;PACKS.forEach(p=>p.q.forEach((f,i)=>{if(f[0].length>n){n=f[0].le
  const tv=await mk({viewport:{width:1280,height:720}});await tv.goto(BASE+'?screen#new');await sleep(900);
  const T=()=>tv.evaluate(()=>__dg.state());let ts=await T();const code=ts.code;
  const first=await mk({viewport:{width:390,height:780},hasTouch:true,isMobile:true});await first.goto(BASE+'#j='+code);await sleep(400);
- ok(await first.evaluate(()=>/Seven games/.test(document.body.textContent)&&/Astro Drop \(merge planets\) and Crazy Golf/.test(document.body.textContent)&&!/Five games so far/.test(document.body.textContent)),'the join page lists all seven games');
+ ok(await first.evaluate(()=>/Eight games/.test(document.body.textContent)&&/What you need:/.test(document.body.textContent)&&/Astro Drop \(merge planets\) and Crazy Golf/.test(document.body.textContent)&&!/Five games so far/.test(document.body.textContent)),'the join page says what you need and lists all eight games');
  await first.fill('#nameI','Alec');await first.tap('#joinB');await sleep(800);
  const phone=async nm=>{const p=await mk({viewport:{width:390,height:780},hasTouch:true,isMobile:true});await p.goto(BASE+'#j='+code);await sleep(300);await p.fill('#nameI',nm);await p.tap('#joinB');await sleep(800);return p};
  const A=first,B=await phone('Evelyn-Rose'),C=await phone('Christopher');      // long names: the widest cards
