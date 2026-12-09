@@ -3247,7 +3247,7 @@ const revDur=n=>Math.min(4200,1500+600*Math.max(1,n));     // how long the TV's 
 
 /* ---------- which screen is this? ---------- */
 const TEST=window.__DGTEST===true;
-const BUILD='0e813';     // stamped by the build; shown small on both screens so a cached copy is easy to spot
+const BUILD='0c65a';     // stamped by the build; shown small on both screens so a cached copy is easy to spot
 let LASTERR='';
 window.addEventListener('error',e=>{LASTERR=String(e&&e.message||e).slice(0,70)});
 const qs=new URLSearchParams(location.search), hs=location.hash||'';
@@ -3264,28 +3264,45 @@ function addScript(src,onload){try{const s=document.createElement('script');s.sr
    whole state on every change and every 2.5 s, so a phone that slept or reloaded is back in step at once.
    Nothing is stored on the server: these are passing messages, and the site's anonymous key is public by design. */
 const RT_URL=(TEST&&window.__DGWS)||'wss://gnehttjheoyutrfsvslq.supabase.co/realtime/v1/websocket?apikey=sb_publishable_dEMntRNiElpGHn3Hd5Ef1Q_HvLa2wTB&vsn=1.0.0';
-function Link(code,onMsg,onUp){
-  const topic='realtime:bpp-'+code;let ws=null,ref=0,jr=null,up=false,dead=false,rt=null,tries=0,why='';
+/* Private lines (9 Dec 2026; Alec: "Privateine pls"). Everyone in a room used to talk on one topic, so each phone's message was delivered to the TV and to every other phone,
+   and Supabase counts every delivery: with six players one message counted seven times, against a limit of 100 a second for the whole project.
+   Now each phone also has a topic of its own (lineOf) that only the TV joins. The TV says in its broadcast which lines it has open (a player's `u`); a phone sends on its line once it sees that,
+   and on the shared topic until then, so an older TV or phone still works. `hi` always goes on the shared topic: it is how the TV learns there is a line to open. */
+const lineOf=(code,id)=>'realtime:bpp-'+code+'-u-'+String(id).replace(/[^A-Za-z0-9_-]/g,'').slice(0,40);
+function Link(code,onMsg,onUp,onSub){
+  const topic='realtime:bpp-'+code,JOIN={config:{broadcast:{ack:false,self:false},presence:{key:'',enabled:false},private:false}},subs={};
+  let ws=null,ref=0,jr=null,up=false,dead=false,rt=null,tries=0,why='',route=null;
+  const joinSub=tp=>{const q=subs[tp];if(!q||!up||!ws||ws.readyState!==1)return;q.jr=String(++ref);q.up=false;q.at=Date.now();try{ws.send(JSON.stringify({topic:tp,event:'phx_join',payload:JOIN,ref:q.jr,join_ref:q.jr}))}catch(e){}};
   function open(){if(dead)return;clearTimeout(rt);let me;try{me=ws=new WebSocket(RT_URL)}catch(e){ws=null;retry();return}
     me.onopen=()=>{if(me!==ws)return;jr=String(++ref);
-      try{me.send(JSON.stringify({topic:topic,event:'phx_join',payload:{config:{broadcast:{ack:false,self:false},presence:{key:'',enabled:false},private:false}},ref:jr,join_ref:jr}))}catch(e){}};
+      try{me.send(JSON.stringify({topic:topic,event:'phx_join',payload:JOIN,ref:jr,join_ref:jr}))}catch(e){}};
     me.onmessage=e=>{if(me!==ws)return;let m;try{m=JSON.parse(e.data)}catch(_){return}
-      if(!m||m.topic!==topic)return;
-      if(m.event==='phx_reply'&&m.ref===jr){if(m.payload&&m.payload.status==='ok'){up=true;tries=0;why='';onUp(true)}else{try{why='refused: '+JSON.stringify(m.payload&&m.payload.response||{}).slice(0,90)}catch(_){why='refused'}drop()}}
+      if(!m)return;
+      if(m.topic!==topic){const q=subs[m.topic];if(!q)return;      /* a private line */
+        if(m.event==='phx_reply'&&m.ref===q.jr){q.up=!!(m.payload&&m.payload.status==='ok');if(onSub)onSub(m.topic,q.up)}
+        else if(m.event==='broadcast'&&m.payload&&m.payload.event==='m'){try{onMsg(m.payload.payload)}catch(x){LASTERR='msg: '+String(x&&x.message||x).slice(0,70)}}
+        else if(m.event==='phx_error'||m.event==='phx_close'){q.up=false;q.at=Date.now();if(onSub)onSub(m.topic,false)}
+        return}
+      if(m.event==='phx_reply'&&m.ref===jr){if(m.payload&&m.payload.status==='ok'){up=true;tries=0;why='';Object.keys(subs).forEach(joinSub);onUp(true)}else{try{why='refused: '+JSON.stringify(m.payload&&m.payload.response||{}).slice(0,90)}catch(_){why='refused'}drop()}}
       else if(m.event==='broadcast'&&m.payload&&m.payload.event==='m'){try{onMsg(m.payload.payload)}catch(x){LASTERR='msg: '+String(x&&x.message||x).slice(0,70)}}
       else if(m.event==='phx_error'||m.event==='phx_close')drop()};
     me.onclose=e=>{if(me!==ws)return;if(!up&&e&&e.code&&e.code!==1000)why='closed '+e.code+(e.reason?' '+String(e.reason).slice(0,60):'');drop()};me.onerror=()=>{if(me===ws){if(!why)why='no connection';drop()}}}
-  function drop(){const was=up;up=false;const w=ws;ws=null;if(w){w.onopen=w.onclose=w.onerror=w.onmessage=null;try{w.close()}catch(e){}}
+  function drop(){const was=up;up=false;Object.keys(subs).forEach(tp=>{subs[tp].up=false});const w=ws;ws=null;if(w){w.onopen=w.onclose=w.onerror=w.onmessage=null;try{w.close()}catch(e){}}
     if(was)onUp(false);retry()}
   function retry(){if(dead)return;clearTimeout(rt);rt=setTimeout(open,Math.min(5000,400+(tries++)*700))}
   const hb=setInterval(()=>{if(ws&&ws.readyState===1)try{ws.send(JSON.stringify({topic:'phoenix',event:'heartbeat',payload:{},ref:String(++ref)}))}catch(e){}},20000);
+  const sb=setInterval(()=>{const now=Date.now();Object.keys(subs).forEach(tp=>{if(!subs[tp].up&&now-(subs[tp].at||0)>3000)joinSub(tp)})},1500);      /* a line that did not open is asked for again */
   open();
   return{
-    send(o){if(!up||!ws||ws.readyState!==1)return false;
-      try{ws.send(JSON.stringify({topic:topic,event:'broadcast',payload:{type:'broadcast',event:'m',payload:o},ref:String(++ref),join_ref:jr}));return true}catch(e){return false}},
+    send(o){if(!up||!ws||ws.readyState!==1)return false;let tp=topic,j=jr;
+      if(route&&o&&o.t!=='hi'){const r=route();if(r&&subs[r]&&subs[r].up){tp=r;j=subs[r].jr}}
+      try{ws.send(JSON.stringify({topic:tp,event:'broadcast',payload:{type:'broadcast',event:'m',payload:o},ref:String(++ref),join_ref:j}));return true}catch(e){return false}},
+    sub(tp){if(subs[tp])return;subs[tp]={jr:null,up:false,at:0};joinSub(tp)},
+    unsub(tp){const q=subs[tp];if(!q)return;delete subs[tp];if(q.jr&&ws&&ws.readyState===1)try{ws.send(JSON.stringify({topic:tp,event:'phx_leave',payload:{},ref:String(++ref),join_ref:q.jr}))}catch(e){}},
+    subUp:tp=>!!(subs[tp]&&subs[tp].up), subs:()=>Object.keys(subs), setRoute(f){route=f},
     up:()=>up, why:()=>tries>2?why:'',
     kick(){if(dead)return;if(!ws||ws.readyState>1){tries=0;if(ws)drop();else open()}},
-    close(){dead=true;clearInterval(hb);clearTimeout(rt);const w=ws;ws=null;up=false;if(w){w.onclose=w.onerror=w.onmessage=null;try{w.close()}catch(e){}}}};
+    close(){dead=true;clearInterval(hb);clearInterval(sb);clearTimeout(rt);const w=ws;ws=null;up=false;if(w){w.onclose=w.onerror=w.onmessage=null;try{w.close()}catch(e){}}}};
 }
 
 /* ---------- sound (made on the first tap on a phone; at once on the TV, where a click may be needed) ---------- */
@@ -3414,13 +3431,15 @@ function tvMain(){
     if(!(S.ph==='lobby'&&S.mu!==0&&!document.hidden)){MUS.on=false;return}
     if(!MUS.on||MUS.t<a.currentTime-0.5){MUS.on=true;MUS.t=a.currentTime+0.15;MUS.step=0}
     while(MUS.t<a.currentTime+0.7){musStep(MUS.step,MUS.t-a.currentTime,!!S.xm);MUS.step++;MUS.t+=MUSB}},200);
+  const NOPL=TEST&&window.__DGNOPL;      /* (test) a TV that opens no private lines, as an older build would not */
+  function lines(){if(!link||NOPL)return;const want={};S.pl.forEach(p=>{want[lineOf(S.code,p.id)]=1});Object.keys(want).forEach(tp=>link.sub(tp));link.subs().forEach(tp=>{if(!want[tp])link.unsub(tp)})}
   function castOff(){if(castGone)return;castGone=true;try{castCtx.stop()}catch(e){try{window.close()}catch(_){}}}
 
   let GB={},GA={},GFX=[],gStat=null,gKnock=0;      /* Crazy Golf: the balls, where players are aiming, splashes; TV only */
   let AV={};      /* Astro Drop: what each phone last reported of its field (TV only, never broadcast) */
   const pub=()=>({code:S.code,ph:S.ph,game:S.game,pk:S.pk,n:S.n,qi:S.qi,ids:S.ids,lo:S.lo,opts:S.opts,seq:S.seq,tot:S.tot,ymax:S.ymax||0,xm:S.xm?1:0,xs:XSEASON?1:0,ch:S.game==='ch'&&S.ch?{dr:S.ch.dr,w:S.ch.w,done:S.ch.done}:null,mu:S.mu===0?0:1,hk:hallKey(hallEv()),hv:S.hv?1:0,nt:S.nt?{len:S.nt.len,i:S.nt.i,ord:S.nt.ord,pz:S.nt.pz?1:0,won:S.nt.won||null,aw:S.nt.aw||null,at:S.nt.at,gw:S.nt.h.map(h=>{const w=S.pl.filter(p=>h.pl[p.id]===1);return [h.g,w.length===1?w[0].name:'',h.rec||0]})}:null,xq:S.game==='bl'?S.xq||[]:null,ncp:S.game==='nc'?S.ncp:null,cj:S.game==='cj'&&S.cj?{st:S.cj.st,opts:(S.cj.opts||[]).map(o=>S.ph==='r'?o:{t:o.t}),nv:Object.keys(S.cj.votes||{}).length,votes:S.ph==='r'?S.cj.votes:null,hv:S.ph==='r'?S.cj.hv:null}:null,nr:S.nr||0,sk:S.game==='sk'&&S.sk?{dr:S.sk.dr,opts:S.sk.opts,w:S.sk.w,got:Object.keys(S.sk.got),h:S.sk.h}:null,lg:S.ph==='r'&&S.lg?S.lg:null,lv:S.ph==='r'&&S.lv?S.lv:null,
     hl:S.ph==='q'&&S.hurAt?Math.max(0,S.hurAt-Date.now()):0,ra:S.ph==='r'?Date.now()-S.rvAt:0,
-    pl:S.pl.map(p=>({id:p.id,name:p.name,c:p.c,sc:p.sc,g:p.g,z:p.z,p:p.p,b:p.b,lk:p.lk,aw:p.aw,nw:p.nw||0,np:p.np||0,nd:p.nd||0,nq:p.nq||0,kn:p.kn||0,yn:(p.yw||[]).length,gn:p.gn||0,gh:p.gh||0,gm:p.gm||0,as:S.game==='ad'&&AV[p.id]?Math.round(AV[p.id].sc):0,al:S.game==='ad'&&AV[p.id]&&AV[p.id].dl>=0?AV[p.id].dl:ADDROPS,yl:p.yl||[],cr:p.cr||0,co:S.game==='cj'&&S.cj&&S.cj.opts?S.cj.opts.findIndex(o=>!o.real&&o.ids.indexOf(p.id)>=0):-1}))});
+    pl:S.pl.map(p=>({id:p.id,name:p.name,c:p.c,u:link&&link.subUp(lineOf(S.code,p.id))?1:0,sc:p.sc,g:p.g,z:p.z,p:p.p,b:p.b,lk:p.lk,aw:p.aw,nw:p.nw||0,np:p.np||0,nd:p.nd||0,nq:p.nq||0,kn:p.kn||0,yn:(p.yw||[]).length,gn:p.gn||0,gh:p.gh||0,gm:p.gm||0,as:S.game==='ad'&&AV[p.id]?Math.round(AV[p.id].sc):0,al:S.game==='ad'&&AV[p.id]&&AV[p.id].dl>=0?AV[p.id].dl:ADDROPS,yl:p.yl||[],cr:p.cr||0,co:S.game==='cj'&&S.cj&&S.cj.opts?S.cj.opts.findIndex(o=>!o.real&&o.ids.indexOf(p.id)>=0):-1}))});
   function snap(){lastSnap=Date.now();if(link)link.send({t:'s',s:pub()})}
   function changed(){S.seq++;keep();snap();render()}
 
@@ -3667,7 +3686,7 @@ function tvMain(){
         p={id:id,name:'',c:c,sc:0,g:[],z:[],p:[],b:[],tm:[],lk:0,aw:0,cg:null,ct:0,nw:0,ng:0};S.pl.push(p);SND.join()}
       let nm=cleanName(m.name);if(nm){const base=nm;let k=2;while(S.pl.some(x=>x!==p&&x.name===nm))nm=base.slice(0,8)+' '+(k++);p.name=nm}      /* two Alecs: the second is Alec 2 */
      if(!p.name){let k=1;while(S.pl.some(x=>x.name==='Player '+k))k++;p.name='Player '+k}
-      p.seen=now;p.aw=0;changed();return}
+      p.seen=now;p.aw=0;lines();changed();return}
     if(!p)return;
     p.seen=now;if(p.aw){p.aw=0;changed()}
     if(m.t==='pack'){if((S.ph==='lobby'||S.ph==='end')&&packOf(m.k)&&(m.k!=='xmas'||S.xm)&&(S.pk!==m.k||S.game!=='bp')){S.pk=m.k;S.game='bp';changed()}}
@@ -4103,6 +4122,7 @@ function tvMain(){
     if(S.ph==='lobby'){const n=S.pl.length;S.pl=S.pl.filter(p=>now-(p.seen||0)<AWAYDROP);if(S.pl.length!==n)ch=true}
     else if(S.pl.length&&S.pl.every(p=>now-(p.seen||0)>ALLGONE)){S.ph='lobby';S.nt=null;S.hurAt=0;ch=true}      /* everyone has walked off mid-game: back to the home screen */
     if(S.hv&&(S.ph!=='lobby'||now-(S.hvAt||0)>90000)){S.hv=0;ch=true}      /* the hall of fame closes itself after a minute and a half */
+    lines();
     if(ch){changed();checkAll()}
     if(castRx&&now-lastAny>CASTIDLE)castOff();
     if(S.ph==='nt'&&S.nt){nclock();if(!S.nt.pz){const left=S.nt.at+ntDur()-now,sec=Math.ceil(left/1000);if(left>0&&left<=3000&&sec!==nbeep){nbeep=sec;tone(660,0,0.09,'triangle',0.07)}if(left<=0)nightNext()}}
@@ -4155,7 +4175,7 @@ function tvMain(){
     // the keep-awake clip is off unless the receiver address carries &awake: on Alec's Chromecast the screen stopped redrawing with it on (8 Dec 2026)
     ctx.addEventListener(fw.system.EventType.READY,()=>{castRx=true;pills();if(qs.has('awake'))keepVideo()});
     ctx.start(o)}catch(e){}});
-  link=Link(S.code,onMsg,u=>{if(u)snap()});
+  link=Link(S.code,onMsg,u=>{if(u)snap()},()=>snap());lines();
   ac();awake();render();pills();setInterval(pills,3000);keep();
 
   if(TEST)window.__dg={
@@ -4246,6 +4266,7 @@ function phMain(){
   /* ---- joining and leaving ---- */
   function join(code){room=code;P.room=code;P.rt=Date.now();store();S=null;lastS=0;upAt=0;mine=null;qk='';rvKey='';armedN=-1;bKey='';bMine=null;yKey='';Y=null;lKey='';lMine=null;sKey='';SK=null;
     if(link)link.close();link=Link(code,onMsg,u=>{if(u){upAt=Date.now();hi()}render()});
+    {const mine=lineOf(code,P.id);link.sub(mine);link.setRoute(()=>{const m=S&&me();return m&&m.u?mine:null})}
     document.documentElement.style.setProperty('--me','#1E2433');$('mename').textContent=P.name||'Joining';
     show('game');render();awake()}
   function leave(){if(link){link.send({t:'bye',id:P.id});const l=link;link=null;setTimeout(()=>l.close(),150)}
@@ -4417,7 +4438,7 @@ function phMain(){
   $('sck').addEventListener('click',e=>{const b=e.target.closest('[data-sck]');if(!b){if(e.target===$('sck'))$('sck').hidden=true;return}const v=b.dataset.sck;
     if(v==='x'){$('sck').hidden=true;return}const k=v.slice(2);if(v[0]==='p')sfxPlay(k);else if(link)link.send({t:'sfx',id:P.id,k:k})});
   if(qs.has('sounds'))setTimeout(sckOpen,400);
-  const busy=(few,some,many)=>{const n=S?S.pl.length:1;return n>4?many:n>2?some:few};      /* how long to leave between chatty messages: longer as the room fills (see the note on Supabase's limits in SITE.md) */
+  const busy=(few,some,many)=>{const m=S&&me();if(m&&m.u)return few;const n=S?S.pl.length:1;return n>4?many:n>2?some:few};      /* how long to leave between chatty messages: longer as the room fills (see the note on Supabase's limits in SITE.md) */
   let chSent=-2,chSentAt=0;
   function renderH(m,others){view('vH');const key=kOf(),k=S.ch,qi=S.qi;if(!k)return;
     const act=k.dr===P.id,dr=S.pl.find(p=>p.id===k.dr),dn=dr?dr.name:'Someone',got=k.done.filter(d=>d.by),nm=id=>{const p=S.pl.find(x=>x.id===id);return p?p.name:'Someone'};
