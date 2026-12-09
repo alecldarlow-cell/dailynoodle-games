@@ -77,6 +77,6 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(c,m)=>{co
  P=await R6.tv.evaluate(()=>__dg.state().pl.map(p=>p.np).sort((a,b)=>b-a));ok(P[0]===10&&P[P.length-1]>=1,'six players all score from a game ('+P.join(' ')+')');
  for(let g=1;g<5;g++){await R6.ph[1].tap('[data-act="ngo"]');await sleep(1200);await R6.tv.evaluate(w=>__dg.end(w),g%2===0);await sleep(900)}
  s=await R6.T();ok(s.ph==='nf','five games later, the podium');await sleep(9300);f=await fits(R6.tv);ok(f.over<=0&&f.side<=0,'the podium and awards fit at Christmas on the small TV');await R6.tv.screenshot({path:SHOTS+'/tv-night-finale-6-xmas.png'});
- ok(await R6.tv.evaluate(()=>/4th .* · 5th .* · 6th /.test(document.getElementById('tfoot').textContent)),'fourth to sixth are named along the bottom');
+ ok(await R6.tv.evaluate(()=>/^\d(th|rd|nd) .* · \d(th|rd|nd) .* · \dth \S+ \d+$/.test(document.getElementById('tfoot').textContent)),'fourth to sixth are named along the bottom');
  await R6.ph[3].screenshot({path:SHOTS+'/ph-night-finale-other.png'});
  await br.close();relay.kill();console.log('screenshots in '+SHOTS);console.log(fails?fails+' FAILED':'ALL PASSED');process.exit(fails?1:0)})().catch(e=>{console.log('CRASH',e);process.exit(2)});
