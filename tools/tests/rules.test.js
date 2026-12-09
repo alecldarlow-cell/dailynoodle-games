@@ -118,6 +118,24 @@ test('PARTY-01: Ballpark Party is built from its source and asks Ballpark’s ow
   assert.ok(astro.includes("const VS=(()=>{try{return window.parent!==window&&/[?&]versus(&|=|$)/.test(location.search)}catch(e){return false}})();"),'Versus only when framed with ?versus');
   for(const fence of ["function persist(){if(VS)return;","function trk(ev,x){if(VS)return;","function snap(){if(VS||","function finish(force){if(VS||","function got(id){if(headless||VS||","layout();show(VS?'vswait':'home');"])assert.ok(astro.includes(fence),'Astro Drop keeps this fence: '+fence);
   assert.ok(/var FRAMED = [\s\S]{0,160}versus/.test(track)&&track.includes('if (BOT || FRAMED || optedOut()) return;'),'the tracker records nothing from a framed game');}
+ { // Crazy Golf: tees and cups sit on the green clear of walls and hazards, fewer putts always score more, and every hole can be played:
+   // a bot that tries 140 shots a putt and keeps the one ending nearest the cup holes each hole inside four putts
+  const core=out.slice(out.indexOf('/* golf-core:start'),out.indexOf('/* golf-core:end */'));assert.ok(core.length>1500,'golf core block');
+  const G=new Function(core+'\nreturn {GW,GH,GR,GCUP,GMAXS,GPTS,GHOLES,gShot,gSegs,gIn}')();
+  assert.ok(G.GHOLES.length===6&&G.GPTS.length===G.GMAXS&&G.GPTS[0]===100&&G.GPTS.every((v,i)=>i===0||v<G.GPTS[i-1])&&G.GPTS[G.GMAXS-1]>0,'six holes; fewer putts always score more');
+  let seed=7;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+  const dseg=(q,x,y)=>{const ex=q[2]-q[0],ey=q[3]-q[1],L=ex*ex+ey*ey,u=L?Math.max(0,Math.min(1,((x-q[0])*ex+(y-q[1])*ey)/L)):0;return Math.hypot(x-q[0]-ex*u,y-q[1]-ey*u)};
+  const inside=(o,x,y)=>{let c=false;for(let i=0,j=o.length-1;i<o.length;j=i++){const a=o[i],b=o[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
+  G.GHOLES.forEach((h,i)=>{const nm='hole '+(i+1)+' ('+h.n+')';assert.ok(h.par>=2&&h.par<=4,nm+' has a par');
+   for(const q of [h.cup,h.tee,[h.tee[0],h.tee[1]-8.5],[h.tee[0],h.tee[1]+8.5]]){
+    assert.ok(inside(h.out,q[0],q[1])&&q[0]>0&&q[0]<G.GW&&q[1]>0&&q[1]<G.GH,nm+': tee and cup are on the green');
+    assert.ok(!(h.water||[]).concat(h.sand||[]).some(e=>G.gIn(e,q[0],q[1]))&&!(h.bump||[]).some(b=>Math.hypot(q[0]-b[0],q[1]-b[1])<b[2]+G.GR+1),nm+': tee and cup are clear of hazards');
+    for(const tt of [0,.8,1.7,2.6])assert.ok(G.gSegs(h,tt).every(sg=>dseg(sg,q[0],q[1])>G.GR+1),nm+': tee and cup are clear of the walls')}
+   let x=h.tee[0],y=h.tee[1],t=3,done=0;
+   for(let st=1;st<=4&&!done;st++){let best=null;for(let k=0;k<140;k++){const r=G.gShot(h,x,y,rnd()*6.2832,.12+rnd()*.88,t),d=r.in?-1:Math.hypot(r.x-h.cup[0],r.y-h.cup[1])+(r.wet?50:0);if(!best||d<best.d)best={d:d,r:r}}
+    if(best.r.in)done=st;else{x=best.r.x;y=best.r.y;t+=best.r.secs+1.5}}
+   assert.ok(done>0,nm+' can be holed inside four putts')});
+  assert.ok(/const GTIME=\(window\.__DGTEST===true&&window\.__DGGT\)\|\|75000, GLEAD=2500, GSOLO=\[300,400,480\];/.test(out),'75 seconds a hole');}
  assert.ok(/ROUND=90\b/.test(yarn)&&/MINLEN=3\b/.test(yarn)&&/\|\|90000, YLEAD/.test(out)&&/MINLEN=3\b/.test(out),'same 90 seconds and three-letter minimum as Yarn');
  assert.ok(/function gdist\(a,b\)\{[^}]+\}/.test(out)&&fs.readFileSync(path.join(ROOT,'reports/2026-10-05-quiz-borderline.html'),'utf8').includes(out.match(/function gdist\(a,b\)\{[^\n]+\n[^\n]+\}/)[0]),'same nearest-neighbour distance as Borderline');
  const pick=(s,re)=>{const m=s.match(re);assert.ok(m,String(re));return m[1].replace(/\s+/g,'')};
