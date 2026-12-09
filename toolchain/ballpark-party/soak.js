@@ -8,13 +8,13 @@ let seed=SEED*7919;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed
 const issues=[];const note=(k,m)=>{const s=k+': '+m;if(!issues.includes(s)){issues.push(s);console.log('!! '+s)}};
 (async()=>{const relay=fork(__dirname+'/relay.js',[ROOT,PORT],{silent:true});await sleep(700);
  const br=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
- const init=`window.__DGTEST=true;window.__DGXMAS=${XM};window.__DGYT=9000;window.__DGLT=9000;window.__DGST=9000;window.__DGSP=4000;window.__DGNK=4;window.__DGNG=300;window.__DGNE=5000;window.__DGCW=9000;window.__DGCV=7000;window.__DGAT=9000;window.__DGAD=8;window.__DGGT=10000;window.__DGWS='ws://localhost:${PORT}/realtime/v1/websocket?vsn=1.0.0';`;
+ const init=`window.__DGTEST=true;window.__DGXMAS=${XM};window.__DGYT=9000;window.__DGLT=9000;window.__DGST=9000;window.__DGSP=4000;window.__DGNK=4;window.__DGNG=300;window.__DGNE=5000;window.__DGCW=9000;window.__DGCV=7000;window.__DGAT=9000;window.__DGAD=8;window.__DGGT=10000;window.__DGHT=8000;window.__DGHL=1500;window.__DGNI=3000;window.__DGNB=6000;window.__DGWS='ws://localhost:${PORT}/realtime/v1/websocket?vsn=1.0.0';`;
  const mk=async(o,nm)=>{const c=await br.newContext(o);await c.addInitScript(init);await c.route(/gstatic\.com\/(cast|cv)\//,r=>r.abort());const p=await c.newPage();
   p.on('pageerror',e=>note('PAGEERROR '+nm,(e.message||'')+' @ '+String(e.stack||'').split('\n')[1]));p.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource|net::ERR|WebSocket|favicon|navigator\.vibrate/.test(m.text()))note('console.error '+nm,m.text().slice(0,200))});return p};
  const tv=await mk({viewport:{width:1280,height:720}},'TV');await tv.goto(BASE+'?screen#new');await sleep(900);const code=(await tv.evaluate(()=>__dg.state())).code;
  const names=['Alec','Chloe','Sam','Evelyn-Rose','Fay','Gus'],ph=[];
  for(let i=0;i<N;i++){const p=await mk({viewport:{width:390,height:780},hasTouch:true,isMobile:true},names[i]);await p.goto(BASE+'#j='+code);await sleep(250);await p.fill('#nameI',names[i]).catch(()=>{});await p.tap('#joinB').catch(()=>{});await sleep(400);ph.push(p)}
- const games=['bp','bl','yn','lm','sk','ad','gf'].concat(XM?['nc','cj']:[]);let gi=+process.argv[6]||0,lastKey='',lastAt=Date.now(),seen={},t0=Date.now(),acts=0,tvReloads=0;
+ const games=['bp','bl','yn','lm','sk','ch','ad','gf'].concat(XM?['nc','cj']:[]);let gi=+process.argv[6]||0,lastKey='',lastAt=Date.now(),seen={},t0=Date.now(),acts=0,tvReloads=0;
  // one random action on a phone
  const act=async(p,i)=>{const r=rnd();
   const st=await p.evaluate(()=>{const vis=e=>{const r=e.getBoundingClientRect();return r.width>4&&r.height>4&&e.offsetParent!==null&&!e.disabled&&getComputedStyle(e).visibility!=='hidden'};

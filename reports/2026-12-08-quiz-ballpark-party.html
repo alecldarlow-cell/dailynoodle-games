@@ -325,6 +325,7 @@ body.tv{font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6em;cursor:default}
 .lobpl{margin-top:.9em;display:flex;flex-wrap:wrap;gap:.5em;align-items:center;min-height:2.3em;font-size:1.2em;font-weight:700}
 .lobpl .wait{color:var(--ink2);font-weight:600}
 .lobpl.many{font-size:1em}
+.gnite{display:flex;align-items:center;gap:.5em;margin-top:.7em;white-space:nowrap;font-size:1.1em;font-weight:600;color:#7A5206}.gnite svg{width:1.1em;height:1.1em;fill:#B57B0B;flex:none}.gnite b{font-weight:800;white-space:nowrap}.gnite span{color:var(--ink2)}
 .tpl{display:inline-flex;align-items:center;gap:.4em;padding:.3em 1em;border-radius:99em;background:var(--c);color:#fff;font-weight:800;animation:pop .4s cubic-bezier(.3,1.7,.5,1) both}
 .tpl.aw{opacity:.45}
 .lobpk{margin-top:.6em;display:flex;align-items:center;gap:.6em;font-size:1.1em;font-weight:700;color:var(--ink2)}
@@ -359,11 +360,12 @@ body.tv{font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6em;cursor:default}
 .tmk{position:absolute;top:50%;width:2.3em;height:2.3em;margin:-1.15em 0 0 -1.15em;border-radius:50%;background:var(--c);border:.22em solid var(--ink);z-index:3;
   display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:1em;opacity:0;animation:land .5s cubic-bezier(.3,1.5,.5,1) forwards;animation-delay:var(--d)}
 .tmk span{position:absolute;bottom:calc(100% + .75em + var(--lv)*1.9em);left:50%;transform:translateX(-50%);white-space:nowrap;padding:.15em .7em;border-radius:.6em;background:var(--c);color:#fff;font-size:1.05em;font-weight:800}
+.tmk.re span{left:auto;right:-.6em;transform:none}.tmk.re span::after{left:auto;right:1.65em}.tmk.le span{left:-.6em;transform:none}.tmk.le span::after{left:1.65em}
 .tmk span::after{content:"";position:absolute;left:50%;top:100%;width:.12em;margin-left:-.06em;height:calc(.75em + var(--lv)*1.9em);background:var(--c)}
 @keyframes land{from{opacity:0;transform:translateY(-3em) scale(1.4)}to{opacity:1;transform:none}}
 .trow{display:flex;gap:1em;justify-content:center;flex-wrap:wrap;margin-top:auto}
 .trow.many{font-size:.8em;gap:.6em;flex-wrap:nowrap}.trow.many .gv{display:none}.trow.many .tcard{min-width:0}
-.trow.fit{flex-wrap:nowrap;gap:.6em}.trow.fit .gv{display:none}.trow.fit .tcard{min-width:0}
+.trow.one{flex-wrap:nowrap;gap:.7em}.trow.one .tcard{flex:none}.trow.one .tcard span{white-space:nowrap}.trow.fit{flex-wrap:nowrap;gap:.6em}.trow.fit .gv{display:none}.trow.fit .tcard{min-width:0}
 .tcard{display:flex;flex-direction:column;gap:.15em;min-width:11em;padding:.7em 1.1em;border-radius:1em;background:var(--paper);border:.12em solid var(--line);border-top:.5em solid var(--c)}
 .tcard.aw{opacity:.45}
 .tcard .nm{font-weight:800;font-size:1.3em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:10em}
@@ -3209,7 +3211,7 @@ const revDur=n=>Math.min(4200,1500+600*Math.max(1,n));     // how long the TV's 
 
 /* ---------- which screen is this? ---------- */
 const TEST=window.__DGTEST===true;
-const BUILD='cf1c2';     // stamped by the build; shown small on both screens so a cached copy is easy to spot
+const BUILD='97729';     // stamped by the build; shown small on both screens so a cached copy is easy to spot
 let LASTERR='';
 window.addEventListener('error',e=>{LASTERR=String(e&&e.message||e).slice(0,70)});
 const qs=new URLSearchParams(location.search), hs=location.hash||'';
@@ -3337,7 +3339,7 @@ function tvMain(){
 
   let GB={},GA={},GFX=[],gStat=null,gKnock=0;      /* Crazy Golf: the balls, where players are aiming, splashes; TV only */
   let AV={};      /* Astro Drop: what each phone last reported of its field (TV only, never broadcast) */
-  const pub=()=>({code:S.code,ph:S.ph,game:S.game,pk:S.pk,n:S.n,qi:S.qi,ids:S.ids,lo:S.lo,opts:S.opts,seq:S.seq,tot:S.tot,ymax:S.ymax||0,xm:S.xm?1:0,xs:XSEASON?1:0,ch:S.game==='ch'&&S.ch?{dr:S.ch.dr,w:S.ch.w,done:S.ch.done}:null,mu:S.mu===0?0:1,nt:S.nt?{len:S.nt.len,i:S.nt.i,ord:S.nt.ord,pz:S.nt.pz?1:0,won:S.nt.won||null}:null,xq:S.game==='bl'?S.xq||[]:null,ncp:S.game==='nc'?S.ncp:null,cj:S.game==='cj'&&S.cj?{st:S.cj.st,opts:(S.cj.opts||[]).map(o=>S.ph==='r'?o:{t:o.t}),nv:Object.keys(S.cj.votes||{}).length,votes:S.ph==='r'?S.cj.votes:null,hv:S.ph==='r'?S.cj.hv:null}:null,nr:S.nr||0,sk:S.game==='sk'&&S.sk?{dr:S.sk.dr,opts:S.sk.opts,w:S.sk.w,got:Object.keys(S.sk.got),h:S.sk.h}:null,lg:S.ph==='r'&&S.lg?S.lg:null,lv:S.ph==='r'&&S.lv?S.lv:null,
+  const pub=()=>({code:S.code,ph:S.ph,game:S.game,pk:S.pk,n:S.n,qi:S.qi,ids:S.ids,lo:S.lo,opts:S.opts,seq:S.seq,tot:S.tot,ymax:S.ymax||0,xm:S.xm?1:0,xs:XSEASON?1:0,ch:S.game==='ch'&&S.ch?{dr:S.ch.dr,w:S.ch.w,done:S.ch.done}:null,mu:S.mu===0?0:1,nt:S.nt?{len:S.nt.len,i:S.nt.i,ord:S.nt.ord,pz:S.nt.pz?1:0,won:S.nt.won||null,aw:S.nt.aw||null}:null,xq:S.game==='bl'?S.xq||[]:null,ncp:S.game==='nc'?S.ncp:null,cj:S.game==='cj'&&S.cj?{st:S.cj.st,opts:(S.cj.opts||[]).map(o=>S.ph==='r'?o:{t:o.t}),nv:Object.keys(S.cj.votes||{}).length,votes:S.ph==='r'?S.cj.votes:null,hv:S.ph==='r'?S.cj.hv:null}:null,nr:S.nr||0,sk:S.game==='sk'&&S.sk?{dr:S.sk.dr,opts:S.sk.opts,w:S.sk.w,got:Object.keys(S.sk.got),h:S.sk.h}:null,lg:S.ph==='r'&&S.lg?S.lg:null,lv:S.ph==='r'&&S.lv?S.lv:null,
     hl:S.ph==='q'&&S.hurAt?Math.max(0,S.hurAt-Date.now()):0,ra:S.ph==='r'?Date.now()-S.rvAt:0,
     pl:S.pl.map(p=>({id:p.id,name:p.name,c:p.c,sc:p.sc,g:p.g,z:p.z,p:p.p,b:p.b,lk:p.lk,aw:p.aw,nw:p.nw||0,np:p.np||0,nd:p.nd||0,nq:p.nq||0,kn:p.kn||0,yn:(p.yw||[]).length,gn:p.gn||0,gh:p.gh||0,gm:p.gm||0,as:S.game==='ad'&&AV[p.id]?Math.round(AV[p.id].sc):0,al:S.game==='ad'&&AV[p.id]&&AV[p.id].dl>=0?AV[p.id].dl:ADDROPS,yl:p.yl||[],cr:p.cr||0,co:S.game==='cj'&&S.cj&&S.cj.opts?S.cj.opts.findIndex(o=>!o.real&&o.ids.indexOf(p.id)>=0):-1}))});
   function snap(){lastSnap=Date.now();if(link)link.send({t:'s',s:pub()})}
@@ -3636,7 +3638,10 @@ function tvMain(){
   // After every draw: if the row of player cards runs past the bottom of the main area, pack it tighter (one line, no guess values), then shrink it until it fits.
   // Measured from layout offsets, so cards that are still sliding in count where they will land.
   function tfit(){const m=$('tmain'),r=m.querySelector('.qz .trow');if(!r||!r.firstChild)return;const bot=()=>{let y=0,e=r;while(e&&e!==m){y+=e.offsetTop;e=e.offsetParent}return y+r.offsetHeight},over=()=>bot()>m.clientHeight+1||r.scrollWidth>r.clientWidth+1;
-    r.style.fontSize='';r.classList.remove('fit');if(!over())return;r.classList.add('fit');let k=r.classList.contains('many')?.8:1;while(over()&&k>.5){k-=.06;r.style.fontSize=k.toFixed(2)+'em'}}
+    r.style.fontSize='';r.classList.remove('fit');r.classList.remove('one');
+    if(!over()&&r.children.length<=4&&r.lastChild.offsetTop>r.firstChild.offsetTop+4){r.classList.add('one');let k=1;while(r.scrollWidth>r.clientWidth+1&&k>.8){k-=.04;r.style.fontSize=k.toFixed(2)+'em'}
+      if(r.scrollWidth>r.clientWidth+1){r.classList.remove('one');r.style.fontSize=''}return}
+    if(!over())return;r.classList.add('fit');let k=r.classList.contains('many')?.8:1;while(over()&&k>.5){k-=.06;r.style.fontSize=k.toFixed(2)+'em'}}
   function render(){try{draw();tfit();if(S.ph!=='end'&&S.ph!=='nf')document.querySelectorAll('.conf').forEach(e=>e.remove())}catch(x){vkey='';LASTERR='draw: '+String(x&&x.message||x).slice(0,70)}}
   function nclock(){const N=S.nt,r=$('nring'),b=$('nleft');if(!N||!r||!b)return;const left=N.pz||Math.max(0,N.at+ntDur()-Date.now());
     b.textContent=N.pz?'II':Math.max(1,Math.ceil(left/1000));r.style.setProperty('--p',Math.max(0,Math.min(1,left/ntDur())))}
@@ -3677,7 +3682,7 @@ function tvMain(){
       $('tmain').innerHTML='<div class="lob"><div><h1>Noodle <span class="xw">TV'+(S.xm?XHAT:'')+'</span>'+(S.xm?'<i class="xtag">Christmas</i>':'')+'</h1><p class="lobtag">Games on the TV. Your phone is the controller.</p>'+
         '<div class="gts'+(gList(S).length>8?' g5':gList(S).length>6?' g4':'')+'" style="--gc:'+(gList(S).length>8?5:gList(S).length>6?4:3)+'">'+gList(S).map(k=>{const g=GAMES[k];return '<div class="gt'+(S.game===k?' on':'')+'" style="--c:'+g.c+'"><span class="gti">'+icon(g)+'</span><span class="gtn">'+g.name+'</span></div>'}).join('')+'</div>'+
         '<div class="gsel"><b>'+G.name+'</b><span>'+G.tag+'</span>'+(S.game==='bp'?'<span class="gtp">'+esc(pk.name)+'</span>':'')+'</div>'+
-        (S.pl.length>2?'':'<ol class="steps"><li>Scan the code</li><li>Pick a game on your phone</li><li>Press Start</li></ol>')+      /* with a room full, the three steps make way for the players */
+        (S.pl.length>1?'<div class="gnite">'+STAR+'<b>Noodle Night</b><span>3, 5 or 7 games back to back, one winner.</span></div>':'<ol class="steps"><li>Scan the code</li><li>Pick a game on your phone</li><li>Press Start</li></ol>')+      /* once two are in, the three steps make way for what a night is */
         
         '<div class="lobpl'+(S.pl.length>4?' many':'')+'">'+(S.pl.length?(any?'<span class="wait">Tonight</span>':'')+S.pl.map(p=>'<span class="tpl'+(p.aw?' aw':'')+'" style="--c:'+COL[p.c%6]+'">'+esc(p.name)+(p.kn?CROWN:'')+(p.aw?' <small>away</small>':any?' <small>'+(p.nw||0)+'</small>':'')+'</span>').join(''):'<span class="wait">Waiting for players…</span>')+'</div>'+
         '<div class="lobgo">'+(need2(S.game)&&S.pl.length===1?GAMES[S.game].name+' needs two or more players.':S.pl.length?'Everyone in? Press Start on a phone.':'')+'</div></div>'+
@@ -3831,7 +3836,7 @@ function tvMain(){
         got.map(p=>({p:p,x:posIn(p.g[qi],lo)})).sort((a,b)=>a.x-b.x).forEach(o=>{let lv=0,bd=-1;
           for(let l=0;l<NL;l++){const d=Math.min.apply(null,placed.filter(q=>q.lv===l).map(q=>Math.abs(q.x-o.x)).concat([999]));if(d>=15){lv=l;bd=999;break}if(d>bd){bd=d;lv=l}}
           o.lv=lv;placed.push(o)});
-        got.forEach((p,i)=>{const o=placed.find(q=>q.p===p);extra+='<span class="tmk" style="left:'+o.x+'%;--c:'+COL[p.c%6]+';--d:'+(0.3+i*0.5)+'s;--lv:'+o.lv+'">'+esc((p.name||'?').charAt(0).toUpperCase())+
+        got.forEach((p,i)=>{const o=placed.find(q=>q.p===p);extra+='<span class="tmk'+(o.x>90?' re':o.x<10?' le':'')+'" style="left:'+o.x+'%;--c:'+COL[p.c%6]+';--d:'+(0.3+i*0.5)+'s;--lv:'+o.lv+'">'+esc((p.name||'?').charAt(0).toUpperCase())+
           '<span>'+esc(withU(fmt(p.g[qi]),f.u))+'</span></span>'});
         ans='<div class="tans in" style="--d:'+(tB+0.2)+'s"><span class="al">Answer</span>'+esc(fmtA(f.a))+(f.u?' <small>'+esc(f.u)+'</small>':'')+'</div>';
         cards=S.pl.map((p,i)=>{const z=p.z[qi],g=p.g[qi];
@@ -4062,7 +4067,7 @@ function tvMain(){
     answer:()=>!S.ids.length||S.game==='yn'?null:S.game==='bl'||S.game==='nc'?S.opts[S.qi].indexOf(S.ids[S.qi]):fact(S.ids[S.qi]).a,
     chword:()=>S.ch&&S.ch.w>=0?CHALL[S.ch.w][0]:'', chsets:()=>[CHW.length,CHX.length],
     night(len){startNight(len)}, order(o){if(S.nt&&S.ph==='nt'){S.nt.ord=o.slice();S.nt.len=o.length;S.game=o[S.nt.i];changed()}}, rounds:(g,night)=>roundsOf(g,night?{nt:{}}:{}),
-    end(win){if(!S.pl.length)return;if(S.ph==='lobby'||S.ph==='end')startMatch();else if(S.ph==='nt')nightNext();
+    end(win,one){if(!S.pl.length)return;if(S.ph==='lobby'||S.ph==='end')startMatch();else if(S.ph==='nt')nightNext();      /* one: stop at the first reveal */
       for(let k=0;k<NQ*2&&S.ph!=='end'&&S.ph!=='nt'&&S.ph!=='nf';k++){if(S.ph==='q'){
         if(S.game==='cj'){if(S.cj.st==='w'){S.pl.forEach((p,i)=>{p.la=win&&i===0?CJQ[S.ids[S.qi]][1]:'not it '+i;p.lk=1});cjVote()}}
         else if(S.game==='ch'){const o=S.pl.filter(p=>p.id!==S.ch.dr),lead=S.pl[0].id!==S.ch.dr;S.ch.done=win?(lead?[{w:S.ch.w,by:S.pl[0].id},{w:chPick(),by:S.pl[0].id}]:[{w:S.ch.w,by:null}]):[{w:S.ch.w,by:o[0].id}];S.ch.w=chPick()}
@@ -4073,7 +4078,7 @@ function tvMain(){
         else if(S.game==='gf'){S.pl.forEach((p,i)=>{p.gn=win&&i===0?1:3+i%3;p.gh=1;p.gm=0;p.lk=1})}
         else if(S.game==='bl'||S.game==='nc'){const r=S.opts[S.qi].indexOf(S.ids[S.qi]);S.pl.forEach((p,i)=>{p.cg=win&&i===0?r:(r+1)%4;p.ct=2000+i*500;p.cs=0;p.lk=1})}
         else{const a=fact(S.ids[S.qi]).a;S.pl.forEach((p,i)=>{p.cg=win&&i===0?a:a*40;p.lk=1})}
-        reveal()}S.rvAt=0;nextQ()}},
+        reveal();if(one)return}S.rvAt=0;nextQ()}},
     sk:()=>S.sk?Object.assign({},S.sk,{word:S.sk.w>=0?SKALL[S.sk.w]:'',strokes:SKS.length,pts:SKS.reduce((a,st)=>a+st.p.length/2,0),ink:(()=>{const cv=$('skc');if(!cv)return -1;const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>0)n++;return n})()}):null,
     words:()=>SKW.slice(), skMask:skMask, skGuessPts:skGuessPts,
     xmas:()=>({season:XSEASON,pack:XPACK.q.map((f,i)=>({id:'xmas:'+i,q:f[0],a:f[2],easy:EASY.has('xmas:'+i)})),bxm:BXM.map(b=>({n:b[0],ci:b.ci,x:b[2]||'',t:b[1]})),lmx:LMX.slice(),skx:SKX.slice(),yxm:Object.assign({},YXM)}),
@@ -4177,7 +4182,8 @@ function phMain(){
       if(nSeen!==nk){nSeen=nk;if(N.i>0)setTimeout(()=>buzz(fin&&mine===1?[60,60,60,60,200]:m.nq&&mine<m.nq?[30,40,30]:20),fin?6200:2900)}      /* a buzz as your row moves, and a long one for the winner as they step up */
       view('vN');$('qn').textContent=fin?'Noodle Night':'Night · '+N.i+'/'+N.len;$('sc').textContent=N.i?(m.np||0):'';
       $('nT').textContent=fin?(mine===1?(N.won&&N.won.length>1?'Joint winners!':'You win the night!'):nth(mine)+' place'):N.i?nth(mine)+' place'+(m.nd?' · +'+m.nd:''):'Noodle Night';
-      $('nS').hidden=!N.i;$('nS').textContent=m.np||0;$('nSub').textContent=N.i?'night points':N.len+' games. Points for where you finish each one, and the last game counts double.';
+      const myAw=fin&&N.aw?N.aw.filter(a=>a.id===P.id)[0]:null;
+      $('nS').hidden=!N.i;$('nS').textContent=m.np||0;$('nSub').textContent=myAw?'night points · your award: '+myAw.t+' ('+myAw.d+')':N.i?'night points':N.len+' games. Points for where you finish each one, and the last game counts double.';
       $('nRes').hidden=!N.i;$('nRes').innerHTML=ord.map(p=>'<li class="'+(p.id===P.id?'me':'')+'" style="--c:'+COL[p.c%6]+'"><i></i><span>'+esc(p.name)+'</span><b>'+(p.np||0)+'</b></li>').join('');
       $('nNext').hidden=fin;$('nNext').textContent=(N.pz?'Paused. ':'')+(N.i?'Next: ':'First: ')+G.name+(N.i===N.len-1?' (double points)':'')+'. '+G.tag;
       $('nCtl').hidden=$('nCtl2').hidden=fin;$('nEnd').hidden=!fin;$('nPz').textContent=N.pz?'Resume':'Pause';$('nAgain').dataset.n=NLENS.indexOf(N.len)>=0?N.len:5;
