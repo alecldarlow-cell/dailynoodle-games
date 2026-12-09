@@ -48,7 +48,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(c,m)=>{co
  ok(ea.length===2&&ge.game==='ballpark-party'&&ge.mode==='borderline'&&ge.win===true&&ge.score===1000&&ge.players===2&&gs.mode==='borderline','Alec’s phone: one start, one end, mode borderline '+JSON.stringify(ge));
  ok(/Tonight: Alec 1 · Chloe 0/.test(await B.evaluate(()=>document.getElementById('eNight').textContent)),'phones show tonight’s tally');
  // other games: back to the hub, still joined, switch to Ballpark and play it out
- await B.tap('[data-act="tolobby"]');await sleep(600);ts=await tv.evaluate(()=>__dg.state());ok(ts.ph==='lobby'&&ts.pl.length===2,'Other games: back at the hub, both still in');
+ await B.tap('#vEnd [data-act="tolobby"]');await sleep(600);ts=await tv.evaluate(()=>__dg.state());ok(ts.ph==='lobby'&&ts.pl.length===2,'Other games: back at the hub, both still in');
  await tv.screenshot({path:SHOTS+'/tv-home-tonight.png'});
  await A.tap('[data-act="game"][data-k="bp"]');await sleep(400);await A.tap('[data-act="pack"][data-k="space"]');await sleep(400);await A.tap('#startB');await sleep(800);ts=await tv.evaluate(()=>__dg.state());
  ok(ts.game==='bp'&&ts.ph==='q'&&ts.n===2&&(await B.evaluate(()=>__dg.state())).view==='vQ','picked a Ballpark pack and started: Ballpark is on, no rejoin');
@@ -59,7 +59,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(c,m)=>{co
  const eb=await B.evaluate(()=>__ev);ok(eb.filter(e=>e[0]==='game_end').length===2&&eb[eb.length-1][1].mode==='ballpark'&&eb[eb.length-1][1].win===true,'Chloe’s phone: second round is mode ballpark, a win');
  await sleep(700);await tv.screenshot({path:SHOTS+'/tv-bp-end.png'});
  // TV reload mid-Borderline keeps the game and the clock
- await A.tap('[data-act="tolobby"]');await sleep(400);await A.tap('[data-act="game"][data-k="bl"]');await sleep(400);await A.tap('#startB');await sleep(900);
+ await A.tap('#vEnd [data-act="tolobby"]');await sleep(400);await A.tap('[data-act="game"][data-k="bl"]');await sleep(400);await A.tap('#startB');await sleep(900);
  await tv.reload();await sleep(1500);ts=await tv.evaluate(()=>__dg.state());ok(ts.game==='bl'&&ts.ph==='q'&&ts.pl.length===2&&ts.pl[0].nw===1,'TV reload mid-Borderline keeps the game and tonight’s tally');
  // solo Borderline end screen via the hook, at a small TV size and a big one
  for(const [w,h] of [[1024,576],[1920,1080]]){await tv.setViewportSize({width:w,height:h});await sleep(400);await tv.screenshot({path:SHOTS+'/tv-bl-q-'+w+'.png'})}
