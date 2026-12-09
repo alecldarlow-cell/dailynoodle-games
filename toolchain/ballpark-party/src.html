@@ -289,7 +289,8 @@ body.tv{font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6em;cursor:default}
 .gti{flex:none;width:2.2em;height:2.2em;border-radius:.6em;background:var(--c);display:flex;align-items:center;justify-content:center}
 .gti svg{width:1.4em;height:1.4em;fill:#fff}
 .gtn{font-size:1.35em;font-weight:800;line-height:1.05;min-width:0;text-wrap:balance}
-.gts.g4 .gt{gap:.5em;padding:.5em .6em}.gts.g4 .gti{width:1.9em;height:1.9em}.gts.g4 .gtn{font-size:1.12em}      /* four across in a Christmas game: Borderline must fit its tile */
+.gts.g4 .gt{gap:.5em;padding:.5em .6em}.gts.g4 .gti{width:1.9em;height:1.9em}.gts.g4 .gtn{font-size:1.12em}
+.gts.g5{gap:.5em}.gts.g5 .gt{flex-direction:column;justify-content:center;text-align:center;gap:.25em;padding:.4em .3em;min-height:0}.gts.g5 .gti{width:1.7em;height:1.7em}.gts.g5 .gti svg{width:1.1em;height:1.1em}.gts.g5 .gtn{font-size:.92em}      /* nine games at Christmas: five across, icon over name, still two rows */      /* four across in a Christmas game: Borderline must fit its tile */
 .gt{min-height:3.9em}
 .gsel{margin-top:.7em;display:flex;align-items:center;gap:.6em;font-size:1.2em;font-weight:600;color:var(--ink2);min-height:1.6em}
 .gsel b{color:var(--ink);font-weight:800;white-space:nowrap}
@@ -1426,7 +1427,7 @@ function tvMain(){
       $('tmid').innerHTML='';
       const any=S.pl.some(p=>p.ng);
       $('tmain').innerHTML='<div class="lob"><div><h1>Noodle <span class="xw">TV'+(S.xm?XHAT:'')+'</span>'+(S.xm?'<i class="xtag">Christmas</i>':'')+'</h1><p class="lobtag">Games on the TV. Your phone is the controller.</p>'+
-        '<div class="gts'+(gList(S).length>6?' g4':'')+'" style="--gc:'+(gList(S).length>6?4:3)+'">'+gList(S).map(k=>{const g=GAMES[k];return '<div class="gt'+(S.game===k?' on':'')+'" style="--c:'+g.c+'"><span class="gti">'+icon(g)+'</span><span class="gtn">'+g.name+'</span></div>'}).join('')+'</div>'+
+        '<div class="gts'+(gList(S).length>8?' g5':gList(S).length>6?' g4':'')+'" style="--gc:'+(gList(S).length>8?5:gList(S).length>6?4:3)+'">'+gList(S).map(k=>{const g=GAMES[k];return '<div class="gt'+(S.game===k?' on':'')+'" style="--c:'+g.c+'"><span class="gti">'+icon(g)+'</span><span class="gtn">'+g.name+'</span></div>'}).join('')+'</div>'+
         '<div class="gsel"><b>'+G.name+'</b><span>'+G.tag+'</span>'+(S.game==='bp'?'<span class="gtp">'+esc(pk.name)+'</span>':'')+'</div>'+
         '<ol class="steps"><li>Scan the code</li><li>Pick a game on your phone</li><li>Press Start</li></ol>'+
         '<div class="lobpl">'+(S.pl.length?(any?'<span class="wait">Tonight</span>':'')+S.pl.map(p=>'<span class="tpl'+(p.aw?' aw':'')+'" style="--c:'+COL[p.c%6]+'">'+esc(p.name)+(p.aw?' <small>away</small>':any?' <small>'+(p.nw||0)+'</small>':'')+'</span>').join(''):'<span class="wait">Waiting for players…</span>')+'</div>'+
