@@ -107,6 +107,17 @@ test('PARTY-01: Ballpark Party is built from its source and asks Ballpark’s ow
   assert.equal(XP.q.find(f=>/birds/.test(f[0]))[2],12*1+11*2+10*3+9*4+7*6+6*7,'and so do the birds');
   assert.equal(XP.q.find(f=>/Philippines/.test(f[0]))[2],Math.round((Date.UTC(2026,11,25)-Date.UTC(2026,8,1))/864e5),'1 September to Christmas Day');
   assert.ok(Math.abs(XP.q.find(f=>/North Pole/.test(f[0]))[2]-(90-51.507)*Math.PI/180*6371)<15,'London to the Pole along the meridian');}
+ { // Astro Drop Versus: the TV's small copies of Astro Drop's objects still match Astro Drop, and Astro Drop's Versus mode stays fenced off from ordinary play
+  const astro=fs.readFileSync(path.join(ROOT,'reports/2026-11-04-arcade-astro-drop.html'),'utf8'),track=fs.readFileSync(path.join(ROOT,'dn-track.js'),'utf8');
+  const tb=astro.match(/\nconst T=\[\n([\s\S]+?)\n\];/);assert.ok(tb,'Astro Drop object table');const names=[...tb[1].matchAll(/^\{n:'([^']+)'/gm)].map(m=>m[1]);
+  const arr=(src,re)=>{const m=src.match(re);assert.ok(m,String(re));return new Function('return '+m[1])()};
+  assert.deepEqual(arr(out,/const ADN=(\[[^\]]+\]);/),names,'the same eleven objects, in order');
+  assert.deepEqual(arr(out,/const ADC=(\[[^\]]+\]);/),arr(astro,/const TC=(\[[^\]]+\]);/),'the same colours');
+  assert.ok(/H_F=1\.42,R0=\.05,GROW=1\.2,/.test(astro)&&/const ADH=1\.42, ADR=i=>\.05\*Math\.pow\(1\.2,i\);/.test(out),'the same field and sizes');
+  assert.ok(/const ADROUNDS=3, ADTIME=\(window\.__DGTEST===true&&window\.__DGAT\)\|\|90000, ADLEAD=3500,/.test(out)&&out.includes("ADURL='2026-11-04-arcade-astro-drop.html?versus'"),'three rounds of 90 seconds, framing Astro Drop itself');
+  assert.ok(astro.includes("const VS=(()=>{try{return window.parent!==window&&/[?&]versus(&|=|$)/.test(location.search)}catch(e){return false}})();"),'Versus only when framed with ?versus');
+  for(const fence of ["function persist(){if(VS)return;","function trk(ev,x){if(VS)return;","function snap(){if(VS||","function finish(force){if(VS||","function got(id){if(headless||VS||","layout();show(VS?'vswait':'home');"])assert.ok(astro.includes(fence),'Astro Drop keeps this fence: '+fence);
+  assert.ok(/var FRAMED = [\s\S]{0,160}versus/.test(track)&&track.includes('if (BOT || FRAMED || optedOut()) return;'),'the tracker records nothing from a framed game');}
  assert.ok(/ROUND=90\b/.test(yarn)&&/MINLEN=3\b/.test(yarn)&&/\|\|90000, YLEAD/.test(out)&&/MINLEN=3\b/.test(out),'same 90 seconds and three-letter minimum as Yarn');
  assert.ok(/function gdist\(a,b\)\{[^}]+\}/.test(out)&&fs.readFileSync(path.join(ROOT,'reports/2026-10-05-quiz-borderline.html'),'utf8').includes(out.match(/function gdist\(a,b\)\{[^\n]+\n[^\n]+\}/)[0]),'same nearest-neighbour distance as Borderline');
  const pick=(s,re)=>{const m=s.match(re);assert.ok(m,String(re));return m[1].replace(/\s+/g,'')};

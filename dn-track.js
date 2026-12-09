@@ -255,6 +255,12 @@
     } catch (e) { return false; }
   })();
 
+  // A game framed by another page of this site for play inside it (Noodle TV's Astro Drop Versus, ?versus)
+  // records nothing: the page that frames it tracks the round, and the frame is not a visit of its own.
+  var FRAMED = (function(){
+    try { return window.parent !== window && /[?&]versus(&|=|$)/.test(location.search); } catch (e) { return false; }
+  })();
+
   /* ---------- identity ---------- */
   var isNew = false;
   function ids(){
@@ -291,7 +297,7 @@
   /* ---------- queue + send ---------- */
   var queue = [];
   function track(ev, props, path){
-    if (BOT || optedOut()) return;
+    if (BOT || FRAMED || optedOut()) return;
     var id = ids(), x = {};
     if (props && typeof props === 'object') for (var k in props) if (props.hasOwnProperty(k)) x[k] = props[k];
     if (!('pv' in x)) x.pv = PV;

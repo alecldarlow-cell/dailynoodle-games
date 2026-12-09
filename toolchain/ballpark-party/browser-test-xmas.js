@@ -31,7 +31,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(c,m)=>{co
  // Yarn: boards with a Christmas word, worth double
  await A.tap('[data-act="tolobby"]');await sleep(400);await A.tap('[data-act="game"][data-k="yn"]');await sleep(400);await A.tap('#startB');await sleep(500);ts=await tv.evaluate(()=>__dg.state());
  ok(ts.ids.every(i=>X.yxm[i]),'Yarn deals three boards hiding Christmas words: '+ts.ids.map(i=>X.yxm[i].join('/')).join(', '));
- for(let k=0;k<40;k++){if(await A.evaluate(()=>__dg.ylive()))break;await sleep(150)}
+ for(let k=0;k<40;k++){if(await A.evaluate(()=>__dg.ylive())&&await B.evaluate(()=>__dg.ylive()))break;await sleep(150)}
  const xs=X.yxm[ts.ids[0]],xw=xs[0],star=await tv.evaluate(()=>__dg.ystar());ok(xs.length>=3&&await A.evaluate(w=>__dg.yword(w),xw)&&await B.evaluate(w=>__dg.yword(w),xw),'both players find “'+xw+'”, one of '+xs.length+' Christmas words on the board');
  ok(/Christmas word/.test(await tv.evaluate(()=>document.querySelector('.yhint').textContent))&&/Christmas word/.test(await A.evaluate(()=>document.getElementById('ycur').textContent)),'the TV says how many are hiding; the phone says he found one');
  await sleep(300);await tv.screenshot({path:SHOTS+'/tv-yn-xmas.png'});await A.screenshot({path:SHOTS+'/ph-yn-xmas.png'});
