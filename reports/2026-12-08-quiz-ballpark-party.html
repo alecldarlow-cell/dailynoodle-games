@@ -350,6 +350,7 @@ body.tv{font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6em;cursor:default}
 .tfoot{text-align:center;font-size:1em;font-weight:600;color:var(--ink2);min-height:1.4em}
 /* Christmas on the TV: snow on the home and final screens, and a tag by the name */
 #tv.xm{padding-top:3.5em;padding-bottom:1.7em}
+#tv.xm .qz.bpq{font-size:.92em}      /* the lights and the ribbon take room: Ballpark's screen, which is sized to just fit, gives it back */
 #tv.xm>.ttop,#tv.xm>#tmain,#tv.xm>.tfoot{position:relative;z-index:1}
 #tv.xm>.tpill,#tv.xm>.tlink{z-index:3;margin-bottom:.95em}
 #tv.xm.home #tmain{overflow:visible}
@@ -2020,6 +2021,42 @@ const EXCLUDE=new Set('science:35 weather:88 science:36 food:78 body:53 body:52 
 /* reckon-mix:end */
 const MIX={k:'mix',name:'Mixed bag',sub:'Ten from every pack',c:'#1E2433',ic:'<path d="M12 1.5l2.6 7.9 7.9 2.6-7.9 2.6-2.6 7.9-2.6-7.9L1.5 12l7.9-2.6z"/>'};
 const NP=PACKS.length;
+// The Christmas pack: a Ballpark pack that lives only here and only shows while the Christmas switch is on. It is not in Ballpark's bank (PACKS),
+// so the Mixed bag, the Ballpark game and the daily Reckon never draw on it. Same row shape as the bank; sources for every row are in SITE.md.
+const XPACK={k:'xmas',name:'Christmas',sub:'Records, weather and the Twelve Days',c:'#C8102E',ic:'<path d="M12 1.500l4.500 6.500h-2.500l4 5.500h-2.500l4.500 6H4l4.500-6H6l4-5.500H7.500zM10.500 19.500h3V23h-3z"/>',q:[
+['How many doors are there to open on a traditional Advent calendar?','',24,'One a day from 1 December to Christmas Eve.',2],
+['How many reindeer pull Father Christmas’s sleigh, counting Rudolph?','',9,'Eight are named in the poem “A Visit from St Nicholas”. Rudolph joined them later.',2],
+['How many gifts does “my true love” send in total over the Twelve Days of Christmas?','',364,'One on the first day, three on the second, and so on up to 78 on the twelfth: nearly one for every day of the year.',2],
+['How many birds are sent in total over the Twelve Days of Christmas?','',184,'12 partridges, 22 turtle doves, 30 French hens, 36 calling birds, 42 geese and 42 swans.',2],
+['How far is it from London to the North Pole, in kilometres?','km',4280,'About 4,280 km over the Earth’s surface: nearer than New York.',0],
+['How tall is the Christmas tree that Norway sends to Trafalgar Square each year, in metres?','m',20,'Usually a little over 20 m, and 50 to 60 years old. Norway has sent one every year since 1947.',0],
+['How warm was the UK’s warmest Christmas Day on record, in °C?','°C',15.6,'15.6°C at Killerton in Devon, in 1920.',0],
+['How deep was the deepest snow recorded in the UK on a Christmas Day, in centimetres?','cm',47,'47 cm at Kindrogan in Perthshire, in 1981.',0],
+['How much rain fell on the UK’s wettest Christmas Day on record, in millimetres?','mm',165.4,'165.4 mm at Capel Curig in north Wales, in 2015.',0],
+['How many UK Christmas number ones in a row did LadBaby have?','',5,'Five, from 2018 to 2022: one more Christmas number one than the Beatles managed.',2],
+['How long was the longest Christmas cracker ever made, in metres?','m',63.1,'63.1 m long and 4 m across, made by parents at a school in Chesham, Buckinghamshire, in 2001.',0],
+['How tall was the tallest snowperson ever built, in metres?','m',37.21,'A snow woman called Olympia, built over a month in Bethel, Maine, in 2008.',0],
+['How many people dressed as Santa at the biggest gathering of Santas on record?','',18112,'In Thrissur, in the Indian state of Kerala, in December 2014.',2],
+['How heavy was the largest Christmas pudding ever made, in kilograms?','kg',3280,'3.28 tonnes, made by the villagers of Aughton in Lancashire in 1992.',0],
+['How heavy was the largest mince pie ever baked, in kilograms?','kg',1020,'Just over a tonne, baked in Burton upon Trent in a tin about six metres long.',0],
+['How many people pulled crackers together at the biggest cracker pull on record?','',1478,'At a car-testing ground in Tochigi, Japan, in 2009.',2],
+['How tall was the tallest cut Christmas tree ever put up, in metres?','m',64.6,'A Douglas fir at a Seattle shopping centre in 1950. It carried 3,600 lights.',0],
+['How many lights were on the most brightly lit house on record?','',601736,'A family home in New York State, in 2014. The display began years earlier with 600 lights.',2],
+['How wide was the largest snowflake ever reported, in centimetres?','cm',38,'Reported in Montana in 1887 as “larger than milk pans”. Scientists think it was a clump of many crystals.',0],
+['What is the record for the most snowmen built in one hour?','',2036,'Set by a crowd in Hokkaido, Japan, in 2015.',2],
+['What is the record for the most Brussels sprouts eaten in one minute?','',31,'Set in Sweden in 2008. Each sprout had to be speared on a cocktail stick and swallowed before the next.',2],
+['How many lights were on the most brightly lit Christmas tree on record?','',194672,'In Malmedy, Belgium, in 2010.',2],
+['What is the record for the most Christmas crackers pulled in a relay in one minute?','',40,'Set on Blue Peter’s live Christmas special in 2023.',2],
+['How heavy was the biggest Christmas dinner for one ever sold, in kilograms?','kg',9.6,'Served by a pub in Redditch in 2013: a turkey, all the trimmings and 25 sprouts.',0],
+['How tall was the tallest artificial Christmas tree ever built, in metres?','m',72.1,'Finished on Christmas Eve 2016, with 600,000 LED bulbs and a six-metre star.',0],
+['How much was the jewellery worth on the most expensive Christmas tree ever dressed, in US dollars?','$',11000000,'More than $11 million, on a tree in an Abu Dhabi hotel.',0],
+['How long was the largest Christmas stocking ever made, in metres?','m',51.4,'Made in Italy in 2011, and more than 21 m wide.',0],
+['How many Yule Lads visit children in Iceland in the days before Christmas?','',13,'One arrives each night, leaving small gifts in shoes on the windowsill.',2],
+['How many days long is the fast before Christmas in Ethiopia?','days',43,'Christmas there is called Ganna and falls on 7 January.',2],
+['In the Philippines the Christmas season starts on 1 September. How many days before Christmas Day is that?','days',115,'The season begins with the months that end in “ber”.',2],
+['How many items are in the world’s largest collection of Santa Claus memorabilia?','',25104,'Collected since 1988 by a man in Canada, and counted in 2010.',2]]};
+const APACKS=PACKS.concat([XPACK]);
+'0 1 5 6 9 20'.split(' ').forEach(i=>EASY.add('xmas:'+i));          /* its easy ones, so every ten opens gently, as Reckon's mix does */
 const NQ=10, CLEAR=600, S2=700, S3=780, MAXKIND=3, BONUS=25, HURRY=20000, MAXPL=6, AWAYDROP=30*60000, ALLGONE=(window.__DGTEST===true&&window.__DGGONE)||5*60000;
 const BAND=[1.2,1.6,2.2,3], PTS=[100,80,60,40,20], ZN=['Bullseye','Close','Ballpark','In range','Miss'];
 const ZC=['var(--z0)','var(--z1)','var(--z2)','var(--z3)','var(--zm)'];
@@ -2924,8 +2961,8 @@ function fmt(v){const A=Math.abs(v);
 function fmtA(a){if(a>=1e6)return fmt(a);if(a>=1000)return grp(a);return String(a)}
 function withU(s,u){return u?(u==='%'?s+'%':s+' '+u):s}
 function shortLab(v){if(v>=1e12)return trim(v/1e12)+'tn';if(v>=1e9)return trim(v/1e9)+'bn';if(v>=1e6)return trim(v/1e6)+'M';if(v>=1e3)return trim(v/1e3)+'k';return trim(v)}
-function rowOf(id){const s=String(id).split(':'),p=PACKS.find(x=>x.k===s[0]);if(!p||!s[1])return null;return (s[1][0]==='r'?(XQ[p.k]||[])[+s[1].slice(1)]:p.q[+s[1]])||null}
-function fact(id){const p=PACKS.find(x=>x.k===String(id).split(':')[0]),f=rowOf(id);if(!f)return null;
+function rowOf(id){const s=String(id).split(':'),p=APACKS.find(x=>x.k===s[0]);if(!p||!s[1])return null;return (s[1][0]==='r'?(XQ[p.k]||[])[+s[1].slice(1)]:p.q[+s[1]])||null}
+function fact(id){const p=APACKS.find(x=>x.k===String(id).split(':')[0]),f=rowOf(id);if(!f)return null;
   return{id:id,q:f[0],u:f[1]||(/^How many people/.test(f[0])?'people':''),a:f[2],n:f[3],easy:EASY.has(id),int:!!(f[4]&2),pk:p}}
 function zone(g,a){const r=Math.max(g/a,a/g);for(let i=0;i<BAND.length;i++)if(r<=BAND[i]+1e-9)return i;return 4}
 function stars(s){return s>=S3?3:s>=S2?2:s>=CLEAR?1:0}
@@ -2942,8 +2979,8 @@ function offText(g,a){const r=g/a;if(Math.abs(r-1)<0.005)return 'Spot on.';
   return k<2?'Your guess was '+pc+'% more than the answer.':'Your guess was about '+x+'× the answer.'}
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon=p=>'<svg viewBox="0 0 24 24">'+p.ic+'</svg>';
-const packOf=k=>k==='mix'?MIX:PACKS.find(p=>p.k===k);
-const levelOf=k=>k==='mix'?NP+1:PACKS.findIndex(p=>p.k===k)+1;
+const packOf=k=>k==='mix'?MIX:APACKS.find(p=>p.k===k);
+const levelOf=k=>k==='mix'?NP+1:k==='xmas'?NP+2:PACKS.findIndex(p=>p.k===k)+1;
 const cleanName=s=>String(s==null?'':s).replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,10);
 const cleanCode=s=>String(s||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
 const STAR='<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>';
@@ -2951,7 +2988,7 @@ const revDur=n=>Math.min(4200,1500+600*Math.max(1,n));     // how long the TV's 
 
 /* ---------- which screen is this? ---------- */
 const TEST=window.__DGTEST===true;
-const BUILD='5b68b';     // stamped by the build; shown small on both screens so a cached copy is easy to spot
+const BUILD='fcb83';     // stamped by the build; shown small on both screens so a cached copy is easy to spot
 let LASTERR='';
 window.addEventListener('error',e=>{LASTERR=String(e&&e.message||e).slice(0,70)});
 const qs=new URLSearchParams(location.search), hs=location.hash||'';
@@ -3049,7 +3086,7 @@ function tvMain(){
   let S=T.S;
   if(!S||!S.code||Date.now()-T.ts>3*3600e3||/[#&]new\b/.test(hs)||(TEST&&window.__DGCODE&&S.code!==window.__DGCODE))
     S={code:(TEST&&window.__DGCODE)||newCode(),ph:'lobby',game:'bp',pk:'mix',n:0,qi:0,ids:[],lo:[],opts:[],pl:[],hurAt:0,tot:HURRY,qAt:0,rvAt:0,seq:0};
-  if(!GAMES[S.game])S.game='bp';if(!Array.isArray(S.opts))S.opts=[];if(S.xm==null||!XSEASON)S.xm=XSEASON?1:0;if(gList(S).indexOf(S.game)<0)S.game='bp';      // Christmas games are on by default in the season; any phone can switch them off
+  if(!GAMES[S.game])S.game='bp';if(!Array.isArray(S.opts))S.opts=[];if(S.xm==null||!XSEASON)S.xm=XSEASON?1:0;if(!S.xm&&S.pk==='xmas')S.pk='mix';if(gList(S).indexOf(S.game)<0)S.game='bp';      // Christmas games are on by default in the season; any phone can switch them off
  if(!Array.isArray(T.ageB))T.ageB=[];
   if(/[#&]new\b/.test(hs)){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}     // #new is used once: a reload keeps the new room
   S.pl.forEach(p=>{p.seen=Date.now()});     // give everyone a moment to come back after a reload
@@ -3235,8 +3272,8 @@ function tvMain(){
       p.seen=now;p.aw=0;changed();return}
     if(!p)return;
     p.seen=now;if(p.aw){p.aw=0;changed()}
-    if(m.t==='pack'){if((S.ph==='lobby'||S.ph==='end')&&packOf(m.k)&&(S.pk!==m.k||S.game!=='bp')){S.pk=m.k;S.game='bp';changed()}}
-    else if(m.t==='xm'){if((S.ph==='lobby'||S.ph==='end')&&XSEASON&&(!!m.v)!==(!!S.xm)){S.xm=m.v?1:0;if(gList(S).indexOf(S.game)<0)S.game='bp';changed()}}
+    if(m.t==='pack'){if((S.ph==='lobby'||S.ph==='end')&&packOf(m.k)&&(m.k!=='xmas'||S.xm)&&(S.pk!==m.k||S.game!=='bp')){S.pk=m.k;S.game='bp';changed()}}
+    else if(m.t==='xm'){if((S.ph==='lobby'||S.ph==='end')&&XSEASON&&(!!m.v)!==(!!S.xm)){S.xm=m.v?1:0;if(!S.xm&&S.pk==='xmas')S.pk='mix';if(gList(S).indexOf(S.game)<0)S.game='bp';changed()}}
     else if(m.t==='game'){if((S.ph==='lobby'||S.ph==='end')&&gList(S).indexOf(m.k)>=0&&S.game!==m.k){S.game=m.k;changed()}}
     else if(m.t==='ans'){if((S.game==='bl'||(S.game==='nc'&&S.ncp>=0))&&S.ph==='q'&&m.n===S.n&&m.qi===S.qi&&!p.lk){const k=+m.k;
       if(k===0||k===1||k===2||k===3){p.cg=k;p.ct=Math.max(0,now-S.qAt);p.cs=Math.max(0,S.ncp|0);p.lk=1;SND.lock();changed();checkAll()}}}
@@ -3413,7 +3450,7 @@ function tvMain(){
             '<span class="zr"><span class="zp" style="background:'+ZC[z]+'">'+(many?'':ZN[z]+' ')+'+'+PTS[z]+'</span>'+(p.b[qi]?'<span class="cl">'+(many?'':'Closest ')+'+'+BONUS+'</span>':'')+'</span></div>'}).join('');
         note='<div class="tnote in" style="--d:'+(tB+0.7)+'s">'+esc(f.n||'')+'</div>';
         $('tfoot').textContent=qi<NQ-1?'Press Next on a phone.':'Press See results on a phone.';
-        $('tmain').innerHTML='<div class="qz"><div class="tq'+(f.q.length>90?' long':'')+'" style="animation:none">'+esc(f.q)+'</div>'+ans+scale(extra,S.pl.length)+note+'<div class="trow'+(S.pl.length>3?' many':'')+'">'+cards+'</div></div>';
+        $('tmain').innerHTML='<div class="qz bpq"><div class="tq'+(f.q.length>90?' long':'')+'" style="animation:none">'+esc(f.q)+'</div>'+ans+scale(extra,S.pl.length)+note+'<div class="trow'+(S.pl.length>3?' many':'')+'">'+cards+'</div></div>';
       }else{
         cards=S.pl.map(p=>'<div class="tcard'+(p.lk?' lk':'')+(p.aw?' aw':'')+'" style="--c:'+COL[p.c%6]+'"><span class="nm">'+esc(p.name)+'</span>'+
           '<span class="stt">'+(p.lk?'Locked in ✓':p.aw?'Away':'Thinking…')+'</span></div>').join('');
@@ -3421,7 +3458,7 @@ function tvMain(){
         // only the cards change while a question is up, so the question doesn't animate in again
         const old=$('tmain').querySelector('.qz[data-k="'+S.n+'-'+qi+'"]');
         if(old){old.querySelector('.trow').innerHTML=cards}
-        else $('tmain').innerHTML='<div class="qz" data-k="'+S.n+'-'+qi+'"><div class="tq'+(f.q.length>90?' long':'')+'">'+esc(f.q)+'</div>'+ans+scale('',S.pl.length)+
+        else $('tmain').innerHTML='<div class="qz bpq" data-k="'+S.n+'-'+qi+'"><div class="tq'+(f.q.length>90?' long':'')+'">'+esc(f.q)+'</div>'+ans+scale('',S.pl.length)+
           '<div class="thur" id="thur" style="visibility:hidden"><i id="thurf"></i></div><div class="trow'+(S.pl.length>3?' many':'')+'">'+cards+'</div></div>'}
       return}
     if(S.ph==='end'){
@@ -3549,13 +3586,13 @@ function tvMain(){
         reveal()}S.rvAt=0;nextQ()}},
     sk:()=>S.sk?Object.assign({},S.sk,{word:S.sk.w>=0?SKALL[S.sk.w]:'',strokes:SKS.length,pts:SKS.reduce((a,st)=>a+st.p.length/2,0),ink:(()=>{const cv=$('skc');if(!cv)return -1;const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>0)n++;return n})()}):null,
     words:()=>SKW.slice(), skMask:skMask, skGuessPts:skGuessPts,
-    xmas:()=>({season:XSEASON,bxm:BXM.map(b=>({n:b[0],ci:b.ci,x:b[2]||'',t:b[1]})),lmx:LMX.slice(),skx:SKX.slice(),yxm:Object.assign({},YXM)}),
+    xmas:()=>({season:XSEASON,pack:XPACK.q.map((f,i)=>({id:'xmas:'+i,q:f[0],a:f[2],easy:EASY.has('xmas:'+i)})),bxm:BXM.map(b=>({n:b[0],ci:b.ci,x:b[2]||'',t:b[1]})),lmx:LMX.slice(),skx:SKX.slice(),yxm:Object.assign({},YXM)}),
     cj:()=>S.cj?JSON.parse(JSON.stringify(S.cj)):null, joke:()=>S.game==='cj'&&S.ids.length?CJQ[S.ids[S.qi]].slice():null, jokes:()=>CJQ.map(j=>j.slice()),
     prompt:()=>S.game==='lm'&&S.ids.length?LMALL[S.ids[S.qi]]:'', prompts:()=>LMQ.slice(), lmKey:lmKey, lmSame:(a,b)=>lmSame(lmKey(a),lmKey(b)), lmPts:lmPts,
     lands:()=>CTRY.length, land:i=>CTRY[i]&&CTRY[i].n,
     facts:()=>PACKS.map(p=>({k:p.k,n:p.q.length})), zone:zone,
     tradition(i){const b=BXM[i];if(S.game!=='bl'||S.ph!=='q'||!b||!(S.xq[S.qi]>=0))return false;const bad=(b[2]||'').split(',');S.xq[S.qi]=i;S.ids[S.qi]=b.ci;S.opts[S.qi]=shuffle([b.ci].concat(shuffle(BXC.filter(ci=>ci!==b.ci&&bad.indexOf(CTRY[ci].n)<0)).slice(0,3)));S.pl.forEach(p=>{p.lk=0;p.cg=null});vkey='';$('tmain').innerHTML='';changed();return true},
-    ask(id){if(S.game==='bl'||S.ph!=='q'||!fact(id))return false;S.ids[S.qi]=id;S.lo[S.qi]=mkLo(fact(id));changed();return true},
+    ask(id){if(S.game==='bl'||S.ph!=='q'||!fact(id))return false;S.ids[S.qi]=id;S.lo[S.qi]=mkLo(fact(id));vkey='';$('tmain').innerHTML='';changed();return true},
     longest:()=>{let b='',n=0;PACKS.forEach(p=>p.q.forEach((f,i)=>{if(f[0].length>n){n=f[0].length;b=p.k+':'+i}}));return b}
   };
 }
@@ -3638,8 +3675,8 @@ function phMain(){
       $('startB').textContent='Start · '+(cj?'Cracker Jokes':nc?'Name That Carol':sk?'Sketch':lm?'Like Minds':yn?'Yarn':bl?'Borderline':'Ballpark · '+(pk.sh||pk.name));$('startB').disabled=short;
       $('lobSub').textContent=short?GAMES[S.game].name+' needs two or more players. Get someone else to scan the code on the TV.':cj?'Six cracker jokes. Write a punchline that sounds real, then spot the real one in the line-up.':nc?'Eight tunes. The TV plays a few notes, then more. Name it early for more points; one guess each.':sk?'Take turns to draw on your phone. Everyone else guesses from the TV.':lm?'Eight questions. Type what you think '+(S.pl.length===2?others[0].name:'the others')+' will say.':yn?'Three boards, 90 seconds each. Words you both find cancel out.':bl?'Ten outlines, easy to hard. Fifteen seconds each.':'Pick a pack of questions. Anyone can pick and start.';
       $('packs').hidden=bl||yn||lm||sk||nc||cj;
-      const key=S.pk;if($('packs').dataset.k!==key){$('packs').dataset.k=key;
-        $('packs').innerHTML=[MIX].concat(PACKS).map((p,i)=>'<button class="pack'+(i===0?' wide':'')+(p.k===S.pk?' now':'')+'" data-act="pack" data-k="'+p.k+'">'+
+      const key=S.pk+(S.xm?'~x':'');if($('packs').dataset.k!==key){$('packs').dataset.k=key;
+        $('packs').innerHTML=[MIX].concat(S.xm?[XPACK]:[],PACKS).map((p,i)=>'<button class="pack'+(i===0||p.k==='xmas'?' wide':'')+(p.k===S.pk?' now':'')+'" data-act="pack" data-k="'+p.k+'">'+
           '<span class="pic" style="background:'+p.c+'">'+icon(p)+'</span><span>'+esc(p.sh||p.name)+'</span></button>').join('')}
       return}
     if(S.ph==='end'){

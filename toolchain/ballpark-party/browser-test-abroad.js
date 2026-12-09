@@ -1,5 +1,6 @@
 // Run as browser-test.js (see its header).
 // Borderline at Christmas ("Christmas abroad"): every other round is a tradition, and the answer is the country it comes from.
+// Then Ballpark's Christmas pack.
 const {chromium}=require('playwright-core'),{fork}=require('child_process'),path=require('path'),os=require('os'),fs=require('fs');
 const ROOT=path.resolve(__dirname,'../..'),SHOTS=fs.mkdtempSync(path.join(os.tmpdir(),'ntv-abroad-')),CHROME=process.env.CHROME||'/usr/bin/google-chrome',PORT=8139,BASE='http://localhost:'+PORT+'/reports/2026-12-08-quiz-ballpark-party.html';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
@@ -43,6 +44,23 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(c,m)=>{co
  // a reload mid-round keeps the tradition
  await tv.reload();await sleep(1200);ts=await T();ok(ts.ph==='q'&&ts.xq[3]===longest&&await tv.evaluate(()=>!!document.querySelector('.bxm p')),'the TV reloads into the same tradition');
  // finish; then with Christmas off there are no traditions
- await tv.evaluate(()=>__dg.end(true));await sleep(600);await A.tap('[data-act="tolobby"]');await sleep(400);await A.tap('#xmB');await sleep(500);await A.tap('[data-act="game"][data-k="bl"]');await sleep(300);await A.tap('#startB');await sleep(800);ts=await T();
+ await tv.evaluate(()=>__dg.end(true));await sleep(600);await A.tap('[data-act="tolobby"]');await sleep(400);
+ // Ballpark's Christmas pack: only on this TV, only while Christmas is on
+ ok(X.pack.length>=28&&X.pack.filter(f=>f.easy).length>=5&&X.pack.every(f=>f.a>0&&f.q.length<=118),X.pack.length+' Christmas questions, '+X.pack.filter(f=>f.easy).length+' of them easy, none longer than the bank’s longest');
+ await A.tap('[data-act="game"][data-k="bp"]');await sleep(500);
+ ok(await A.evaluate(()=>{const b=document.querySelector('[data-act="pack"][data-k="xmas"]');return !!b&&b.classList.contains('wide')&&/Christmas/.test(b.textContent)}),'the phone offers the Christmas pack');
+ ok(await A.evaluate(()=>{const v=document.querySelector('.view:not([hidden])')||document.body;return document.documentElement.scrollHeight<=window.innerHeight+2}),'and the lobby still fits the phone');
+ await A.screenshot({path:SHOTS+'/ph-packs-xmas.png'});
+ await A.tap('[data-act="pack"][data-k="xmas"]');await sleep(500);await tv.screenshot({path:SHOTS+'/tv-lobby-xpack.png'});await A.tap('#startB');await sleep(900);ts=await T();
+ ok(ts.game==='bp'&&ts.pk==='xmas'&&ts.ids.length===10&&new Set(ts.ids).size===10&&ts.ids.every(id=>/^xmas:\d+$/.test(id))&&X.pack.find(f=>f.id===ts.ids[0]).easy,'ten different Christmas questions, opening with an easy one');
+ ok(await tv.evaluate(q=>document.getElementById('tmain').textContent.indexOf(q)>=0,X.pack.find(f=>f.id===ts.ids[0]).q),'the question is on the TV');
+ const longQ=X.pack.reduce((b,f)=>f.q.length>b.q.length?f:b,X.pack[0]);await tv.evaluate(id=>__dg.ask(id),longQ.id);await sleep(900);
+ ok(await tv.evaluate(q=>{const m=document.getElementById('tmain').getBoundingClientRect(),r=document.querySelector('.trow').getBoundingClientRect();return document.querySelector('.tq').textContent===q&&r.bottom<=m.bottom+1},longQ.q),'the longest Christmas question ('+longQ.q.length+' letters) fits on the TV with the lights up, players’ cards and all');
+ await tv.screenshot({path:SHOTS+'/tv-xpack-q.png'});await A.screenshot({path:SHOTS+'/ph-xpack-q.png'});
+ const seen=new Set(ts.ids);for(let g=0;g<2;g++){await tv.evaluate(()=>__dg.end(true));await sleep(500);await A.tap('[data-act="again"]').catch(()=>{});await sleep(300);ts=await T();if(ts.ph!=='q'){await A.tap('[data-act="tolobby"]').catch(()=>{});await sleep(300);await A.tap('#startB');await sleep(700);ts=await T()}ts.ids.forEach(id=>seen.add(id))}
+ ok(seen.size===30,'three matches in a row ask thirty different Christmas questions ('+seen.size+')');
+ await tv.evaluate(()=>__dg.end(true));await sleep(600);await A.tap('[data-act="tolobby"]');await sleep(400);await A.tap('#xmB');await sleep(500);ts=await T();
+ ok(ts.xm===0&&ts.pk==='mix'&&await A.evaluate(()=>!document.querySelector('[data-act="pack"][data-k="xmas"]')),'Christmas off: the pack goes and Ballpark falls back to the Mixed bag');
+ await A.tap('[data-act="game"][data-k="bl"]');await sleep(300);await A.tap('#startB');await sleep(800);ts=await T();
  ok(ts.xm===0&&ts.xq.every(x=>x===-1)&&ts.tot===16500,'with Christmas switched off, Borderline is ten outlines again');
  await br.close();relay.kill();console.log('screenshots in '+SHOTS);console.log(fails?fails+' FAILED':'ALL PASSED');process.exit(fails?1:0)})().catch(e=>{console.log('CRASH',e);process.exit(2)});

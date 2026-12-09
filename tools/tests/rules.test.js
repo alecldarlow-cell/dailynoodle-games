@@ -92,6 +92,21 @@ test('PARTY-01: Ballpark Party is built from its source and asks Ballpark’s ow
    const bad=(b[2]||'').split(',').filter(Boolean);for(const x of bad)assert.ok(own.has(x)&&x!==b[0],b[0]+': '+x+' is a tradition country');
    assert.ok(own.size-1-bad.length>=3,b[0]+' still has three wrong answers to offer')}
   assert.ok(/const BXROUNDS=\[1,3,5,7,9\], BXTIME=22000;/.test(out),'every other round, 22 seconds');}
+ { // Ballpark's Christmas pack lives only in Noodle TV: the bank's row shape, no clash with the bank, sensible answers, and easy ones to open with
+  const m=out.match(/\nconst XPACK=(\{k:'xmas'[\s\S]+?\]\});\nconst APACKS=PACKS\.concat\(\[XPACK\]\);\n'([\d ]+)'\.split\(' '\)\.forEach\(i=>EASY\.add\('xmas:'\+i\)\)/);assert.ok(m,'XPACK block');
+  const XP=new Function('return '+m[1])(),easy=m[2].split(' ').map(Number),PACKS=new Function(bp.packs()+'\nreturn PACKS')();
+  assert.ok(!PACKS.some(p=>p.k==='xmas')&&!bp.packs().includes('Advent calendar'),'the Christmas pack is not in Ballpark’s bank, so Reckon and the Ballpark game never see it');
+  assert.ok(XP.q.length>=30,'three matches without a repeat ('+XP.q.length+')');
+  const longest=Math.max(...PACKS.map(p=>Math.max(...p.q.map(f=>f[0].length))));
+  XP.q.forEach((f,i)=>{assert.ok(f.length===5&&typeof f[0]==='string'&&/\?$/.test(f[0])&&f[0].length<=longest,'xmas:'+i+' is a question no longer than the bank’s longest');
+   assert.ok(typeof f[2]==='number'&&f[2]>0&&isFinite(f[2]),'xmas:'+i+' has a positive answer');assert.ok(typeof f[3]==='string'&&f[3].length>10&&f[3].length<=130,'xmas:'+i+' has a note');
+   if(f[4]&2)assert.ok(Number.isInteger(f[2]),'xmas:'+i+' is flagged a whole number and is one')});
+  assert.equal(new Set(XP.q.map(f=>f[0])).size,XP.q.length,'no question twice');
+  assert.ok(easy.length>=5&&easy.every(i=>i>=0&&i<XP.q.length),'easy ones to open with');
+  const days=[1,2,3,4,5,6,7,8,9,10,11,12],gifts=days.reduce((a,d)=>a+d*(d+1)/2,0);assert.equal(XP.q.find(f=>/gifts/.test(f[0]))[2],gifts,'the Twelve Days add up');
+  assert.equal(XP.q.find(f=>/birds/.test(f[0]))[2],12*1+11*2+10*3+9*4+7*6+6*7,'and so do the birds');
+  assert.equal(XP.q.find(f=>/Philippines/.test(f[0]))[2],Math.round((Date.UTC(2026,11,25)-Date.UTC(2026,8,1))/864e5),'1 September to Christmas Day');
+  assert.ok(Math.abs(XP.q.find(f=>/North Pole/.test(f[0]))[2]-(90-51.507)*Math.PI/180*6371)<15,'London to the Pole along the meridian');}
  assert.ok(/ROUND=90\b/.test(yarn)&&/MINLEN=3\b/.test(yarn)&&/\|\|90000, YLEAD/.test(out)&&/MINLEN=3\b/.test(out),'same 90 seconds and three-letter minimum as Yarn');
  assert.ok(/function gdist\(a,b\)\{[^}]+\}/.test(out)&&fs.readFileSync(path.join(ROOT,'reports/2026-10-05-quiz-borderline.html'),'utf8').includes(out.match(/function gdist\(a,b\)\{[^\n]+\n[^\n]+\}/)[0]),'same nearest-neighbour distance as Borderline');
  const pick=(s,re)=>{const m=s.match(re);assert.ok(m,String(re));return m[1].replace(/\s+/g,'')};
