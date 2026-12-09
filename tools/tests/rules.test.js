@@ -121,8 +121,8 @@ test('PARTY-01: Ballpark Party is built from its source and asks Ballpark’s ow
  { // Crazy Golf: tees and cups sit on the green clear of walls and hazards, fewer putts always score more, and every hole can be played:
    // a bot that tries 140 shots a putt and keeps the one ending nearest the cup holes each hole inside four putts
   const core=out.slice(out.indexOf('/* golf-core:start'),out.indexOf('/* golf-core:end */'));assert.ok(core.length>1500,'golf core block');
-  const G=new Function(core+'\nreturn {GW,GH,GR,GCUP,GMAXS,GPTS,GHOLES,gShot,gSegs,gIn}')();
-  assert.ok(G.GHOLES.length===6&&G.GPTS.length===G.GMAXS&&G.GPTS[0]===100&&G.GPTS.every((v,i)=>i===0||v<G.GPTS[i-1])&&G.GPTS[G.GMAXS-1]>0,'six holes; fewer putts always score more');
+  const G=new Function(core+'\nreturn {GW,GH,GR,GCUP,GMAXS,GPTS,GHOLES,GMATCH,gShot,gSegs,gIn}')();
+  assert.ok(G.GHOLES.length===12&&G.GMATCH===6&&new Set(G.GHOLES.map(h=>h.n)).size===12&&G.GPTS.length===G.GMAXS&&G.GPTS[0]===100&&G.GPTS.every((v,i)=>i===0||v<G.GPTS[i-1])&&G.GPTS[G.GMAXS-1]>0,'twelve holes, six a match; fewer putts always score more');
   let seed=7;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
   const dseg=(q,x,y)=>{const ex=q[2]-q[0],ey=q[3]-q[1],L=ex*ex+ey*ey,u=L?Math.max(0,Math.min(1,((x-q[0])*ex+(y-q[1])*ey)/L)):0;return Math.hypot(x-q[0]-ex*u,y-q[1]-ey*u)};
   const inside=(o,x,y)=>{let c=false;for(let i=0,j=o.length-1;i<o.length;j=i++){const a=o[i],b=o[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c};

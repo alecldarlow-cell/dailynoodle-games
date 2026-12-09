@@ -64,7 +64,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(c,m)=>{co
 
  // ---- two players: no Like Minds, and a long night brings a game round again ----
  const R2=await room(2,false);await R2.tv.evaluate(()=>__dg.night(7));await sleep(500);nt=await R2.tv.evaluate(()=>__dg.state().nt);
- ok(nt&&nt.len===7&&nt.ord.indexOf('lm')<0&&nt.ord.every((k,i)=>i===0||k!==nt.ord[i-1])&&new Set(nt.ord).size===6,'a long night for two: seven games, no Like Minds, six different games and no game twice running ('+(nt&&nt.ord.join(' '))+')');
+ ok(nt&&nt.len===7&&nt.ord.indexOf('lm')<0&&nt.ord.every((k,i)=>i===0||k!==nt.ord[i-1])&&new Set(nt.ord).size===7,'a long night for two: seven different games, none of them Like Minds ('+(nt&&nt.ord.join(' '))+')');
  f=await fits(R2.tv);ok(f.over<=0&&f.side<=0,'seven games in the running order fit the TV');await R2.tv.screenshot({path:SHOTS+'/tv-night-intro-7.png'});
  await R2.ph[1].context().close();await R2.tv.evaluate(()=>{const s=__dg.state();});
  for(const p of [R2.tv,R2.ph[0]])await p.context().close();

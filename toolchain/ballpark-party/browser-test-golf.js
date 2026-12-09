@@ -21,7 +21,7 @@ const out=fs.readFileSync(path.join(ROOT,FILE),'utf8'),G=new Function(out.slice(
  await A.tap('[data-act="game"][data-k="gf"]');await sleep(600);
  ok(await A.evaluate(()=>/Start · Crazy Golf/.test(document.getElementById('startB').textContent)&&/Six holes/.test(document.getElementById('lobSub').textContent)),'a phone picks Crazy Golf');
  await tv.screenshot({path:SHOTS+'/tv-home.png'});await A.tap('#startB');await sleep(700);ts=await T();let go=await GO();
- ok(ts.ph==='q'&&ts.ids.join()==='0,1,2,3,4,5'&&ts.tot===GT&&go.lead,'six holes in order; a moment to look at the hole first');
+ ok(ts.ph==='q'&&ts.ids.length===6&&ts.ids[0]===0&&new Set(ts.ids).size===6&&ts.ids.every(i=>i>=0&&i<12)&&ts.tot===GT&&go.lead,'six of the twelve holes, the Opener first ('+ts.ids.join(' ')+'); a moment to look at the hole first');
  ok(await A.evaluate(()=>document.getElementById('gtip').textContent==='Get ready…'&&document.getElementById('gpad').classList.contains('off')&&/Hole 1 · The Opener/.test(document.getElementById('gT').textContent)),'the phone waits, pad greyed out');
  await tv.screenshot({path:SHOTS+'/tv-lead.png'});await sleep(2300);go=await GO();
  const h0=G.GHOLES[0],ba=go.balls[0],bb=go.balls[1];

@@ -19,7 +19,7 @@ let LONG='',n=0;PACKS.forEach(p=>p.q.forEach((f,i)=>{if(f[0].length>n){n=f[0].le
  const A=first,B=await phone('Evelyn-Rose'),C=await phone('Christopher');      // long names: the widest cards
  // the phone's lobby: nine games at Christmas, and Start still on the first screen
  const lob=await A.evaluate(()=>{const b=document.getElementById('startB').getBoundingClientRect(),s=document.getElementById('lobSub').getBoundingClientRect();return {tiles:document.querySelectorAll('#gms .gm').length,start:Math.round(b.bottom),sub:Math.round(s.bottom),h:innerHeight,wide:[].some.call(document.querySelectorAll('#gms .gm'),t=>t.scrollWidth>t.clientWidth+1)}});
- ok(lob.tiles===9&&lob.start<=lob.h&&!lob.wide,'nine games in the phone’s lobby and Start is on the first screen (its bottom edge at '+lob.start+' of '+lob.h+')');
+ ok(lob.tiles===10&&lob.start<=lob.h&&!lob.wide,'ten games in the phone’s lobby and Start is on the first screen (its bottom edge at '+lob.start+' of '+lob.h+')');
  await A.screenshot({path:SHOTS+'/ph-lobby-9.png'});
  await A.tap('[data-act="game"][data-k="bl"]');await sleep(400);ok(await A.evaluate(()=>/^Name the country from its outline/.test(document.getElementById('lobSub').textContent)),'what the chosen game is shows under Start');
  await A.tap('[data-act="game"][data-k="bp"]');await sleep(400);
