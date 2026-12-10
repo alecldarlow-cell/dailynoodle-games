@@ -2793,7 +2793,10 @@ function phMain(){
     else if(scr==='home'&&!$('codeI').value)$('codeI').value=code}
   function castHello(sess,tries){if(!sess)return;castGot=false;castAt=Date.now();
     try{sess.addMessageListener(CAST_NS,(ns,msg)=>{let m=msg;try{if(typeof msg==='string')m=JSON.parse(msg)}catch(_){return}
-      if(m&&m.t==='room'&&cleanCode(m.code).length===4)castRoom(cleanCode(m.code));
+      if(m&&m.t==='room'&&cleanCode(m.code).length===4){
+        if(!m.b&&!castGot){clearInterval(castT);castAt=1;try{window.cast.framework.CastContext.getInstance().endCurrentSession(true)}catch(e){}      /* no build stamp: a TV left running since before 9 Dec 2026. It answers, so it is not silent, but joining it would mean an old game on the TV: close it, and the next tap starts today's */
+          if(casting){casting=false;jmsg('The TV was still on an old copy of Noodle TV, so it has been closed. Tap Start on the TV again.')}}
+        else castRoom(cleanCode(m.code))}
       else if(m&&m.t==='stale'&&!castGot){clearInterval(castT);castAt=1;if(casting){casting=false;jmsg('The TV had an older copy of Noodle TV and has closed it. Tap Start on the TV again.')}}})}catch(e){}
     let n=0;clearInterval(castT);
     const ask=()=>{if(castGot){clearInterval(castT);return}

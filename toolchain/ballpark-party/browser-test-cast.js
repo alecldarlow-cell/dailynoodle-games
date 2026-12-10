@@ -8,12 +8,12 @@ const RX=`window.__rx={};window.cast={framework:{system:{MessageType:{JSON:'JSON
  CastReceiverOptions:function(){},CastReceiverContext:{getInstance(){return{sendCustomMessage(ns,id,d){(__rx.sent=__rx.sent||[]).push([ns,id,d])},addCustomMessageListener(ns,f){__rx.ns=ns;__rx.msg=f},
  addEventListener(t,f){(__rx.ev=__rx.ev||{})[t]=f},start(o){__rx.opts=o;setTimeout(()=>__rx.ev.ready({}),50)},stop(){__rx.stopped=(__rx.stopped||0)+1}}}}}};`;
 const TX=`window.chrome=window.chrome||{};chrome.cast={AutoJoinPolicy:{ORIGIN_SCOPED:'origin_scoped'}};window.__tx={};
- (function(){let L={},cur=null;const mk=mute=>({addMessageListener(ns,f){L[ns]=f},sendMessage(ns,m){__tx.sentNs=ns;(__tx.sent=__tx.sent||[]).push(m);
-   if(!mute&&__tx.sent.length>=2)setTimeout(()=>L[ns]&&L[ns](ns,JSON.stringify({t:'room',code:window.__MOCKCODE,b:'zzzzz'})),30);return Promise.resolve()}}),sess=mk(false);
+ (function(){let L={},cur=null;const mk=(mute,old)=>({addMessageListener(ns,f){L[ns]=f},sendMessage(ns,m){__tx.sentNs=ns;(__tx.sent=__tx.sent||[]).push(m);
+   if(!mute&&(old||__tx.sent.length>=2))setTimeout(()=>L[ns]&&L[ns](ns,JSON.stringify(old?{t:'room',code:'OLDD'}:{t:'room',code:window.__MOCKCODE,b:'zzzzz'})),30);return Promise.resolve()}}),sess=mk(false);
  window.cast={framework:{CastContextEventType:{SESSION_STATE_CHANGED:'sessionstatechanged'},SessionState:{SESSION_STARTED:'SESSION_STARTED',SESSION_RESUMED:'SESSION_RESUMED'},
   CastContext:{getInstance(){return{setOptions(o){__tx.opts=o},addEventListener(t,f){__tx.on=f},getCurrentSession(){return cur},endCurrentSession(stop){__tx.ended=(__tx.ended||0)+1;__tx.endStop=stop;cur=null},
    requestSession(){__tx.req=(__tx.req||0)+1;if(window.__CASTFAIL)return Promise.reject(window.__CASTFAIL);return new Promise(r=>setTimeout(()=>{cur=sess;__tx.on({sessionState:'SESSION_STARTED',session:sess});r()},100))}}}}}};
- setTimeout(()=>{window.__onGCastApiAvailable&&window.__onGCastApiAvailable(true);if(window.__CASTRESUME){cur=mk(true);__tx.on({sessionState:'SESSION_RESUMED',session:cur})}},50)})();`;      // __CASTRESUME: Chrome rejoins a TV left running, and that TV never answers
+ setTimeout(()=>{window.__onGCastApiAvailable&&window.__onGCastApiAvailable(true);if(window.__CASTRESUME||window.__CASTOLD){cur=mk(!window.__CASTOLD,!!window.__CASTOLD);__tx.on({sessionState:'SESSION_RESUMED',session:cur})}},50)})();`;      // __CASTRESUME: Chrome rejoins a TV left running, and that TV never answers
 (async()=>{
  const relay=fork(__dirname+'/relay.js',[ROOT,PORT],{silent:true});await sleep(700);
  const br=await chromium.launch({executablePath:CHROME,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
@@ -55,6 +55,12 @@ const TX=`window.chrome=window.chrome||{};chrome.cast={AutoJoinPolicy:{ORIGIN_SC
  ok(/^The TV didn’t answer\. Tap Start on the TV again/.test(d.msg)&&!d.tx.ended&&!d.tx.req,'tapped straight away, a silent TV gets ten seconds and then the phone says to tap again');
  await E.tap('#castB');await sleep(2600);d=await E.evaluate(()=>({tx:{ended:__tx.ended,req:__tx.req},st:__dg.state()}));
  ok(d.tx.ended===1&&d.tx.req===1&&d.st.room===code&&d.st.view==='vLobby','the second tap stops it, starts afresh and gets in');
+ // 10 Dec 2026: and a TV left running that does answer, with a room code but no build stamp (every build before 9 Dec), must not be joined: it would put an old game on the TV
+ const G=await mk({viewport:{width:390,height:780},hasTouch:true,isMobile:true},true);await G.addInitScript(c=>{window.__MOCKCODE=c;window.__CASTOLD=true},code);await G.goto(BASE);await sleep(1800);
+ d=await G.evaluate(()=>({tx:{ended:__tx.ended,stop:__tx.endStop,req:__tx.req},st:__dg.state(),code:document.getElementById('codeI').value}));
+ ok(d.tx.ended===1&&d.tx.stop===true&&!d.tx.req&&!d.st.room&&d.code!=='OLDD','an old TV that answers with no build stamp is closed, and its room code is not used');
+ await G.fill('#nameI','Gus');await G.tap('#castB');await sleep(2600);d=await G.evaluate(()=>({tx:{ended:__tx.ended,req:__tx.req},st:__dg.state()}));
+ ok(d.tx.req===1&&d.st.room===code&&d.st.view==='vLobby','and Start on the TV then starts today’s copy and gets in');
  // the Chromecast closes itself rather than sit there: for a phone on a newer build when nobody is playing, and when no phone has spoken for a while
  const mkTv=async extra=>{const p=await mk({viewport:{width:1280,height:720}},true);await p.addInitScript(extra);await p.goto(BASE+'?tv#new');await sleep(1900);return p};
  const tv2=await mkTv('window.__DGCO=1500;');const b2=await tv2.evaluate(()=>document.getElementById('tlink').textContent.match(/\b[0-9a-f]{5}\b/)[0]);
