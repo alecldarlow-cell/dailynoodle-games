@@ -32,6 +32,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(c,m)=>{co
  ga=await G(A);gb=await G(B);let av=await tv.evaluate(()=>__dg.ad());ts=await T();
  ok(ga.n<=7+6&&/ · 0 to drop$/.test(await fr(A).evaluate(()=>document.getElementById('best').textContent))&&/ · 4 to drop$/.test(await fr(B).evaluate(()=>document.getElementById('best').textContent)),'Alec tapped eight times but only his six objects fell; Chloe has four left');
  const ia=ts.pl[0].id,ib=ts.pl[1].id,va=av.find(x=>x.id===ia),vb=av.find(x=>x.id===ib);
+ ok(await tv.evaluate(()=>__dg.adart())>=2,'the TV draws the fields in Astro Drop’s own art ('+await tv.evaluate(()=>__dg.adart())+' sprites made)');await tv.screenshot({path:SHOTS+'/tv-art.png'});
  ok(va&&vb&&va.n>=2&&vb.n>=2&&Math.abs(va.sc-ga.score)<=120,'the TV has both fields ('+(va&&va.n)+' and '+(vb&&vb.n)+' objects) and Alec’s score as it climbs ('+(va&&va.sc)+')');
  const ink=await tv.evaluate(()=>[].map.call(document.querySelectorAll('.acard canvas'),cv=>{const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>200)n++;return n}));
  ok(ink.length===2&&ink.every(n=>n>300),'and draws them ('+ink.join(', ')+' solid pixels)');
@@ -74,4 +75,17 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(c,m)=>{co
  for(let k=0;k<40;k++){await sleep(250);ts=await T();if(ts.ph==='r')break}
  ok(ts.ph==='r'&&ts.n>=1&&Date.now()-t0<AT-2000,'both players use all six objects: the round is over in '+((Date.now()-t0)/1000).toFixed(1)+' s, not the full '+AT/1000);
  await tv.evaluate(()=>__dg.end(true));await sleep(700);ts=await T();ok(ts.ph==='end','(test) finish the second match');
+ // a way out (10 Dec 2026; Alec: "There's no way I can see to exit a game and go back to main screen. This was the case on astro drop")
+ await B.tap('#vEnd [data-act="start"]');await sleep(4800);
+ ok(await A.evaluate(()=>{const b=document.querySelector('#adlay .adm').getBoundingClientRect(),e=document.elementFromPoint(b.left+20,b.top+20);return document.getElementById('adlay').classList.contains('on')&&b.width>=40&&b.top>=0&&b.right<=innerWidth&&!!e&&!!e.closest('.adm')}),'during Astro Drop the phone has a menu button over the game');
+ await A.screenshot({path:SHOTS+'/ph-menu-button.png'});await A.tap('#adlay .adm');await sleep(400);
+ ok(await A.evaluate(()=>{const m=document.getElementById('menu'),q=document.getElementById('mQuit'),r=q.getBoundingClientRect();return !m.hidden&&!q.hidden&&q.textContent==='End this game'&&document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===q}),'its menu opens above the game and offers End this game');
+ await A.screenshot({path:SHOTS+'/ph-menu.png'});await A.tap('#mQuit');await sleep(1000);ts=await T();
+ ok(ts.ph==='lobby'&&await A.evaluate(()=>__dg.state().view==='vLobby'&&!document.getElementById('adlay').classList.contains('on')&&document.getElementById('menu').hidden)&&await B.evaluate(()=>__dg.state().view==='vLobby'&&!document.getElementById('adlay').classList.contains('on')),'End this game: the TV and both phones are back at the list of games');
+ await tv.screenshot({path:SHOTS+'/tv-after-quit.png'});
+ await A.tap('[data-act="game"][data-k="bp"]');await sleep(600);await A.tap('#startB');await sleep(1500);ts=await T();
+ ok(ts.ph==='q'&&ts.game==='bp','another game starts from there (Ballpark)');
+ await B.tap('#game .top [data-act="menu"]');await sleep(300);ok(await B.evaluate(()=>!document.getElementById('mQuit').hidden&&document.getElementById('mQuit').textContent==='End this game'),'any game’s menu has End this game');
+ await B.tap('#mQuit');await sleep(900);ts=await T();ok(ts.ph==='lobby'&&await A.evaluate(()=>__dg.state().view==='vLobby'),'and it works in the middle of a Ballpark question too');
+ await B.tap('#game .top [data-act="menu"]');await sleep(300);ok(await B.evaluate(()=>document.getElementById('mQuit').hidden&&/Leave the room/.test(document.getElementById('mLeave').textContent)),'in the lobby the menu only offers to leave the room');
  await br.close();relay.kill();console.log('screenshots in '+SHOTS);console.log(fails?fails+' FAILED':'ALL PASSED');process.exit(fails?1:0)})().catch(e=>{console.log('CRASH',e);process.exit(2)});

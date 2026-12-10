@@ -74,6 +74,9 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(c,m)=>{co
  await PA.screenshot({path:SHOTS+'/ph-night-pick.png'});
  await PA.tap('#npkL [data-npk="g:bp"]');await sleep(150);await PA.tap('#npkL [data-npk="g:yn"]');await sleep(150);await PA.tap('#npkGo');await sleep(700);nt=await RP.tv.evaluate(()=>__dg.state().nt);
  ok(nt&&nt.ord.join()==='ch,gf,yn'&&nt.len===3&&await PA.evaluate(()=>document.getElementById('npk').hidden),'untapping one and adding another, then Start: the TV plays exactly those, in that order ('+(nt&&nt.ord.join(' '))+')');
+ await sleep(3600);nt=await RP.tv.evaluate(()=>__dg.state());await RP.ph[1].tap('#game .top [data-act="menu"]');await sleep(300);
+ ok(nt.ph==='q'&&await RP.ph[1].evaluate(()=>!document.getElementById('mQuit').hidden&&document.getElementById('mQuit').textContent==='End the night'),'in the middle of a night’s game the menu offers End the night');
+ await RP.ph[1].tap('#mQuit');await sleep(900);nt=await RP.tv.evaluate(()=>__dg.state());ok(nt.ph==='lobby'&&!nt.nt&&await PA.evaluate(()=>__dg.state().view==='vLobby'),'and that ends the night for everyone');
  for(const p of [RP.tv,narrow].concat(RP.ph))await p.context().close();
  // ---- two players: no Like Minds, and a long night brings a game round again ----
  const R2=await room(2,false);await R2.tv.evaluate(()=>__dg.night(7));await sleep(500);nt=await R2.tv.evaluate(()=>__dg.state().nt);
