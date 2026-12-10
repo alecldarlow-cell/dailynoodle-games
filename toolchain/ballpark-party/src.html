@@ -1795,7 +1795,7 @@ function tvMain(){
         '<div class="lobpl'+(S.pl.length>4?' many':'')+'">'+(S.pl.length?(any?'<span class="wait">Tonight</span>':'')+S.pl.map(p=>'<span class="tpl'+(p.aw?' aw':'')+'" style="--c:'+COL[p.c%6]+'">'+esc(p.name)+(p.kn?CROWN:'')+(p.aw?' <small>away</small>':any?' <small>'+(p.nw||0)+'</small>':'')+'</span>').join(''):'<span class="wait">Waiting for players…</span>')+'</div>'+
         '<div class="lobgo">'+(need2(S.game)&&S.pl.length===1?GAMES[S.game].name+' needs two or more players.':S.pl.length?'Everyone in? Press Start on a phone.':'')+'</div></div>'+
         '<div class="lobR"><div class="qr">'+qrSVG(joinURL())+'</div><div class="code">'+S.code+'</div>'+
-        '<div class="codeh">No camera? Open Noodle TV at games.dailynoodle.co.uk on your phone and type this code.</div></div></div>';
+        '<div class="codeh">No camera? Go to <b>dailynoodle.co.uk/tv</b> on your phone and type this code.</div></div></div>';
       $('tfoot').textContent='';
       return}
     if((S.ph==='q'||S.ph==='r')&&S.game==='ch'&&S.ch){
@@ -2412,11 +2412,11 @@ function phMain(){
       txt(rk[p.id],bx+bw/2,top+88,'800 80px '+F,'#fff','center');txt((p.np||0)+' points',bx+bw/2,top-18,'700 28px '+F,INK2,'center');txt(p.name,bx+bw/2,top-54,'800 44px '+F,INK,'center',bw-10);
       if(first){x.save();x.translate(bx+bw/2-34,top-166);x.scale(2.85,2.85);x.fillStyle='#C9932B';x.fill(new Path2D('M3 17.5h18l1.5-10-5.5 4-5-7-5 7-5.5-4zM4 19h16v2H4z'));x.restore()}});
     (N.gw||[]).slice(0,7).forEach((g,i)=>{const G=GAMES[g[0]]||GAMES.bp,y=918+i*54;rr(68,y,44,44,12,G.c);txt(G.name+(i===N.len-1?' ×2':''),132,y+33,'700 32px '+F,INK);txt((g[1]||'A tie')+(g[2]?' · house record '+nf(g[2]):''),W-68,y+33,'700 30px '+F,INK2,'right',560)});
-    txt(ord.slice(3).map(p=>nth(rk[p.id])+' '+p.name+' '+(p.np||0)).join(' · '),68,H-62,'700 28px '+F,INK2,'left',560);txt('games.dailynoodle.co.uk',W-68,H-62,'800 28px '+F,INK,'right');
+    txt(ord.slice(3).map(p=>nth(rk[p.id])+' '+p.name+' '+(p.np||0)).join(' · '),68,H-62,'700 28px '+F,INK2,'left',560);txt('dailynoodle.co.uk/tv',W-68,H-62,'800 28px '+F,INK,'right');
     return c}
   function shareCard(){const c=cardCanvas();if(!c)return;buzz(15);const w=S.pl.slice().sort((a,b)=>(b.np||0)-(a.np||0))[0];
     c.toBlob(b=>{if(!b)return;let f=null;try{f=new File([b],'noodle-night.png',{type:'image/png'})}catch(e){}
-      if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'Noodle Night',text:(w?w.name+' won our Noodle Night. ':'')+'games.dailynoodle.co.uk'}).catch(()=>{})}
+      if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'Noodle Night',text:(w?w.name+' won our Noodle Night. ':'')+'https://dailynoodle.co.uk/tv'}).catch(()=>{})}
       else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='noodle-night.png';document.body.appendChild(a);a.click();setTimeout(()=>{a.remove()},500)}},'image/png')}
   /* a night of your own: tap games in the order you want them */
   let npk=[];

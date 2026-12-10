@@ -11,6 +11,7 @@ let LONG='',n=0;PACKS.forEach(p=>p.q.forEach((f,i)=>{if(f[0].length>n){n=f[0].le
  const init=`window.__DGTEST=true;window.__DGXMAS=true;window.__DGAT=14000;window.__DGAD=8;window.__DGGT=20000;window.__DGWS='ws://localhost:${PORT}/realtime/v1/websocket?vsn=1.0.0';`;
  const mk=async(o)=>{const c=await br.newContext(o);await c.addInitScript(init);await c.route(/gstatic\.com\/(cast|cv)\//,r=>r.abort());const p=await c.newPage();p.on('pageerror',e=>{console.log('PAGEERROR',e.message);fails++});return p};
  const tv=await mk({viewport:{width:1280,height:720}});await tv.goto(BASE+'?screen#new');await sleep(900);
+ ok(await tv.evaluate(()=>{const e=document.querySelector('.codeh');return !!e&&/Go to dailynoodle\.co\.uk\/tv on your phone and type this code/.test(e.textContent)&&e.getBoundingClientRect().bottom<=innerHeight}),'the TV tells people without a camera to go to dailynoodle.co.uk/tv');
  const T=()=>tv.evaluate(()=>__dg.state());let ts=await T();const code=ts.code;
  const first=await mk({viewport:{width:390,height:780},hasTouch:true,isMobile:true});await first.goto(BASE+'#j='+code);await sleep(400);
  ok(await first.evaluate(()=>/Eight games/.test(document.body.textContent)&&/What you need:/.test(document.body.textContent)&&/Astro Drop \(merge planets\) and Crazy Golf/.test(document.body.textContent)&&!/Five games so far/.test(document.body.textContent)),'the join page says what you need and lists all eight games');
