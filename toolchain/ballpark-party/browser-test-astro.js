@@ -59,7 +59,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(c,m)=>{co
  // round 3: Alec's phone goes quiet before the end (its final never arrives): the TV uses the last score it heard
  await sleep(1300);await B.tap('#anext');await sleep(4300);await drops(A,[60,120,200,280]);await sleep(600);ga=await G(A);const heard=(await tv.evaluate(()=>__dg.ad())).find(x=>x.id===ia);
  await A.context().setOffline(true);for(let k=0;k<80;k++){await sleep(250);ts=await T();if(ts.ph==='r')break}
- ok(ts.ph==='r'&&heard&&ts.pl[0].p[2]>=heard.sc&&ts.pl[0].p[2]<=Math.round(ga.score)+400,'a phone that drops off near the end keeps the last score the TV heard ('+ts.pl[0].p[2]+')');
+ ok(ts.ph==='r'&&heard&&ts.pl[0].p[2]>=heard.sc&&ts.pl[0].p[2]<=Math.round(ga.score)+400,'a phone that drops off near the end keeps the last score the TV heard ('+ts.pl[0].p[2]+'; phase '+ts.ph+', heard '+(heard?heard.sc:'nothing')+', phone had '+Math.round(ga.score)+')');
  await A.context().setOffline(false);await sleep(2500);
  await B.tap('#anext').catch(()=>{});await sleep(900);ts=await T();
  ok(ts.ph==='end'&&ts.pl.every(p=>p.sc===p.p.reduce((a,b)=>a+b,0)),'after three rounds: final scores are the three rounds added up');

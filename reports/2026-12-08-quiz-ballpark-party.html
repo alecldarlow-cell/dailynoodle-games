@@ -6,7 +6,7 @@
 <title>Noodle TV</title>
 <meta name="dn:kind"       content="game">
 <meta name="dn:headline"   content="Noodle TV">
-<meta name="dn:standfirst" content="Games for the TV, with your phones as the controllers. Ballpark, Borderline, Yarn, Like Minds, Sketch, Astro Drop and Crazy Golf, plus Name That Carol and Cracker Jokes for Christmas.">
+<meta name="dn:standfirst" content="Games for the TV, with your phones as the controllers. Eight games from Ballpark to Charades and Crazy Golf, two more for Christmas, or a Noodle Night: several back to back with one winner.">
 <meta name="dn:topic"      content="Quiz">
 <meta name="dn:date"       content="2026-12-08">
 <meta name="dn:read"       content="~5 min">
@@ -163,6 +163,8 @@ a{color:inherit}
 .ntrow{display:flex;align-items:center;gap:7px;padding:7px 8px 7px 12px;border-radius:14px;background:#FBF1D9;border:1.5px solid #E3C06A}
 .ntrow b{flex:1;display:flex;align-items:center;gap:6px;font-size:15px;font-weight:800;color:#7A5206;white-space:nowrap}.ntrow b svg{width:16px;height:16px;fill:#B57B0B}
 .ntrow span{font-size:12px;font-weight:700;color:#8C6A1E}
+@media(max-width:439px){.ntrow span{display:none}}
+@media(max-width:379px){.ntrow{gap:5px;padding:7px 7px 7px 10px}.ntrow b{font-size:14px;gap:5px}.ntrow .ntb{min-width:38px;padding:0 6px}.ntrow .ntb.pick{font-size:13px}}
 .ntb{min-width:42px;min-height:40px;padding:0 8px;border-radius:12px;border:0;background:#B57B0B;color:#fff;font:inherit;font-weight:800;font-size:16px}.ntb:disabled{opacity:.4}
 .kn{width:1em;height:1em;fill:#C9932B;vertical-align:-.12em}.pchip .kn,.tpl .kn{fill:#FFE49A}
 .gms .gm:last-child:nth-child(odd){grid-column:1/-1}
@@ -177,9 +179,13 @@ a{color:inherit}
 .chcard small{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#0F766E}.chcard b{font-size:30px;line-height:1.1;letter-spacing:-.01em;text-wrap:balance}
 .chwho{display:grid;grid-template-columns:1fr 1fr;gap:8px}.chb{min-height:56px;padding:8px 10px;border-radius:14px;border:0;background:var(--c);color:#fff;font:inherit;font-size:16px;font-weight:600;box-shadow:0 3px 0 rgba(30,36,51,.35)}.chb b{font-weight:800}.chb:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(30,36,51,.35)}
 .chwho .chb:only-child{grid-column:1/-1}.chres b{font-size:14px;font-weight:700;color:var(--ink2)}
+.iosh{margin:0;padding:10px 12px;border-radius:12px;background:#FBF1D9;border:1.5px solid #E3C06A;font-size:14px;font-weight:600;color:#5E4A12;line-height:1.35}
 .sck{position:fixed;inset:0;z-index:60;background:rgba(30,36,51,.45);display:flex;align-items:flex-end}.sck[hidden]{display:none}
 .sckin{width:100%;max-height:88%;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:16px 16px 28px;display:flex;flex-direction:column;gap:8px}
 .sckh{display:flex;align-items:center;justify-content:space-between}.sckh b{font-size:20px}.sckh .btn{min-height:40px;padding:6px 14px}
+.npkl{display:flex;flex-direction:column;gap:6px}.npr{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 12px 6px 8px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;text-align:left}
+.npr i{width:34px;height:34px;border-radius:10px;background:var(--c);display:flex;align-items:center;justify-content:center;flex:none}.npr i svg{width:20px;height:20px;fill:#fff}.npr b{flex:1;font-size:16px}.npr span{font-size:14px;font-weight:800;color:#7A5206}
+.npr.on{border-color:#B57B0B;background:#FBF1D9}.npr:disabled{opacity:.45}.ntb.pick{font-size:14px;background:var(--paper);color:#7A5206;border:1.5px solid #B57B0B}
 .sckr{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.sckr span{flex:1;font-weight:600;font-size:15px}
 .sckr button{min-width:64px;min-height:40px;padding:0 12px;border-radius:12px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);font:inherit;font-weight:700;font-size:14px}
 .lnk{background:none;border:0;font:inherit;font-size:14px;font-weight:700;color:var(--ink2);text-decoration:underline;padding:8px;align-self:center}
@@ -626,7 +632,7 @@ body.tv{font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6em;cursor:default}
 <meta property="og:site_name" content="The Daily Noodle">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Noodle TV">
-<meta property="og:description" content="Games for the TV, with your phones as the controllers. Ballpark, Borderline, Yarn, Like Minds, Sketch, Astro Drop and Crazy Golf, plus Name That Carol and Cracker Jokes for Christmas.">
+<meta property="og:description" content="Games for the TV, with your phones as the controllers. Eight games from Ballpark to Charades and Crazy Golf, two more for Christmas, or a Noodle Night: several back to back with one winner.">
 <meta property="og:url" content="https://games.dailynoodle.co.uk/reports/2026-12-08-quiz-ballpark-party.html">
 <meta property="og:image" content="https://games.dailynoodle.co.uk/assets/share-card-v2.png">
 <meta property="og:image:width" content="1200">
@@ -637,6 +643,9 @@ body.tv{font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6em;cursor:default}
 </head>
 <body>
 
+<div id="npk" class="sck" hidden><div class="sckin"><div class="sckh"><b>Your Noodle Night</b><button class="btn" data-npk="x">Close</button></div>
+ <p class="sub">Tap the games you want, in the order you want them. Two to seven. The last one counts double.</p><div id="npkL" class="npkl"></div>
+ <button class="btn go" data-npk="go" id="npkGo" disabled>Pick at least two</button></div></div>
 <div id="sck" class="sck" hidden><div class="sckin"><div class="sckh"><b>Sound check</b><button class="btn" data-sck="x">Close</button></div>
  <p class="sub" id="sckS"></p><div id="sckL"></div></div></div>
 <!-- ============ PHONE: HOME ============ -->
@@ -651,6 +660,7 @@ body.tv{font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6em;cursor:default}
    <label class="fld">Your name<input id="nameI" maxlength="10" autocapitalize="words" autocorrect="off" spellcheck="false" placeholder="Player" aria-label="Your name"></label>
    <button class="btn ink" type="button" id="castB" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M3 5.5A2.500 2.500 0 0 1 5.500 3h13A2.500 2.500 0 0 1 21 5.500v11a2.500 2.500 0 0 1-2.500 2.500H14v-2h4.500a.5.5 0 0 0 .5-.5v-11a.5.5 0 0 0-.5-.5h-13a.5.5 0 0 0-.5.5V8H3zM3 17.500A1.500 1.500 0 0 1 4.500 19H3zM3 14a5 5 0 0 1 5 5H6a3 3 0 0 0-3-3zm0-3.500A8.500 8.500 0 0 1 11.500 19h-2A6.500 6.500 0 0 0 3 12.500z"/></svg>Start on the TV</button>
    <p class="orl" id="castOr" hidden>or join a game that’s already on a screen</p>
+   <p class="iosh" id="iosH" hidden>On an iPhone you can play, but you can’t put Noodle TV on the telly from here. Start it from an Android phone or a laptop, then type the code it shows.</p>
    <label class="fld">Code on the TV<input id="codeI" inputmode="text" maxlength="4" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="····" aria-label="Game code"></label>
    <p class="err" id="jerr" hidden></p>
    <button class="btn go" type="submit" id="joinB">Join the game</button>
@@ -695,7 +705,7 @@ body.tv{font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6em;cursor:default}
    <p class="big">You're in. Pick a game.</p>
    <div class="who" id="who"></div>
    <div class="ltogs"><button class="tog xmt" role="switch" data-act="xm" id="xmB" aria-checked="false" hidden>Christmas games<i></i></button><button class="tog" role="switch" data-act="mus" id="muB" aria-checked="true">TV music<i></i></button></div>
-   <div class="ntrow" id="ntRow"><b><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>Noodle Night</b><span>games</span><button class="ntb" data-act="night" data-n="3">3</button><button class="ntb" data-act="night" data-n="5">5</button><button class="ntb" data-act="night" data-n="7">7</button></div>
+   <div class="ntrow" id="ntRow"><b><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>Noodle Night</b><span>games</span><button class="ntb" data-act="night" data-n="3" aria-label="3 games">3</button><button class="ntb" data-act="night" data-n="5" aria-label="5 games">5</button><button class="ntb" data-act="night" data-n="7" aria-label="7 games">7</button><button class="ntb pick" data-act="npk">Pick</button></div>
    <div class="gms" id="gms"></div>
    <button class="btn go act" data-act="start" id="startB">Start</button>
    <p class="sub" id="lobSub"></p>
@@ -3247,13 +3257,13 @@ const revDur=n=>Math.min(4200,1500+600*Math.max(1,n));     // how long the TV's 
 
 /* ---------- which screen is this? ---------- */
 const TEST=window.__DGTEST===true;
-const BUILD='9a303';     // stamped by the build; shown small on both screens so a cached copy is easy to spot
+const BUILD='5afa2';     // stamped by the build; shown small on both screens so a cached copy is easy to spot
 let LASTERR='';
 window.addEventListener('error',e=>{LASTERR=String(e&&e.message||e).slice(0,70)});
 const qs=new URLSearchParams(location.search), hs=location.hash||'';
 const coarse=(()=>{try{return matchMedia('(pointer: coarse)').matches}catch(e){return false}})();
 const isCast=/CrKey/.test(navigator.userAgent);
-const joinCode=cleanCode((hs.match(/[#&]j=([A-Za-z]{4})/)||[])[1]);
+const joinCode=cleanCode((hs.match(/[#&]j=([A-Za-z]{4})/)||(location.search||'').match(/[?&]j=([A-Za-z]{4})(&|$)/)||[])[1]);
 const MODE=joinCode.length===4||qs.has('play')?'ph':(qs.has('tv')||qs.has('screen')||isCast)?'tv':(!coarse&&window.innerWidth>=800?'tv':'ph');
 /* Google Cast: the app registered as "Noodle TV" in Alec's Cast console loads this page with ?tv on the Chromecast. */
 const CAST_APP='33DA3C4D', CAST_NS='urn:x-cast:uk.co.dailynoodle.tv';
@@ -3574,7 +3584,9 @@ function tvMain(){
     for(let guard=0;out.length<len&&guard<60&&all().some(x=>out.indexOf(x)<0);guard++){const k=cats[c++%cats.length].find(x=>out.indexOf(x)<0);if(k)out.push(k)}
     while(out.length<len){const k=shuffle(all()).find(x=>x!==out[out.length-1]);if(!k)break;out.push(k)}      /* a long night with few games to choose from: one comes round again */
     return out}
-  function startNight(len){if(S.pl.filter(p=>!p.aw).length<2||NLENS.indexOf(len)<0)return;const ord=pickNight(len);if(ord.length<2)return;
+  function startNight(len,own){if(S.pl.filter(p=>!p.aw).length<2)return;      /* own: the games a phone picked, in the order it picked them (two to seven, each once); otherwise the TV deals a mix of len */
+    const two=S.pl.length<3,mine=Array.isArray(own)?own.filter((g,i)=>typeof g==='string'&&gList(S).indexOf(g)>=0&&own.indexOf(g)===i&&!(two&&g==='lm')).slice(0,7):[];
+    if(mine.length<2&&NLENS.indexOf(len)<0)return;const ord=mine.length>=2?mine:pickNight(len);if(ord.length<2)return;
     S.pl.forEach(p=>{p.np=0;p.nd=0;p.nq=0});
     S.hv=0;S.nt={len:ord.length,ord:ord,i:0,at:Date.now(),pz:0,sk:0,h:[],won:null,aw:null};S.game=ord[0];S.ph='nt';nbeep=0;changed();SND.night()}
   function nightNext(){if(!S.nt||S.ph!=='nt')return;S.game=S.nt.ord[S.nt.i];S.pk=S.xm?'xmas':'mix';S.nt.pz=0;startMatch();if(S.ph==='nt')S.nt.at=Date.now()}
@@ -3701,7 +3713,7 @@ function tvMain(){
       if(k===0||k===1||k===2||k===3){p.cg=k;p.ct=Math.max(0,now-S.qAt);p.cs=Math.max(0,S.ncp|0);p.lk=1;SND.lock();changed();checkAll()}}}
     else if(m.t==='start'){if(S.ph==='lobby'||S.ph==='end')startMatch()}
     else if(m.t==='lobby'){if(S.ph==='end'||S.ph==='nt'||S.ph==='nf'){S.ph='lobby';S.nt=null;changed()}}
-    else if(m.t==='night'){if(S.ph==='lobby'||S.ph==='end'||S.ph==='nf')startNight(+m.len)}
+    else if(m.t==='night'){if(S.ph==='lobby'||S.ph==='end'||S.ph==='nf')startNight(+m.len,m.ord)}
     else if(m.t==='ngo'){if(S.ph==='nt'&&S.nt&&m.i===S.nt.i)nightNext()}
     else if(m.t==='npz'){if(S.ph==='nt'&&S.nt&&m.i===S.nt.i){if(S.nt.pz){S.nt.at=now-(ntDur()-S.nt.pz);S.nt.pz=0}else S.nt.pz=Math.max(1,S.nt.at+ntDur()-now);changed()}}
     else if(m.t==='nskip'){if(S.ph==='nt'&&S.nt&&m.i===S.nt.i){const N=S.nt,two=S.pl.length<3,alt=shuffle(gList(S).filter(k=>N.ord.indexOf(k)<0&&!(two&&k==='lm')))[0];      /* swap the next game for one not in tonight's order; with none left, drop it */
@@ -4293,7 +4305,7 @@ function phMain(){
     if(S.ph==='lobby'){view('vLobby');$('qn').textContent='Game '+S.code;
       const pk=packOf(S.pk)||MIX,bl=S.game==='bl';
       $('who').innerHTML=S.pl.map(p=>'<span class="pchip'+(p.aw?' aw':'')+'" style="--c:'+COL[p.c%6]+'">'+esc(p.name)+(p.kn?CROWN:'')+'</span>').join('');
-      [].forEach.call(document.querySelectorAll('#ntRow .ntb'),e=>{e.disabled=S.pl.length<2});
+      [].forEach.call(document.querySelectorAll('#ntRow .ntb'),e=>{e.disabled=S.pl.length<2});if(S.ph!=='lobby')$('npk').hidden=true;
       $('xmB').hidden=!S.xs;$('xmB').setAttribute('aria-checked',String(!!S.xm));$('muB').setAttribute('aria-checked',String(S.mu!==0));$('hallB').textContent=S.hv?'Close the hall of fame':'Show the hall of fame on the TV';
       if($('gms').dataset.k!==S.game+(S.xm?'x':'')){$('gms').dataset.k=S.game+(S.xm?'x':'');
         $('gms').innerHTML=gList(S).map(k=>{const g=GAMES[k];return '<button class="gm'+(S.game===k?' now':'')+'" data-act="game" data-k="'+k+'"><span class="pic" style="background:'+g.c+'">'+icon(g)+'</span><b>'+g.name+'</b><small>'+g.tag+'</small></button>'}).join('')}
@@ -4432,12 +4444,23 @@ function phMain(){
     c.toBlob(b=>{if(!b)return;let f=null;try{f=new File([b],'noodle-night.png',{type:'image/png'})}catch(e){}
       if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'Noodle Night',text:(w?w.name+' won our Noodle Night. ':'')+'games.dailynoodle.co.uk'}).catch(()=>{})}
       else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='noodle-night.png';document.body.appendChild(a);a.click();setTimeout(()=>{a.remove()},500)}},'image/png')}
+  /* a night of your own: tap games in the order you want them */
+  let npk=[];
+  function npkDraw(){const two=S&&S.pl.length<3,list=S?gList(S):[];npk=npk.filter(g=>list.indexOf(g)>=0);
+    $('npkL').innerHTML=list.map(g=>{const off=two&&g==='lm',n=npk.indexOf(g);return '<button class="npr'+(n>=0?' on':'')+'" data-npk="g:'+g+'"'+(off||(n<0&&npk.length>=7)?' disabled':'')+' style="--c:'+GAMES[g].c+'"><i>'+icon(GAMES[g])+'</i><b>'+GAMES[g].name+'</b><span>'+(off?'needs three':n>=0?(n+1)+(n===npk.length-1&&npk.length>1?' · double':''):'')+'</span></button>'}).join('');
+    const b=$('npkGo');b.disabled=npk.length<2;b.textContent=npk.length<2?'Pick at least two':'Start the night · '+npk.length+' games'}
+  $('npk').addEventListener('click',e=>{const b=e.target.closest('[data-npk]');if(!b){if(e.target===$('npk'))$('npk').hidden=true;return}const v=b.dataset.npk;
+    if(v==='x'){$('npk').hidden=true;return}
+    if(v==='go'){if(npk.length>=2&&link){ac();wantFS();awake();link.send({t:'night',id:P.id,len:npk.length,ord:npk.slice()});$('npk').hidden=true}return}
+    const g=v.slice(2),i=npk.indexOf(g);if(i>=0)npk.splice(i,1);else if(npk.length<7)npk.push(g);buzz(8);npkDraw()});
   /* the sound check sheet: each sound here on the phone, or on the TV when this phone is in a game */
   function sckOpen(){ac();const inRoom=!!(link&&link.up()&&S&&me());$('sckS').textContent=inRoom?'Play each sound here or on the TV, and say which ones are wrong. The TV is the one that matters: its speakers are what everyone hears.':'Play each sound here. Join a game to play them on the TV as well.';
     $('sckL').innerHTML=SCK.map(x=>'<div class="sckr"><span>'+x[1]+'</span><button data-sck="p:'+x[0]+'">Phone</button>'+(inRoom?'<button data-sck="t:'+x[0]+'">TV</button>':'')+'</div>').join('');$('sck').hidden=false}
   $('sck').addEventListener('click',e=>{const b=e.target.closest('[data-sck]');if(!b){if(e.target===$('sck'))$('sck').hidden=true;return}const v=b.dataset.sck;
     if(v==='x'){$('sck').hidden=true;return}const k=v.slice(2);if(v[0]==='p')sfxPlay(k);else if(link)link.send({t:'sfx',id:P.id,k:k})});
   if(qs.has('sounds'))setTimeout(sckOpen,400);
+  const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||(TEST&&window.__DGIOS);
+  if(IOS&&!joinCode)setTimeout(()=>{if(!castOK&&scr==='home')$('iosH').hidden=false},1500);
   const busy=(few,some,many)=>{const m=S&&me();if(m&&m.u)return few;const n=S?S.pl.length:1;return n>4?many:n>2?some:few};      /* how long to leave between chatty messages: longer as the room fills (see the note on Supabase's limits in SITE.md) */
   let chSent=-2,chSentAt=0;
   function renderH(m,others){view('vH');const key=kOf(),k=S.ch,qi=S.qi;if(!k)return;
@@ -4749,6 +4772,7 @@ function phMain(){
     if(a==='bnext'){if(S&&S.ph==='r'&&performance.now()>=rvAt){ac();link.send({t:'next',id:P.id,n:S.n,qi:S.qi})}return}
     if(a==='start'){ac();wantFS();awake();if(link)link.send({t:'start',id:P.id});return}
     if(a==='sck'){sckOpen();return}
+    if(a==='npk'){npk=[];npkDraw();$('npk').hidden=false;return}
     if(a==='hall'){if(S&&link)link.send({t:'hv',id:P.id,v:S.hv?0:1});return}
     if(a==='share'){shareCard();return}
     if(a==='night'){ac();wantFS();awake();if(link)link.send({t:'night',id:P.id,len:+b.dataset.n});return}

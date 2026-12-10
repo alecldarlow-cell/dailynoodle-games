@@ -62,4 +62,8 @@ let LONG='',n=0;PACKS.forEach(p=>p.q.forEach((f,i)=>{if(f[0].length>n){n=f[0].le
  await sleep(1400);await A.tap('#anext');await sleep(4800);await tv.evaluate(()=>__dg.end(true));await sleep(900);ts=await T();
  ok(ts.pl[0].sc>=1500&&await tv.evaluate(()=>/\d,\d\d\d/.test(document.getElementById("tmain").textContent))&&/\d,\d\d\d/.test(await A.evaluate(()=>document.getElementById('eS').textContent)),'a score over a thousand is written with its comma on the TV and the phone');
  await tv.screenshot({path:SHOTS+'/tv-end-big.png'});
+ // 10 Dec 2026: the iPhone note, and a room code after "?" (what a short link passes on)
+ {const c=await br.newContext({viewport:{width:390,height:780},hasTouch:true,isMobile:true});await c.addInitScript("window.__DGTEST=true;window.__DGXMAS=false;window.__DGIOS=true;window.__DGWS='ws://localhost:"+PORT+"/realtime/v1/websocket?vsn=1.0.0';");await c.route(/gstatic\.com\/(cast|cv)\//,r=>r.abort());const p=await c.newPage();
+  await p.goto(BASE);await sleep(2200);ok(await p.evaluate(()=>!document.getElementById('iosH').hidden&&document.getElementById('castB').hidden&&/can’t put Noodle TV on the telly from here/.test(document.getElementById('iosH').textContent)),'on an iPhone, where the TV cannot be started, the join page says so and what to do instead');
+  await p.goto(BASE.replace('.html','.html?via=share&j=wxyz'));await sleep(900);ok(await p.evaluate(()=>document.getElementById('codeI').value==='WXYZ'),'a room code after "?" in the address fills in the code, as one after "#" does');await c.close()}
  await br.close();relay.kill();console.log('screenshots in '+SHOTS);console.log(fails?fails+' FAILED':'ALL PASSED');process.exit(fails?1:0)})().catch(e=>{console.log('CRASH',e);process.exit(2)});

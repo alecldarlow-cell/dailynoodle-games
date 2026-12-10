@@ -17,7 +17,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(c,m)=>{co
  // ---- three players, a short night ----
  const R=await room(3,false),{tv,ph,T}=R,[A,B,C]=ph;
  const lob=await A.evaluate(()=>{const r=document.getElementById('ntRow').getBoundingClientRect(),b=document.getElementById('startB').getBoundingClientRect();return {row:r.height>30&&r.right<=innerWidth,btns:document.querySelectorAll('#ntRow .ntb:not(:disabled)').length,start:Math.round(b.bottom),h:innerHeight}});
- ok(lob.row&&lob.btns===3&&lob.start<=lob.h,'the phone’s lobby offers Noodle Night at three lengths, and Start is still on the first screen ('+lob.start+' of '+lob.h+')');
+ ok(lob.row&&lob.btns===4&&lob.start<=lob.h,'the phone’s lobby offers Noodle Night at three lengths or your own pick, and Start is still on the first screen ('+lob.start+' of '+lob.h+', '+lob.btns+' buttons, row '+lob.row+')');
  await A.screenshot({path:SHOTS+'/ph-lobby-night.png'});
  ok(await tv.evaluate(()=>__dg.rounds('gf',1)===4&&__dg.rounds('yn',1)===2&&__dg.rounds('ad',1)===2&&__dg.rounds('gf',0)===6&&__dg.rounds('yn',0)===3&&__dg.rounds('bp',1)===10),'in a night the three longest matches are trimmed (golf 4 holes, Yarn 2 boards, Astro Drop 2 rounds); the rest are whole');
  await A.tap('#ntRow [data-n="3"]');await sleep(700);let s=await T(),nt=await tv.evaluate(()=>__dg.state().nt);
@@ -62,10 +62,24 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(c,m)=>{co
  await tv.evaluate(()=>__dg.end(true));await sleep(800);s=await T();ok(s.ph==='end','and ends on its own final scores');
  for(const p of [tv].concat(ph))await p.context().close();
 
+ // ---- a night of your own choosing (10 Dec 2026) ----
+ const RP=await room(3,false),PA=RP.ph[0];
+ const narrow=await mk({viewport:{width:360,height:640},hasTouch:true,isMobile:true},false);await narrow.goto(BASE+'#j='+(await RP.tv.evaluate(()=>__dg.state())).code);await sleep(300);await narrow.fill('#nameI','Nat');await narrow.tap('#joinB');await sleep(900);
+ ok(await narrow.evaluate(()=>{const r=document.getElementById('ntRow'),bs=[...r.querySelectorAll('.ntb')];return bs.length===4&&bs.every(b=>b.getBoundingClientRect().right<=innerWidth-8&&b.getBoundingClientRect().top===bs[0].getBoundingClientRect().top)&&r.scrollWidth<=r.clientWidth+1}),'on a 360-wide phone the night row still fits on one line with its four buttons');
+ await narrow.screenshot({path:SHOTS+'/ph-lobby-360.png'});
+ await PA.tap('#ntRow [data-act="npk"]');await sleep(400);
+ ok(await PA.evaluate(()=>!document.getElementById('npk').hidden&&document.querySelectorAll('#npkL .npr').length===8&&document.getElementById('npkGo').disabled),'Pick opens a sheet of the eight games, and you cannot start with fewer than two');
+ for(const g of ['ch','bp','gf']){await PA.tap('#npkL [data-npk="g:'+g+'"]');await sleep(150)}
+ ok(await PA.evaluate(()=>[...document.querySelectorAll('#npkL .npr.on span')].map(e=>e.textContent).join('|')==='2|1|3 · double'&&/^Start the night · 3 games$/.test(document.getElementById('npkGo').textContent)),'tapped games are numbered in the order tapped, the last marked double');
+ await PA.screenshot({path:SHOTS+'/ph-night-pick.png'});
+ await PA.tap('#npkL [data-npk="g:bp"]');await sleep(150);await PA.tap('#npkL [data-npk="g:yn"]');await sleep(150);await PA.tap('#npkGo');await sleep(700);nt=await RP.tv.evaluate(()=>__dg.state().nt);
+ ok(nt&&nt.ord.join()==='ch,gf,yn'&&nt.len===3&&await PA.evaluate(()=>document.getElementById('npk').hidden),'untapping one and adding another, then Start: the TV plays exactly those, in that order ('+(nt&&nt.ord.join(' '))+')');
+ for(const p of [RP.tv,narrow].concat(RP.ph))await p.context().close();
  // ---- two players: no Like Minds, and a long night brings a game round again ----
  const R2=await room(2,false);await R2.tv.evaluate(()=>__dg.night(7));await sleep(500);nt=await R2.tv.evaluate(()=>__dg.state().nt);
  ok(nt&&nt.len===7&&nt.ord.indexOf('lm')<0&&nt.ord.every((k,i)=>i===0||k!==nt.ord[i-1])&&new Set(nt.ord).size===7,'a long night for two: seven different games, none of them Like Minds ('+(nt&&nt.ord.join(' '))+')');
- f=await fits(R2.tv);ok(f.over<=0&&f.side<=0,'seven games in the running order fit the TV');await R2.tv.screenshot({path:SHOTS+'/tv-night-intro-7.png'});
+ f=await fits(R2.tv);ok(f.over<=0&&f.side<=0,'seven games in the running order fit the TV');
+ await R2.ph[0].tap('#nCtl2 [data-act="tolobby"]');await sleep(600);await R2.ph[0].tap('#ntRow [data-act="npk"]');await sleep(300);ok(await R2.ph[0].evaluate(()=>{const b=document.querySelector('#npkL [data-npk="g:lm"]');return b.disabled&&/needs three/.test(b.textContent)}),'with two players Like Minds cannot be picked for a night');await R2.tv.screenshot({path:SHOTS+'/tv-night-intro-7.png'});
  await R2.ph[1].context().close();await R2.tv.evaluate(()=>{const s=__dg.state();});
  for(const p of [R2.tv,R2.ph[0]])await p.context().close();
 
