@@ -68,10 +68,14 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(c,m)=>{co
   await sleep(1100);await A.tap('#bnext');await sleep(450)}
  ts=await tv.evaluate(()=>__dg.state());ok(ts.ph==='end'&&ts.pl[0].sc===expA&&ts.pl[1].sc===0,'over after eight tunes: '+ts.pl[0].sc+' to '+ts.pl[1].sc);
  await sleep(500);{const c=await tv.evaluate(()=>__dg.carol());ok(c.live===0&&!c.game,'and the last tune does not play on over the result ('+c.live+' notes left)')}
- await A.tap('#vEnd [data-act="tolobby"]');await sleep(400);await A.tap('[data-act="game"][data-k="yn"]');await sleep(400);await A.tap('#startB');await sleep(800);
+ await A.tap('#vEnd [data-act="tolobby"]');await sleep(400);const C3=await phone('Bridglet');await A.tap('[data-act="game"][data-k="yn"]');await sleep(400);await A.tap('#startB');await sleep(800);
+ // 11 Dec 2026 (Alec's photo, "Bottom row cut off"): Yarn for three at Christmas. The column beside the board was taller than the screen and pushed the board's bottom row out of sight.
+ {await sleep(4600);const y=await tv.evaluate(()=>{const M=document.getElementById('tmain').getBoundingClientRect(),bot=q=>[].map.call(document.querySelectorAll(q),e=>e.getBoundingClientRect()),t=bot('.ybd .yt'),c=bot('.ycards .tcard');
+   return {tiles:t.length,cards:c.length,over:Math.round(Math.max.apply(null,t.concat(c).map(r=>r.bottom))-M.bottom),above:Math.round(M.top-Math.min.apply(null,t.concat(c).map(r=>r.top))),hint:/Christmas words are hiding/.test(document.querySelector('.yhint').textContent),letters:[].every.call(document.querySelectorAll('.ybd .yt'),e=>/^[A-Z]|Qu$/.test(e.textContent))}});
+  ok(y.tiles===16&&y.cards===3&&y.hint&&y.letters&&y.over<=0&&y.above<=0,'Yarn for three at Christmas: all sixteen tiles and all three cards are inside the screen ('+(-y.over)+' px to spare at the bottom)');await tv.screenshot({path:SHOTS+'/tv-yarn-3.png'})}
  // everyone walks off mid-game: the TV goes home
- const t0=Date.now();await A.context().close();await B.context().close();for(let k=0;k<60;k++){await sleep(500);ts=await tv.evaluate(()=>__dg.state());if(ts.ph==='lobby')break}
- ok(ts.ph==='lobby'&&ts.pl.length===2,'both phones gone mid-game: after '+Math.round((Date.now()-t0)/1000)+' s the TV is back on its home screen, seats kept');
+ const t0=Date.now();await A.context().close();await B.context().close();await C3.context().close();for(let k=0;k<60;k++){await sleep(500);ts=await tv.evaluate(()=>__dg.state());if(ts.ph==='lobby')break}
+ ok(ts.ph==='lobby'&&ts.pl.length===3,'all three phones gone mid-game: after '+Math.round((Date.now()-t0)/1000)+' s the TV is back on its home screen, seats kept');
  // the switch
  const C=await phone('Chloe');await C.tap('#xmB');await sleep(500);ts=await tv.evaluate(()=>__dg.state());
  ok(ts.xm===0&&await C.evaluate(()=>!document.querySelector('[data-act="game"][data-k="nc"]'))&&await tv.evaluate(()=>!document.querySelector('.xtag')&&!document.getElementById('snow')&&!document.getElementById('xlights')&&!document.querySelector('.xhat'))&&await C.evaluate(()=>document.getElementById('xmB').getAttribute('aria-checked')==='false'),'a phone switches Christmas off: the tag, the snow and Name That Carol go');

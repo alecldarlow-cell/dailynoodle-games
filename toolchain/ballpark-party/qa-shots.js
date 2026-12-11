@@ -8,7 +8,7 @@ const sheet=(name,imgs,cols)=>{if(!imgs.length)return;const w=imgs[0].width,h=im
 // anything inside the TV's main area that pokes out of the screen, runs under the footer, or is cut off by its own box
 const tvCheck=()=>{const tv=document.getElementById('tv'),m=document.getElementById('tmain'),f=document.getElementById('tfoot').getBoundingClientRect(),fr=document.createRange();fr.selectNodeContents(document.getElementById('tfoot'));const ft=fr.getBoundingClientRect(),floor=ft.height?ft.top:innerHeight,out=[];
   m.querySelectorAll('*').forEach(e=>{const cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity===0||e.closest('.conf'))return;const r=e.getBoundingClientRect();if(!r.width||!r.height)return;
-    const leaf=!e.children.length||/^(svg|canvas)$/i.test(e.tagName);if(!leaf)return;const o=Math.max(r.bottom-floor,r.right-innerWidth,-r.left,-r.top);
+    const leaf=!e.children.length||/^(svg|canvas)$/i.test(e.tagName);if(!leaf)return;const M=m.getBoundingClientRect(),clip=getComputedStyle(m).overflow!=='visible',o=Math.max(r.bottom-floor,r.right-innerWidth,-r.left,-r.top,clip?r.bottom-M.bottom:0,clip?M.top-r.top:0);      /* 11 Dec 2026: also what the main area itself cuts off (Yarn's bottom row at Christmas was inside the screen but outside this box) */
     if(o>1.5)out.push((e.className&&e.className.baseVal!==undefined?'svg':e.className||e.tagName)+' off by '+Math.round(o));
     else if(e.scrollWidth>e.clientWidth+1&&cs.overflow!=='visible'&&cs.textOverflow!=='ellipsis')out.push((e.className||e.tagName)+' clipped')});
   return [...new Set(out)].slice(0,6)};

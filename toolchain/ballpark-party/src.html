@@ -514,8 +514,8 @@ body.tv{font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6em;cursor:default}
 .yclk{font-size:6.5em;font-weight:800;line-height:1;letter-spacing:-.03em}
 .yclk.low{color:var(--tom)}
 .gz{flex:1;min-height:0;position:relative}.gz canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.gttl{position:absolute;left:.2em;top:-.2em;display:flex;align-items:baseline;gap:.6em}.gttl b{font-size:1.6em;font-weight:800}.gttl span{font-size:1.1em;font-weight:700;color:var(--ink2)}
-.gclk{position:absolute;right:.2em;top:-.25em;font-size:2.2em;font-weight:800;font-variant-numeric:tabular-nums}.gclk.low{color:var(--tom)}
+.gttl{position:absolute;left:.2em;top:.1em;display:flex;align-items:baseline;gap:.6em}.gttl b{font-size:1.6em;font-weight:800}.gttl span{font-size:1.1em;font-weight:700;color:var(--ink2)}
+.gclk{position:absolute;right:.2em;top:.05em;font-size:2.2em;font-weight:800;font-variant-numeric:tabular-nums}.gclk.low{color:var(--tom)}
 .grow{display:flex;justify-content:center;gap:.7em;padding-bottom:.35em}
 .gch{display:flex;align-items:center;gap:.55em;min-width:0;padding:.4em .85em;border-radius:.9em;background:var(--paper);border:.12em solid var(--line);font-size:1.08em}
 .gch i{flex:none;width:.9em;height:.9em;border-radius:50%;background:var(--c);box-shadow:0 0 0 .14em #fff,0 0 0 .24em var(--ink)}
@@ -1837,7 +1837,15 @@ function tvMain(){
     if(!over()&&r.children.length<=4&&r.lastChild.offsetTop>r.firstChild.offsetTop+4){r.classList.add('one');let k=1;while(r.scrollWidth>r.clientWidth+1&&k>.8){k-=.04;r.style.fontSize=k.toFixed(2)+'em'}
       if(r.scrollWidth>r.clientWidth+1){r.classList.remove('one');r.style.fontSize=''}return}
     if(!over())return;r.classList.add('fit');let k=r.classList.contains('many')?.8:1;while(over()&&k>.5){k-=.06;r.style.fontSize=k.toFixed(2)+'em'}}
-  function render(){try{draw();tfit();if(S.ph!=='end'&&S.ph!=='nf')document.querySelectorAll('.conf').forEach(e=>e.remove())}catch(x){vkey='';LASTERR='draw: '+String(x&&x.message||x).slice(0,70)}}
+  /* Yarn's screen is a board beside a column (clock, hint, a card each), both sized in type, not by the room there is. With three players at Christmas the column
+     (a longer hint, cards on two rows) was taller than the screen, and the board, centred beside it, lost its bottom row off the screen: Alec's photo, 11 Dec 2026,
+     "Bottom row cut off". After every draw: a board taller than the room is scaled to fit it, and a column that is too tall first gets the compact cards, then smaller type. */
+  function yfit(){const m=$('tmain'),z=m.querySelector('.yz');if(!z)return;const H=m.clientHeight-6,k=m.clientWidth+'x'+H;if(z.dataset.fit===k)return;z.dataset.fit=k;
+    [].forEach.call(z.children,c=>{c.style.fontSize='';if(c.offsetHeight<=H)return;
+      if(c.classList.contains('ybd')){c.style.fontSize=(parseFloat(getComputedStyle(c).fontSize)*H/c.offsetHeight).toFixed(2)+'px';return}
+      const cards=c.querySelector('.ycards');if(cards&&!cards.classList.contains('many')){cards.classList.add('many');if(c.offsetHeight<=H)return}
+      let f=1;for(let i=0;i<10&&c.offsetHeight>H;i++){f*=.94;c.style.fontSize=f.toFixed(3)+'em'}})}
+  function render(){try{draw();tfit();yfit();if(S.ph!=='end'&&S.ph!=='nf')document.querySelectorAll('.conf').forEach(e=>e.remove())}catch(x){vkey='';LASTERR='draw: '+String(x&&x.message||x).slice(0,70)}}
   function nclock(){const N=S.nt,r=$('nring'),b=$('nleft');if(!N||!r||!b)return;const left=N.pz||Math.max(0,N.at+ntDur()-Date.now());
     b.textContent=N.pz?'II':Math.max(1,Math.ceil(left/1000));r.style.setProperty('--p',Math.max(0,Math.min(1,left/ntDur())))}
   function drawNight(){const N=S.nt,fin=S.ph==='nf',rk=nRank(S.pl,p=>p.np||0),ord=S.pl.slice().sort((a,b)=>(b.np||0)-(a.np||0)||a.c-b.c),max=Math.max(1,ord[0].np||0),last=N.h[N.h.length-1],col=p=>COL[p.c%6];
