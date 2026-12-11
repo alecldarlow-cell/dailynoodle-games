@@ -1053,8 +1053,8 @@ const NCT=[{n:'Jingle Bells',b:.24,m:[[64,1],[64,1],[64,2],[64,1],[64,1],[64,2],
 {n:'In Dulci Jubilo',b:.2,m:[[65,1],[65,2],[65,1],[69,2],[70,1],[72,2],[74,1],[72,2],[65,1],[65,2],[65,1],[69,2],[70,1],[72,2],[74,1],[72,3]]},
 {n:'O Come, O Come, Emmanuel',b:.42,m:[[64,1],[67,1],[71,1],[71,1],[71,1],[69,1],[72,1],[71,1],[69,1],[67,2],[69,1],[71,1],[67,1],[64,1],[67,1],[69,1],[66,1],[64,1],[62,1],[64,2]]},
 {n:'Angels We Have Heard on High',b:.34,m:[[69,1],[69,1],[69,1],[72,1],[72,1.5],[70,.5],[69,2],[69,1],[67,1],[69,1],[72,1],[69,1.5],[67,.5],[65,2]]}];
-const NCROUNDS=8, NCCUT=[3,5,8], NCPTS=[100,75,50,25], NCLEAD=1500, NCGAP=(window.__DGTEST===true&&window.__DGNG)||3000, NCEND=(window.__DGTEST===true&&window.__DGNE)||7000, NCK=(window.__DGTEST===true&&window.__DGNK)||1,
-  NCSLOW=1.18, NCHOLD=0.85;      /* 11 Dec 2026, Alec after hearing them: "the timing of the notes needs a bit longer gap". Every tune is played 18% slower than written, and a note sounds for 85% of its beat (was 95%), so each has stopped before the next */
+const NCROUNDS=8, NCCUT=[3,5,8], NCPTS=[100,75,50,25], NCLEAD=1500, NCGAP=(window.__DGTEST===true&&window.__DGNG)||5000, NCEND=(window.__DGTEST===true&&window.__DGNE)||7000, NCK=(window.__DGTEST===true&&window.__DGNK)||1,
+  NCSLOW=1, NCHOLD=0.95;      /* 11 Dec 2026: Alec's "the timing of the notes needs a bit longer gap" was first read as the notes being too close, and the tunes were slowed 18% for ten minutes. He meant the pause between one clue and the next ("between say the 5 and 8 note tunes"): the tunes play as written again, and that pause, NCGAP, went from 3 to 5 seconds */
 // a round's clues: the first three notes, five, eight, then the whole excerpt, with a pause for thought after each
 function ncPlan(i){const t=NCT[i],cuts=NCCUT.filter(c=>c<t.m.length-2).concat([t.m.length]),st=[];let at=NCLEAD;
   cuts.forEach(c=>{const dur=t.m.slice(0,c).reduce((a,x)=>a+x[1],0)*t.b*NCSLOW*1000*NCK;st.push({c:c,at:at,dur:dur});at+=dur+NCGAP});return {st:st,total:at-NCGAP+NCEND}}

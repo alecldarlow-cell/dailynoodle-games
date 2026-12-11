@@ -42,7 +42,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(c,m)=>{co
  // Name That Carol: only in a Christmas game; fewer notes, more points
  await tv.evaluate(()=>__dg.end(true));await sleep(600);await A.tap('#vEnd [data-act="tolobby"]');await sleep(400);
  const tunes=await tv.evaluate(()=>__dg.tunes());
- ok(tunes.length===23&&new Set(tunes.map(x=>x.n)).size===23&&tunes.every(x=>x.notes>=13&&x.secs>=4&&x.secs<=19&&x.plan.st.length>=3&&x.plan.st[0].c===3),'23 tunes, each 13 notes or more and 4 to 19 seconds as played (18% slower than written since 11 Dec), each with three or four clues ('+Math.min.apply(null,tunes.map(x=>x.secs))+' to '+Math.max.apply(null,tunes.map(x=>x.secs))+' s)');
+ ok(tunes.length===23&&new Set(tunes.map(x=>x.n)).size===23&&tunes.every(x=>x.notes>=13&&x.secs>=4&&x.secs<=16&&x.plan.st.length>=3&&x.plan.st[0].c===3),'23 tunes, each 13 notes or more and 4 to 16 seconds, each with three or four clues ('+Math.min.apply(null,tunes.map(x=>x.secs))+' to '+Math.max.apply(null,tunes.map(x=>x.secs))+' s)');
  ok(await A.evaluate(()=>!!document.querySelector('[data-act="game"][data-k="nc"]'))&&/Name That Carol/.test(await tv.evaluate(()=>document.querySelector('.gts').textContent)),'Name That Carol is on the list in a Christmas game');
  await tv.screenshot({path:SHOTS+'/tv-home-nc.png'});
  await A.tap('[data-act="game"][data-k="nc"]');await sleep(400);await A.tap('#startB');await sleep(500);ts=await tv.evaluate(()=>__dg.state());
