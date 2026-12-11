@@ -423,7 +423,7 @@ function vsGo(d){save.snd=d.snd!==0;snd=save.snd;save.vib=d.vib!==0;save.best=0;
  vs={end:performance.now()+Math.max(1,+d.secs||90)*1000,left:+d.secs||90,tk:0,spills:0,drops:Math.max(0,d.drops|0),used:0,out:0};hud()}
 const vsLeft=()=>vs&&vs.drops?Math.max(0,vs.drops-vs.used):-1;
 function vsTick(dt){if(vs.sim){vs.left-=dt;if(vs.out)vs.outT=(vs.outT||0)+dt}else vs.left=(vs.end-performance.now())/1000;vs.tk-=dt;if(vs.left<=0||(vs.out&&(vs.sim?vs.outT>2.6:performance.now()-vs.out>2600)&&!merg.length&&!sn)){vsEnd();return true}
- if(vs.tk<=0){vs.tk=.4;hud();$('best').classList.toggle('low',vs.left<=10);vsPost({k:'tick',sc:score,top:topT,left:Math.ceil(vs.left),dl:vsLeft(),b:vsBodies()})}return false}
+ if(vs.tk<=0){vs.tk=.4;hud();$('best').classList.toggle('low',vs.left<=10);vsPost({k:'tick',sc:score,top:topT,left:Math.ceil(vs.left),dl:vsLeft(),sp:vs.spills,b:vsBodies()})}return false}
 function vsSpill(){vs.spills++;overT=0;nearT=0;for(const b of bodies)burst(sx(b.x),sy(b.y),TC[Math.max(0,b.t)],10,F.w*.5);bodies=[];merg=[];say('Overflow! Field cleared');thump(55,.5,0,.9);buzz(120);shake=1}
 function vsEnd(){if(!vs)return;const o={k:'end',sc:score,top:topT,mg:merges,nv:novas,sp:vs.spills,dl:vsLeft(),b:vsBodies()};vs=null;state='vsdone';shown=score;$('score').textContent=Math.round(score).toLocaleString();$('best').textContent=o.dl===0?'All dropped':'0:00';padSync();vsPost(o)}
 if(VS)addEventListener('message',e=>{if(e.source!==window.parent||e.origin!==location.origin)return;const d=e.data||{};if(d.ad==='go')vsGo(d);else if(d.ad==='stop'){if(vs)vsEnd();else vsPost({k:'end',sc:score,top:topT,mg:merges,nv:novas,sp:0,dl:-1,b:[]})}});
@@ -432,6 +432,7 @@ if(window.__DGTEST===true){window.__dg={end(win){if(state==='home'){start('free'
  pair(t){const r=rad(t);add(t,.5-r*1.2,r+.02,.5).age=1;add(t,.5+r*1.2,r+.02,-.5).age=1},setBest(n){save.best=n;hud()},bank(){banks=1;cometUI()},quake(){qk=Math.max(qk,1);quakeUI();useQuake('tap')},qstate:()=>({qk,qdr,qnx,qz:qz?{ph:qz.ph,t:qz.t}:null,qu,qm}),fill(){for(let i=0;i<9;i++)add(4+i%3,.1+i*.1,.3+(i%3)*.2)},
  /* bot matches for Noodle TV's versus: n runs, each on its own seed, played by a bot that drops every cad seconds either anywhere (how 'rand') or onto a match when it can
     ('smart'; 'mid' is smart for a share of its drops, cfg.skill). Stepped without a clock, so a run takes milliseconds. */
+ spill(){if(vs)vsSpill()},      /* (test) the field goes over the line */
  vsrun(n,cfg){headless=true;const out=[],c=cfg||{},cad=Math.max(1,Math.round(60*(c.cad||.4)));for(let i=0;i<n;i++){vsLo=Math.max(0,Math.min(5,c.lo|0));start('vs','new',(c.seed==null?1234:c.seed)+i*7919);score=shown=0;
    vs={end:0,left:c.secs||90,tk:1e9,spills:0,drops:Math.max(0,c.drops|0),used:0,out:0,sim:1};let f=0,nv0=novas;
    while(vs&&f<60*400){if(f%cad===0&&cool<=0&&!sn&&!(vs.drops&&vs.used>=vs.drops)){let x=.06+Math.random()*.88;const sm=c.how==='smart'||(c.how==='mid'&&Math.random()<(c.skill==null?.5:c.skill));

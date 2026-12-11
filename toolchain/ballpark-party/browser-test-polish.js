@@ -57,4 +57,10 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(c,m)=>{co
  await A.tap('#sckL [data-sck="p:bull"]');await sleep(400);ok(await A.evaluate(()=>(window.__tones||[]).some(t=>t[2]==='bell'&&t[0]===1319)),'Phone plays the bullseye on the phone');
  await A.tap('#sckL [data-sck="p:musicx"]');await sleep(400);ok(await A.evaluate(()=>(window.__tones||[]).some(t=>t[2]==='sleigh')&&(window.__tones||[]).filter(t=>t[2]==='bell'&&t[3]===0.04).length>8),'the Christmas music has its tune on bells, with sleigh bells');
  await A.tap('#sck [data-sck="x"]');await sleep(300);ok(await A.evaluate(()=>document.getElementById('sck').hidden),'and it closes');
+ // 11 Dec 2026: a long sound must not carry on under the next thing (the carols were one case; the podium's eight seconds of fanfare under a new game was the same fault)
+ {const peak=()=>tv.evaluate(async()=>{let m=0;const d=new Float32Array(2048);for(let k=0;k<8;k++){__an.getFloatTimeDomainData(d);for(let i=0;i<d.length;i++)m=Math.max(m,Math.abs(d[i]));await new Promise(r=>setTimeout(r,25))}return m});
+  await tv.evaluate(()=>__dg.sfx('finale'));await sleep(1300);const loud=await peak(),c0=await tv.evaluate(()=>window.__cuts||0);
+  await A.tap('[data-act="game"][data-k="bp"]');await sleep(300);await A.tap('#startB');await sleep(1700);const quiet=await peak(),c1=await tv.evaluate(()=>window.__cuts||0);
+  ok(loud>0.02,'(test) the podium fanfare is sounding on the TV (level '+loud.toFixed(3)+')');
+  ok(c1>c0&&quiet<loud*0.2,'starting a game cuts it off: '+quiet.toFixed(4)+' a second and a half into the game, where it used to play on for six more')}
  await br.close();relay.kill();console.log('screenshots in '+SHOTS);console.log(fails?fails+' FAILED':'ALL PASSED');process.exit(fails?1:0)})().catch(e=>{console.log('CRASH',e);process.exit(2)});

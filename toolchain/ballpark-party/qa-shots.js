@@ -25,15 +25,20 @@ const phCheck=()=>{const out=[],g=document.getElementById('game');if(document.do
  for(const nm of ['Alec','Evelyn-Rose','Chris','Sam','Jo','Maximilian'].slice(0,N)){const p=await mk({viewport:{width:PW,height:PHh},hasTouch:true,isMobile:true});await p.goto(BASE+'#j='+code);await sleep(300);await p.fill('#nameI',nm);await p.tap('#joinB');await sleep(500);ph.push(p)}
  const A=ph[0],B=ph[1]||ph[0],S={tq:[],tr:[],pq:[],pr:[],te:[]},shot=async p=>PNG.sync.read(await p.screenshot());
  const note=async(what,p,fn)=>{const o=await p.evaluate(fn);if(o.length){bad++;console.log('  '+what+': '+o.join('; '))}};
+ /* 11 Dec 2026: a screen redrawn for a small change must not play its entrances again (Cracker Jokes' answers "flick"). After each TV screen has settled, one player is marked
+    away (the commonest harmless redraw) and anything that then starts animating, other than a loop, is reported. */
+ const running=()=>tv.evaluate(()=>document.getAnimations().filter(a=>a.animationName&&a.playState==='running'&&a.effect&&a.effect.getComputedTiming().iterations!==Infinity&&a.effect.target&&document.getElementById('tv').contains(a.effect.target)).map(a=>{const e=a.effect.target,c=e.className&&e.className.baseVal!=null?e.className.baseVal:e.className;return a.animationName+' on '+(e.id?'#'+e.id:'.'+String(c).trim().split(/\s+/).slice(0,2).join('.'))}));
+ const flick=async what=>{const b=[...new Set(await running())];await tv.evaluate(()=>__dg.away(0,true));await sleep(170);const a=[...new Set(await running())].filter(x=>b.indexOf(x)<0);await sleep(900);
+  if(a.length){bad++;console.log('  '+what+' REPLAYS on a redraw: '+a.slice(0,9).join(', '))}else if(b.length)console.log('  ('+what+': still settling when checked: '+b.slice(0,3).join(', ')+')')};
  await sleep(800);S.te.push(await shot(tv));await note('TV home',tv,tvCheck);await note('phone lobby',A,phCheck);S.pq.push(await shot(A));
  const games=['bp','bl','yn','lm','sk','ch','ad','gf'].concat(X?['nc','cj']:[]);
  for(const g of games){console.log(tag,g);
   await A.tap('[data-act="game"][data-k="'+g+'"]').catch(()=>{});await sleep(350);await A.tap('#startB');
   for(let j=0;j<40;j++){await sleep(150);if((await tv.evaluate(()=>__dg.state().ph))==='q')break}await sleep(5200);
-  S.tq.push(await shot(tv));await note(g+' TV question',tv,tvCheck);S.pq.push(await shot(A));await note(g+' phone question',A,phCheck);if(B!==A){S.pq.push(await shot(B));await note(g+' phone 2 question',B,phCheck)}
+  S.tq.push(await shot(tv));await note(g+' TV question',tv,tvCheck);await flick(g+' TV question');S.pq.push(await shot(A));await note(g+' phone question',A,phCheck);if(B!==A){S.pq.push(await shot(B));await note(g+' phone 2 question',B,phCheck)}
   await tv.evaluate(()=>__dg.end(true,true));await sleep(5200);
-  S.tr.push(await shot(tv));await note(g+' TV reveal',tv,tvCheck);S.pr.push(await shot(A));await note(g+' phone reveal',A,phCheck);if(B!==A){S.pr.push(await shot(B));await note(g+' phone 2 reveal',B,phCheck)}
-  await tv.evaluate(()=>__dg.end(false));await sleep(4200);S.te.push(await shot(tv));await note(g+' TV final scores',tv,tvCheck);if(g==='bp'||g==='ch'){S.pr.push(await shot(A));await note(g+' phone final scores',A,phCheck)}
+  S.tr.push(await shot(tv));await note(g+' TV reveal',tv,tvCheck);await flick(g+' TV reveal');S.pr.push(await shot(A));await note(g+' phone reveal',A,phCheck);if(B!==A){S.pr.push(await shot(B));await note(g+' phone 2 reveal',B,phCheck)}
+  await tv.evaluate(()=>__dg.end(false));await sleep(4200);S.te.push(await shot(tv));await note(g+' TV final scores',tv,tvCheck);await flick(g+' TV final scores');if(g==='bp'||g==='ch'){S.pr.push(await shot(A));await note(g+' phone final scores',A,phCheck)}
   await A.tap('#vEnd [data-act="tolobby"]').catch(()=>{});await sleep(700)}
  sheet(tag+'-tv-question',S.tq,W>1300?2:3);sheet(tag+'-tv-reveal',S.tr,W>1300?2:3);sheet(tag+'-tv-ends',S.te,W>1300?2:3);sheet(tag+'-ph-question',S.pq,6);sheet(tag+'-ph-reveal',S.pr,6);
  await br.close();relay.kill();console.log(tag,bad?bad+' things to look at':'nothing off screen');process.exit(0)})().catch(e=>{console.log('CRASH',e);process.exit(2)});

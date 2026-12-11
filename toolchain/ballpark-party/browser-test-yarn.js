@@ -61,7 +61,7 @@ const YT=9000;
  ok(ts.pl[0].nw+ts.pl[1].nw===1,'tonight’s tally has the winner');
  await sleep(900);await tv.screenshot({path:SHOTS+'/tv-yn-end.png'});await A.screenshot({path:SHOTS+'/ph-yn-end.png'});
  const ea=await A.evaluate(()=>__ev),ge=(ea.find(e=>e[0]==='game_end')||[])[1]||{},gs=(ea.find(e=>e[0]==='game_start')||[])[1]||{};
- ok(ea.length===2&&ge.game==='ballpark-party'&&ge.mode==='yarn'&&ge.score===totA&&ge.players===2&&ge.win===(totA>=totB)&&gs.mode==='yarn','Alec’s phone: one start, one end, mode yarn '+JSON.stringify(ge));
+ ok(ea.length===2&&ge.game==='ballpark-party'&&ge.mode==='yarn'&&ge.score===totA&&ge.players===2&&ge.win===(totA>=totB)&&gs.mode==='yarn'&&ge.words>=ge.kept&&ge.kept>=0&&ge.words>0,'Alec’s phone: one start, one end, mode yarn, with how many words he found and how many nobody else did '+JSON.stringify(ge));
  // TV reload mid-board keeps the board, the words and the clock
  await A.tap('#vEnd [data-act="start"]');await sleep(600);for(let k=0;k<40;k++){if(await A.evaluate(()=>__dg.ylive()))break;await sleep(150)}
  const w=(await tv.evaluate(()=>__dg.ywords()))[3];await A.evaluate(w=>__dg.yword(w),w);await sleep(500);const before=await tv.evaluate(()=>__dg.state());

@@ -1384,7 +1384,7 @@ function ac(){if(!sndOn)return null;try{if(!AC){const C=window.AudioContext||win
   if(AC.state==='suspended')AC.resume().catch(()=>{})}catch(e){return null}return AC}
 function tone(f,t0,dur,type,vol){if(window.__DGTEST===true)(window.__tones=window.__tones||[]).push([Math.round(f),+(t0||0).toFixed(2),type||'sine',vol||0.1]);const a=ac();if(!a||a.state!=='running')return;try{const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+(t0||0);
   o.type=type||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.1,t+0.012);
-  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(bus()||a.destination);o.start(t);o.stop(t+dur+0.03);return {o:o,g:g,at:t,end:t+dur+0.03}}catch(e){}}
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);{const sc=scn();g.connect(sc?sc.o:a.destination)}o.start(t);o.stop(t+dur+0.03);return {o:o,g:g,at:t,end:t+dur+0.03}}catch(e){}}
 let lastTick=0;
 /* ---- Instruments (9 Dec 2026; Alec chose "Fuller synth + sound check"). Everything is still made here from oscillators and noise, with no sound files,
    but through voices with a filter and an envelope each, a drum kit, a little room reverb and a compressor, so it sounds like instruments and not like beeps.
@@ -1397,15 +1397,24 @@ function bus(){const a=ac();if(!a)return null;if(OUT&&OUT.context===a)return OUT
     if(window.__DGTEST===true){const an=a.createAnalyser();an.fftSize=2048;comp.connect(an);window.__an=an}      /* (test) a tap on the output, to measure that each sound is there and how loud */
     NOISE=a.createBuffer(1,a.sampleRate,a.sampleRate);const nd=NOISE.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1}catch(e){OUT=null}
   return OUT}
+/* Scenes. Every sound is scheduled ahead on the audio clock and cannot be taken back, so a long one outlives its moment: a carol ran on over the next round (Alec, 11 Dec 2026),
+   and the same was true of the podium fanfare (8 seconds) if someone went straight to another game, of Sound check's music and carol if a game was started under them,
+   and of a reveal's last notes under the next question. So every sound plays into the current scene, and sndCut() ends the scene: what is sounding fades in 80 ms and
+   what was still to come never sounds. The TV cuts when a game starts, at a reveal, on Next, and on going back to the list of games; each of those then makes its own sound
+   in the new scene. Reverb already in the air rings out. */
+let SCN=null;
+function scn(){if(!bus())return null;if(!SCN){const a=ac();SCN={o:a.createGain(),r:a.createGain()};SCN.o.connect(OUT);SCN.r.connect(REV)}return SCN}
+function sndCut(){const a=AC,old=SCN;SCN=null;if(window.__DGTEST===true)window.__cuts=(window.__cuts||0)+1;if(!a||!old)return;
+  try{const t=a.currentTime;[old.o,old.r].forEach(g=>{g.gain.setValueAtTime(1,t);g.gain.linearRampToValueAtTime(0,t+0.08)});setTimeout(()=>{try{old.o.disconnect();old.r.disconnect()}catch(e){}},25000)}catch(e){}}
 const tlog=(k,f,t,v)=>{if(window.__DGTEST===true)(window.__tones=window.__tones||[]).push([Math.round(f),+(t||0).toFixed(2),k,v])};
 function voice(kind,f,t0,dur,vol,o){tlog(kind,f,t0,vol);const a=ac();if(!a||a.state!=='running'||!bus())return;o=o||{};try{const t=a.currentTime+(t0||0),g=a.createGain(),flt=a.createBiquadFilter();
   flt.type=o.ft||'lowpass';flt.frequency.setValueAtTime(o.f0||4000,t);if(o.f1)flt.frequency.exponentialRampToValueAtTime(o.f1,t+dur);flt.Q.value=o.q||0.7;
-  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+(o.att||0.008));g.gain.exponentialRampToValueAtTime(0.0001,t+dur);flt.connect(g);g.connect(OUT);if(o.rev)g.connect(REV);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+(o.att||0.008));g.gain.exponentialRampToValueAtTime(0.0001,t+dur);flt.connect(g);{const sc=scn();g.connect(sc.o);if(o.rev)g.connect(sc.r)}
   (o.osc||[['triangle',1,1]]).forEach(w=>{const os=a.createOscillator(),og=a.createGain();os.type=w[0];os.frequency.setValueAtTime(f*w[1],t);if(o.bend)os.frequency.exponentialRampToValueAtTime(f*w[1]*o.bend,t+(o.bt||dur));if(w[3])os.detune.value=w[3];
     og.gain.value=w[2];os.connect(og);og.connect(flt);os.start(t);os.stop(t+dur+0.05)})}catch(e){window.__sndErr=(window.__sndErr||0)+1}}
 function noise(kind,t0,dur,vol,o){tlog(kind,0,t0,vol);const a=ac();if(!a||a.state!=='running'||!bus())return;o=o||{};try{const t=a.currentTime+(t0||0),src=a.createBufferSource(),flt=a.createBiquadFilter(),g=a.createGain();src.buffer=NOISE;src.loop=true;
   flt.type=o.ft||'highpass';flt.frequency.value=o.f0||6000;flt.Q.value=o.q||0.7;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+(o.att||0.004));g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-  src.connect(flt);flt.connect(g);g.connect(OUT);if(o.rev)g.connect(REV);src.start(t,Math.random()*0.5);src.stop(t+dur+0.05)}catch(e){window.__sndErr=(window.__sndErr||0)+1}}
+  src.connect(flt);flt.connect(g);{const sc=scn();g.connect(sc.o);if(o.rev)g.connect(sc.r)}src.start(t,Math.random()*0.5);src.stop(t+dur+0.05)}catch(e){window.__sndErr=(window.__sndErr||0)+1}}
 const INS={
   kick:(t,v)=>voice('kick',150,t,0.22,v||0.5,{osc:[['sine',1,1]],bend:0.3,bt:0.12,f0:900}),
   snare:(t,v)=>{noise('snare',t,0.16,v||0.25,{ft:'bandpass',f0:1900,q:0.8,rev:1});voice('snaret',190,t,0.09,(v||0.25)*0.6,{bend:0.7})},
@@ -1432,6 +1441,7 @@ const SND={
   finale(){const roll=(t0,d)=>{for(let t=0;t<d;t+=0.06)INS.snare(t0+t,0.06+0.14*t/d)};      /* a snare roll into each step of the podium, then the fanfare */
     roll(0.3,0.9);INS.kick(1.2,0.5);INS.brass(392,1.2,0.5,0.12);roll(2.1,1.1);INS.kick(3.2,0.5);INS.brass(523,3.2,0.5,0.12);roll(4.1,2.1);INS.kick(6.2,0.45);INS.crash(6.2,0.18);
     [523,659,784].forEach(f=>INS.brass(f,6.2,0.35,0.1));[587,698,880].forEach(f=>INS.brass(f,6.55,0.35,0.1));[659,784,1047,1319].forEach(f=>INS.brass(f,6.9,1.5,0.09));[1568,2093,2637].forEach((f,i)=>INS.bell(f,7.3+i*0.12,1,0.07))},
+  bust(){INS.bass(55,0,0.6,0.34);INS.kick(0,0.5);noise('bust',0.02,0.5,0.16,{ft:'lowpass',f0:900,rev:1});INS.brass(196,0.05,0.35,0.1);INS.brass(147,0.3,0.6,0.1)},      /* an Astro Drop field going over: a thud and two falling notes */
   hurry(s){INS.block(s<=3?1320:990,0,0.2);if(s<=3)INS.block(1320,0.13,0.14);if(s===1)INS.block(1760,0.26,0.16)},      /* the last five seconds: a woodblock a second, doubled for three, two, one */
   roll(d){for(let t=0;t<(d||0.3);t+=0.05)INS.snare(t,0.13)},      /* a short drum roll under a reveal */
   up(n){for(let i=0;i<Math.min(8,n||6);i++)INS.pluck(700+i*70,i*0.075,0.12,0.12)},      /* scores counting up */
@@ -1593,7 +1603,7 @@ function tvMain(){
       for(let j=0;j<SKS.length;j++)if(!SKS[j])SKS[j]={c:0,p:[]}}
     skDirty=true;if(m.t!=='sk'){T.sks=SKS;keep()}}
   (function raf(){if(skDirty){const cv=$('skc');if(cv){skDirty=false;skPaint(cv,SKS)}}requestAnimationFrame(raf)})();
-  function startMatch(){if(!S.pl.length)return;
+  function startMatch(){if(!S.pl.length)return;sndCut();
     if(need2(S.game)&&S.pl.length<2)return;                 // nobody to be like-minded with
     S.n++;S.qi=0;S.rvAt=0;S.hv=0;
     if(S.game==='cj'){ // six jokes this TV has not told for a while
@@ -1655,7 +1665,7 @@ function tvMain(){
     const two=S.pl.length<3,mine=Array.isArray(own)?own.filter((g,i)=>typeof g==='string'&&gList(S).indexOf(g)>=0&&own.indexOf(g)===i&&!(two&&g==='lm')).slice(0,7):[];
     if(mine.length<2&&NLENS.indexOf(len)<0)return;const ord=mine.length>=2?mine:pickNight(len);if(ord.length<2)return;
     S.pl.forEach(p=>{p.np=0;p.nd=0;p.nq=0});
-    S.hv=0;S.nt={len:ord.length,ord:ord,i:0,at:Date.now(),pz:0,sk:0,h:[],won:null,aw:null};S.game=ord[0];S.ph='nt';nbeep=0;changed();SND.night()}
+    S.hv=0;S.nt={len:ord.length,ord:ord,i:0,at:Date.now(),pz:0,sk:0,h:[],won:null,aw:null};S.game=ord[0];S.ph='nt';nbeep=0;sndCut();changed();SND.night()}
   function nightNext(){if(!S.nt||S.ph!=='nt')return;S.game=S.nt.ord[S.nt.i];S.pk=S.xm?'xmas':'mix';S.nt.pz=0;startMatch();if(S.ph==='nt')S.nt.at=Date.now()}
   function nightScore(){hallGame();const N=S.nt,last=N.i===N.len-1,pl=nRank(S.pl,p=>p.sc),before=nRank(S.pl,p=>p.np||0),h={g:S.game,pl:pl,sc:{},bz:{}};
     S.pl.forEach(p=>{const add=(NPTS[pl[p.id]-1]||0)*(last?2:1);p.nq=N.i?before[p.id]:0;p.nd=add;p.np=(p.np||0)+add;h.sc[p.id]=p.sc;if(S.game==='bp')h.bz[p.id]=p.z.filter(z=>z===0).length});
@@ -1698,7 +1708,7 @@ function tvMain(){
     const topH=Math.max.apply(null,gs.map(g=>g.h).concat([0]));gs.forEach(g=>{g.f=n>=3&&topH>0&&g.h===topH?1:0});
     S.pl.forEach(p=>{const g=gs.find(x=>x.ids.indexOf(p.id)>=0),size=g?g.ids.length:0;
       p.p[qi]=lmPts(size,n)+(g&&g.f?LMFAV:0);p.z[qi]=!g?4:size>=n?0:size>1?1:3;p.b[qi]=g&&g.f?1:0;p.sc=p.p.reduce((s,x)=>s+(x||0),0)})}
-  function reveal(){if(S.ph!=='q')return;const qi=S.qi,bl=S.game==='bl',yn=S.game==='yn',lm=S.game==='lm',sk=S.game==='sk';
+  function reveal(){if(S.ph!=='q')return;sndCut();const qi=S.qi,bl=S.game==='bl',yn=S.game==='yn',lm=S.game==='lm',sk=S.game==='sk';
     if(sk){const k=S.sk,dr=S.pl.find(p=>p.id===k.dr),gu=S.pl.filter(p=>p.id!==k.dr);let sum=0;if(k.w<0)k.w=k.opts[0];
       // a guesser scores by how fast; the drawer gets 60% of the guessers' average, so a drawing everyone gets quickly is worth most
       gu.forEach(p=>{const t=k.got[p.id],pts=t!=null?skGuessPts(t):0;p.g[qi]=t!=null?1:null;p.p[qi]=pts;p.z[qi]=t!=null?0:4;p.b[qi]=0;sum+=pts});
@@ -1749,7 +1759,7 @@ function tvMain(){
     if(bl){SND.res(S.pl.some(p=>p.z[qi]===0)?0:4,0.15);return}
     const got=S.pl.filter(p=>p.g[qi]!=null);got.forEach((p,i)=>SND.drop(i,0.3+i*0.5));
     SND.res(Math.min.apply(null,S.pl.map(p=>p.z[qi]).concat([4])),0.3+got.length*0.5+0.55)}
-  function nextQ(){if(S.ph!=='r')return;
+  function nextQ(){if(S.ph!=='r')return;sndCut();
     if(S.qi<roundsOf(S.game,S)-1){S.qi++;openQ()}
     else if(S.nt){nightScore();changed();if(S.ph==='nf'){SND.finale();setTimeout(()=>{if(S.ph==='nf')confetti()},6300)}else SND.night()}      /* in a Noodle Night a game ends on the table, and the night on the podium */
     else{ // tonight's tally: a win for the top score (shared on a tie), whenever there was someone to beat
@@ -1779,7 +1789,7 @@ function tvMain(){
     else if(m.t==='ans'){if((S.game==='bl'||(S.game==='nc'&&S.ncp>=0))&&S.ph==='q'&&m.n===S.n&&m.qi===S.qi&&!p.lk){const k=+m.k;
       if(k===0||k===1||k===2||k===3){p.cg=k;p.ct=Math.max(0,now-S.qAt);p.cs=Math.max(0,S.ncp|0);p.lk=1;SND.lock();changed();checkAll()}}}
     else if(m.t==='start'){if(S.ph==='lobby'||S.ph==='end')startMatch()}
-    else if(m.t==='lobby'){if(S.ph==='end'||S.ph==='nt'||S.ph==='nf'||(m.q&&(S.ph==='q'||S.ph==='r'))){S.ph='lobby';S.nt=null;changed()}}      /* q: from the phone's menu, in the middle of a game (10 Dec 2026) */
+    else if(m.t==='lobby'){if(S.ph==='end'||S.ph==='nt'||S.ph==='nf'||(m.q&&(S.ph==='q'||S.ph==='r'))){sndCut();S.ph='lobby';S.nt=null;changed()}}      /* q: from the phone's menu, in the middle of a game (10 Dec 2026) */
     else if(m.t==='night'){if(S.ph==='lobby'||S.ph==='end'||S.ph==='nf')startNight(+m.len,m.ord)}
     else if(m.t==='ngo'){if(S.ph==='nt'&&S.nt&&m.i===S.nt.i)nightNext()}
     else if(m.t==='npz'){if(S.ph==='nt'&&S.nt&&m.i===S.nt.i){if(S.nt.pz){S.nt.at=now-(ntDur()-S.nt.pz);S.nt.pz=0}else S.nt.pz=Math.max(1,S.nt.at+ntDur()-now);changed()}}
@@ -1850,7 +1860,17 @@ function tvMain(){
       if(c.classList.contains('ybd')){c.style.fontSize=(parseFloat(getComputedStyle(c).fontSize)*H/c.offsetHeight).toFixed(2)+'px';return}
       const cards=c.querySelector('.ycards');if(cards&&!cards.classList.contains('many')){cards.classList.add('many');if(c.offsetHeight<=H)return}
       let f=1;for(let i=0;i<10&&c.offsetHeight>H;i++){f*=.94;c.style.fontSize=f.toFixed(3)+'em'}})}
-  function render(){try{draw();tfit();yfit();if(S.ph!=='end'&&S.ph!=='nf')document.querySelectorAll('.conf').forEach(e=>e.remove())}catch(x){vkey='';LASTERR='draw: '+String(x&&x.message||x).slice(0,70)}}
+  /* Every TV screen is rebuilt whole when anything on it changes, and most have entrances (cards rising in turn, the answer popping, pins dropping). Rebuilt for a small
+     change in the middle of a stage (a phone goes to sleep, someone locks in, a heart) they all played again: Cracker Jokes' answers "flick" was one case, and a sweep on
+     11 Dec 2026 found the same on Ballpark's reveal, every game's final scores and four other reveals. So: a stage is a phase of a question (stageOf). When a stage begins,
+     its entrances play. When the screen is rebuilt within the same stage, each new animation is moved on to where it would have been by now, so what had arrived stays
+     arrived and what was still arriving carries on. Loops (snow, lights) and animations that were already running are left alone. */
+  let stK='',stAt=0;
+  const stageOf=()=>[S.ph,S.game,S.n,S.qi,S.ph==='lobby'?S.pl.length+(S.hv?'H':''):'',S.game==='cj'&&S.cj?S.cj.st:'',S.game==='nc'?S.ncp:'',S.game==='sk'&&S.sk?S.sk.dr+'.'+S.sk.fn:'',S.game==='yn'&&S.ph==='q'&&Date.now()<S.qAt+YLEAD?'L':'',S.game==='ch'&&S.ph==='q'&&Date.now()<S.qAt+CHLEAD?'L':'',S.nt?S.nt.i+(S.nt.pz?'p':''):''].join('~');
+  const tvAnims=()=>{try{const el=$('tv');return el.getAnimations?el.getAnimations({subtree:true}):[]}catch(e){return []}};
+  function settle(old){const st=stageOf(),now=performance.now();if(st!==stK){stK=st;stAt=now;return}const t=now-stAt;
+    tvAnims().forEach(a=>{try{if(!a.animationName||old.indexOf(a)>=0)return;const tm=a.effect&&a.effect.getComputedTiming();if(!tm||tm.iterations===Infinity)return;a.currentTime=Math.min(t,tm.endTime)}catch(e){}})}
+  function render(){try{const d0=draws,old=tvAnims();draw();if(draws!==d0)settle(old);tfit();yfit();if(S.ph!=='end'&&S.ph!=='nf')document.querySelectorAll('.conf').forEach(e=>e.remove())}catch(x){vkey='';LASTERR='draw: '+String(x&&x.message||x).slice(0,70)}}
   function nclock(){const N=S.nt,r=$('nring'),b=$('nleft');if(!N||!r||!b)return;const left=N.pz||Math.max(0,N.at+ntDur()-Date.now());
     b.textContent=N.pz?'II':Math.max(1,Math.ceil(left/1000));r.style.setProperty('--p',Math.max(0,Math.min(1,left/ntDur())))}
   function drawNight(){const N=S.nt,fin=S.ph==='nf',rk=nRank(S.pl,p=>p.np||0),ord=S.pl.slice().sort((a,b)=>(b.np||0)-(a.np||0)||a.c-b.c),max=Math.max(1,ord[0].np||0),last=N.h[N.h.length-1],col=p=>COL[p.c%6];
@@ -2004,7 +2024,7 @@ function tvMain(){
         $('tfoot').textContent=(S.pl.length>1?'Crossed-out words were found by more than one of you. ':'')+(qi<roundsOf('yn',S)-1?'Press Next on a phone.':'Press See results on a phone.');
       }else{
         $('tmain').innerHTML='<div class="qz"><div class="yz">'+bd+'<div class="yside"><div class="yclk" id="yclk"></div>'+
-          '<div class="yhint">'+(ylead?'Get ready…':'Trace words on your phone, three letters or more.'+(S.pl.length>1?' Words you both find cancel out.':'')+(xs?' <span class="yxm">'+xs.length+' Christmas words are hiding in here. They score '+YXK+' times over and never cancel.</span>':''))+'</div>'+
+          '<div class="yhint">'+(ylead?'Get ready…':'Trace words on your phone, three letters or more.'+(S.pl.length>2?' A word two or more of you find cancels out.':S.pl.length>1?' Words you both find cancel out.':'')+(xs?' <span class="yxm">'+xs.length+' Christmas words are hiding in here. They score '+YXK+' times over and never cancel.</span>':''))+'</div>'+
           '<div class="ycards'+(many?' many':'')+'">'+S.pl.map(p=>'<div class="tcard'+(p.aw?' aw':'')+'" style="--c:'+COL[p.c%6]+'"><span class="nm">'+esc(p.name)+'</span><span class="gv">'+(p.yw||[]).length+'</span><span class="stt">word'+((p.yw||[]).length===1?'':'s')+'</span></div>').join('')+'</div></div></div></div>';
         $('tfoot').textContent='';yclock()}
       return}
@@ -2113,7 +2133,7 @@ function tvMain(){
     if(scene&&!e){e=document.createElement('div');e.id='snow';e.className='snow xdeco';e.innerHTML=xScene();tv.insertBefore(e,tv.firstChild)}else if(!scene&&e)e.remove()}
   function lclock(){const e=$('lclk');if(!e||S.ph!=='q')return;const left=S.hurAt-Date.now();e.textContent=String(Math.max(0,Math.ceil(left/1000)));e.classList.toggle('low',left<=5000)}
   /* ---- Astro Drop Versus on the TV: each phone's field, drawn small from what the phones report, eased between reports ---- */
-  function adTake(id,m){const o=AV[id]||(AV[id]={cur:[],prev:{},sc:0,top:-1,at:0,fx:[]}),pm={},cur=[],ids={},gone={},now=performance.now();o.cur.forEach(b=>{pm[b.id]=b});
+  function adTake(id,m){const o=AV[id]||(AV[id]={cur:[],prev:{},sc:0,top:-1,at:0,fx:[],sp:0,bust:0}),pm={},cur=[],ids={},gone={},now=performance.now();o.cur.forEach(b=>{pm[b.id]=b});
     for(let i=0;i+3<m.b.length&&i<480;i+=4)cur.push({id:m.b[i]|0,t:Math.max(-1,Math.min(10,m.b[i+1]|0)),x:(+m.b[i+2]||0)/250,y:(+m.b[i+3]||0)/250});
     cur.forEach(b=>{ids[b.id]=1});o.cur.forEach(b=>{if(!ids[b.id])gone[b.t]=(gone[b.t]||0)+1});
     /* The phones send where things are, not how they turn or why they appeared, so the TV works both out: an object rolls by as far as it moved sideways,
@@ -2121,7 +2141,8 @@ function tvMain(){
     cur.forEach(b=>{const p=pm[b.id],r=ADR(Math.max(0,b.t));if(p&&p.t===b.t){b.a=(p.a||0)+(b.x-p.x)/r;b.k=0}
       else{b.a=(b.id*2.399)%6.283;if(b.t>=1&&gone[b.t-1]>=2){gone[b.t-1]-=2;b.k=2;o.fx.push({x:b.x,y:b.y,t:b.t,at:now})}else b.k=p||(!o.cur.length&&cur.length>2)?0:1}});      /* a full field heard for the first time (the TV was reloaded) is shown as it stands */
     o.fx=o.fx.filter(f=>now-f.at<900).slice(-12);
-    o.prev=pm;o.cur=cur;o.sc=Math.max(0,+m.sc||0);o.top=Math.max(-1,Math.min(10,m.top|0));o.dl=m.dl==null?-1:m.dl|0;o.at=now}
+    o.prev=pm;o.cur=cur;o.sc=Math.max(0,+m.sc||0);o.top=Math.max(-1,Math.min(10,m.top|0));o.dl=m.dl==null?-1:m.dl|0;o.at=now;
+    {const sp=Math.max(0,Math.min(99,m.sp|0));if(sp>o.sp){o.bust=now;SND.bust()}o.sp=Math.max(o.sp,sp)}}      /* the field went over the line and was cleared: the room should see it (11 Dec 2026) */
   /* A field on the TV: Astro Drop's sky and glowing jar behind (drawn once for each size), then its objects in the game's own art. */
   const adBg={};let adWarmK='';
   function adBack(w,h,dpr,U,x0,y0,seed){const k=[w,h,dpr,seed].join('|');if(adBg[k])return adBg[k];const ks=Object.keys(adBg);if(ks.length>12)ks.forEach(x=>delete adBg[x]);
@@ -2142,13 +2163,16 @@ function tvMain(){
       else if(b.k===2){const q=Math.min(1,(now-st.at)/300);sc=1+.28*Math.sin(q*Math.PI)*(1-q*.4)}      /* merged: it pops */
       ADART.art(g,b.t,x0+x*U,y0+y*U,r*U,r*U*dpr,a,an,sc);
       if(b.k===2&&now-st.at<220){g.globalCompositeOperation='lighter';g.globalAlpha=.7*(1-(now-st.at)/220);g.fillStyle='#fff';g.beginPath();g.arc(x0+x*U,y0+y*U,r*U*sc,0,7);g.fill();g.globalAlpha=1;g.globalCompositeOperation='source-over'}}
+    if(st.bust&&now-st.bust<1700){const q=(now-st.bust)/1700,sh=q<.35?Math.sin(now/22)*U*.012*(1-q/.35):0,FH=U*ADH;      /* BUST: the jar flashes red and says so */
+      g.fillStyle='rgba(224,75,51,'+(0.5*(1-q)).toFixed(3)+')';g.fillRect(x0,y0,U,FH);g.save();g.translate(x0+U/2+sh,y0+FH*.42);g.rotate(-.09);const k2=q<.12?q/.12:1,fs=U*.3*(.6+.4*k2);g.globalAlpha=q>.75?(1-q)/.25:1;
+      g.font='800 '+fs.toFixed(1)+'px Inter,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=fs*.16;g.strokeStyle='#1E2433';g.strokeText('BUST!',0,0);g.fillStyle='#FFD23F';g.fillText('BUST!',0,0);g.restore();g.globalAlpha=1}
     for(const f of st.fx||[]){const q=(now-f.at)/480;if(q<0||q>=1)continue;g.globalAlpha=1-q;g.lineWidth=(3.5*(1-q)+.5)*Math.max(1,U/260);g.strokeStyle=ADC[f.t]||'#fff';g.beginPath();g.arc(x0+f.x*U,y0+f.y*U,ADR(f.t)*U+U*.16*q,0,7);g.stroke()}g.globalAlpha=1}
   let adRaf=0;
   let adLast=0;
   function adLoop(){if(adRaf)return;const f=()=>{adRaf=0;const row=$('arow');if(!row||S.game!=='ad'||(S.ph!=='q'&&S.ph!=='r'))return;const now=performance.now(),q=S.ph==='q',lead=Date.now()<S.qAt+ADLEAD;
       if(q&&now-adLast<30){adRaf=requestAnimationFrame(f);return}adLast=now;      /* thirty frames a second is plenty for fields that hear from their phones three times a second, and half the work for a Chromecast */
       S.pl.forEach(p=>{const c=row.querySelector('.acard[data-id="'+p.id+'"]');if(!c)return;const a=AV[p.id];adPaint(c.querySelector('canvas'),a,q?now:now+5000,S.pl.indexOf(p));
-        if(q){c.querySelector('.sc').textContent=(a?Math.round(a.sc):0).toLocaleString();c.querySelector('.aft').textContent=p.aw?'Away':p.lk?'All dropped':lead?'Get ready…':(a&&a.dl>=0?a.dl+' to drop':'Playing…')+(a&&a.top>=0&&S.pl.length<5?' · '+ADN[a.top]:'')}});
+        if(q){c.querySelector('.sc').textContent=(a?Math.round(a.sc):0).toLocaleString();c.querySelector('.aft').textContent=p.aw?'Away':p.lk?'All dropped':lead?'Get ready…':(a&&a.dl>=0?a.dl+' to drop':'Playing…')+(a&&a.sp?' · '+(a.sp>1?a.sp+' busts':'bust'):a&&a.top>=0&&S.pl.length<5?' · '+ADN[a.top]:'')}});
       if(q)adRaf=requestAnimationFrame(f)};adRaf=requestAnimationFrame(f)}
   function aclock(){const e=$('aclk');if(!e||S.ph!=='q')return;const now=Date.now(),lead=S.qAt+ADLEAD-now;
     e.textContent=lead>0?String(Math.ceil(lead/1000)):mmss(S.hurAt-now);e.classList.toggle('low',lead<=0&&S.hurAt-now<=10000)}
@@ -2340,11 +2364,14 @@ function tvMain(){
     state:()=>JSON.parse(JSON.stringify(S)),
     ghole(i){if(S.game!=='gf'||S.ph!=='q'||!GHOLES[i])return false;S.ids[S.qi]=i;GB={};GA={};S.pl.forEach(p=>{p.gn=0;p.gh=0;p.gm=0;p.lk=0});S.qAt=Date.now()-GLEAD;S.hurAt=S.qAt+GLEAD+GTIME;vkey='';$('tmain').innerHTML='';changed();return true},
     golfAim:()=>GA,
+    away:(i,v)=>{const p=S.pl[i];if(p){p.aw=!!v;changed()}},      /* as if that player's phone had gone to sleep: the commonest reason a screen is redrawn with nothing new on it */
     golf:()=>({hole:S.ids[S.qi],t:gT(),lead:Date.now()<S.qAt+GLEAD,aim:Object.keys(GA),balls:S.pl.map(p=>Object.assign({id:p.id},gBall(p)))}),
-    ad:()=>Object.keys(AV).map(id=>({id:id,sc:AV[id].sc,top:AV[id].top,n:AV[id].cur.length})), adart:()=>ADART.count(),
+    ad:()=>Object.keys(AV).map(id=>({id:id,sc:AV[id].sc,top:AV[id].top,n:AV[id].cur.length,sp:AV[id].sp||0,bust:!!AV[id].bust})), adart:()=>ADART.count(),
     pub:pub, url:joinURL,
     ywords:()=>S.game==='yn'&&S.ids.length?Array.from(yboard(S.ids[S.qi]).all).sort((a,b)=>b.length-a.length||(a<b?-1:1)):[],
     ystar:()=>S.game==='yn'&&S.ids.length?yboard(S.ids[S.qi]).star:'',
+    yall:n=>{const Y=yarnWords(),o=[];for(let i=0;i<LEVELS.length&&o.length<(n||60);i+=Math.max(1,Math.floor(LEVELS.length/(n||60)))){const B=yboard(i);o.push({star:B.star,w:Array.from(B.all).map(w=>[w,Y.main.has(w)?1:0])})}return o},      /* (bot study) a spread of boards with every word on them */
+    sfx:k=>sfxPlay(k),
     tunes:()=>NCT.map((t,i)=>({n:t.n,notes:t.m.length,secs:+(t.m.reduce((a,x)=>a+x[1],0)*t.b*NCSLOW).toFixed(1),plan:ncPlan(i)})), carol:()=>{const a=AC,t=a?a.currentTime:0;return {live:NCV.filter(v=>v.end>t).length,game:NCGAME,stops:window.__ncstop||0}}, tune:()=>S.game==='nc'&&S.ids.length?NCT[S.ids[S.qi]].n:'',
     answer:()=>!S.ids.length||S.game==='yn'?null:S.game==='bl'||S.game==='nc'?S.opts[S.qi].indexOf(S.ids[S.qi]):fact(S.ids[S.qi]).a,
     hall:()=>JSON.parse(JSON.stringify(hallEv())), hstats:()=>hallStats(hallEv()),
@@ -2787,12 +2814,13 @@ function phMain(){
   const adSay=o=>{try{adFrame().contentWindow.postMessage(o,location.origin)}catch(e){}};
   function adOff(v){const l=$('adlay');if(!l)return;if(v==='vWait'&&A&&A.go&&!A.fin&&!A.stop&&S&&S.game==='ad'&&S.ph==='q')return;      /* only the link has dropped: play on */
     l.classList.remove('on');if(A&&A.go&&!A.fin&&!A.stop){A.stop=1;adSay({ad:'stop'})}}
-  function adSendFin(){if(!A||!A.fin||!S||S.ph!=='q'||!link)return;A.sent=Date.now();link.send({t:'ae',id:P.id,n:S.n,qi:S.qi,sc:A.fin.sc,top:A.fin.top,dl:A.fin.dl,b:A.fin.b})}
+  let adSp={};      /* busts in each round of this match, for game_end: how often real people overflow is what the 35-object rule needs to be judged by */
+  function adSendFin(){if(!A||!A.fin||!S||S.ph!=='q'||!link)return;A.sent=Date.now();link.send({t:'ae',id:P.id,n:S.n,qi:S.qi,sc:A.fin.sc,top:A.fin.top,dl:A.fin.dl,sp:A.fin.sp|0,b:A.fin.b})}
   window.addEventListener('message',e=>{const f=$('adf');if(!f||e.source!==f.contentWindow||e.origin!==location.origin)return;const d=e.data||{};if(!d.ad)return;
     if(d.k==='ready'){adReady=true;return}
     if(!A||!S||S.game!=='ad'||aKey!==kOf()||!A.go||A.fin)return;
-    if(d.k==='tick'){A.sc=d.sc;A.top=d.top;const nw=Date.now();if(link&&S.ph==='q'&&nw-(A.sentAt||0)>=busy(350,700,1000)){A.sentAt=nw;link.send({t:'av',id:P.id,n:S.n,qi:S.qi,sc:d.sc,top:d.top,dl:d.dl,b:d.b})}}
-    else if(d.k==='end'){$('adlay').classList.remove('on');A.fin={sc:Math.round(d.sc),top:d.top,dl:d.dl,b:d.b};A.sc=A.fin.sc;A.top=d.top;adSendFin();if(scr==='game')render()}});
+    if(d.k==='tick'){A.sc=d.sc;A.top=d.top;const nw=Date.now();if(link&&S.ph==='q'&&nw-(A.sentAt||0)>=busy(350,700,1000)){A.sentAt=nw;link.send({t:'av',id:P.id,n:S.n,qi:S.qi,sc:d.sc,top:d.top,dl:d.dl,sp:d.sp|0,b:d.b})}}
+    else if(d.k==='end'){$('adlay').classList.remove('on');A.fin={sc:Math.round(d.sc),top:d.top,dl:d.dl,sp:d.sp|0,b:d.b};adSp[S.n+'.'+S.qi]=d.sp|0;A.sc=A.fin.sc;A.top=d.top;adSendFin();if(scr==='game')render()}});
   function adTick(){if(scr!=='game'||menuOn||!S||S.game!=='ad'||S.ph!=='q'||!A||aKey!==kOf()||$('vA').hidden)return;const left=hurEnd-performance.now(),lead=left-S.tot,l=$('adlay');
     if(A.fin){l.classList.remove('on');$('aleadN').textContent=A.fin.sc.toLocaleString();$('aleadT').textContent=left>1200?'All dropped. Eyes on the TV while the others finish…':'Time! Eyes on the TV…';if(Date.now()-A.sent>1500&&me()&&!me().lk)adSendFin();return}
     if(A.go){if(left<-700&&!A.stop){A.stop=1;adSay({ad:'stop'})}else if(!A.stop)l.classList.add('on');return}
@@ -2861,7 +2889,9 @@ function phMain(){
   function finish(over){const m=me(),o=over||{};
     const top=S?Math.max.apply(null,S.pl.map(p=>p.sc)):0,n=S?S.pl.length:1,sc=o.score!=null?o.score:(m?m.sc:0);
     const gk=S?S.game:'bp',mx=S?S.ymax:0,win=o.win!=null?o.win:(gk==='lm'&&n===2?sc>=LMROUNDS*50:n>1?sc===top:soloPass(gk,sc,mx));      // a pair at Like Minds win together when half their answers met
-    rndEnd(win,{score:sc,stars:soloStars(gk,gk==='yn'||gk==='ad'?sc:Math.min(1000,sc),mx),players:n,mode:gameSlug()});
+    {const x={score:sc,stars:soloStars(gk,gk==='yn'||gk==='ad'?sc:Math.min(1000,sc),mx),players:n,mode:gameSlug()};if(gk==='ad'){x.busts=Object.keys(adSp).filter(k=>k.indexOf(S.n+'.')===0).reduce((a,k)=>a+adSp[k],0);x.rounds=roundsOf('ad',S)}
+      if(gk==='yn'){const mine=me();let f=0,kp=0;((mine&&mine.yl)||[]).forEach((ws,qi)=>(ws||[]).forEach(w=>{f++;if(!S.pl.some(p=>p!==mine&&p.yl&&p.yl[qi]&&p.yl[qi].indexOf(w)>=0))kp++}));x.words=f;x.kept=kp}      /* how many of this player's words nobody else found: what the cancelling rule needs to be judged by (11 Dec 2026) */
+      rndEnd(win,x)}
     if(!over){if(win)SND.win();buzz(win?[40,60,40,60,80]:30)}}
 
   /* ---- the slider ---- */

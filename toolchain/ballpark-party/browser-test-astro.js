@@ -67,7 +67,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(c,m)=>{co
  ok(await tv.evaluate(()=>/wins|tie/i.test(document.getElementById('tmain').textContent)),'the TV names the winner');
  await tv.screenshot({path:SHOTS+'/tv-end.png'});await B.screenshot({path:SHOTS+'/ph-end.png'});
  const eb=await B.evaluate(()=>__ev),ge=(eb.filter(e=>e[0]==='game_end').pop()||[])[1]||{};
- ok(eb.filter(e=>e[0]==='game_end').length===1&&ge.game==='ballpark-party'&&ge.mode==='astro-drop'&&ge.players===2&&ge.score===ts.pl[1].sc,'Chloe’s phone sends one game_end: mode astro-drop, her total');
+ ok(eb.filter(e=>e[0]==='game_end').length===1&&ge.game==='ballpark-party'&&ge.mode==='astro-drop'&&ge.players===2&&ge.score===ts.pl[1].sc&&typeof ge.busts==='number'&&ge.rounds===3,'Chloe’s phone sends one game_end: mode astro-drop, her total, and how often she went bust ('+ge.busts+' in '+ge.rounds+' rounds)');
  ok((await fr(B).evaluate(()=>window.__ev)).length===0,'the framed game tracks nothing itself');
  ok(await A.evaluate(()=>localStorage.getItem('digi-astro-drop-v1'))===savedBefore,'and saves nothing to Astro Drop’s own save');
  // a second match: when everyone has used their drops the round ends without waiting for the clock
@@ -77,6 +77,11 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(c,m)=>{co
  await tv.evaluate(()=>__dg.end(true));await sleep(700);ts=await T();ok(ts.ph==='end','(test) finish the second match');
  // a way out (10 Dec 2026; Alec: "There's no way I can see to exit a game and go back to main screen. This was the case on astro drop")
  await B.tap('#vEnd [data-act="start"]');await sleep(4800);
+ // 11 Dec 2026: a field going over the line is shown on the TV and counted
+ {await fr(B).evaluate(()=>__dg.spill());await sleep(1000);const av2=await tv.evaluate(()=>__dg.ad()),t2=await T(),vb2=av2.find(x=>x.id===t2.pl[1].id);
+  ok(!!vb2&&vb2.sp===1&&vb2.bust&&av2.filter(x=>x.sp>0).length===1,'Chloe’s field goes over the line: the TV hears of her bust, and only hers');
+  ok(await tv.evaluate(()=>{const t=[].map.call(document.querySelectorAll('.acard .aft'),e=>e.textContent);return t.filter(x=>/ · bust$/.test(x)).length===1}),'and says so under her field');await tv.screenshot({path:SHOTS+'/tv-bust.png'});
+  ok(await tv.evaluate(()=>(window.__tones||[]).some(t=>t[2]==='bust')),'with a thud')}
  ok(await A.evaluate(()=>{const b=document.querySelector('#adlay .adm').getBoundingClientRect(),e=document.elementFromPoint(b.left+20,b.top+20);return document.getElementById('adlay').classList.contains('on')&&b.width>=40&&b.top>=0&&b.right<=innerWidth&&!!e&&!!e.closest('.adm')}),'during Astro Drop the phone has a menu button over the game');
  await A.screenshot({path:SHOTS+'/ph-menu-button.png'});await A.tap('#adlay .adm');await sleep(400);
  ok(await A.evaluate(()=>{const m=document.getElementById('menu'),q=document.getElementById('mQuit'),r=q.getBoundingClientRect();return !m.hidden&&!q.hidden&&q.textContent==='End this game'&&document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===q}),'its menu opens above the game and offers End this game');
