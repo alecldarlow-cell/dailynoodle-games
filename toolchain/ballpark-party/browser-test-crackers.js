@@ -26,7 +26,12 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(c,m)=>{co
  const wire=await tv.evaluate(()=>JSON.stringify(__dg.pub().cj));ok(wire.indexOf('real')<0&&wire.indexOf('"ids"')<0,'the line-up goes to the phones without saying which is real or whose is whose');
  ok(await A.evaluate(k=>{const b=document.querySelectorAll('.lgo');return b.length===3&&b[k].disabled&&[].filter.call(b,z=>!z.disabled).length===2},x.of(0)),'Alec cannot pick his own');
  await tv.screenshot({path:SHOTS+'/tv-cj-v.png'});await A.screenshot({path:SHOTS+'/ph-cj-v.png'});
- await A.tap('.lgo[data-k="'+x.real+'"]');await sleep(250);await B.tap('.lgo[data-k="'+x.of(0)+'"]');ts=await toRev();
+ // 11 Dec 2026 (Alec: "when the answers come up on the screen for the cracker game they kind of flick or reorder. Think a bug"): a pick must not bring the answers in again
+ const look=()=>tv.evaluate(()=>({still:document.querySelector('.lz').classList.contains('still'),t:[].map.call(document.querySelectorAll('.cjo .cjt'),e=>e.textContent),an:[].map.call(document.querySelectorAll('.cjo'),e=>getComputedStyle(e).animationName+'/'+getComputedStyle(e).opacity)}));
+ const l0=await look();await A.tap('.lgo[data-k="'+x.real+'"]');await sleep(250);const l1=await look();
+ ok(!l0.still&&l0.an.every(z=>/^up\//.test(z)),'(test) the answers come in one after another the first time ('+l0.an.join(' ')+')');
+ ok(l1.still&&l1.an.every(z=>z==='none/1')&&l1.t.join('|')===l0.t.join('|'),'when Alec picks, the answers stay put: no second entrance, same order ('+l1.an.join(' ')+')');
+ await B.tap('.lgo[data-k="'+x.of(0)+'"]');ts=await toRev();
  ok(ts.pl[0].p[0]===175&&ts.pl[1].p[0]===0,'Alec spots the real one (100) and his fooled Chloe (75): 175 to 0');
  await sleep(900);await tv.screenshot({path:SHOTS+'/tv-cj-r.png'});await A.screenshot({path:SHOTS+'/ph-cj-r.png'});await B.screenshot({path:SHOTS+'/ph-cj-r-b.png'});
  ok(/The real one/.test(await tv.evaluate(()=>document.querySelector('.cjo.real').textContent))&&/fooled\s*Chloe/.test(await tv.evaluate(()=>document.querySelector('.cjos').textContent)),'the TV marks the real one and says who fooled whom');

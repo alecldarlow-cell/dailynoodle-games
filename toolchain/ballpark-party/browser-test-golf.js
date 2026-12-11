@@ -32,6 +32,13 @@ const out=fs.readFileSync(path.join(ROOT,FILE),'utf8'),G=new Function(out.slice(
  const s1=solve(h0,ba,go.t+1);ok(!!s1,'(test) a hole in one exists from Alec’s tee spot');
  await pull(A,s1.a,s1.p,true);await sleep(350);go=await GO();
  ok(go.aim.length===1&&await A.evaluate(()=>/% power\. Let go to putt/.test(document.getElementById('gtip').textContent)&&document.getElementById('gah').getAttribute('points')!==''),'while Alec pulls back, the TV shows where he is aiming and his phone shows the power');
+ // 11 Dec 2026 (Alec: "there are decent delays in showing the arrows on screen"): the aim reaches the TV about twenty times a second for two players, was at most six
+ {const r=await A.evaluate(()=>{const b=document.getElementById('gpad').getBoundingClientRect();return {x:b.left+b.width/2,y:b.top+b.height/2,z:Math.min(b.width,b.height)}}),L=12+s1.p*r.z*0.38,ex=r.x-Math.cos(s1.a)*L,ey=r.y-Math.sin(s1.a)*L;
+  await tv.evaluate(()=>{window.__gaN=0});const t0=Date.now();for(let k=0;k<30;k++){await A.mouse.move(ex+Math.cos(k*.6)*9,ey+Math.sin(k*.6)*9);await sleep(28)}const secs=(Date.now()-t0)/1000,n=await tv.evaluate(()=>window.__gaN);
+  await A.mouse.move(ex,ey);await sleep(120);
+  ok(n/secs>=11&&n/secs<=22,'while he moves his thumb the TV hears his aim '+(n/secs).toFixed(1)+' times a second ('+n+' in '+secs.toFixed(2)+' s)');
+  const sm=await tv.evaluate(()=>new Promise(res=>{const id=Object.keys(__dg.golfAim())[0],o=[];let k=0;const f=()=>{const a=__dg.golfAim()[id];if(a)o.push(a.sa);if(++k<12)requestAnimationFrame(f);else res(o)};requestAnimationFrame(f)}));
+  ok(sm.length>=10&&sm.every(v=>typeof v==='number'&&isFinite(v)),'and the arrow on the TV is eased from one message to the next ('+sm.length+' frames drawn)')}
  await tv.screenshot({path:SHOTS+'/tv-aim.png'});await A.screenshot({path:SHOTS+'/ph-aim.png'});
  await A.mouse.up();await sleep(450);ts=await T();go=await GO();
  ok(ts.pl[0].gn===1&&ts.pl[0].gm===1&&go.balls[0].mv===1&&go.aim.length===0,'he lets go: one putt counted, the ball is rolling on the TV');
