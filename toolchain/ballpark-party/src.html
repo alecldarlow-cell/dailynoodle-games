@@ -1124,7 +1124,12 @@ const need2=g=>g==='lm'||g==='sk'||g==='cj'||g==='ch';
 // Astro Drop Versus: the real Astro Drop, framed on each phone (its page, opened with ?versus). Three rounds of 90 seconds on a seed the TV picks,
 // so everyone gets the same objects in the same order, and the same number of them (ADDROPS): placing them well wins, not tapping fast. The round's score is Astro Drop's own. The names, sizes and colours below are copied from Astro Drop
 // to draw each phone's field small on the TV (PARTY-01 checks they still match).
-const ADROUNDS=3, ADTIME=(window.__DGTEST===true&&window.__DGAT)||90000, ADLEAD=3500, ADDROPS=(window.__DGTEST===true&&window.__DGAD)||50, ADSOLO=[5000,7000,9000], ADURL='2026-11-04-arcade-astro-drop.html?versus';
+// 11 Dec 2026, after two real games (Alec: "Needs to start with much bigger planets I think. I think in bot runs it would never go bust and it's hard to get differentiated scores"):
+// he was right on both counts. A hundred bot matches on the old rules (50 objects from the bottom of the ladder, Dust to Mercury): nobody ever overflowed, a careful bot outscored
+// a careless one by 16%, and two equally careful players finished 16% apart. So versus now drops from three sizes up (ADLO: Moon to Neptune), and 35 of them:
+// careless bots overflow in 60% of rounds and careful ones in 45%, careful outscores careless by 36%, and two careful players finish 34% apart. An overflow clears the field
+// and play goes on, as before; what it costs is everything you had built. The sweep that chose it is in SITE.md.
+const ADROUNDS=3, ADTIME=(window.__DGTEST===true&&window.__DGAT)||90000, ADLEAD=3500, ADDROPS=(window.__DGTEST===true&&window.__DGAD)||35, ADLO=3, ADSOLO=[6000,9000,12000], ADURL='2026-11-04-arcade-astro-drop.html?versus';
 const ADN=['Space dust','Space junk','Asteroid','Moon','Mercury','Mars','Earth','Neptune','Saturn','Jupiter','Sun'];
 const ADC=['#cdbfff','#ffd98a','#d0b090','#eef1ff','#ffb46a','#ff9a64','#7cc7ff','#7fb2ff','#ffe2a6','#ffc48c','#ffe27a'];
 const ADH=1.42, ADR=i=>.05*Math.pow(1.2,i);
@@ -1979,9 +1984,9 @@ function tvMain(){
       row.className='arow'+(n>4?' many':'');
       S.pl.forEach(p=>{const c=row.querySelector('.acard[data-id="'+p.id+'"]');if(!c)return;const won=rv&&top>0&&p.p[qi]===top;c.className='acard'+(p.aw&&!rv?' aw':'')+(won?' win':'');
         if(rv){c.querySelector('.sc').textContent=(p.p[qi]||0).toLocaleString();c.querySelector('.aft').textContent=p.g[qi]==null?'No score':(won&&n>1?(n>4?'Winner · ':'Round winner · '):'')+(p.g[qi]>=0?(n>4?'':'Biggest: ')+ADN[p.g[qi]]:'No merges')}});
-      $('ahint').textContent=rv?(n>1?'Scores add up over the three rounds.':''):'Merge two the same to make the next size up. Everyone gets the same '+ADDROPS+' objects in the same order.';
+      $('ahint').textContent=rv?(n>1?'Scores add up over the three rounds.':''):'Merge two the same to make the next size up. Everyone gets the same '+ADDROPS+' objects in the same order, and they start big.';
       if(rv){$('aclk').textContent='Time!';$('aclk').classList.remove('low')}else aclock();
-      $('tfoot').textContent=rv?(qi<roundsOf('ad',S)-1?'Press Next on a phone.':'Press See results on a phone.'):'Play on your phone. Take your time: placing them well beats dropping them fast.';
+      $('tfoot').textContent=rv?(qi<roundsOf('ad',S)-1?'Press Next on a phone.':'Press See results on a phone.'):'Play on your phone. Take your time: fill past the line and your field is cleared.';
       adLoop();return}
     if((S.ph==='q'||S.ph==='r')&&S.game==='yn'){
       const rv=S.ph==='r',qi=S.qi,B=yboard(S.ids[qi]),many=S.pl.length>3,xs=S.xm?YXM[S.ids[qi]]:null,isX=w=>!!xs&&xs.indexOf(w)>=0;
@@ -2791,10 +2796,10 @@ function phMain(){
   function adTick(){if(scr!=='game'||menuOn||!S||S.game!=='ad'||S.ph!=='q'||!A||aKey!==kOf()||$('vA').hidden)return;const left=hurEnd-performance.now(),lead=left-S.tot,l=$('adlay');
     if(A.fin){l.classList.remove('on');$('aleadN').textContent=A.fin.sc.toLocaleString();$('aleadT').textContent=left>1200?'All dropped. Eyes on the TV while the others finish…':'Time! Eyes on the TV…';if(Date.now()-A.sent>1500&&me()&&!me().lk)adSendFin();return}
     if(A.go){if(left<-700&&!A.stop){A.stop=1;adSay({ad:'stop'})}else if(!A.stop)l.classList.add('on');return}
-    if(lead>0){$('aleadN').textContent=Math.ceil(lead/1000);$('aleadT').textContent='Round '+(S.qi+1)+' of '+roundsOf('ad',S)+'. '+ADDROPS+' objects to drop: merge two the same to make the next size up.';return}
+    if(lead>0){$('aleadN').textContent=Math.ceil(lead/1000);$('aleadT').textContent='Round '+(S.qi+1)+' of '+roundsOf('ad',S)+'. '+ADDROPS+' big objects to drop: merge two the same to make the next size up. Don’t let them pile over the line.';return}
     if(left<=2000){$('aleadN').textContent='…';$('aleadT').textContent='This round is nearly over. You are in the next one.';return}
     if(!adReady){$('aleadN').textContent='…';$('aleadT').textContent='Loading Astro Drop…';if(Date.now()-adAt>9000){adAt=Date.now();$('adf').src=ADURL+'&r='+adAt}return}      /* it never arrived: ask for it again */
-    A.go=1;rndStart();const m=me();adSay({ad:'go',seed:S.ids[S.qi],secs:left/1000,drops:m&&m.al!=null?m.al:ADDROPS,snd:P.snd?1:0,vib:P.hap?1:0,base:(m&&m.as)||0});l.classList.add('on')}
+    A.go=1;rndStart();const m=me();adSay({ad:'go',seed:S.ids[S.qi],secs:left/1000,lo:ADLO,drops:m&&m.al!=null?m.al:ADDROPS,snd:P.snd?1:0,vib:P.hap?1:0,base:(m&&m.as)||0});l.classList.add('on')}
   function renderA(m,others){view('vA');adFrame();const key=kOf(),qi=S.qi;
     if(key!==aKey){aKey=key;A={go:0,fin:null,sc:0,top:-1,sent:0,stop:0};aShown='';$('afb').hidden=true;$('ares').hidden=true;$('anext').hidden=true;$('amsg').textContent='';$('aleadN').textContent='';$('aleadT').textContent=''}
     if(S.ph==='q'){if(S.hl>0&&hurKey!==key){hurKey=key;hurEnd=performance.now()+S.hl}$('alead').hidden=false;adTick();return}
