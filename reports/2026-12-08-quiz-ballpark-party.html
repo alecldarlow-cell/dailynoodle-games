@@ -492,6 +492,56 @@ body.tv{font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6em;cursor:default}
 .lrow{display:flex;align-items:center;gap:1.6em}
 .lclk{font-size:5em;font-weight:800;line-height:1;letter-spacing:-.03em;min-width:1.4em}
 .lclk.low{color:var(--tom)}
+/* ---- Three screens given a look of their own (12 Dec 2026). Alec, 11 Dec, after Crazy Golf's courses were redrawn: "Production value of the courses a bit low" turned into
+   a pass over the plainest screens; he was shown mock-ups of all three and picked all three. Charades is a little theatre, Like Minds a thought bubble over a face for each
+   player, Sketch an easel with the guessers on sticky notes; each has a round timer that drains in the game's colour. Paint and layout only: nothing about play changes. ---- */
+#tmain.bleed{overflow:visible}
+.dial{position:relative;flex:none;width:7.6em;height:7.6em;border-radius:50%;background:conic-gradient(var(--pk) 0 var(--p,100%),#E9E0CF var(--p,100%) 100%);border:.2em solid var(--ink);box-shadow:0 .3em 0 var(--ink);display:flex;align-items:center;justify-content:center}
+.dial .lclk{width:1.9em;height:1.9em;min-width:0;border-radius:50%;background:var(--paper);border:.055em solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:2.9em}
+.chst{flex:1;position:relative;margin:0 -3em;min-height:0;display:flex;align-items:center;justify-content:center}
+.chspot{position:absolute;left:50%;top:4%;width:40em;height:92%;transform:translateX(-50%);background:radial-gradient(ellipse at 50% 100%,rgba(255,236,170,.95) 0,rgba(255,236,170,.5) 38%,rgba(255,236,170,0) 70%)}
+.chfloor{position:absolute;left:12em;right:12em;bottom:0;height:4.2em;background:repeating-linear-gradient(90deg,#C99A5B 0 3.7em,#B98848 3.7em 3.9em);border:.2em solid var(--ink);border-bottom:0;border-radius:.8em .8em 0 0}
+.chcur{position:absolute;top:0;bottom:0;width:12.4em;background:repeating-linear-gradient(90deg,#1F8A70 0 1.4em,#17755F 1.4em 1.85em,#1F8A70 1.85em 3.25em,#2A9B80 3.25em 3.55em);border:.2em solid var(--ink);box-shadow:inset 0 -2.2em 3.2em rgba(0,0,0,.18)}
+.chcur.l{left:0;border-left-width:0;border-radius:0 0 4.8em 0}.chcur.r{right:0;border-right-width:0;border-radius:0 0 0 4.8em}
+.chval{position:absolute;left:0;right:0;top:-.2em;height:3em;display:flex;z-index:2}.chval i{flex:1;background:#17755F;border:.2em solid var(--ink);border-top:0;border-radius:0 0 3.2em 3.2em;margin:0 -.1em}
+.chtie{position:absolute;top:42%;width:3.2em;height:1.4em;background:#F4BE45;border:.2em solid var(--ink);border-radius:99em;z-index:3}.chtie.l{left:8em}.chtie.r{right:8em}
+.chmid{position:relative;z-index:4;display:flex;flex-direction:column;align-items:center;gap:1em;padding-top:2.4em;max-width:36em}
+.chmarq{position:relative;background:var(--paper);border:.2em solid var(--ink);border-radius:1em;box-shadow:0 .38em 0 var(--ink);padding:.85em 2.4em .95em;text-align:center;white-space:nowrap}
+.chmarq small{display:block;font-size:1em;font-weight:800;letter-spacing:.14em;color:#17755F}.chmarq b{display:block;font-size:3.1em;letter-spacing:-.03em;line-height:1.05}
+.chbulbs{position:absolute;left:.8em;right:.8em;top:-.6em;display:flex;justify-content:space-between}.chbulbs i{width:.85em;height:.85em;border-radius:50%;background:#FFD23F;border:.16em solid var(--ink)}.chbulbs.b{top:auto;bottom:-.6em}
+.chbulbs i:nth-child(odd){animation:chb 1.4s steps(1) infinite}.chbulbs i:nth-child(even){animation:chb 1.4s steps(1) -.7s infinite}@keyframes chb{50%{background:#FFF6CC}}
+.chtick{position:relative;transform:rotate(-3deg);background:#F4BE45;border:.13em solid var(--ink);border-radius:.4em;padding:.3em .9em;font-size:1.6em;font-weight:800;box-shadow:0 .17em 0 var(--ink);white-space:nowrap}
+.chtick:before,.chtick:after{content:"";position:absolute;top:50%;width:.6em;height:.6em;margin-top:-.3em;border-radius:50%;background:#FBE9B4;border:.13em solid var(--ink)}.chtick:before{left:-.37em}.chtick:after{right:-.37em}
+.chst .chgot{justify-content:center;min-height:2.4em}.chst .chg{border:.1em solid var(--ink);box-shadow:0 .14em 0 var(--ink);background:var(--paper)}.chst .chg.got{background:var(--c,var(--z0))}
+.lmz{flex:1;position:relative;display:flex;flex-direction:column;justify-content:center;gap:1em;min-height:0}
+.lmb{position:absolute;border-radius:50%;border:.2em solid var(--ink);background:#E7DDFB;pointer-events:none}.lmb.a{right:.3em;top:56%;width:2.4em;height:2.4em}.lmb.b{right:2em;bottom:.6em;width:1.6em;height:1.6em;background:#CDBBF5}.lmb.c{left:.4em;bottom:1.2em;width:2em;height:2em}
+.lmtop{position:relative;display:flex;align-items:center;gap:3em}
+.lmthink{position:relative;flex:0 1 47em;min-width:0;background:#6C47C9;color:#fff;border:.2em solid var(--ink);border-radius:2.4em;box-shadow:0 .42em 0 var(--ink);padding:1.5em 2.3em 1.7em;margin-bottom:3.6em}
+.lmthink small{display:block;font-size:1em;font-weight:800;letter-spacing:.14em;color:#D9CCFA;margin-bottom:.4em}
+.lmthink .lq{font-size:3.6em;max-width:none}.lmthink .lq.m{font-size:3.1em}.lmthink .lq.s{font-size:2.5em}.lmthink .lq.xs{font-size:2.1em}
+.lmthink:after{content:"";position:absolute;left:5.2em;bottom:-2.4em;width:2.4em;height:2.4em;border-radius:50%;background:#6C47C9;border:.2em solid var(--ink);box-shadow:0 .3em 0 var(--ink)}
+.lmthink:before{content:"";position:absolute;left:3.4em;bottom:-4.1em;width:1.2em;height:1.2em;border-radius:50%;background:#6C47C9;border:.2em solid var(--ink)}
+.lmside{display:flex;flex-direction:column;align-items:center;gap:.9em;flex:1;min-width:11em;margin-bottom:3.6em}.lmside .lhint{text-align:center;max-width:15em;font-size:1.2em;text-wrap:balance}
+.lmheads{position:relative;display:flex;justify-content:center;gap:2.4em;padding-top:2.9em}
+.lmh{position:relative;width:9.6em;text-align:center}.lmface{width:4.8em;height:4.8em;margin:0 auto;border-radius:50%;background:var(--c);border:.2em solid var(--ink);box-shadow:0 .27em 0 var(--ink);display:flex;align-items:center;justify-content:center;gap:.85em}
+.lmface i{width:.6em;height:.6em;border-radius:50%;background:var(--ink)}.lmh.ok .lmface i{width:.85em;height:.42em;background:none;border:.17em solid var(--ink);border-bottom:0;border-radius:.6em .6em 0 0}
+.lmh b{display:block;margin-top:.55em;font-size:1.25em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lmh.aw{opacity:.45}
+.lmtb{position:absolute;left:4.5em;top:-2.25em;min-width:3.6em;padding:.28em .6em;border-radius:1.1em;background:var(--paper);border:.16em solid var(--ink);font-size:1.25em;font-weight:800;box-shadow:0 .16em 0 var(--ink);white-space:nowrap}
+.lmh.ok .lmtb{background:#CFF3DD}.lmtb:after{content:"";position:absolute;left:.3em;bottom:-.75em;width:.55em;height:.55em;border-radius:50%;background:inherit;border:.15em solid var(--ink)}
+.lmheads.many{gap:.9em;font-size:.84em}
+.skeasel{position:relative;padding-bottom:2.5em;margin:0 1.2em}
+.skeasel .skcv{position:relative;z-index:1;width:25em;height:25em;border-radius:.5em}
+.skleg{position:absolute;bottom:0;width:1.1em;height:6em;background:#C99A5B;border:.2em solid var(--ink);border-radius:.4em}.skleg.a{left:2.2em;transform:rotate(7deg)}.skleg.b{right:2.2em;transform:rotate(-7deg)}
+.skledge{position:absolute;z-index:2;left:-1em;right:-1em;bottom:1.15em;height:1.35em;background:#B98848;border:.2em solid var(--ink);border-radius:.4em;box-shadow:0 .27em 0 var(--ink)}
+.skpen{position:absolute;z-index:3;right:1.2em;bottom:1.55em;width:5.2em;height:.6em;background:linear-gradient(90deg,#E04B33 0 12%,#F4BE45 12% 80%,#F2D9B0 80% 93%,#1E2433 93%);border:.13em solid var(--ink);border-radius:.2em;transform:rotate(-1.5deg)}
+.sktape{position:absolute;z-index:3;width:4.4em;height:1.4em;background:rgba(244,190,69,.9);border:.15em solid var(--ink)}.sktape.a{left:-1.3em;top:1.25em;transform:rotate(-38deg)}.sktape.b{right:-1.3em;top:1.25em;transform:rotate(38deg)}
+.sktxt b{display:block;font-size:1.5em}.sktxt span{font-size:1.15em;color:var(--ink2);font-weight:700}
+.skside .skmask.strip{align-self:flex-start;max-width:100%;font-size:2.2em;padding:.3em .5em .4em;background:var(--paper);border:.07em solid var(--ink);border-radius:.3em;box-shadow:0 .1em 0 var(--ink);transform:rotate(-1.2deg);margin:.15em 0 .2em}
+.sknotes{display:flex;flex-wrap:wrap;gap:.9em .8em;padding-top:.2em}
+.skn{width:9.2em;padding:.55em .8em .75em;background:#FFE58A;border:.15em solid var(--ink);box-shadow:0 .22em 0 var(--ink);font-size:1.2em;font-weight:800;transform:rotate(var(--r,0deg));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.skn small{display:block;font-size:.82em;font-weight:700;color:var(--ink2);margin-top:.1em}.skn.got{background:#BFEFD0}.skn.aw{opacity:.5}
+.skside.many .skn{width:7.4em;font-size:1.02em}
+
 .lhint{font-size:1.4em;font-weight:600;color:var(--ink2)}
 .lhead{font-size:3.4em;font-weight:800;letter-spacing:-.02em;line-height:1;animation:pop .5s cubic-bezier(.3,1.5,.5,1) both}
 .lcards{display:flex;flex-wrap:wrap;gap:.9em;align-items:stretch}
@@ -3346,7 +3396,7 @@ const revDur=n=>Math.min(4200,1500+600*Math.max(1,n));     // how long the TV's 
 
 /* ---------- which screen is this? ---------- */
 const TEST=window.__DGTEST===true;
-const BUILD='7289f';     // stamped by the build; shown small on both screens so a cached copy is easy to spot
+const BUILD='bfd81';     // stamped by the build; shown small on both screens so a cached copy is easy to spot
 let LASTERR='';
 window.addEventListener('error',e=>{LASTERR=String(e&&e.message||e).slice(0,70)});
 const qs=new URLSearchParams(location.search), hs=location.hash||'';
@@ -3615,7 +3665,7 @@ function tvMain(){
     if(!Array.isArray(T.ageH))T.ageH=[];let pool=fresh(T.ageH);if(!pool.length){T.ageH=T.ageH.filter(i=>i<lo||i>=lo+n);pool=fresh([])}
     const w=pool.length?pool[Math.floor(Math.random()*pool.length)]:lo+Math.floor(Math.random()*n);T.ageH.push(w);return w}
   function chOpen(){S.ch={dr:skDrawer(),w:-1,done:[]};S.ch.w=chPick();S.tot=CHLEAD+CHTIME;S.hurAt=S.qAt+CHLEAD+CHTIME}
-  function chclock(){const e=$('lclk');if(!e||S.ph!=='q')return;const left=S.hurAt-Date.now();e.textContent=String(Math.max(0,Math.ceil(Math.min(left,CHTIME)/1000)));e.classList.toggle('low',left<=5000)}
+  function chclock(){const e=$('lclk');if(!e||S.ph!=='q')return;const left=S.hurAt-Date.now();e.textContent=String(Math.max(0,Math.ceil(Math.min(left,CHTIME)/1000)));e.classList.toggle('low',left<=5000);dialSet(e,left/CHTIME)}
   function skBegin(k){if(!S.sk||S.sk.w>=0)return;S.sk.w=S.sk.opts[k>=0&&k<3?k:0];T.ageS=(T.ageS||[]).filter(i=>i!==S.sk.w).concat([S.sk.w]);{const lo=SKW.length,mine=T.ageS.filter(i=>S.xm?i>=lo:i<lo),cap=(S.xm?SKX.length:SKW.length)-12;if(mine.length>cap){const drop=mine[0];T.ageS=T.ageS.filter(i=>i!==drop)}}
     S.qAt=Date.now();S.tot=SKTIME;S.hurAt=S.qAt+SKTIME;SND.go();changed()}
   function skStroke(m,p){const i=m.i|0,c=Math.max(0,Math.min(SKCOL.length-1,m.c|0)),pts=Array.isArray(m.p)?m.p.slice(0,2400).map(v=>Math.max(0,Math.min(1000,Math.round(+v)||0))):[];
@@ -3881,6 +3931,8 @@ function tvMain(){
   /* Yarn's screen is a board beside a column (clock, hint, a card each), both sized in type, not by the room there is. With three players at Christmas the column
      (a longer hint, cards on two rows) was taller than the screen, and the board, centred beside it, lost its bottom row off the screen: Alec's photo, 11 Dec 2026,
      "Bottom row cut off". After every draw: a board taller than the room is scaled to fit it, and a column that is too tall first gets the compact cards, then smaller type. */
+  function zfit(){const m=$('tmain'),z=m.querySelector('.lmz,.skz,.chst');if(!z)return;const H=m.clientHeight-4,k=m.clientWidth+'x'+H;if(z.dataset.fit===k)return;z.dataset.fit=k;      /* the same care for the three new-look screens: if what is in them is taller than the room, all of it shrinks together */
+    const c=z.classList.contains('chst')?z.querySelector('.chmid'):z;c.style.fontSize='';let f=1;for(let i=0;i<10&&(z.classList.contains('chst')?c.offsetHeight>H:z.scrollHeight>z.clientHeight);i++){f*=.95;c.style.fontSize=f.toFixed(3)+'em'}}
   function yfit(){const m=$('tmain'),z=m.querySelector('.yz');if(!z)return;const H=m.clientHeight-6,k=m.clientWidth+'x'+H;if(z.dataset.fit===k)return;z.dataset.fit=k;
     [].forEach.call(z.children,c=>{c.style.fontSize='';if(c.offsetHeight<=H)return;
       if(c.classList.contains('ybd')){c.style.fontSize=(parseFloat(getComputedStyle(c).fontSize)*H/c.offsetHeight).toFixed(2)+'px';return}
@@ -3891,12 +3943,13 @@ function tvMain(){
      11 Dec 2026 found the same on Ballpark's reveal, every game's final scores and four other reveals. So: a stage is a phase of a question (stageOf). When a stage begins,
      its entrances play. When the screen is rebuilt within the same stage, each new animation is moved on to where it would have been by now, so what had arrived stays
      arrived and what was still arriving carries on. Loops (snow, lights) and animations that were already running are left alone. */
+  const dialSet=(e,f)=>{const d=e.parentNode;if(d&&d.classList.contains('dial'))d.style.setProperty('--p',(Math.max(0,Math.min(1,f))*100).toFixed(1)+'%')};      /* the round timers: how much of the ring is left */
   let stK='',stAt=0;
   const stageOf=()=>[S.ph,S.game,S.n,S.qi,S.ph==='lobby'?S.pl.length+(S.hv?'H':''):'',S.game==='cj'&&S.cj?S.cj.st:'',S.game==='nc'?S.ncp:'',S.game==='sk'&&S.sk?S.sk.dr+'.'+S.sk.fn:'',S.game==='yn'&&S.ph==='q'&&Date.now()<S.qAt+YLEAD?'L':'',S.game==='ch'&&S.ph==='q'&&Date.now()<S.qAt+CHLEAD?'L':'',S.nt?S.nt.i+(S.nt.pz?'p':''):''].join('~');
   const tvAnims=()=>{try{const el=$('tv');return el.getAnimations?el.getAnimations({subtree:true}):[]}catch(e){return []}};
   function settle(old){const st=stageOf(),now=performance.now();if(st!==stK){stK=st;stAt=now;return}const t=now-stAt;
     tvAnims().forEach(a=>{try{if(!a.animationName||old.indexOf(a)>=0)return;const tm=a.effect&&a.effect.getComputedTiming();if(!tm||tm.iterations===Infinity)return;a.currentTime=Math.min(t,tm.endTime)}catch(e){}})}
-  function render(){try{const d0=draws,old=tvAnims();draw();if(draws!==d0)settle(old);tfit();yfit();if(S.ph!=='end'&&S.ph!=='nf')document.querySelectorAll('.conf').forEach(e=>e.remove())}catch(x){vkey='';LASTERR='draw: '+String(x&&x.message||x).slice(0,70)}}
+  function render(){try{const d0=draws,old=tvAnims();draw();if(draws!==d0)settle(old);tfit();yfit();zfit();if(S.ph!=='end'&&S.ph!=='nf')document.querySelectorAll('.conf').forEach(e=>e.remove())}catch(x){vkey='';LASTERR='draw: '+String(x&&x.message||x).slice(0,70)}}
   function nclock(){const N=S.nt,r=$('nring'),b=$('nleft');if(!N||!r||!b)return;const left=N.pz||Math.max(0,N.at+ntDur()-Date.now());
     b.textContent=N.pz?'II':Math.max(1,Math.ceil(left/1000));r.style.setProperty('--p',Math.max(0,Math.min(1,left/ntDur())))}
   function drawNight(){const N=S.nt,fin=S.ph==='nf',rk=nRank(S.pl,p=>p.np||0),ord=S.pl.slice().sort((a,b)=>(b.np||0)-(a.np||0)||a.c-b.c),max=Math.max(1,ord[0].np||0),last=N.h[N.h.length-1],col=p=>COL[p.c%6];
@@ -3922,10 +3975,10 @@ function tvMain(){
       '<div class="naw">'+(N.aw||[]).map((a,k)=>{const p=S.pl.find(x=>x.id===a.id);return p?'<div class="nawc" style="--d:'+(8+k*0.5)+'s"><small>'+esc(a.t.toUpperCase())+'</small><b>'+esc(p.name)+'</b><span>'+esc(a.d)+'</span></div>':''}).join('')+'</div></div>';
     $('tfoot').textContent=ord.length>3?ord.slice(3).map(p=>nth(rk[p.id])+' '+p.name+' '+(p.np||0)).join(' · '):'Play another night or pick a game from a phone.'}
   function draw(){
-    if(S.nt&&(S.ph==='nt'||S.ph==='nf')){const nk=['N',S.ph,S.nt.i,S.nt.pz?1:0,S.nt.ord.join(''),S.pl.map(p=>p.id+p.name).join('|'),S.xm?'X':''].join('~');if(nk===vkey)return;vkey=nk;draws++;setTimeout(pills,0);drawNight();return}
+    if(S.nt&&(S.ph==='nt'||S.ph==='nf')){const nk=['N',S.ph,S.nt.i,S.nt.pz?1:0,S.nt.ord.join(''),S.pl.map(p=>p.id+p.name).join('|'),S.xm?'X':''].join('~');if(nk===vkey)return;vkey=nk;draws++;setTimeout(pills,0);$('tmain').classList.remove('bleed');drawNight();return}
     const pk=packOf(S.pk)||MIX,G=GAMES[S.game]||GAMES.bp,sig=(S.xm?'X':'')+S.pl.map(p=>p.id+p.name+p.c+p.lk+p.aw+p.sc+(p.nw||0)+'.'+(p.yw||[]).length).join('|')+(S.lg?'#'+S.lg.map(g=>g.k+g.ids.length+'h'+(g.h||0)).join(','):'')+(S.game==='nc'?'n'+S.ncp:'')+(S.game==='cj'&&S.cj?'c'+S.cj.st+(S.cj.opts?S.cj.opts.map(o=>(o.v?o.v.length:0)+'.'+(o.h||0)).join():'')+Object.keys(S.cj.votes||{}).length:'')+(S.game==='sk'&&S.sk?'$'+S.sk.dr+S.sk.w+Object.keys(S.sk.got).join()+S.sk.fn+S.sk.h:''),
       ylead=S.game==='yn'&&S.ph==='q'&&Date.now()<S.qAt+YLEAD,key=[S.ph,S.game,S.n,S.qi,S.pk,sig,ylead?'L':'',S.ph==='lobby'&&S.hv?'H'+hallKey(hallEv()):'',S.game==='ch'&&S.ch?'h'+S.ch.done.length+(Date.now()<S.qAt+CHLEAD?'L':''):'',S.game==='gf'?S.pl.map(p=>'g'+(p.gn||0)+(p.gh||0)+(p.gm||0)).join(''):''].join('~');
-    if(key===vkey)return;vkey=key;draws++;setTimeout(pills,0);
+    if(key===vkey)return;vkey=key;draws++;setTimeout(pills,0);$('tmain').classList.remove('bleed');
     $('tv').classList.toggle('home',S.ph==='lobby');snow(!!S.xm&&(S.ph==='lobby'||S.ph==='end'));
     document.documentElement.style.setProperty('--pk',pk.c);
     if(S.ph==='r'&&rvKey!==S.n+'-'+S.qi){rvKey=S.n+'-'+S.qi;const wait=S.game==='bp'?(0.3+S.pl.filter(p=>p.g[S.qi]!=null).length*0.5+1.7)*1000:1500;rvUp=performance.now()+wait;const k=rvKey;setTimeout(()=>scoresUp(k),wait);if(S.game!=='bp')SND.roll(0.3)}
@@ -3954,10 +4007,13 @@ function tvMain(){
           '<div class="chcols"><div class="chl'+(list.length>6?' many':'')+'">'+list.slice(-12).map(x=>'<div class="chi'+x.cls+'"'+(x.c?' style="--c:'+x.c+'"':'')+'><b>'+esc(x.t)+'</b><span>'+esc(x.who)+'</span></div>').join('')+'</div>'+
           '<div class="skps">'+S.pl.map(p=>'<div class="skp'+(p.p[qi]?' got':'')+(p.aw?' aw':'')+'" style="--c:'+COL[p.c%6]+'"><span>'+esc(p.name)+'</span><span>'+(p.id===k.dr?'acted · ':'')+'+'+(p.p[qi]||0)+'</span></div>').join('')+'</div></div></div>';
         $('tfoot').textContent=qi<roundsOf('ch',S)-1?'Press Next on a phone.':'Press See results on a phone.';return}
-      $('tmain').innerHTML='<div class="lz"><div class="lq">'+(lead?esc(dn)+' is up. Get ready…':esc(dn)+' is acting. What is it?')+'</div>'+
-        '<div class="lrow"><div class="lclk" id="lclk"></div><div class="lhint">'+(lead?'No talking, no pointing at things in the room.':cur?'This one: <b>'+esc(cur[1]==='Everyday'?'something people do':cur[1]==='Christmas'?'something Christmassy':cur[1]==='Sport'?'a sport or game':cur[1]==='Thing'?'an object or machine':/^[AEIOU]/.test(cur[1])?'an '+cur[1].toLowerCase():'a '+cur[1].toLowerCase())+'</b>. Shout it out!':'')+'</div></div>'+
-        '<div class="chgot">'+(k.done.length?k.done.slice(-8).map(d=>'<span class="chg'+(d.by?' got':'')+'"'+(d.by&&by(d.by)?' style="--c:'+COL[by(d.by).c%6]+'"':'')+'>'+(d.by?(by(d.by)?esc(by(d.by).name):'Got it'):'Pass')+'</span>').join(''):'')+'</div></div>';
-      $('tfoot').textContent=lead?'':esc(dn)+' taps who got it on their phone. '+CHGOT+' for the guess, '+CHACT+' for the acting.';chclock();return}
+      {const kind=cur?(cur[1]==='Everyday'?'something people do':cur[1]==='Christmas'?'something Christmassy':cur[1]==='Sport'?'a sport or game':cur[1]==='Thing'?'an object or machine':/^[AEIOU]/.test(cur[1])?'an '+cur[1].toLowerCase():'a '+cur[1].toLowerCase()):'',bulbs='<i></i>'.repeat(12);
+      $('tmain').classList.add('bleed');
+      $('tmain').innerHTML='<div class="chst"><div class="chspot"></div><div class="chfloor"></div><div class="chcur l"></div><div class="chcur r"></div><div class="chval">'+'<i></i>'.repeat(9)+'</div><div class="chtie l"></div><div class="chtie r"></div>'+
+        '<div class="chmid"><div class="chmarq"><div class="chbulbs">'+bulbs+'</div><small>'+(lead?'UP NEXT':'NOW ACTING')+'</small><b style="color:'+(dr?COL[dr.c%6]:'var(--ink)')+'">'+esc(dn)+'</b><div class="chbulbs b">'+bulbs+'</div></div>'+
+        '<div class="chtick">'+(lead?'Get ready…':kind?'It’s '+esc(kind):'What is it?')+'</div><div class="dial"><div class="lclk" id="lclk"></div></div>'+
+        '<div class="chgot">'+(k.done.length?k.done.slice(-8).map(d=>'<span class="chg'+(d.by?' got':'')+'"'+(d.by&&by(d.by)?' style="--c:'+COL[by(d.by).c%6]+'"':'')+'>'+(d.by?(by(d.by)?esc(by(d.by).name):'Got it'):'Pass')+'</span>').join(''):'')+'</div></div></div>'}
+      $('tfoot').textContent=lead?'No talking, and no pointing at things in the room.':'Shout it out! '+esc(dn)+' taps who got it. '+CHGOT+' for the guess, '+CHACT+' for the acting.';chclock();return}
     if((S.ph==='q'||S.ph==='r')&&S.game==='sk'&&S.sk){
       const rv=S.ph==='r',qi=S.qi,k=S.sk,dr=S.pl.find(p=>p.id===k.dr),dn=dr?dr.name:'Someone',word=k.w>=0?SKALL[k.w]:'',by=id=>S.pl.find(p=>p.id===id);
       $('tmid').innerHTML='<span class="tchip">'+icon(G)+G.name+'</span><span>Drawing '+(qi+1)+' of '+(S.nr||0)+'</span>';
@@ -3969,11 +4025,11 @@ function tvMain(){
       let side;
       if(rv)side='<div class="skwl">'+(Object.keys(k.got).length?'It was':'Nobody got it. It was')+'</div><div class="skword">'+esc(word)+'</div>'+
         '<div class="skps">'+S.pl.map(p=>row(p,(p.id===k.dr?'drew it · ':'')+'+'+(p.p[qi]||0),p.p[qi]?' got':'')).join('')+'</div>';
-      else side='<div class="lrow"><div class="lclk" id="lclk"></div><div class="lhint">'+esc(dn)+' is drawing</div></div>'+
-        '<div class="skmask">'+skMask(word,k.h).split('').map(ch=>ch===' '?'<i class="sp"></i>':ch==='_'?'<i></i>':/[a-z]/i.test(ch)?'<i>'+ch+'</i>':'<i class="pn">'+esc(ch)+'</i>').join('')+'</div>'+
-        '<div class="skps">'+S.pl.filter(p=>p.id!==k.dr).map(p=>row(p,k.got[p.id]!=null?'Got it!':'guessing…',k.got[p.id]!=null?' got':'')).join('')+'</div>'+
+      else side='<div class="lrow"><div class="dial"><div class="lclk" id="lclk"></div></div><div class="sktxt"><b>'+esc(dn)+' is drawing</b><span>Guess on your phone</span></div></div>'+
+        '<div class="skmask strip">'+skMask(word,k.h).split('').map(ch=>ch===' '?'<i class="sp"></i>':ch==='_'?'<i></i>':/[a-z]/i.test(ch)?'<i>'+ch+'</i>':'<i class="pn">'+esc(ch)+'</i>').join('')+'</div>'+
+        '<div class="sknotes">'+S.pl.filter(p=>p.id!==k.dr).map((p,i)=>'<div class="skn'+(k.got[p.id]!=null?' got':'')+(p.aw?' aw':'')+'" style="--r:'+[-2,1.5,-1,2,-1.5][i%5]+'deg">'+esc(p.name)+'<small>'+(p.aw?'Away':k.got[p.id]!=null?'Got it!':'guessing…')+'</small></div>').join('')+'</div>'+
         '<div class="skfeed">'+k.feed.map(f=>{const p=by(f.id);return p?'<span><b style="--c:'+COL[p.c%6]+'">'+esc(p.name)+'</b> '+esc(f.t)+'?</span>':''}).join('')+'</div>';
-      $('tmain').innerHTML='<div class="skz"><div class="skcv"><canvas id="skc" width="1000" height="1000"></canvas></div><div class="skside'+(S.pl.length>4?' many':'')+'">'+side+'</div></div>';
+      $('tmain').innerHTML='<div class="skz"><div class="skeasel"><i class="skleg a"></i><i class="skleg b"></i><div class="skcv"><canvas id="skc" width="1000" height="1000"></canvas></div><i class="sktape a"></i><i class="sktape b"></i><i class="skledge"></i><i class="skpen"></i></div><div class="skside'+(S.pl.length>4?' many':'')+'">'+side+'</div></div>';
       $('tfoot').textContent=rv?(qi<(S.nr||0)-1?'Press Next on a phone.':'Press See results on a phone.'):'';
       skDirty=true;if(!rv)lclock();return}
     if((S.ph==='q'||S.ph==='r')&&S.game==='cj'&&S.cj){
@@ -4004,8 +4060,10 @@ function tvMain(){
             (none.length?'<div class="lcard" style="--d:'+(0.2+gs.length*0.18)+'s"><span class="la">No answer</span><span class="lw">'+none.map(p=>'<i style="--c:'+COL[p.c%6]+'">'+esc(p.name)+'</i>').join('')+'</span></div>':'')+'</div></div>';
         $('tfoot').textContent=(gs.length>1?'Same thing in different words? Say so on your phone. '+(n>=3?'Give a heart to your favourite. ':''):'')+(qi<LMROUNDS-1?'Press Next on a phone.':'Press See results on a phone.');
       }else{
-        $('tmain').innerHTML='<div class="lz"><div class="lq">'+esc(LMALL[S.ids[qi]])+'</div><div class="lrow"><div class="lclk" id="lclk"></div><div class="lhint">Type what you think '+(n===2?'the other one':'everyone else')+' will say.</div></div>'+
-          '<div class="trow'+(many?' many':'')+'">'+S.pl.map(p=>'<div class="tcard'+(p.lk?' lk':'')+(p.aw?' aw':'')+'" style="--c:'+COL[p.c%6]+'"><span class="nm">'+esc(p.name)+'</span><span class="stt">'+(p.aw?'Away':p.lk?'Locked in':'Thinking…')+'</span></div>').join('')+'</div></div>';
+        {const q=LMALL[S.ids[qi]],L=q.length;
+        $('tmain').innerHTML='<div class="lmz"><i class="lmb a"></i><i class="lmb b"></i><i class="lmb c"></i><div class="lmtop"><div class="lmthink"><small>WHAT WILL '+(n===2?'THE OTHER ONE':'EVERYONE')+' SAY?</small><div class="lq'+(L>72?' xs':L>44?' s':L>22?' m':'')+'">'+esc(q)+'</div></div>'+
+          '<div class="lmside"><div class="dial"><div class="lclk" id="lclk"></div></div><div class="lhint">Type what you think '+(n===2?'the other one':'everyone else')+' will say.</div></div></div>'+
+          '<div class="lmheads'+(many?' many':'')+'">'+S.pl.map(p=>'<div class="lmh'+(p.lk?' ok':'')+(p.aw?' aw':'')+'" style="--c:'+COL[p.c%6]+'"><span class="lmtb">'+(p.aw?'Away':p.lk?'Ready':'. . .')+'</span><div class="lmface"><i></i><i></i></div><b>'+esc(p.name)+'</b></div>').join('')+'</div></div>'}
         $('tfoot').textContent='';lclock()}
       return}
     if((S.ph==='q'||S.ph==='r')&&S.game==='gf'){      // Crazy Golf: the hole fills the screen; a chip for each player underneath
@@ -4157,7 +4215,7 @@ function tvMain(){
     if(!on){if(l)l.remove();if(t)t.remove()}
     if(on&&!hat){const b=tv.querySelector('.tlogo b');if(b){b.classList.add('xw');b.insertAdjacentHTML('beforeend',XHAT)}}else if(!on&&hat)hat.remove();
     if(scene&&!e){e=document.createElement('div');e.id='snow';e.className='snow xdeco';e.innerHTML=xScene();tv.insertBefore(e,tv.firstChild)}else if(!scene&&e)e.remove()}
-  function lclock(){const e=$('lclk');if(!e||S.ph!=='q')return;const left=S.hurAt-Date.now();e.textContent=String(Math.max(0,Math.ceil(left/1000)));e.classList.toggle('low',left<=5000)}
+  function lclock(){const e=$('lclk');if(!e||S.ph!=='q')return;const left=S.hurAt-Date.now();e.textContent=String(Math.max(0,Math.ceil(left/1000)));e.classList.toggle('low',left<=5000);dialSet(e,left/(S.tot||1))}
   /* ---- Astro Drop Versus on the TV: each phone's field, drawn small from what the phones report, eased between reports ---- */
   function adTake(id,m){const o=AV[id]||(AV[id]={cur:[],prev:{},sc:0,top:-1,at:0,fx:[],sp:0,bust:0}),pm={},cur=[],ids={},gone={},now=performance.now();o.cur.forEach(b=>{pm[b.id]=b});
     for(let i=0;i+3<m.b.length&&i<480;i+=4)cur.push({id:m.b[i]|0,t:Math.max(-1,Math.min(10,m.b[i+1]|0)),x:(+m.b[i+2]||0)/250,y:(+m.b[i+3]||0)/250});
