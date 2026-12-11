@@ -3079,12 +3079,21 @@ const NCT=[{n:'Jingle Bells',b:.24,m:[[64,1],[64,1],[64,2],[64,1],[64,1],[64,2],
 {n:'In Dulci Jubilo',b:.2,m:[[65,1],[65,2],[65,1],[69,2],[70,1],[72,2],[74,1],[72,2],[65,1],[65,2],[65,1],[69,2],[70,1],[72,2],[74,1],[72,3]]},
 {n:'O Come, O Come, Emmanuel',b:.42,m:[[64,1],[67,1],[71,1],[71,1],[71,1],[69,1],[72,1],[71,1],[69,1],[67,2],[69,1],[71,1],[67,1],[64,1],[67,1],[69,1],[66,1],[64,1],[62,1],[64,2]]},
 {n:'Angels We Have Heard on High',b:.34,m:[[69,1],[69,1],[69,1],[72,1],[72,1.5],[70,.5],[69,2],[69,1],[67,1],[69,1],[72,1],[69,1.5],[67,.5],[65,2]]}];
-const NCROUNDS=8, NCCUT=[3,5,8], NCPTS=[100,75,50,25], NCLEAD=1500, NCGAP=(window.__DGTEST===true&&window.__DGNG)||3000, NCEND=(window.__DGTEST===true&&window.__DGNE)||7000, NCK=(window.__DGTEST===true&&window.__DGNK)||1;
+const NCROUNDS=8, NCCUT=[3,5,8], NCPTS=[100,75,50,25], NCLEAD=1500, NCGAP=(window.__DGTEST===true&&window.__DGNG)||3000, NCEND=(window.__DGTEST===true&&window.__DGNE)||7000, NCK=(window.__DGTEST===true&&window.__DGNK)||1,
+  NCSLOW=1.18, NCHOLD=0.85;      /* 11 Dec 2026, Alec after hearing them: "the timing of the notes needs a bit longer gap". Every tune is played 18% slower than written, and a note sounds for 85% of its beat (was 95%), so each has stopped before the next */
 // a round's clues: the first three notes, five, eight, then the whole excerpt, with a pause for thought after each
 function ncPlan(i){const t=NCT[i],cuts=NCCUT.filter(c=>c<t.m.length-2).concat([t.m.length]),st=[];let at=NCLEAD;
-  cuts.forEach(c=>{const dur=t.m.slice(0,c).reduce((a,x)=>a+x[1],0)*t.b*1000*NCK;st.push({c:c,at:at,dur:dur});at+=dur+NCGAP});return {st:st,total:at-NCGAP+NCEND}}
+  cuts.forEach(c=>{const dur=t.m.slice(0,c).reduce((a,x)=>a+x[1],0)*t.b*NCSLOW*1000*NCK;st.push({c:c,at:at,dur:dur});at+=dur+NCGAP});return {st:st,total:at-NCGAP+NCEND}}
 const ncWorth=(idx,n)=>idx>=n-1?NCPTS[3]:NCPTS[Math.max(0,Math.min(2,idx))];
-function ncPlay(i,c,t0){const t=NCT[i];let x=t0||0.05;t.m.slice(0,c).forEach(nt=>{const f=440*Math.pow(2,(nt[0]-69)/12),d=nt[1]*t.b;tone(f,x,Math.max(0.14,d*0.95),'triangle',0.16);tone(f*2,x,Math.max(0.1,d*0.6),'sine',0.035);x+=d})}
+/* A tune's notes are all scheduled when it starts, so they are kept (NCV) to be cut off: "sometimes the notes persisted when moving to a new song" (Alec, 11 Dec 2026).
+   That was the whole tune played at a reveal still going when the next round's first clue began, or a clue still playing when the reveal started the whole tune.
+   Any new tune now stops the one before, and so does the next round, and leaving the game (game: this tune belongs to a round, not to Sound check). */
+let NCV=[],NCGAME=false;
+function ncStop(){const a=AC,v=NCV;NCV=[];NCGAME=false;if(window.__DGTEST===true)window.__ncstop=(window.__ncstop||0)+(v.length?1:0);if(!a||!v.length)return 0;const t=a.currentTime;let cut=0;
+  v.forEach(x=>{if(x.end<=t)return;cut++;try{const p=x.g.gain;if(x.at>t){p.cancelScheduledValues(0);p.setValueAtTime(0,t);x.o.stop(t)}      /* not begun: it never sounds */
+    else{if(p.cancelAndHoldAtTime)p.cancelAndHoldAtTime(t);else{const now=p.value;p.cancelScheduledValues(t);p.setValueAtTime(now,t)}p.linearRampToValueAtTime(0,t+0.06);x.o.stop(t+0.08)}}catch(e){}});return cut}
+function ncPlay(i,c,t0,game){ncStop();NCGAME=!!game;const t=NCT[i],b=t.b*NCSLOW;let x=t0||0.05;t.m.slice(0,c).forEach(nt=>{const f=440*Math.pow(2,(nt[0]-69)/12),d=nt[1]*b;
+  [tone(f,x,Math.max(0.14,d*NCHOLD),'triangle',0.16),tone(f*2,x,Math.max(0.1,d*0.6),'sine',0.035)].forEach(v=>{if(v)NCV.push(v)});x+=d})}
 /* ---------- Cracker Jokes (a Christmas game): everyone writes a punchline to a cracker joke, then picks the real one out of the line-up ----------
    The jokes are the well-worn kind every cracker carries, or new ones in the same mould: [question, the real punchline]. */
 const CJQ=[['What do snowmen eat for breakfast?','Snowflakes'],['What do you get if you cross a snowman with a vampire?','Frostbite'],['Why did the turkey join the band?','It had the drumsticks'],['What do elves learn at school?','The elf-abet'],['What do you call a reindeer with no manners?','Rude-olph'],['Why was the snowman looking through the carrots?','He was picking his nose'],['What do you call a snowman in July?','A puddle'],['What does Father Christmas do in his garden?','Hoe, hoe, hoe'],['Why are Christmas trees bad at sewing?','They keep dropping their needles'],['What do you get if you eat the decorations?','Tinselitis'],['Who hides in the bakery at Christmas?','A mince spy'],['What do you call a cat on the beach at Christmas?','Sandy Claws'],['What carol do they sing in the desert?','O camel ye faithful'],['How does Good King Wenceslas like his pizza?','Deep pan, crisp and even'],['What do you call an elf who sings?','A wrapper'],['What\'s the best Christmas present of all?','A broken drum: you can\'t beat it'],['What do monkeys sing at Christmas?','Jungle bells'],['What do you call a penguin in the desert?','Lost'],['What did the stamp say to the Christmas card?','Stick with me and we\'ll go places'],['What do sheep say to each other at Christmas?','Merry Christmas to ewe'],['What\'s green, covered in tinsel and goes ribbit?','A mistle-toad'],['Why did the gingerbread man go to the doctor?','He was feeling crummy'],['What do you call a reindeer who can\'t see?','No eye deer'],['What did Adam say the day before Christmas?','It\'s Christmas, Eve'],['What falls at the North Pole and never gets hurt?','Snow'],['How do snowmen get around?','By icicle'],['Where do snowmen go to dance?','A snowball'],['What do you get if you cross a bell with a skunk?','Jingle smells'],['What does a grumpy sheep say at Christmas?','Baa, humbug'],['Why is it so cold at Christmas?','Because it\'s Decembrrr'],['What do you call Father Christmas on a tea break?','Santa Pause'],['What did one snowman say to the other?','Can you smell carrots?'],['How did the bauble get hooked on Christmas?','It was hung up on the tree'],['Which athlete is warmest in winter?','A long jumper'],['What do you get if you cross Father Christmas with a duck?','A Christmas quacker'],['Who brings presents to baby sharks?','Santa Jaws'],['What do cross mice send each other in December?','Cross mouse cards'],['What goes oh, oh, oh?','Father Christmas walking backwards'],['Why did the sprout blush?','It saw the turkey dressing'],['What do you call a snowman with a six-pack?','An abdominal snowman'],['What\'s a dog\'s favourite carol?','Bark! The herald angels sing'],['Why did no one bid for Rudolph and Blitzen?','They were two deer']];
@@ -3331,7 +3340,7 @@ const revDur=n=>Math.min(4200,1500+600*Math.max(1,n));     // how long the TV's 
 
 /* ---------- which screen is this? ---------- */
 const TEST=window.__DGTEST===true;
-const BUILD='ed3b6';     // stamped by the build; shown small on both screens so a cached copy is easy to spot
+const BUILD='e4f17';     // stamped by the build; shown small on both screens so a cached copy is easy to spot
 let LASTERR='';
 window.addEventListener('error',e=>{LASTERR=String(e&&e.message||e).slice(0,70)});
 const qs=new URLSearchParams(location.search), hs=location.hash||'';
@@ -3395,7 +3404,7 @@ function ac(){if(!sndOn)return null;try{if(!AC){const C=window.AudioContext||win
   if(AC.state==='suspended')AC.resume().catch(()=>{})}catch(e){return null}return AC}
 function tone(f,t0,dur,type,vol){if(window.__DGTEST===true)(window.__tones=window.__tones||[]).push([Math.round(f),+(t0||0).toFixed(2),type||'sine',vol||0.1]);const a=ac();if(!a||a.state!=='running')return;try{const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+(t0||0);
   o.type=type||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.1,t+0.012);
-  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(bus()||a.destination);o.start(t);o.stop(t+dur+0.03)}catch(e){}}
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(bus()||a.destination);o.start(t);o.stop(t+dur+0.03);return {o:o,g:g,at:t,end:t+dur+0.03}}catch(e){}}
 let lastTick=0;
 /* ---- Instruments (9 Dec 2026; Alec chose "Fuller synth + sound check"). Everything is still made here from oscillators and noise, with no sound files,
    but through voices with a filter and an envelope each, a drum kit, a little room reverb and a compressor, so it sounds like instruments and not like beeps.
@@ -3565,7 +3574,7 @@ function tvMain(){
     S.pl.forEach(p=>{p.lk=0;p.cg=null;p.ct=0;p.yw=[];p.la=''});S.ph='q';S.qAt=Date.now();S.lg=null;S.lv={};
     if(S.game==='sk')skOpen();
     else if(S.game==='ch')chOpen();
-    else if(S.game==='nc'){const pl=ncPlan(S.ids[S.qi]);S.tot=pl.total;S.hurAt=S.qAt+pl.total;S.ncp=-1}
+    else if(S.game==='nc'){ncStop();const pl=ncPlan(S.ids[S.qi]);S.tot=pl.total;S.hurAt=S.qAt+pl.total;S.ncp=-1}      /* a new tune: the last one stops */
     else if(S.game==='cj'){S.cj={st:'w'};S.pl.forEach(p=>{p.cr=0});S.tot=CJW;S.hurAt=S.qAt+CJW}
     else if(S.game==='lm'){S.tot=LMTIME;S.hurAt=S.qAt+LMTIME}                                       // Like Minds: thirty seconds to type
     else if(S.game==='gf'){S.tot=GTIME;S.hurAt=S.qAt+GLEAD+GTIME;GB={};GA={};GFX=[];S.pl.forEach(p=>{p.gn=0;p.gh=0;p.gm=0})}      /* Crazy Golf: every ball back on the tee */
@@ -3749,7 +3758,7 @@ function tvMain(){
       p.sc=p.p.reduce((s,x)=>s+(x||0),0)});
     S.ph='r';S.rvAt=Date.now();S.hurAt=0;changed();
     if(S.game==='cj'){SND.res(S.pl.some(p=>p.z[qi]===0)?0:4,0.15);return}
-    if(S.game==='nc'){SND.res(S.pl.some(p=>p.z[qi]===0)?0:4,0.1);ncPlay(S.ids[qi],NCT[S.ids[qi]].m.length,1.3);return}      /* and the whole tune, once, for everyone */
+    if(S.game==='nc'){SND.res(S.pl.some(p=>p.z[qi]===0)?0:4,0.1);ncPlay(S.ids[qi],NCT[S.ids[qi]].m.length,1.3,1);return}      /* and the whole tune, once, for everyone */
     if(sk){SND.res(Object.keys(S.sk.got).length?0:4,0.15);return}
     if(lm){SND.res(S.lg.some(g=>g.ids.length>1)?0:4,0.15);return}
     if(yn||S.game==='ad'||S.game==='gf'){SND.res(0,0.15);return}
@@ -4228,12 +4237,13 @@ function tvMain(){
       if(bar&&fl){bar.style.visibility='visible';fl.style.width=Math.max(0,Math.min(100,left/(S.game==='bl'?S.tot-1500:S.game==='lm'?LMTIME:S.game==='sk'||S.game==='nc'||S.game==='cj'?S.tot:HURRY)*100))+'%'}
       const lk=S.pl.filter(p=>p.lk).map(p=>p.name);if(S.game==='bp'&&left>0&&lk.length)$('tfoot').textContent=lk.join(', ')+(lk.length>1?' have':' has')+' locked in. '+Math.ceil(left/1000)+' seconds for everyone else.';
       if(S.game==='yn')yclock();if(S.game==='ad')aclock();if(S.game==='gf')gclock();if(S.game==='lm'||S.game==='sk'||S.game==='cj')lclock();if(S.game==='ch')chclock();
-      if(S.game==='nc'){const pl=ncPlan(S.ids[S.qi]),el=now-S.qAt;let stg=-1;pl.st.forEach((x,k)=>{if(el>=x.at)stg=k});if(stg>S.ncp){S.ncp=stg;ncPlay(S.ids[S.qi],pl.st[stg].c);changed()}}      /* the next clue */
+      if(S.game==='nc'){const pl=ncPlan(S.ids[S.qi]),el=now-S.qAt;let stg=-1;pl.st.forEach((x,k)=>{if(el>=x.at)stg=k});if(stg>S.ncp){S.ncp=stg;ncPlay(S.ids[S.qi],pl.st[stg].c,0,1);changed()}}      /* the next clue */
       if(S.game==='sk'&&S.sk&&S.sk.w>=0){const stg=left<SKTIME*0.25?2:left<SKTIME*0.5?1:0;if(stg!==S.sk.h){S.sk.h=stg;changed()}}
       if(left<=5000&&left>0&&now-lastHur>950&&S.game!=='nc'){lastHur=now;SND.hurry(Math.ceil(left/1000))}
       if(S.game==='sk'&&S.sk&&S.sk.w<0){if(left<=0)skBegin(0)}
       else if(S.game==='cj'&&S.cj&&S.cj.st==='w'){if(left<-900)cjVote()}
       else if(left<(S.game==='bl'?-500:S.game==='gf'?-300:S.game==='ad'?-2500:S.game==='yn'?-1300:S.game==='lm'?-900:S.game==='sk'?-700:S.game==='ch'?-400:S.game==='nc'?-300:S.game==='cj'?-500:-1500))reveal()}
+    if(NCGAME&&!(S.game==='nc'&&(S.ph==='q'||S.ph==='r')))ncStop();      /* the game is over, or was ended from a phone: its tune stops with it */
     if(now-lastSnap>2500)snap();
     render();     // cheap when nothing changed; makes up for any draw that failed
     // status line, bottom right: connection, players, build (and the last error, if there has been one)
@@ -4285,7 +4295,7 @@ function tvMain(){
     pub:pub, url:joinURL,
     ywords:()=>S.game==='yn'&&S.ids.length?Array.from(yboard(S.ids[S.qi]).all).sort((a,b)=>b.length-a.length||(a<b?-1:1)):[],
     ystar:()=>S.game==='yn'&&S.ids.length?yboard(S.ids[S.qi]).star:'',
-    tunes:()=>NCT.map((t,i)=>({n:t.n,notes:t.m.length,secs:+(t.m.reduce((a,x)=>a+x[1],0)*t.b).toFixed(1),plan:ncPlan(i)})), tune:()=>S.game==='nc'&&S.ids.length?NCT[S.ids[S.qi]].n:'',
+    tunes:()=>NCT.map((t,i)=>({n:t.n,notes:t.m.length,secs:+(t.m.reduce((a,x)=>a+x[1],0)*t.b*NCSLOW).toFixed(1),plan:ncPlan(i)})), carol:()=>{const a=AC,t=a?a.currentTime:0;return {live:NCV.filter(v=>v.end>t).length,game:NCGAME,stops:window.__ncstop||0}}, tune:()=>S.game==='nc'&&S.ids.length?NCT[S.ids[S.qi]].n:'',
     answer:()=>!S.ids.length||S.game==='yn'?null:S.game==='bl'||S.game==='nc'?S.opts[S.qi].indexOf(S.ids[S.qi]):fact(S.ids[S.qi]).a,
     hall:()=>JSON.parse(JSON.stringify(hallEv())), hstats:()=>hallStats(hallEv()),
     chword:()=>S.ch&&S.ch.w>=0?CHALL[S.ch.w][0]:'', chsets:()=>[CHW.length,CHX.length],

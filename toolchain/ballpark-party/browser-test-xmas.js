@@ -42,12 +42,13 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(c,m)=>{co
  // Name That Carol: only in a Christmas game; fewer notes, more points
  await tv.evaluate(()=>__dg.end(true));await sleep(600);await A.tap('#vEnd [data-act="tolobby"]');await sleep(400);
  const tunes=await tv.evaluate(()=>__dg.tunes());
- ok(tunes.length===23&&new Set(tunes.map(x=>x.n)).size===23&&tunes.every(x=>x.notes>=13&&x.secs>=4&&x.secs<=16&&x.plan.st.length>=3&&x.plan.st[0].c===3),'23 tunes, each 13 notes or more and 4 to 16 seconds, each with three or four clues');
+ ok(tunes.length===23&&new Set(tunes.map(x=>x.n)).size===23&&tunes.every(x=>x.notes>=13&&x.secs>=4&&x.secs<=19&&x.plan.st.length>=3&&x.plan.st[0].c===3),'23 tunes, each 13 notes or more and 4 to 19 seconds as played (18% slower than written since 11 Dec), each with three or four clues ('+Math.min.apply(null,tunes.map(x=>x.secs))+' to '+Math.max.apply(null,tunes.map(x=>x.secs))+' s)');
  ok(await A.evaluate(()=>!!document.querySelector('[data-act="game"][data-k="nc"]'))&&/Name That Carol/.test(await tv.evaluate(()=>document.querySelector('.gts').textContent)),'Name That Carol is on the list in a Christmas game');
  await tv.screenshot({path:SHOTS+'/tv-home-nc.png'});
  await A.tap('[data-act="game"][data-k="nc"]');await sleep(400);await A.tap('#startB');await sleep(500);ts=await tv.evaluate(()=>__dg.state());
  ok(ts.game==='nc'&&ts.ids.length===8&&new Set(ts.ids).size===8&&ts.opts.every((o,i)=>o.length===4&&new Set(o).size===4&&o.includes(ts.ids[i])),'eight tunes, each with four different titles including the right one');
  ok(await A.evaluate(()=>[].every.call(document.querySelectorAll('.bob'),b=>b.disabled)),'no guessing before the first note');
+ const peak=()=>tv.evaluate(async()=>{let m=0;const d=new Float32Array(2048);for(let k=0;k<6;k++){__an.getFloatTimeDomainData(d);for(let i=0;i<d.length;i++)m=Math.max(m,Math.abs(d[i]));await new Promise(r=>setTimeout(r,25))}return m});
  const waitSt=async n=>{for(let k=0;k<200;k++){const s=await tv.evaluate(()=>__dg.state());if(s.ph!=='q'||s.ncp>=n)return s;await sleep(100)}};
  const want=[[0,100],[1,75],[2,50],[9,25]];let expA=0;
  for(let q=0;q<8;q++){ts=await tv.evaluate(()=>__dg.state());const r=await tv.evaluate(()=>__dg.answer()),nst=tunes[ts.ids[q]].plan.st.length,[stg,pts]=want[q%4],at=Math.min(stg,nst-1);
@@ -59,9 +60,15 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(c,m)=>{co
   const exp=at>=nst-1?25:[100,75,50][at];expA+=exp;
   ok(ts.pl[0].p[q]===exp&&ts.pl[1].p[q]===0,'tune '+(q+1)+' ('+tunes[ts.ids[q]].n+'): right after clue '+(at+1)+' of '+nst+' scores '+ts.pl[0].p[q]+'; '+(q<6?'a wrong guess':'no answer')+' scores nothing');
   if(q===1){await sleep(500);await tv.screenshot({path:SHOTS+'/tv-nc-r.png'});await B.screenshot({path:SHOTS+'/ph-nc-r.png'})}
+  // 11 Dec 2026 (Alec: "sometimes the notes persisted when moving to a new song"): the whole tune played at a reveal must stop when the next round opens
+  if(q===3){await sleep(2700);const loud=await peak(),c0=await tv.evaluate(()=>__dg.carol());await A.tap('#bnext');await sleep(450);const quiet=await peak(),c1=await tv.evaluate(()=>__dg.carol());
+   ok(loud>0.02&&c0.live>4&&c0.game,'(test) the whole tune is sounding after the reveal (level '+loud.toFixed(3)+', '+c0.live+' notes still to come)');
+   ok(quiet<0.004&&c1.live===0,'Next: the old tune is cut off before the new round’s first note (level '+quiet.toFixed(4)+', '+c1.live+' notes left)');continue}
+  if(q===4){await sleep(700);await A.tap('#bnext');await sleep(900);const quiet=await peak();ok(quiet<0.004,'Next before the whole tune has begun: none of it sounds over the new round (level '+quiet.toFixed(4)+')');continue}
   await sleep(1100);await A.tap('#bnext');await sleep(450)}
  ts=await tv.evaluate(()=>__dg.state());ok(ts.ph==='end'&&ts.pl[0].sc===expA&&ts.pl[1].sc===0,'over after eight tunes: '+ts.pl[0].sc+' to '+ts.pl[1].sc);
- await sleep(500);await A.tap('#vEnd [data-act="tolobby"]');await sleep(400);await A.tap('[data-act="game"][data-k="yn"]');await sleep(400);await A.tap('#startB');await sleep(800);
+ await sleep(500);{const c=await tv.evaluate(()=>__dg.carol());ok(c.live===0&&!c.game,'and the last tune does not play on over the result ('+c.live+' notes left)')}
+ await A.tap('#vEnd [data-act="tolobby"]');await sleep(400);await A.tap('[data-act="game"][data-k="yn"]');await sleep(400);await A.tap('#startB');await sleep(800);
  // everyone walks off mid-game: the TV goes home
  const t0=Date.now();await A.context().close();await B.context().close();for(let k=0;k<60;k++){await sleep(500);ts=await tv.evaluate(()=>__dg.state());if(ts.ph==='lobby')break}
  ok(ts.ph==='lobby'&&ts.pl.length===2,'both phones gone mid-game: after '+Math.round((Date.now()-t0)/1000)+' s the TV is back on its home screen, seats kept');
