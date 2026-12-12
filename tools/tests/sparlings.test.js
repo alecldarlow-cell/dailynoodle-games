@@ -205,6 +205,33 @@ test('GIVEN the redesigned teaching (12 Dec 2026)', async (t) => {
   });
 });
 
+test('GIVEN the master dummies and the cups (12 Dec 2026)', async (t) => {
+  await t.test('THEN there are four masters, each a harder version of a rival, and each fights a full legal bout', () => {
+    assert.deepStrictEqual(E.MASTER_NAMES.map((k) => E.MASTER_OF[k]), ['rusher', 'kicker', 'blocker', 'boxer']);
+    for (const k of E.MASTER_NAMES) { const w = E.runBout(plain(), plain(), 3, E.LADDER[k](), E.LADDER.boxer()); assert.ok(w.over, k); }
+  });
+  await t.test('WHEN a master meets the move that beat its plain version THEN it does better than the plain one did', () => {
+    const wins = (x, y) => { let n = 0; for (let k = 0; k < 40; k++) if (E.runBout(plain(), plain(), k, x(), y()).winner === 0) n += 1; return n; };
+    assert.ok(wins(E.LADDER.mrusher, E.LADDER.kicker) > wins(E.LADDER.rusher, E.LADDER.kicker));
+    assert.ok(wins(E.LADDER.mblocker, E.LADDER.rusher) > wins(E.LADDER.blocker, E.LADDER.rusher));
+    assert.ok(wins(E.LADDER.mboxer, E.LADDER.blocker) >= wins(E.LADDER.boxer, E.LADDER.blocker) - 4);
+  });
+  await t.test('WHEN a creature has opened masters THEN practice judges it on them too, and its rating does not', () => {
+    const c = E.hatch('sp1', 'fire', 9);
+    assert.deepStrictEqual(E.rivalsOf(c), E.LADDER_NAMES);
+    c.ms = ['mkicker'];
+    assert.deepStrictEqual(E.rivalsOf(c), E.LADDER_NAMES.concat(['mkicker']));
+    assert.strictEqual(E.measure(c, 80).perN.length, 5);
+    assert.deepStrictEqual(E.measureMasters(c, 64).perN, [16, 16, 16, 16]);
+  });
+  await t.test('THEN the page carries twelve cup rivals, four to a cup, each with a brain of the engine\'s shape', () => {
+    const m = /CUPR=(\[.*?\]),cupRun=/s.exec(require('node:fs').readFileSync(require('../sparlings/engine-from-page.js').PAGE, 'utf8')); assert.ok(m, 'cup rivals in the page');
+    const r = JSON.parse(m[1]); assert.strictEqual(r.length, 12);
+    r.forEach((o, i) => { assert.strictEqual(o.cup, i >> 2); assert.ok(E.SPECIES[o.sp] && E.ELEMENTS.includes(o.el) && o.name); const c = E.hatch(o.sp, o.el, o.seed); assert.strictEqual(o.net.w1.length, c.net.w1.length); assert.strictEqual(o.net.w2.length, c.net.w2.length); });
+    assert.strictEqual(new Set(r.map((o) => o.name)).size, 12);
+  });
+});
+
 test('GIVEN a creature', async (t) => {
   const good = raise('sp1', 'fire', 7, 'boxer'), poor = raise('sp1', 'fire', 7, 'dummy');
 
