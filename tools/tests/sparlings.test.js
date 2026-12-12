@@ -109,6 +109,48 @@ test('GIVEN a bout', async (t) => {
   });
 });
 
+test('GIVEN a brain that grows', async (t) => {
+  const chances = (c) => { const w = E.newWorld(plain(), E.fighterOf(c)), x = new Float64Array(E.NI), p = new Float64Array(E.NA); E.featuresInto(w, 1, x, 0); return Array.from(E.chancesAt(c, x, 0, p)); };
+  await t.test('WHEN it hatches THEN four hidden units are working, two more with each training, and twelve as an adult', () => {
+    const c = E.hatch('sp1', 'fire', 9), seen = [];
+    for (let r = 0; r < 6; r++) { c.round = r; seen.push(E.unitsOn(c)); }
+    assert.deepStrictEqual(seen, [4, 6, 8, 10, 12, 12]);
+    c.adult = true; assert.strictEqual(E.unitsOn(c), 12);
+  });
+  await t.test('WHEN a unit has not grown THEN nothing about it changes how the creature fights', () => {
+    const c = E.hatch('sp1', 'fire', 9), before = chances(c);
+    for (let i = 0; i < E.NI; i++) c.net.w1[11 * E.NI + i] += 5;
+    assert.deepStrictEqual(chances(c), before);
+  });
+  await t.test('WHEN new units switch on THEN its behaviour does not jump', () => {
+    const c = E.hatch('sp4', 'water', 12), before = chances(c);
+    c.round = 1;
+    assert.deepStrictEqual(chances(c), before);
+  });
+  await t.test('WHEN a creature was hatched before the brain grew THEN all twelve units stay on', () => {
+    const c = E.hatch('sp1', 'fire', 9); c.grow = false;
+    assert.strictEqual(E.unitsOn(c), 12);
+  });
+});
+
+test('GIVEN a drill', async (t) => {
+  await t.test('WHEN the player fights a rival THEN the creature only watches, and still learns from the player', () => {
+    const run = (tweak) => { const c = E.hatch('sp1', 'fire', 5); if (tweak) for (let i = 0; i < c.net.w1.length; i++) c.net.w1[i] += 1; const s = E.teachBegin(c, 'fire', 77, 'swinger'), pol = E.LADDER.boxer(), r = E.rng(6); while (!s.w.over) E.teachTick(s, pol(s.w, 0, r)); E.teachCommit(s); return [s.w.t, s.w.winner, c.nEx, s.rival]; };
+    const a = run(false), b = run(true);
+    assert.deepStrictEqual(a, b, 'the creature\'s own network must not affect a drill');
+    assert.ok(a[2] > 0 && a[3] === 'swinger');
+  });
+  await t.test('WHEN the rival is unknown THEN it is refused', () => {
+    assert.throws(() => E.teachBegin(E.hatch('sp1', 'fire', 5), 'fire', 1, 'nobody'), /unknown rival/);
+  });
+  await t.test('WHEN it is measured THEN its wins are counted against each rival', () => {
+    const m = E.measure(E.hatch('sp1', 'fire', 5), 80);
+    assert.deepStrictEqual(m.perN, [20, 20, 20, 20]);
+    assert.strictEqual(Math.round(100 * m.per.reduce((x, y) => x + y, 0) / 80), m.wins);
+    assert.strictEqual(m.beaten, m.per.filter((x) => x > 10).length);
+  });
+});
+
 test('GIVEN a creature', async (t) => {
   const good = raise('sp1', 'fire', 7, 'boxer'), poor = raise('sp1', 'fire', 7, 'dummy');
 
@@ -140,13 +182,32 @@ test('GIVEN a creature', async (t) => {
   await t.test('WHEN it practises THEN it stays close to how it was taught', () => {
     const c = E.hatch('sp2', 'water', 11), s = E.teachBegin(c, 'water', 2), pol = E.LADDER.boxer(), r = E.rng(5);
     while (!s.w.over) E.teachTick(s, pol(s.w, 0, r));
-    E.teachCommit(s); E.learn(c, c.cfg.passes);
-    const before = E.likeness(c);
-    const st = E.polishBegin(c); for (let g = 0; g < c.cfg.polishGens; g++) E.polishOnce(c, st);
-    assert.ok(E.likeness(c) >= before * c.cfg.leash - 1e-9);
+    E.teachCommit(s);
+    const st = E.practiceBegin(c);
+    while (!E.practiceStep(c, st)) { /* slices */ }
+    assert.ok(st.floor > 0 && E.likeness(c) >= st.floor - 1e-9, E.likeness(c) + ' against a floor of ' + st.floor);
+    assert.strictEqual(st.gen, c.cfg.evoGens);
+  });
+  await t.test('WHEN practice is run a slice at a time THEN the creature is always its best version so far between slices', () => {
+    const c = E.hatch('sp1', 'air', 21), s = E.teachBegin(c, 'air', 3), pol = E.LADDER.turtle(), r = E.rng(8);
+    while (!s.w.over) E.teachTick(s, pol(s.w, 0, r));
+    E.teachCommit(s);
+    const st = E.practiceBegin(c);
+    for (let i = 0; i < 60 && !E.practiceStep(c, st); i++) if (st.stage === 2) assert.strictEqual(c.net, st.best);
+  });
+  await t.test('WHEN a practice is discarded THEN putting the champion back restores the creature exactly', () => {
+    const c = E.hatch('sp3', 'earth', 31), before = JSON.stringify(E.netToJSON(c)), s = E.teachBegin(c, 'earth', 4), pol = E.LADDER.swinger(), r = E.rng(9);
+    while (!s.w.over) E.teachTick(s, pol(s.w, 0, r));
+    E.teachCommit(s);
+    const st = E.practiceBegin(c);
+    while (!E.practiceStep(c, st)) { /* slices */ }
+    assert.notStrictEqual(JSON.stringify(E.netToJSON(c)), before);
+    c.net = st.champ;
+    assert.strictEqual(JSON.stringify(E.netToJSON(c)), before);
   });
   await t.test('WHEN its network is saved and loaded THEN it fights the same bout', () => {
     const copy = E.netFromJSON(E.hatch('sp1', 'fire', 7), JSON.parse(JSON.stringify(E.netToJSON(good))));
+    copy.adult = true; // as the page does for a saved adult, so all twelve hidden units are on
     const a = E.battle(good, poor, 4), b = E.battle(copy, poor, 4);
     assert.deepStrictEqual([a.t, a.winner], [b.t, b.winner]);
   });

@@ -77,6 +77,11 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .met .v{font-family:var(--display);font-weight:800;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
 .met .d{font-size:12px;font-weight:700} .up{color:var(--good)} .down{color:var(--bad)}
 #h-chart{width:100%;height:76px;display:block}
+.rivals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.rv{border:2px solid var(--line);border-radius:10px;padding:3px 4px;font-size:12px;text-align:center;line-height:1.25;color:var(--dim)}
+.rv b{display:block;font-size:13px;color:var(--chalk)}
+.rv.ok{border-color:var(--el)} .rv.ok b{color:var(--el)} .rv.nx{border-style:dashed;border-color:var(--chalk)}
+.res{display:grid;grid-template-columns:1fr auto;gap:2px 12px;font-size:14px} .res b{text-align:right;font-variant-numeric:tabular-nums}
 /* the fight */
 #s-fight{gap:0}
 .fwrap{position:relative;flex:1;min-height:0;border-radius:16px;overflow:hidden;background:#0c111a;touch-action:none}
@@ -140,12 +145,13 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
 </section>
 
 <section class="screen" id="s-home">
-  <div class="top"><div><h2 id="h-name"></h2><span class="chip" id="h-chip"></span></div><div style="display:flex;gap:8px;align-items:center"><button class="btn" data-act="brain" style="min-height:44px;padding:4px 14px;font-size:15px">Brain</button><button class="icon" data-act="menu" aria-label="Menu">☰</button></div></div>
+  <div class="top"><div><h2 id="h-name"></h2><span class="chip" id="h-chip"></span></div><div style="display:flex;gap:8px;align-items:center"><button class="btn" data-act="brain" id="h-brain" style="min-height:44px;padding:4px 14px;font-size:15px">Brain</button><button class="icon" data-act="menu" aria-label="Menu">☰</button></div></div>
   <div class="split">
     <div class="lcol"><canvas id="h-cv"></canvas><p id="h-line" class="small dim" style="text-align:center"></p></div>
     <div class="rcol scroll">
       <div class="steps" id="h-steps"></div>
       <div class="mets" id="h-mets"></div>
+      <div class="rivals" id="h-rivals"></div>
       <canvas id="h-chart"></canvas>
       <p class="small" id="h-habit"></p>
     </div>
@@ -176,9 +182,9 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
 </section>
 
 <section class="screen" id="s-brain">
-  <div class="top"><div style="display:flex;gap:10px;align-items:center"><span id="b-face"></span><div><h2 id="b-name"></h2><span class="small dim">21 senses, 12 hidden units, 6 moves</span></div></div><button class="icon" data-act="home" aria-label="Back">✕</button></div>
+  <div class="top"><div style="display:flex;gap:10px;align-items:center"><span id="b-face"></span><div><h2 id="b-name"></h2><span class="small dim" id="b-sub"></span></div></div><button class="icon" data-act="home" aria-label="Back">✕</button></div>
   <div class="grow" style="position:relative"><canvas id="b-cv" style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>
-  <p class="small" id="b-cap" style="min-height:2.9em"></p>
+  <p class="small" id="b-cap" style="height:4.3em;overflow:hidden"></p>
 </section>
 
 <section class="screen" id="s-list">
@@ -192,7 +198,7 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
 
 <script>
 /* ---------- sparlings engine: start (the fighter; tests and simulation load it from here) ---------- */
-/* Sparlings fighter engine (version 2: a real-time fighter).
+/* Sparlings fighter engine (version 3: a real-time fighter; practice breeds a population, the brain grows, drills).
  *
  * Plain JavaScript, no dependencies, never touches a page. The same code runs
  * in Node (tests, simulation) and inlined in the game page.
@@ -207,7 +213,7 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var VERSION = 2;
+  var VERSION = 3;
   var TPS = 20; // ticks a second
   var WAIT = 0, IN = 1, OUT = 2, PUNCH = 3, KICK = 4, BLOCK = 5, NA = 6;
   var ACTIONS = ['wait', 'step in', 'step back', 'punch', 'kick', 'block'];
@@ -246,7 +252,10 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
     temper: 0.25,      // the lasting lean an egg is born with
     floor: 0.004,
     rounds: 6,         // teach-then-practise rounds before it is an adult
-    polishGens: 48, polishBouts: 12, polishSigma: 0.08, leash: 0.94
+    units: [4, 6, 8, 10, 12, 12],          // hidden units switched on in each training: the brain grows
+    sigma: 0.08, leash: 0.94,              // the size of a practice change, and how close to the trainer it must stay
+    evoGens: 20, evoPop: 8, evoBouts: 24,  // practice: generations; the parent plus its changed copies; bouts each is judged on
+    champBouts: 48, champLike: 0.9         // last training's champion starts the round if it beats the fresh copy and is still this like the trainer
   };
 
   /* ---------- seeded random numbers ---------- */
@@ -411,9 +420,17 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
     net.b2[WAIT] = 0.25; net.b2[IN] = 0.25; // a hatchling mostly wanders
     return net;
   }
+  // How many hidden units are switched on. A unit that has not grown yet does nothing, and its outgoing
+  // weights stay at zero until it does, so switching it on never makes the creature's behaviour jump.
+  function unitsOn(c) {
+    if (c.adult || c.grow === false) return NH;
+    var u = c.cfg.units;
+    return u[c.round < u.length ? c.round : u.length - 1];
+  }
   function forward(c, xs, at) {
-    var net = c.net, z = c._z, h = c._h, o = c._o, j, i, k, sum, base;
+    var net = c.net, z = c._z, h = c._h, o = c._o, j, i, k, sum, base, nu = unitsOn(c);
     for (j = 0; j < NH; j++) {
+      if (j >= nu) { z[j] = 0; h[j] = 0; continue; }
       sum = net.b1[j]; base = j * NI;
       for (i = 0; i < NI; i++) sum += net.w1[base + i] * xs[at + i];
       z[j] = sum; h[j] = sum > 0 ? sum : 0.1 * sum;
@@ -465,7 +482,9 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
     var cfg = {}, key;
     for (key in DEFAULTS) cfg[key] = DEFAULTS[key];
     if (cfgOver) for (key in cfgOver) cfg[key] = cfgOver[key];
-    return { v: VERSION, species: species, element: element, seed: seed >>> 0, cfg: cfg, net: makeNet(seed >>> 0, cfg),
+    var net = makeNet(seed >>> 0, cfg), j, k;
+    for (j = cfg.units[0]; j < NH; j++) for (k = 0; k < NA; k++) net.w2[k * NH + j] = 0;
+    return { v: VERSION, species: species, element: element, seed: seed >>> 0, cfg: cfg, net: net, grow: true,
       nEx: 0, xs: new Float64Array(NI * cfg.maxExamples), ys: new Int8Array(cfg.maxExamples), exAt: 0,
       learnCount: 0, round: 0, adult: false, card: null,
       _x: new Float64Array(NI), _z: new Float64Array(NH), _h: new Float64Array(NH), _o: new Float64Array(NA),
@@ -489,10 +508,13 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
 
   /* ---------- teaching: the player fights the creature ---------- */
   // The player is fighter 0 (left), the creature is fighter 1 (right).
-  function teachBegin(c, partner, seed) {
+  // In a drill (rival = a ladder fighter's name) the player fights that rival instead, and the creature watches:
+  // it learns the player's answers to situations its own play never creates.
+  function teachBegin(c, partner, seed, rival) {
     if (c.adult) throw new Error('an adult no longer learns');
-    return { c: c, w: newWorld({ body: PLAIN, element: partner }, fighterOf(c)), rand: rng(mix(seed >>> 0, 7)),
-      pol: policyOf(c), feats: new Float64Array(NI), open: false, best: WAIT, n: [0, 0, 0, 0, 0, 0], taught: 0, buf: [] };
+    if (rival && !LADDER[rival]) throw new Error('unknown rival ' + rival);
+    return { c: c, rival: rival || null, w: newWorld({ body: PLAIN, element: partner }, rival ? { body: PLAIN, element: partner } : fighterOf(c)), rand: rng(mix(seed >>> 0, 7)),
+      pol: rival ? LADDER[rival]() : policyOf(c), feats: new Float64Array(NI), open: false, best: WAIT, n: [0, 0, 0, 0, 0, 0], taught: 0, buf: [] };
   }
   var RANK = [0, 1, 1, 3, 4, 2]; // within one decision window, the strongest thing the player did
   function teachTick(s, action) {
@@ -589,13 +611,14 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
 
   // Fast bouts against the ladder. The creature fights on the right.
   function ladder(c, bouts, salt, opts) {
-    var me = fighterOf(c), res = { n: 0, wins: 0, score: 0, dealt: 0, taken: 0, counters: 0, hits: 0, pace: 0, kos: 0, acts: [0, 0, 0, 0, 0, 0] }, i, w, name, k;
+    var me = fighterOf(c), res = { n: 0, wins: 0, score: 0, dealt: 0, taken: 0, counters: 0, hits: 0, pace: 0, kos: 0, acts: [0, 0, 0, 0, 0, 0], per: [0, 0, 0, 0], perN: [0, 0, 0, 0] }, i, w, name, k;
     for (i = 0; i < bouts; i++) {
       name = LADDER_NAMES[i % LADDER_NAMES.length];
       w = runBout({ body: PLAIN, element: ELEMENTS[(i >> 2) % 4] }, me, mix(salt >>> 0, i), LADDER[name](), policyOf(c), opts);
       res.n += 1;
-      if (w.winner === 1) { res.wins += 1; res.pace += (R.ticks - w.t) / R.ticks; if (w.ko) res.kos += 1; }
-      else if (w.winner === -1) res.wins += 0.5;
+      res.perN[i % LADDER_NAMES.length] += 1;
+      if (w.winner === 1) { res.wins += 1; res.per[i % LADDER_NAMES.length] += 1; res.pace += (R.ticks - w.t) / R.ticks; if (w.ko) res.kos += 1; }
+      else if (w.winner === -1) { res.wins += 0.5; res.per[i % LADDER_NAMES.length] += 0.5; }
       res.score += (w.winner === 1 ? 1 : (w.winner === -1 ? 0.5 : 0)) + 0.5 * (w.f[1].hp / w.f[1].maxHp - w.f[0].hp / w.f[0].maxHp);
       res.dealt += (w.f[1].dealt > w.f[0].maxHp ? w.f[0].maxHp : w.f[1].dealt) / w.f[0].maxHp;
       res.taken += (w.f[1].taken > w.f[1].maxHp ? w.f[1].maxHp : w.f[1].taken) / w.f[1].maxHp;
@@ -605,27 +628,59 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
     return res;
   }
 
-  /* ---------- practice: copy the player, then polish ---------- */
+  /* ---------- practice: copy the player, keep the champion, then breed ---------- */
   function copyNet(net) {
     return { w1: new Float64Array(net.w1), b1: new Float64Array(net.b1), w2: new Float64Array(net.w2), b2: new Float64Array(net.b2), temper: net.temper };
   }
-  // One generation of polishing: try a small change and keep it only if the creature
-  // does better on the ladder while still fighting like its trainer.
-  function polishOnce(c, state) {
-    var r = rng(mix(c.seed, 50000 + state.gen)), cand = copyNet(c.net), keep = c.net, i, s = c.cfg.polishSigma;
-    for (i = 0; i < cand.w1.length; i++) if (r() < 0.25) cand.w1[i] += (r() + r() + r() - 1.5) * s;
-    for (i = 0; i < cand.w2.length; i++) if (r() < 0.25) cand.w2[i] += (r() + r() + r() - 1.5) * s;
-    for (i = 0; i < cand.b2.length; i++) if (r() < 0.25) cand.b2[i] += (r() + r() + r() - 1.5) * s;
-    c.net = cand;
-    var like = likeness(c), score = like >= state.floor ? ladder(c, c.cfg.polishBouts, state.salt).score : -1e9;
-    state.gen += 1;
-    if (score > state.score) { state.score = score; state.kept += 1; return true; }
-    c.net = keep;
-    return false;
+  function mutate(net, r, s, nu) {
+    var n = copyNet(net), i, d;
+    for (i = 0; i < n.w1.length; i++) if (r() < 0.25) n.w1[i] += (r() + r() + r() - 1.5) * s;
+    for (i = 0; i < n.w2.length; i++) if (r() < 0.25) { d = (r() + r() + r() - 1.5) * s; if (i % NH < nu) n.w2[i] += d; }
+    for (i = 0; i < n.b2.length; i++) if (r() < 0.25) n.b2[i] += (r() + r() + r() - 1.5) * s;
+    return n;
   }
-  function polishBegin(c) {
-    var like = likeness(c), salt = mix(c.seed, 70000 + c.round);
-    return { gen: c.round * 1000, kept: 0, salt: salt, floor: like * c.cfg.leash, score: ladder(c, c.cfg.polishBouts, salt).score };
+  function practiceBegin(c) {
+    var champ = c.net;
+    c.net = copyNet(champ);
+    return { champ: champ, stage: 0, passes: 0, gen: 0, i: 0, best: null, next: null, bestScore: 0, floor: 0, rand: null, keptChampion: false, changes: 0 };
+  }
+  // One slice of practice, small enough to run inside a frame. Returns true when practice is finished.
+  // Between slices the creature is always its best version so far.
+  function practiceStep(c, st) {
+    var cfg = c.cfg, salt, s, copied, like;
+    if (st.stage === 0) {                 // go over everything the player has shown it, one pass a slice
+      learn(c, 1); st.passes += 1;
+      if (st.passes >= cfg.passes) st.stage = 1;
+      return false;
+    }
+    if (st.stage === 1) {                 // last training's champion starts the round if it still does better
+      if (c.round > 0) {
+        copied = c.net; like = likeness(c); salt = mix(c.seed, 99000 + c.round); s = ladder(c, cfg.champBouts, salt).score;
+        c.net = st.champ;
+        if (likeness(c) >= cfg.champLike * like && ladder(c, cfg.champBouts, salt).score > s) st.keptChampion = true; else c.net = copied;
+      }
+      st.floor = likeness(c) * cfg.leash; st.best = c.net; st.stage = 2;
+      return false;
+    }
+    if (st.stage === 3) return true;
+    // breeding: a generation is the parent and its changed copies, all judged on the same fresh bouts.
+    // A copy is kept only if it clearly beats the parent and still fights like the trainer.
+    salt = mix(c.seed, 80000 + c.round * 100 + st.gen);
+    if (st.i === 0) {
+      c.net = st.best; st.next = st.best; st.bestScore = ladder(c, cfg.evoBouts, salt).score + 0.5;
+      st.rand = rng(mix(c.seed, 60000 + c.round * 100 + st.gen)); st.i = 1;
+      return false;
+    }
+    c.net = mutate(st.best, st.rand, cfg.sigma, unitsOn(c));
+    if (likeness(c) >= st.floor) { s = ladder(c, cfg.evoBouts, salt).score; if (s > st.bestScore) { st.bestScore = s; st.next = c.net; } }
+    st.i += 1;
+    if (st.i >= cfg.evoPop) {
+      if (st.next !== st.best) st.changes += 1;
+      st.best = st.next; st.gen += 1; st.i = 0;
+      if (st.gen >= cfg.evoGens) st.stage = 3;
+    }
+    c.net = st.best;
+    return st.stage === 3;
   }
   function endRound(c) {
     c.round += 1;
@@ -634,9 +689,8 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
   }
   // Everything in one call (tests and simulation). The page runs the same steps a slice at a time.
   function practise(c) {
-    learn(c, c.cfg.passes);
-    var st = polishBegin(c), g;
-    for (g = 0; g < c.cfg.polishGens; g++) polishOnce(c, st);
+    var st = practiceBegin(c);
+    while (!practiceStep(c, st)) { /* slices */ }
     return endRound(c);
   }
 
@@ -645,7 +699,9 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
   function pct(x) { return Math.round(100 * (x < 0 ? 0 : (x > 1 ? 1 : x))); }
   function measure(c, bouts) { // the numbers shown while it grows up
     var r = ladder(c, bouts, WEIGH_SEED);
-    return { wins: pct(r.wins / r.n), like: pct(likeness(c)), acts: r.acts };
+    var beaten = 0, k;
+    for (k = 0; k < r.per.length; k++) if (r.per[k] * 2 > r.perN[k]) beaten += 1;
+    return { wins: pct(r.wins / r.n), like: pct(likeness(c)), acts: r.acts, per: r.per, perN: r.perN, beaten: beaten };
   }
   function weighIn(c) {
     var r = ladder(c, 80, WEIGH_SEED), b = ladder(c, 40, mix(WEIGH_SEED, 9), { startHp: [1, 0.6] });
@@ -669,7 +725,7 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
     rng: rng, mix: mix, matchup: matchup, newWorld: newWorld, step: step, isBlocking: isBlocking, featuresInto: featuresInto,
     hatch: hatch, fighterOf: fighterOf, policyOf: policyOf, decide: decide, chancesAt: chancesAt, pushExample: pushExample,
     teachBegin: teachBegin, teachTick: teachTick, teachCommit: teachCommit, learn: learn, likeness: likeness, runBout: runBout, battle: battle,
-    ladder: ladder, polishBegin: polishBegin, polishOnce: polishOnce, endRound: endRound, practise: practise,
+    ladder: ladder, unitsOn: unitsOn, copyNet: copyNet, practiceBegin: practiceBegin, practiceStep: practiceStep, endRound: endRound, practise: practise,
     measure: measure, weighIn: weighIn, netToJSON: netToJSON, netFromJSON: netFromJSON };
 });
 /* ---------- sparlings engine: end ---------- */
@@ -1238,7 +1294,7 @@ function creature(i){
   if(i===undefined)i=save.cur;var en=save.list[i];if(!en)return null;
   if(!live[i]){var c=E.hatch(en.sp,en.el,en.seed);
     try{if(en.net)E.netFromJSON(c,en.net);if(en.ex)decEx(c,en.ex,en.exN||0);}catch(e){}
-    c.round=en.round||0;c.learnCount=en.lc||0;if(en.card){c.adult=true;c.card=en.card;}live[i]=c;}
+    c.round=en.round||0;c.learnCount=en.lc||0;c.grow=!!en.bg; /* creatures hatched before the brain grew keep all twelve units */ if(en.card){c.adult=true;c.card=en.card;}live[i]=c;}
   return live[i];
 }
 function persist(){var en=entry(),c=creature();if(!en||!c)return;en.net=E.netToJSON(c);en.round=c.round;en.lc=c.learnCount;
@@ -1281,6 +1337,8 @@ function lookTag(sp,el,bot,size){return '<canvas data-look="'+sp+','+el+','+(bot
 var view='';
 function show(v){view=v;var s=document.querySelectorAll('.screen');for(var i=0;i<s.length;i++)s[i].classList.toggle('on',s[i].id==='s-'+v);thumbs();}
 function setEl(el){$('app').className=el||'water';}
+function nextRival(en,c){var p=en.per,n=en.perN,i;if(p&&n)for(i=0;i<p.length;i++)if(p[i]*2<=n[i])return E.LADDER_NAMES[i];return E.LADDER_NAMES[(c?c.round:0)%E.LADDER_NAMES.length];}
+function rivalsHTML(per,perN,nx){var h='',i,k;for(i=0;i<E.LADDER_NAMES.length;i++){k=E.LADDER_NAMES[i];h+='<div class="rv'+(per[i]*2>perN[i]?' ok':(k===nx?' nx':''))+'"><b>'+FOES[k][0]+'</b>'+(per[i]%1?per[i].toFixed(1):per[i])+' of '+perN[i]+'</div>';}return h;}
 function stageName(c){return c.adult?'Adult':(c.round<2?'Hatchling':(c.round<4?'Youngster':'Nearly grown'));}
 
 var hatchPick={sp:'sp1',el:'fire'};
@@ -1306,27 +1364,31 @@ function habits(c){var out=[],p=new Float64Array(E.NA),x=new Float64Array(E.NI),
 function drawHome(){
   var en=entry();if(!en){drawHatch();return;}
   var c=creature();setEl(en.el);
+  if(!en.per){var m0=E.measure(c,80);en.per=m0.per;en.perN=m0.perN;store();}
   $('h-name').textContent=SP[en.sp].n;$('h-chip').textContent=EL[en.el]+' · '+stageName(c);
-  var H=en.hist||[],last=H[H.length-1]||[0,0],prev=H.length>1?H[H.length-2]:null,R=c.cfg.rounds,taught=en.taught||0;
+  $('h-brain').textContent=c.adult||!c.grow?'Brain':'Brain '+E.unitsOn(c)+'/12';
+  var H=en.hist||[],last=H[H.length-1]||[0,0],prev=H.length>1?H[H.length-2]:null,R=c.cfg.rounds,taught=en.taught||0,nx=nextRival(en,c),beaten=0,i;
+  for(i=0;i<en.per.length;i++)if(en.per[i]*2>en.perN[i])beaten+=1;
   var st='',mets='',d;
   if(!c.adult){
-    st='<div class="step'+(taught<1?' now':'')+'"><b>1. You fight it</b>'+(taught?taught+' bout'+(taught>1?'s':'')+' taught':'Round '+(c.round+1)+' of '+R)+'</div>'+
+    st='<div class="step'+(taught<1?' now':'')+'"><b>1. You fight it</b>'+(taught?taught+' bout'+(taught>1?'s':'')+' taught':'Training '+(c.round+1)+' of '+R)+'</div>'+
        '<div class="step'+(taught>=1?' now':'')+'"><b>2. It practises</b>'+(taught>=1?'Ready when you are':'After you fight')+'</div>';
   }
   $('h-steps').innerHTML=st;$('h-steps').style.display=c.adult?'none':'';
   d=prev?last[0]-prev[0]:0;
-  mets+='<div class="met"><div class="small dim">Ladder wins</div><div class="v">'+last[0]+'%</div><div class="d '+(d<0?'down':'up')+'">'+(prev?(d>=0?'Up ':'Down ')+Math.abs(d)+' last round':'Before any training')+'</div></div>';
+  mets+='<div class="met"><div class="small dim">Ladder wins</div><div class="v">'+last[0]+'%</div><div class="d '+(d<0?'down':'up')+'">'+(prev?(d>=0?'Up ':'Down ')+Math.abs(d)+' last training':'Before any training')+'</div></div>';
   d=prev&&prev[1]?last[1]-prev[1]:0;
-  mets+='<div class="met"><div class="small dim">Fights like you</div><div class="v">'+(last[1]?last[1]+'%':'–')+'</div><div class="d '+(d<0?'down':'up')+'">'+(last[1]?(prev&&prev[1]?(d>=0?'Up ':'Down ')+Math.abs(d)+' last round':'After its first lessons'):'It has not seen you fight')+'</div></div>';
+  mets+='<div class="met"><div class="small dim">Fights like you</div><div class="v">'+(last[1]?last[1]+'%':'–')+'</div><div class="d '+(d<0?'down':'up')+'">'+(last[1]?(prev&&prev[1]?(d>=0?'Up ':'Down ')+Math.abs(d)+' last training':'After its first lessons'):'It has not seen you fight')+'</div></div>';
   $('h-mets').innerHTML=mets;
+  $('h-rivals').innerHTML=rivalsHTML(en.per,en.perN,beaten<en.per.length&&!c.adult?nx:'');
   $('h-habit').textContent=en.habit||'';
-  var line,btn='';
+  var line,btn='',drill=c.round>0?'<button class="btn" data-act="drill"'+(taught>=MAXTAUGHT?' disabled':'')+'>Drill: '+FOES[nx][0]+'</button>':'<button class="btn" data-act="watch">Watch it</button>';
   if(c.adult){line='Grown up. It fights on its own now. Won '+(en.w||0)+', lost '+(en.l||0)+'.';
     btn='<button class="btn main" data-act="foes">Send it to battle</button><div class="row"><button class="btn" data-act="card">Its card</button><button class="btn" data-act="list">Creatures</button></div>';}
-  else if(taught<1){line=c.round===0?'Just hatched. It flails about. Fight it to show it how.':'Round '+(c.round+1)+'. Fight it again to teach it more.';
+  else if(taught<1){line=c.round===0?'Just hatched. It flails about. Fight it to show it how.':'Training '+(c.round+1)+'. '+(beaten<en.per.length?'Up next: '+FOES[nx][0]+'. ':'')+'Fight it to teach it more.';
     btn='<button class="btn main" data-act="teach">Fight it</button><div class="row"><button class="btn" data-act="watch">Watch it</button><button class="btn" data-act="list">Creatures</button></div>';}
-  else{line='It watched you fight. Let it practise what it saw.';
-    btn='<button class="btn main" data-act="practise">Let it practise</button><div class="row"><button class="btn" data-act="teach"'+(taught>=MAXTAUGHT?' disabled':'')+'>Fight again</button><button class="btn" data-act="watch">Watch it</button></div>';}
+  else{line=c.round>0&&taught<MAXTAUGHT?'It watched you fight. Drill against '+FOES[nx][0]+' to show it more, or let it practise.':'It watched you fight. Let it practise what it saw.';
+    btn='<button class="btn main" data-act="practise">Let it practise</button><div class="row"><button class="btn" data-act="teach"'+(taught>=MAXTAUGHT?' disabled':'')+'>Fight again</button>'+drill+'</div>';}
   $('h-line').textContent=line;$('h-btns').innerHTML=btn;
   show('home');drawChart();
 }
@@ -1434,32 +1496,33 @@ function frame(now){
 }
 
 /* teaching: the player is on the left */
-function startTeach(){
-  var en=entry(),c=creature(),seed=(Math.random()*4294967296)>>>0,s=E.teachBegin(c,en.el,seed);
-  rndArm({mode:'teach',level:c.round+1});
-  openFight({kind:'teach',s:s,w:s.w,speed:1,label:'Round '+(c.round+1)+' of '+c.cfg.rounds+' · teaching bout '+((en.taught||0)+1),
-    names:['You',SP[en.sp].n],looks:[botLook('you',en.sp),lookOf(en)]});
+function startTeach(rival){ // with a rival it is a drill: the player fights that rival and the creature watches
+  var en=entry(),c=creature(),seed=(Math.random()*4294967296)>>>0,s=E.teachBegin(c,en.el,seed,rival||null);
+  rndArm({mode:'teach',level:c.round+1,partner:rival||'self'});
+  openFight({kind:'teach',s:s,w:s.w,speed:1,rival:rival||null,label:'Training '+(c.round+1)+' of '+c.cfg.rounds+(rival?' · drill: '+FOES[rival][0]:' · bout '+((en.taught||0)+1)),
+    names:['You',rival?FOES[rival][0]:SP[en.sp].n],looks:[botLook('you',en.sp),rival?botLook(rival):lookOf(en)]});
 }
 function finishFight(forced){
   var f=fight,en=entry(),c=creature(),w=f.w,h='';if(f.done)return;f.done=true;$('f-x').style.display='none';
   if(f.kind==='teach'){
     var won=forced===undefined?w.winner===0:forced,n=f.s.n;
-    if(forced===undefined){E.teachCommit(f.s);en.taught=(en.taught||0)+1;persist();}
+    if(forced===undefined){if(!(en.taught>0))en.ex0=[c.nEx,c.exAt];E.teachCommit(f.s);en.taught=(en.taught||0)+1;persist();}
     rndEnd(won,{p:n[E.PUNCH],k:n[E.KICK],b:n[E.BLOCK],i:n[E.IN],o:n[E.OUT]});
     tone(won?660:230,.25);
-    h='<div class="panel col"><h2>'+(forced===undefined&&w.winner===-1?'A draw':(won?'You won':SP[en.sp].n+' won'))+'</h2><p class="dim small">It watched '+f.s.taught+' of your decisions: '+n[E.PUNCH]+' punches, '+n[E.KICK]+' kicks, '+n[E.BLOCK]+' blocks.</p></div>'+
-      '<button class="btn main" data-act="practise">Let it practise</button>'+((en.taught||0)<MAXTAUGHT?'<button class="btn" data-act="teach">Fight it again first</button>':'')+'<button class="btn" data-act="home">Back to the yard</button>';
+    h='<div class="panel col"><h2>'+(forced===undefined&&w.winner===-1?'A draw':(won?'You won':(f.rival?FOES[f.rival][0]:SP[en.sp].n)+' won'))+'</h2><p class="dim small">'+SP[en.sp].n+' watched '+f.s.taught+' of your decisions: '+n[E.PUNCH]+' punches, '+n[E.KICK]+' kicks, '+n[E.BLOCK]+' blocks.</p></div>'+
+      '<button class="btn main" data-act="practise">Let it practise</button>'+((en.taught||0)<MAXTAUGHT?'<div class="row"><button class="btn" data-act="teach">Fight again</button>'+(c.round>0?'<button class="btn" data-act="drill">Drill: '+FOES[nextRival(en,c)][0]+'</button>':'')+'</div>':'')+'<button class="btn" data-act="home">Back to the yard</button>';
   }else if(f.kind==='battle'){
     var bw=forced===undefined?w.winner===1:forced,draw=forced===undefined&&w.winner===-1;
     if(forced===undefined){if(bw)en.w=(en.w||0)+1;else if(!draw)en.l=(en.l||0)+1;store();}
     rndEnd(bw,{score:Math.round(Math.max(0,w.f[1].hp))});tone(bw?660:230,.25);
     h='<div class="panel col"><h2>'+(draw?'A draw':(bw?SP[en.sp].n+' wins':f.names[0]+' wins'))+'</h2><p class="dim small">'+(w.ko?'By knockout':'On health when time ran out')+'.</p></div><button class="btn main" data-act="foes">Fight again</button><button class="btn" data-act="home">Back to the yard</button>';
   }else{
+    if(f.back&&pr&&pr.res){paintResult();return;}
     h='<div class="panel col"><h2>'+(w.winner===-1?'A draw':(w.winner===1?SP[en.sp].n+' wins':f.names[0]+' wins'))+'</h2></div><button class="btn main" data-act="home">Back to the yard</button><button class="btn" data-act="watch">Watch another</button>';
   }
   $('f-after').innerHTML=h;$('f-after').style.display='flex';
 }
-function quitFight(){if(fight&&!fight.done)rndDrop();fight=null;drawHome();}
+function quitFight(){if(fight&&fight.back&&pr&&pr.res){fight.done=true;$('f-x').style.display='none';paintResult();return;}if(fight&&!fight.done)rndDrop();fight=null;drawHome();}
 
 /* watching and battles: the creature is on the right and chooses for itself */
 function startWatch(foe,battle,idx){
@@ -1478,34 +1541,55 @@ function drawFoes(){
   $('pk-foe').innerHTML=h;show('foes');
 }
 
-/* practising: it goes over the player's moves, then polishes itself in fast bouts */
+/* practising: it goes over the player's moves, then breeds better versions of itself in fast bouts. The player keeps or discards the result. */
 var pr=null;
 function showcase(c,i){var name=E.LADDER_NAMES[i%4];return {w:E.newWorld({body:E.PLAIN,element:'water'},E.fighterOf(c)),pol0:E.LADDER[name](),pol1:E.policyOf(c),rand:E.rng(E.mix(c.seed,9000+c.round*50+i)),name:FOES[name][0],key:name};}
 function startPractice(){
   var en=entry(),c=creature();if(!en||c.adult||!(en.taught>0))return;
-  pr={stage:0,pass:0,st:null,g0:0,t0:0,i:0,before:habits(c)};
-  var sc=showcase(c,0);
+  var m=E.measure(c,80);
+  pr={st:E.practiceBegin(c),t0:0,i:c.round,hab:habits(c),before:m,shown:0,wins:m.wins,per:m.per.slice(),res:null};
+  var sc=showcase(c,pr.i);
   openFight({kind:'practice',w:sc.w,pol0:sc.pol0,pol1:sc.pol1,rand:sc.rand,speed:save.rm?4:8,label:'',names:[sc.name,SP[en.sp].n],looks:[botLook(sc.key),lookOf(en)]});
   $('f-ptext').textContent='Going over what you showed it';$('f-pbar').style.width='0%';
 }
 function tickPractice(now){
-  var f=fight,c=creature(),en=entry(),cfg=c.cfg,end;if(!pr.t0)pr.t0=now;
+  var f=fight,c=creature(),cfg=c.cfg,st=pr.st,end=performance.now()+9,done=st.stage===3,m,i,g4;if(!pr.t0)pr.t0=now;
   if(f.w.over){pr.i+=1;var sc=showcase(c,pr.i);f.w=sc.w;f.pol0=sc.pol0;f.pol1=sc.pol1;f.rand=sc.rand;f.names[0]=sc.name;f.looks[0]=botLook(sc.key);f.prev=[f.w.f[0].x,f.w.f[1].x];f.fx=[];}
-  if(pr.stage===0){E.learn(c,1);pr.pass+=1;$('f-pbar').style.width=(20*pr.pass/cfg.passes)+'%';
-    if(pr.pass>=cfg.passes){pr.stage=1;pr.st=E.polishBegin(c);pr.g0=pr.st.gen;$('f-ptext').textContent='Practising against the ladder';}}
-  else if(pr.stage===1){end=performance.now()+9;var done=pr.st.gen-pr.g0;
-    while(done<cfg.polishGens&&performance.now()<end){E.polishOnce(c,pr.st);done=pr.st.gen-pr.g0;}
-    $('f-pbar').style.width=(20+80*done/cfg.polishGens)+'%';$('f-ptext').textContent='Practising against the ladder: '+done*cfg.polishBouts+' of '+cfg.polishGens*cfg.polishBouts+' bouts';
-    if(done>=cfg.polishGens&&now-pr.t0>(save.rm?1500:5000))finishPractice();}
+  while(!done&&performance.now()<end)done=E.practiceStep(c,st);
+  if(st.stage<2)$('f-pbar').style.width=(15*st.passes/cfg.passes)+'%';
+  else{
+    g4=Math.floor(st.gen/4);
+    if(g4>pr.shown){pr.shown=g4;m=E.measure(c,80);pr.wins=m.wins; // every fourth generation, see where it stands
+      for(i=0;i<m.per.length;i++)if(m.per[i]*2>m.perN[i]&&!(pr.per[i]*2>m.perN[i])){f.fx.push({t:'Now beats '+FOES[E.LADDER_NAMES[i]][0],s:1,a:1.8});tone(880,.2);}
+      pr.per=m.per.slice();}
+    $('f-pbar').style.width=(15+85*Math.min(1,(st.gen+st.i/cfg.evoPop)/cfg.evoGens))+'%';
+    $('f-ptext').textContent=(done?'Practice done':'Generation '+Math.min(cfg.evoGens,st.gen+1)+' of '+cfg.evoGens)+' · ladder wins '+pr.before.wins+'% '+(pr.wins>=pr.before.wins?'up to ':'down to ')+pr.wins+'%';
+  }
+  if(done&&now-pr.t0>(save.rm?1500:5000))showResult();
 }
-function finishPractice(){
-  var en=entry(),c=creature(),before=pr.before,i,best=-1,gain=0.08;
-  E.endRound(c);var m=E.measure(c,80),after=habits(c);
-  en.hist=en.hist||[];en.hist.push([m.wins,m.like]);en.taught=0;
-  for(i=0;i<after.length;i++)if(after[i]-before[i]>gain){gain=after[i]-before[i];best=i;}
-  en.habit=best>=0?'New habit: it now '+HABITS[best][0]+' more often.':'It fights a little more like you.';
-  persist();pr=null;fight=null;tone(700,.3);
-  if(c.adult){drawCard(true);}else drawHome();
+function showResult(){
+  var f=fight,c=creature(),a=E.measure(c,80),h2=habits(c),i,best=-1,gain=0.08;
+  for(i=0;i<h2.length;i++)if(h2[i]-pr.hab[i]>gain){gain=h2[i]-pr.hab[i];best=i;}
+  pr.res={after:a,habit:best>=0?'New habit: it now '+HABITS[best][0]+' more often.':'It fights a little more like you.'};
+  f.done=true;$('f-prog').style.display='none';tone(a.wins>=pr.before.wins?700:300,.3);paintResult();
+}
+function paintResult(){
+  var c=creature(),b=pr.before,a=pr.res.after,d=a.wins-b.wins,last=c.round+1>=c.cfg.rounds;
+  $('f-after').innerHTML='<div class="panel col"><h2>Training '+(c.round+1)+' of '+c.cfg.rounds+': practice done</h2>'+
+    '<div class="res"><span>Ladder wins</span><b class="'+(d<0?'down':'up')+'">'+b.wins+'% to '+a.wins+'%</b><span>Rivals beaten</span><b>'+b.beaten+' to '+a.beaten+' of '+a.per.length+'</b><span>Fights like you</span><b>'+a.like+'%</b></div>'+
+    '<p class="small dim">'+pr.res.habit+(d<0?' It got worse this time: you can discard it and teach this training again.':'')+'</p></div>'+
+    '<div class="row"><button class="btn main" data-act="keep">'+(last?'Keep: meet your adult':'Keep it')+'</button><button class="btn" data-act="discard">Discard</button></div><button class="btn" data-act="peek">Watch a bout</button>';
+  $('f-after').style.display='flex';
+}
+function keepPractice(){
+  var en=entry(),c=creature(),a=pr.res.after;E.endRound(c);
+  en.hist=en.hist||[];en.hist.push([a.wins,a.like]);en.per=a.per;en.perN=a.perN;en.taught=0;en.ex0=null;en.habit=pr.res.habit;
+  persist();pr=null;fight=null;if(c.adult)drawCard(true);else drawHome();
+}
+function discardPractice(){ // back to how it was before this training: the practice is undone and this training's taught bouts are forgotten
+  var en=entry(),c=creature();c.net=pr.st.champ;if(en.ex0){c.nEx=en.ex0[0];c.exAt=en.ex0[1];}
+  en.taught=0;en.ex0=null;en.habit='You discarded that practice. Teach this training again.';
+  persist();pr=null;fight=null;drawHome();
 }
 
 /* ---------- card and list ---------- */
@@ -1519,7 +1603,7 @@ function drawCard(fresh){var en=entry();if(!en||!en.card){drawHome();return;}set
   show('card');}
 function drawList(){var h='';
   for(var i=0;i<save.list.length;i++){var o=save.list[i];
-    h+='<button class="pick '+o.el+(i===save.cur?' sel':'')+'" data-cur="'+i+'">'+lookTag(o.sp,o.el,0)+'<span><b>'+SP[o.sp].n+'</b><span>'+EL[o.el]+'. '+(o.card?'Adult. Won '+(o.w||0)+', lost '+(o.l||0):'Round '+((o.round||0)+1)+' of '+E.DEFAULTS.rounds)+'.</span></span></button>';}
+    h+='<button class="pick '+o.el+(i===save.cur?' sel':'')+'" data-cur="'+i+'">'+lookTag(o.sp,o.el,0)+'<span><b>'+SP[o.sp].n+'</b><span>'+EL[o.el]+'. '+(o.card?'Adult. Won '+(o.w||0)+', lost '+(o.l||0):'Training '+((o.round||0)+1)+' of '+E.DEFAULTS.rounds)+'.</span></span></button>';}
   $('pk-list').innerHTML=h||'<p class="dim">No creatures yet.</p>';setEl(entry()?entry().el:'water');show('list');}
 
 /* ---------- the brain: a picture of the creature's own network ---------- */
@@ -1532,8 +1616,10 @@ var DARK={fire:'#712B13',water:'#0C447C',earth:'#633806',air:'#3C3489'};
 // Drawn like the creature itself: on its element's pale panel, in its own coat colour with its dark outline, and its gloves for the six moves.
 function paintBrain(){
   var c=creature(),en=entry();if(!c||!en)return;
-  var net=c.net,NI=E.NI,NA=E.NA,NH=net.b1.length,g=fit($('b-cv')),ctx=g.ctx,W=g.w,H=g.h,i,j,k,sel=brain.sel,P=SparlingArt.palette(en.sp,en.el),ink=DARK[en.el]||P.line;
-  var w1=function(i,j){return net.w1[j*NI+i];},w2=function(j,k){return net.w2[k*NH+j];};
+  var net=c.net,NI=E.NI,NA=E.NA,NH=net.b1.length,on=E.unitsOn(c);
+  $('b-sub').textContent='21 senses, '+(on<NH?on+' of '+NH:NH)+' hidden units, 6 moves'; // set before measuring: it can wrap and change the canvas's height
+  var g=fit($('b-cv')),ctx=g.ctx,W=g.w,H=g.h,i,j,k,sel=brain.sel,P=SparlingArt.palette(en.sp,en.el),ink=DARK[en.el]||P.line;
+  var w1=function(i,j){return j<on?net.w1[j*NI+i]:0;},w2=function(j,k){return j<on?net.w2[k*NH+j]:0;};
   ctx.clearRect(0,0,W,H);
   ctx.beginPath();if(ctx.roundRect)ctx.roundRect(0,0,W,H,14);else ctx.rect(0,0,W,H);ctx.fillStyle=PALE[en.el]||'#EEEDFE';ctx.fill();
   var lab=Math.min(96,W*0.28),xi=lab+14,xo=W-Math.min(70,W*0.22),xh=(xi+xo)/2,top=12,bot=H-12,step=(bot-top)/(NI+(SGROUP.length-1)*0.7);
@@ -1557,8 +1643,8 @@ function paintBrain(){
     topBy(NI,8,function(i){return w1(i,sel.i);}).forEach(function(i){e1.push([i,sel.i]);});for(k=0;k<NA;k++)e2.push([sel.i,k]);
   }
   var all=[];
-  for(i=0;i<e1.length;i++)all.push([xi,yi(e1[i][0]),xh,yh(e1[i][1]),w1(e1[i][0],e1[i][1])/(m1||1)]);
-  for(i=0;i<e2.length;i++)all.push([xh,yh(e2[i][0]),xo,yo(e2[i][1]),w2(e2[i][0],e2[i][1])/(m2||1)]);
+  for(i=0;i<e1.length;i++)if(w1(e1[i][0],e1[i][1]))all.push([xi,yi(e1[i][0]),xh,yh(e1[i][1]),w1(e1[i][0],e1[i][1])/(m1||1)]);
+  for(i=0;i<e2.length;i++)if(w2(e2[i][0],e2[i][1]))all.push([xh,yh(e2[i][0]),xo,yo(e2[i][1]),w2(e2[i][0],e2[i][1])/(m2||1)]);
   // "less" first, as dotted ink; then "more" on top, as outlined strokes in the coat colour
   ctx.setLineDash([1,6]);ctx.strokeStyle=ink;ctx.globalAlpha=sel?0.75:0.5;
   for(i=0;i<all.length;i++)if(all[i][4]<=0){path(all[i][0],all[i][1],all[i][2],all[i][3]);ctx.lineWidth=1.6+2.2*-all[i][4];ctx.stroke();}
@@ -1568,7 +1654,9 @@ function paintBrain(){
   var r=Math.max(2.6,Math.min(5.5,step*0.4)),is=function(t,i){return sel&&sel.t===t&&sel.i===i;},dot=function(x,y,rad,fill,lw){ctx.beginPath();ctx.arc(x,y,rad,0,6.2832);ctx.fillStyle=fill;ctx.fill();ctx.lineWidth=lw;ctx.strokeStyle=P.line;ctx.stroke();};
   brain.pts=[];
   for(i=0;i<NI;i++){dot(xi,yi(i),is('i',i)?r+3:r,is('i',i)?P.body:'#fff',is('i',i)?3:1.8);brain.pts.push({t:'i',i:i,x:xi,y:yi(i)});}
-  for(j=0;j<NH;j++){dot(xh,yh(j),is('h',j)?10:6.5,is('h',j)?'#fff':P.body,is('h',j)?3.5:2.5);brain.pts.push({t:'h',i:j,x:xh,y:yh(j)});}
+  for(j=0;j<NH;j++){if(j<on)dot(xh,yh(j),is('h',j)?10:6.5,is('h',j)?'#fff':P.body,is('h',j)?3.5:2.5);
+    else{ctx.beginPath();ctx.arc(xh,yh(j),is('h',j)?8:5.5,0,6.2832);ctx.setLineDash([2,3]);ctx.lineWidth=1.6;ctx.strokeStyle=ink;ctx.globalAlpha=0.55;ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;} // not grown yet
+    brain.pts.push({t:'h',i:j,x:xh,y:yh(j)});}
   ctx.textBaseline='middle';
   for(k=0;k<NA;k++){var gr=is('o',k)?11:8,gy=yo(k); // a little glove for each move
     dot(xo,gy,gr,P.glove,is('o',k)?3.5:2.5);ctx.beginPath();ctx.arc(xo,gy,gr*0.55,3.6,5.2);ctx.lineWidth=2;ctx.strokeStyle=P.gloveHi;ctx.stroke();
@@ -1584,6 +1672,7 @@ function paintBrain(){
     cap=MOVES[sel.i]+': more with '+q(SENSE[ord[0]])+' and '+q(SENSE[ord[1]])+'; less with '+q(SENSE[ord[NI-1]])+'. A rough reading.';}
   else if(sel.t==='i'){ord=[0,1,2,3,4,5];ord.sort(function(x,y){return inf(sel.i,y)-inf(sel.i,x);});
     cap=q(SENSE[sel.i])+' means more '+MOVES[ord[0]]+' and less '+MOVES[ord[NA-1]]+'. A rough reading.';}
+  else if(sel.i>=on)cap='This hidden unit has not grown yet. Two more switch on with each training until all twelve are working.';
   else{ord=topBy(NI,2,function(i){return w1(i,sel.i);});var ks=[0,1,2,3,4,5];ks.sort(function(x,y){return w2(sel.i,y)-w2(sel.i,x);});
     cap='Hidden unit '+(sel.i+1)+' listens most to '+q(SENSE[ord[0]])+' and '+q(SENSE[ord[1]])+'. It means more '+MOVES[ks[0]]+' and less '+MOVES[ks[NA-1]]+'.';}
   $('b-cap').textContent=cap;
@@ -1611,10 +1700,12 @@ function how(){
     '<li>Hatch a creature and fight it. You are on the left.</li>'+
     '<li>Step in with <b>In</b> and away with <b>Back</b>. <b>Punch</b> is quick and short. <b>Kick</b> reaches further but leaves you open if it misses. Hold <b>Block</b> to stop both, but your guard wears down.</li>'+
     '<li>A hit that catches the other fighter in the middle of a move does extra damage.</li>'+
-    '<li>Your creature learns from what you do. After a bout or two, let it practise: it goes over your moves, then polishes them in fast bouts of its own.</li>'+
+    '<li>Your creature learns from what you do. After a bout or two, let it practise: it goes over your moves, then breeds better versions of itself over twenty generations of fast bouts.</li>'+
+    '<li>After practice you see before and after. <b>Keep it</b>, or <b>Discard</b> to undo the practice and teach that training again.</li>'+
+    '<li>From the second training you can <b>Drill</b>: you fight the next rival it has not beaten while it watches, so it learns your answers to that rival.</li>'+
     '<li>Watch two numbers: how often it beats the ladder of four set fighters, and how closely it fights like you.</li>'+
-    '<li><b>Brain</b> on the yard draws its network: what it senses, its hidden units and its six moves. It changes every time it practises.</li>'+
-    '<li>After six rounds it is an adult. It gets a card, stops learning, and fights on its own.</li>'+
+    '<li><b>Brain</b> on the yard draws its network: what it senses, its hidden units and its six moves. A hatchling has four hidden units working and grows two more with each training.</li>'+
+    '<li>After six trainings it is an adult. It gets a card, stops learning, and fights on its own.</li>'+
     '<li>With a keyboard: arrow keys to move, A to punch, S to kick, D to block.</li></ul>'+
     '<a class="back" href="../">← Noodle Games</a>');
 }
@@ -1627,11 +1718,15 @@ function act(a){
   else if(a==='wipe')sheet('<h2>Release every creature?</h2><p class="dim">This removes all of them from this phone. It cannot be undone.</p><button class="btn" data-act="wipe2">Release them</button><button class="btn main" data-act="close">Keep them</button>');
   else if(a==='wipe2'){save.list=[];save.cur=-1;live={};store();closeSheet();drawHatch();}
   else if(a==='hatch'){goFS();var seed=(Math.random()*4294967296)>>>0;save.legacy=0;
-    save.list.push({sp:hatchPick.sp,el:hatchPick.el,seed:seed,g:2,round:0,taught:0,hist:[],card:null,w:0,l:0});
-    save.cur=save.list.length-1;live={};var c=creature(),m=E.measure(c,80);entry().hist.push([m.wins,0]);persist();tone(520,.2);drawHome();}
-  else if(a==='home'){if(fight&&fight.kind==='practice')return;if(fight&&!fight.done){quitFight();return;}fight=null;drawHome();}
+    save.list.push({sp:hatchPick.sp,el:hatchPick.el,seed:seed,g:2,bg:1,round:0,taught:0,hist:[],card:null,w:0,l:0});
+    save.cur=save.list.length-1;live={};var c=creature(),m=E.measure(c,80);entry().hist.push([m.wins,0]);entry().per=m.per;entry().perN=m.perN;persist();tone(520,.2);drawHome();}
+  else if(a==='home'){if(pr)return;if(fight&&!fight.done){quitFight();return;}fight=null;drawHome();}
   else if(a==='quit'){if(fight&&fight.kind==='practice')return;quitFight();}
   else if(a==='teach'){goFS();startTeach();}
+  else if(a==='drill'){goFS();startTeach(nextRival(entry(),creature()));}
+  else if(a==='keep'){if(pr&&pr.res)keepPractice();}
+  else if(a==='discard'){if(pr&&pr.res)discardPractice();}
+  else if(a==='peek'){if(pr&&pr.res){startWatch(nextRival({per:pr.res.after.per,perN:pr.res.after.perN},creature()),false);fight.back=true;}}
   else if(a==='practise'){goFS();startPractice();}
   else if(a==='watch'){goFS();var c2=creature();startWatch(E.LADDER_NAMES[Math.min(3,Math.floor(c2.round*4/c2.cfg.rounds))],false);}
   else if(a==='foes'){goFS();fight=null;drawFoes();}
@@ -1675,10 +1770,12 @@ window.addEventListener('pagehide',store);
 if(window.__DGTEST===true){
   window.__dg={E:E,save:function(){return save},view:function(){return view},fight:function(){return fight},creature:creature,
     hatch:function(sp,el){hatchPick={sp:sp||'sp1',el:el||'fire'};act('hatch');},
-    teachAuto:function(style){ // a whole taught bout at once, with a ladder fighter standing in for the player
-      var en=entry(),c=creature(),seed=(Math.random()*4294967296)>>>0,s=E.teachBegin(c,'water',seed),pol=E.LADDER[style||'boxer'](),r=E.rng(seed+1);
-      while(!s.w.over)E.teachTick(s,pol(s.w,0,r));E.teachCommit(s);en.taught=(en.taught||0)+1;persist();return s.taught;},
-    practiseNow:function(){var en=entry(),c=creature();pr={before:habits(c)};E.learn(c,c.cfg.passes);var st=E.polishBegin(c);for(var g=0;g<c.cfg.polishGens;g++)E.polishOnce(c,st);finishPractice();},
+    teachAuto:function(style,rival){ // a whole taught bout at once, with a ladder fighter standing in for the player
+      var en=entry(),c=creature(),seed=(Math.random()*4294967296)>>>0,s=E.teachBegin(c,en.el,seed,rival||null),pol=E.LADDER[style||'boxer'](),r=E.rng(seed+1);
+      while(!s.w.over)E.teachTick(s,pol(s.w,0,r));if(!(en.taught>0))en.ex0=[c.nEx,c.exAt];E.teachCommit(s);en.taught=(en.taught||0)+1;persist();return s.taught;},
+    practiseNow:function(discard){var c=creature();pr={st:E.practiceBegin(c),hab:habits(c),before:E.measure(c,80),res:null};while(!E.practiceStep(c,pr.st)){}
+      pr.res={after:E.measure(c,80),habit:''};if(discard)discardPractice();else keepPractice();},
+    home:function(){fight=null;drawHome();},pending:function(){return pr&&pr.res?{before:pr.before.wins,after:pr.res.after.wins}:null;},
     end:function(win){ // finish the current round through the real finish path, starting one if needed
       if(!entry())this.hatch();
       if(!fight||fight.done||(fight.kind!=='teach'&&fight.kind!=='battle')){var c=creature();if(c.adult)startWatch('dummy',true);else startTeach();}
