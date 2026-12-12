@@ -60,6 +60,22 @@ test('GIVEN two fighters in punching range', async (t) => {
   });
 });
 
+test('GIVEN an attack that is blocked', async (t) => {
+  const stuck = (act, gap, block) => { const w = world(gap); let n = 0; run(w, once(act), block ? E.BLOCK : E.WAIT, 1); while (w.f[0].st !== E.FREE && n < 60) { E.step(w, E.WAIT, block ? E.BLOCK : E.WAIT, mid); n += 1; } return n + 1; };
+  await t.test('WHEN it is a kick THEN the kicker is stuck for longer than after a kick that lands', () => {
+    assert.strictEqual(stuck(E.KICK, 20, true) - stuck(E.KICK, 20, false), E.R.kick.brec);
+    assert.ok(E.R.kick.brec >= E.R.kick.start);
+  });
+  await t.test('WHEN it is a punch THEN the puncher is free again before the blocker can hit back', () => {
+    assert.strictEqual(stuck(E.PUNCH, 14, true), stuck(E.PUNCH, 14, false));
+    assert.ok(E.R.punch.bstun + E.R.punch.start > E.R.punch.active + E.R.punch.rec);
+  });
+  await t.test('WHEN the blocker looks at the kicker THEN its delayed view carries how long the kicker is stuck', () => {
+    const w = world(20); run(w, once(E.KICK), E.BLOCK, E.R.kick.start + 2);
+    assert.strictEqual(w.hist[0][w.hist[0].length - 1].ext, E.R.kick.brec);
+  });
+});
+
 test('GIVEN two fighters out of punching range', async (t) => {
   await t.test('WHEN one punches THEN it misses, and a kick from there still reaches', () => {
     let w = world(E.R.punch.range + 4); run(w, once(E.PUNCH), E.WAIT, 12);
@@ -88,15 +104,27 @@ test('GIVEN a bout', async (t) => {
     assert.ok(w.over && w.t === E.R.ticks && w.winner === -1 && !w.ko);
   });
   await t.test('WHEN it is run twice from one seed THEN it plays out identically', () => {
-    const a = E.runBout(plain(), plain('water'), 99, E.LADDER.boxer(), E.LADDER.turtle());
-    const b = E.runBout(plain(), plain('water'), 99, E.LADDER.boxer(), E.LADDER.turtle());
+    const a = E.runBout(plain(), plain('water'), 99, E.LADDER.boxer(), E.LADDER.blocker());
+    const b = E.runBout(plain(), plain('water'), 99, E.LADDER.boxer(), E.LADDER.blocker());
     assert.deepStrictEqual([a.t, a.winner, a.f[0].hp, a.f[1].hp], [b.t, b.winner, b.f[0].hp, b.f[1].hp]);
   });
-  await t.test('WHEN the ladder fighters meet THEN each rung beats the one below it', () => {
-    const wins = (x, y) => { let n = 0; for (let s = 0; s < 60; s++) if (E.runBout(plain(), plain(), s, E.LADDER[x](), E.LADDER[y]()).winner === 0) n += 1; return n; };
-    assert.ok(wins('swinger', 'dummy') > 45);
-    assert.ok(wins('turtle', 'swinger') > 45);
-    assert.ok(wins('boxer', 'turtle') > 45);
+  const wins = (x, y, n) => { let w = 0; for (let k = 0; k < n; k++) { const b = k % 2 ? E.runBout(plain(), plain(), k, y(), x()) : E.runBout(plain(), plain(), k, x(), y()); if (b.winner === (k % 2 ? 1 : 0)) w += 1; } return 100 * w / n; };
+  const L = E.LADDER;
+  await t.test('WHEN the three one-habit dummies meet THEN kicks beat rushing, blocking beats kicks and punches beat blocking', () => {
+    assert.ok(wins(L.kicker, L.rusher, 40) > 80);
+    assert.ok(wins(L.blocker, L.kicker, 40) > 80);
+    assert.ok(wins(L.rusher, L.blocker, 40) > 80);
+  });
+  await t.test('WHEN the all-rounder meets each dummy THEN it wins, and each one-habit dummy beats the plain Dummy', () => {
+    for (const k of ['dummy', 'rusher', 'kicker', 'blocker']) assert.ok(wins(L.boxer, L[k], 40) > 80, k);
+    for (const k of ['rusher', 'kicker', 'blocker']) assert.ok(wins(L[k], L.dummy, 40) > 60, k);
+  });
+  await t.test('WHEN a fighter only ever uses one move THEN it cannot beat every rival', () => {
+    const spam = (act, range) => () => (w) => (w.f[1].x - w.f[0].x <= range ? act : E.IN);
+    const kick = spam(E.KICK, E.R.kick.range - 1), punch = spam(E.PUNCH, E.R.punch.range - 1), block = () => () => E.BLOCK;
+    assert.ok(wins(kick, L.blocker, 40) < 20 && wins(kick, L.boxer, 40) < 20);
+    assert.ok(wins(punch, L.kicker, 40) < 20 && wins(punch, L.boxer, 40) < 40);
+    assert.ok(wins(block, L.rusher, 40) < 20 && wins(block, L.boxer, 40) < 20);
   });
   await t.test('WHEN the fighters have different elements THEN it changes nothing (elements return later as special moves)', () => {
     const a = E.newWorld(plain('water'), plain('fire')), b = E.newWorld(plain('fire'), plain('water'));
@@ -135,19 +163,19 @@ test('GIVEN a brain that grows', async (t) => {
 
 test('GIVEN a drill', async (t) => {
   await t.test('WHEN the player fights a rival THEN the creature only watches, and still learns from the player', () => {
-    const run = (tweak) => { const c = E.hatch('sp1', 'fire', 5); if (tweak) for (let i = 0; i < c.net.w1.length; i++) c.net.w1[i] += 1; const s = E.teachBegin(c, 'fire', 77, 'swinger'), pol = E.LADDER.boxer(), r = E.rng(6); while (!s.w.over) E.teachTick(s, pol(s.w, 0, r)); E.teachCommit(s); return [s.w.t, s.w.winner, c.nEx, s.rival]; };
+    const run = (tweak) => { const c = E.hatch('sp1', 'fire', 5); if (tweak) for (let i = 0; i < c.net.w1.length; i++) c.net.w1[i] += 1; const s = E.teachBegin(c, 'fire', 77, 'rusher'), pol = E.LADDER.boxer(), r = E.rng(6); while (!s.w.over) E.teachTick(s, pol(s.w, 0, r)); E.teachCommit(s); return [s.w.t, s.w.winner, c.nEx, s.rival]; };
     const a = run(false), b = run(true);
     assert.deepStrictEqual(a, b, 'the creature\'s own network must not affect a drill');
-    assert.ok(a[2] > 0 && a[3] === 'swinger');
+    assert.ok(a[2] > 0 && a[3] === 'rusher');
   });
   await t.test('WHEN the rival is unknown THEN it is refused', () => {
     assert.throws(() => E.teachBegin(E.hatch('sp1', 'fire', 5), 'fire', 1, 'nobody'), /unknown rival/);
   });
   await t.test('WHEN it is measured THEN its wins are counted against each rival', () => {
     const m = E.measure(E.hatch('sp1', 'fire', 5), 80);
-    assert.deepStrictEqual(m.perN, [20, 20, 20, 20]);
+    assert.deepStrictEqual(m.perN, [16, 16, 16, 16, 16]);
     assert.strictEqual(Math.round(100 * m.per.reduce((x, y) => x + y, 0) / 80), m.wins);
-    assert.strictEqual(m.beaten, m.per.filter((x) => x > 10).length);
+    assert.strictEqual(m.beaten, m.per.filter((x) => x > 8).length);
   });
 });
 
@@ -189,14 +217,14 @@ test('GIVEN a creature', async (t) => {
     assert.strictEqual(st.gen, c.cfg.evoGens);
   });
   await t.test('WHEN practice is run a slice at a time THEN the creature is always its best version so far between slices', () => {
-    const c = E.hatch('sp1', 'air', 21), s = E.teachBegin(c, 'air', 3), pol = E.LADDER.turtle(), r = E.rng(8);
+    const c = E.hatch('sp1', 'air', 21), s = E.teachBegin(c, 'air', 3), pol = E.LADDER.blocker(), r = E.rng(8);
     while (!s.w.over) E.teachTick(s, pol(s.w, 0, r));
     E.teachCommit(s);
     const st = E.practiceBegin(c);
     for (let i = 0; i < 60 && !E.practiceStep(c, st); i++) if (st.stage === 2) assert.strictEqual(c.net, st.best);
   });
   await t.test('WHEN a practice is discarded THEN putting the champion back restores the creature exactly', () => {
-    const c = E.hatch('sp3', 'earth', 31), before = JSON.stringify(E.netToJSON(c)), s = E.teachBegin(c, 'earth', 4), pol = E.LADDER.swinger(), r = E.rng(9);
+    const c = E.hatch('sp3', 'earth', 31), before = JSON.stringify(E.netToJSON(c)), s = E.teachBegin(c, 'earth', 4), pol = E.LADDER.rusher(), r = E.rng(9);
     while (!s.w.over) E.teachTick(s, pol(s.w, 0, r));
     E.teachCommit(s);
     const st = E.practiceBegin(c);

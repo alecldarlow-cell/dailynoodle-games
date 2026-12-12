@@ -93,9 +93,9 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .met .v{font-family:var(--display);font-weight:800;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
 .met .d{font-size:12px;font-weight:700} .up{color:var(--good)} .down{color:var(--bad)}
 #h-chart{width:100%;height:76px;display:block}
-.rivals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.rivals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
 .rv{border:2px solid var(--line);border-radius:10px;padding:3px 4px;font-size:12px;text-align:center;line-height:1.25;color:var(--dim);background:var(--panel);min-height:44px}
-.rv b{display:block;font-size:13px;color:var(--chalk)}
+.rv b{display:block;font-size:12px;line-height:1.15;color:var(--chalk)}
 .rv.ok{border-color:var(--el)} .rv.ok b{color:var(--el)} .rv.nx{border-style:dashed;border-color:var(--chalk)}
 .cgrid{flex:1;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"top" "card" "side";gap:10px}
 .ctop{grid-area:top} .cleft{grid-area:card;min-height:0;min-width:0;display:flex;align-items:center;justify-content:center} .cside{grid-area:side;display:flex;flex-direction:column;gap:8px;min-height:0}
@@ -268,7 +268,7 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var VERSION = 3;
+  var VERSION = 4;
   var TPS = 20; // ticks a second
   var WAIT = 0, IN = 1, OUT = 2, PUNCH = 3, KICK = 4, BLOCK = 5, NA = 6;
   var ACTIONS = ['wait', 'step in', 'step back', 'punch', 'kick', 'block'];
@@ -281,8 +281,9 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
     ticks: 600,        // a bout is 30 seconds
     arena: 100, wall: 6, minGap: 10, startGap: 44,
     stepIn: 1.5, stepOut: 1.15,
-    punch: { start: 3, active: 2, rec: 5, range: 17, dmg: 7, guard: 14, stun: 6, push: 3, bstun: 3 },
-    kick: { start: 6, active: 2, rec: 9, range: 28, dmg: 12, guard: 26, stun: 9, push: 7, bstun: 5 },
+    punch: { start: 3, active: 2, rec: 5, range: 17, dmg: 7, guard: 14, stun: 6, push: 3, bstun: 5, brec: 0 },
+    kick: { start: 6, active: 2, rec: 9, range: 28, dmg: 12, guard: 26, stun: 9, push: 7, bstun: 5, brec: 8 },
+    blockPush: 0.5,    // how far a blocked hit shoves the blocker, as a share of the hit's push
     counter: 1.3,      // a hit that catches the other fighter mid-move
     guardMax: 100, guardRegen: 0.7, breakStun: 20, breakReset: 50,
     luck: 0.1,
@@ -309,8 +310,8 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
     rounds: 6,         // teach-then-practise rounds before it is an adult
     units: [4, 6, 8, 10, 12, 12],          // hidden units switched on in each training: the brain grows
     sigma: 0.08, leash: 0.94,              // the size of a practice change, and how close to the trainer it must stay
-    evoGens: 20, evoPop: 8, evoBouts: 24,  // practice: generations; the parent plus its changed copies; bouts each is judged on
-    champBouts: 48, champLike: 0.9         // last training's champion starts the round if it beats the fresh copy and is still this like the trainer
+    evoGens: 20, evoPop: 8, evoBouts: 25,  // practice: generations; the parent plus its changed copies; bouts each is judged on
+    champBouts: 50, champLike: 0.9         // last training's champion starts the round if it beats the fresh copy and is still this like the trainer
   };
 
   /* ---------- seeded random numbers ---------- */
@@ -337,7 +338,7 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
     return { body: body, el: el, x: x, hp: body.hp, maxHp: body.hp, guard: R.guardMax, st: FREE, k: 0, dur: 0,
       hitDone: false, act: WAIT, dealt: 0, taken: 0, counters: 0, hits: 0, blocks: 0, n: [0, 0, 0, 0, 0, 0] };
   }
-  function snap(f) { return { x: f.x, st: f.st, k: f.k, act: f.act, hp: f.hp, guard: f.guard }; }
+  function snap(f) { return { x: f.x, st: f.st, k: f.k, act: f.act, hp: f.hp, guard: f.guard, ext: f.ext || 0 }; }
 
   // f0 stands on the left, f1 on the right. Each is { body, element }.
   function newWorld(f0, f1, opts) {
@@ -361,8 +362,8 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
       me = f[s];
       if (me.st !== FREE) continue;
       me.act = asks[s];
-      if (me.act === PUNCH) { me.st = PUNCHING; me.k = 0; me.hitDone = false; }
-      else if (me.act === KICK) { me.st = KICKING; me.k = 0; me.hitDone = false; }
+      if (me.act === PUNCH) { me.st = PUNCHING; me.k = 0; me.hitDone = false; me.ext = 0; }
+      else if (me.act === KICK) { me.st = KICKING; me.k = 0; me.hitDone = false; me.ext = 0; }
       else if (me.act === IN) me.x += (s === 0 ? 1 : -1) * R.stepIn * me.body.speed;
       else if (me.act === OUT) me.x -= (s === 0 ? 1 : -1) * R.stepOut * me.body.speed;
     }
@@ -385,9 +386,10 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
       if (wasBlocking[o]) {
         them.guard -= m.guard / them.body.guard;
         them.blocks += 1;
-        them.x += (o === 0 ? -1 : 1) * m.push / 2;
+        them.x += (o === 0 ? -1 : 1) * m.push * R.blockPush;
+        me.ext = m.brec; // a blocked attack takes longer to recover from, so blocking earns a chance to hit back
         if (them.guard <= 0) { them.st = BROKEN; them.k = 0; them.dur = R.breakStun; them.guard = R.breakReset; w.ev.push({ t: 'break', s: o }); }
-        else { them.st = BSTUN; them.k = 0; them.dur = m.bstun; w.ev.push({ t: 'block', s: o }); }
+        else { them.st = BSTUN; them.k = 0; them.dur = m.bstun; w.ev.push({ t: 'block', s: o, kick: m === R.kick }); }
       } else {
         var em = matchup(me.el, them.el), dmg = m.dmg * me.body.hit * (em === 1 ? R.strong : (em === -1 ? R.weak : 1)) * luck;
         if (wasBusy[o]) { dmg *= R.counter; me.counters += 1; }
@@ -402,7 +404,7 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
       me = f[s];
       if (me.st === PUNCHING || me.st === KICKING) {
         m = moveOf(me.st); me.k += 1;
-        if (me.k >= m.start + m.active + m.rec) { me.st = FREE; me.act = WAIT; me.k = 0; }
+        if (me.k >= m.start + m.active + m.rec + (me.ext || 0)) { me.st = FREE; me.act = WAIT; me.k = 0; me.ext = 0; }
       } else if (me.st !== FREE) {
         me.k += 1;
         if (me.k >= me.dur) { me.st = FREE; me.act = WAIT; me.k = 0; }
@@ -637,36 +639,65 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
   }
   function attacking(them) { return (them.st === PUNCHING && them.k < R.punch.start + R.punch.active) || (them.st === KICKING && them.k < R.kick.start + R.kick.active); }
   function recovering(them) { return (them.st === PUNCHING || them.st === KICKING) && !attacking(them); }
+  // How many ticks the fighter I can see still has before it can act again (my view is R.delay ticks old).
+  function left(them) {
+    if (them.st !== PUNCHING && them.st !== KICKING) return 0;
+    var m = moveOf(them.st); return m.start + m.active + m.rec + (them.ext || 0) - them.k - R.delay;
+  }
+  // The answer to a fighter stuck in a move: the quickest hit that still lands in time, else nothing.
+  function punish(gap, them) {
+    var t = left(them);
+    if (t <= 0 || them.k + R.delay < moveOf(them.st).start + moveOf(them.st).active) return -1;   // nothing to answer, or it could still land
+    if (gap <= R.punch.range - 1 && t >= R.punch.start + 1) return PUNCH;
+    if (gap <= R.kick.range - 1 && t >= R.kick.start + 1) return KICK;
+    if (gap <= R.kick.range + 2 && t >= R.kick.start + R.decide + 1) return IN;   // a step closer first
+    return -1;
+  }
+  // Five training dummies. Each of the middle three has one habit and one answer:
+  // kicks keep a rusher out, blocking then hitting back beats a kicker, and safe punches wear a blocker down.
+  var T = { rushPunch: 0.85, kickKick: 0.8, kickBack: 0.6, blockPoke: 0.5, boxKick: 0.9, boxPunch: 0.3, boxOut: 0.1, boxSlip: 0.2, boxFar: 10, boxNear: 2, boxMidKick: 0, boxNearKick: 0 };
   var LADDER = {
     dummy: script(function (gap, me, them, u) {
       if (gap > R.punch.range) return u < 0.6 ? IN : WAIT;
       return u < 0.25 ? PUNCH : (u < 0.4 ? OUT : WAIT);
     }),
-    swinger: script(function (gap, me, them, u) {
-      if (gap > R.kick.range) return IN;
-      if (gap > R.punch.range) return u < 0.5 ? KICK : IN;
-      return u < 0.7 ? PUNCH : (u < 0.85 ? KICK : IN);
+    rusher: script(function (gap, me, them, u) {       // walks in and punches, nothing else
+      if (gap > R.punch.range - 1) return IN;
+      return u < T.rushPunch ? PUNCH : WAIT;
     }),
-    turtle: script(function (gap, me, them, u) {
-      if (recovering(them) && gap <= R.punch.range) return PUNCH;
-      if (attacking(them) || them.act === IN) return gap <= R.kick.range + 4 ? BLOCK : WAIT;
-      if (gap <= R.punch.range) return u < 0.45 ? PUNCH : BLOCK;
-      return u < 0.35 ? IN : (u < 0.7 ? BLOCK : WAIT);
+    kicker: script(function (gap, me, them, u) {       // keeps its distance and kicks, nothing else
+      if (gap > R.kick.range - 1) return IN;
+      if (gap < R.punch.range + 3) return u < T.kickBack ? OUT : KICK;
+      return u < T.kickKick ? KICK : WAIT;
     }),
-    boxer: script(function (gap, me, them, u) {
-      if (recovering(them)) return gap <= R.punch.range ? PUNCH : (gap <= R.kick.range ? KICK : IN);
-      if (attacking(them)) return gap <= R.kick.range + 2 ? (u < 0.75 ? BLOCK : OUT) : WAIT;
-      if (them.act === BLOCK && gap <= R.kick.range) return u < 0.6 ? KICK : OUT;
-      if (gap > R.kick.range) return u < 0.8 ? IN : WAIT;
-      if (gap > R.punch.range) return u < 0.4 ? KICK : (u < 0.7 ? IN : OUT);
-      return u < 0.55 ? PUNCH : (u < 0.75 ? OUT : BLOCK);
+    blocker: script(function (gap, me, them, u) {      // hides behind its guard and only hits back after blocking a kick
+      var p = them.st === KICKING ? punish(gap, them) : -1;
+      if (p >= 0) return p;
+      if (gap > R.kick.range + 6) return u < 0.5 ? IN : BLOCK;
+      if (gap <= R.punch.range - 1 && them.st === FREE && u < T.blockPoke) return PUNCH;
+      return BLOCK;
+    }),
+    boxer: script(function (gap, me, them, u) {        // the all-rounder: does each of those when it is the right answer
+      var p = punish(gap, them), near = gap <= R.punch.range - 1, mid = gap <= R.kick.range - 1;
+      if (p >= 0) return p;
+      if (them.st === PUNCHING || them.st === KICKING) return gap <= R.kick.range + 3 ? (near && u < T.boxSlip ? OUT : BLOCK) : WAIT;
+      if (them.st === BROKEN || them.st === HIT) return near ? PUNCH : (mid ? KICK : IN);
+      if (them.act === BLOCK || them.st === BSTUN) return near ? PUNCH : IN;   // a blocked punch is safe, a blocked kick is not
+      if (them.act === IN && gap > R.punch.range - 1) {   // someone walking in: kick early enough to land first, else cover up
+        if (gap > R.kick.range + T.boxFar) return WAIT;
+        if (gap > R.kick.range + T.boxNear) return u < T.boxKick ? KICK : BLOCK;
+        return u < T.boxMidKick ? KICK : BLOCK;
+      }
+      if (!mid) return IN;
+      if (!near) return u < 0.6 ? IN : (u < 0.9 ? BLOCK : KICK);
+      return u < T.boxPunch ? PUNCH : (u < T.boxPunch + T.boxOut ? OUT : (u < T.boxPunch + T.boxOut + T.boxNearKick ? KICK : BLOCK));
     })
   };
-  var LADDER_NAMES = ['dummy', 'swinger', 'turtle', 'boxer'];
+  var LADDER_NAMES = ['dummy', 'rusher', 'kicker', 'blocker', 'boxer'];
 
   // Fast bouts against the ladder. The creature fights on the right.
   function ladder(c, bouts, salt, opts) {
-    var me = fighterOf(c), res = { n: 0, wins: 0, score: 0, dealt: 0, taken: 0, counters: 0, hits: 0, pace: 0, kos: 0, acts: [0, 0, 0, 0, 0, 0], per: [0, 0, 0, 0], perN: [0, 0, 0, 0] }, i, w, name, k;
+    var me = fighterOf(c), res = { n: 0, wins: 0, score: 0, dealt: 0, taken: 0, counters: 0, hits: 0, pace: 0, kos: 0, acts: [0, 0, 0, 0, 0, 0], per: LADDER_NAMES.map(function () { return 0; }), perN: LADDER_NAMES.map(function () { return 0; }) }, i, w, name, k;
     for (i = 0; i < bouts; i++) {
       name = LADDER_NAMES[i % LADDER_NAMES.length];
       w = runBout({ body: PLAIN, element: ELEMENTS[(i >> 2) % 4] }, me, mix(salt >>> 0, i), LADDER[name](), policyOf(c), opts);
@@ -750,7 +781,7 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
   }
 
   /* ---------- the weigh-in and the card ---------- */
-  var WEIGH_VERSION = 2, WEIGH_SEED = 0x5EED5;
+  var WEIGH_VERSION = 3, WEIGH_SEED = 0x5EED5;
   function pct(x) { return Math.round(100 * (x < 0 ? 0 : (x > 1 ? 1 : x))); }
   function measure(c, bouts) { // the numbers shown while it grows up
     var r = ladder(c, bouts, WEIGH_SEED);
@@ -776,7 +807,7 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
   return { VERSION: VERSION, TPS: TPS, R: R, SPECIES: SPECIES, PLAIN: PLAIN, ELEMENTS: ELEMENTS, ACTIONS: ACTIONS, DEFAULTS: DEFAULTS,
     NI: NI, NA: NA, WAIT: WAIT, IN: IN, OUT: OUT, PUNCH: PUNCH, KICK: KICK, BLOCK: BLOCK,
     FREE: FREE, PUNCHING: PUNCHING, KICKING: KICKING, HIT: HIT, BSTUN: BSTUN, BROKEN: BROKEN,
-    LADDER: LADDER, LADDER_NAMES: LADDER_NAMES,
+    LADDER: LADDER, LADDER_NAMES: LADDER_NAMES, T: T,
     rng: rng, mix: mix, matchup: matchup, newWorld: newWorld, step: step, isBlocking: isBlocking, featuresInto: featuresInto,
     hatch: hatch, fighterOf: fighterOf, policyOf: policyOf, decide: decide, chancesAt: chancesAt, pushExample: pushExample,
     teachBegin: teachBegin, teachTick: teachTick, teachCommit: teachCommit, learn: learn, likeness: likeness, runBout: runBout, battle: battle,
@@ -1326,16 +1357,17 @@ var $=function(id){return document.getElementById(id)};
 var EL={fire:'Fire',water:'Water',earth:'Earth',air:'Air'};
 var SP={sp1:{n:'Ombly',t:'Even all round'},sp2:{n:'Dorbel',t:'Tough and slow'},sp3:{n:'Kivit',t:'Quick, light hits'},sp4:{n:'Lankit',t:'Long reach, light hits'}};
 var MOVE={fire:'Flare',water:'Swell',earth:'Brace',air:'Gust'};
-var FOES={dummy:['Dummy','Wanders in and pokes'],swinger:['Swinger','Attacks without a pause'],turtle:['Turtle','Blocks, then hits back'],boxer:['Boxer','Keeps its distance and punishes']};
+var FOES={dummy:['Dummy','Wanders in and pokes'],rusher:['Rusher','Walks in and punches. Kicks keep it out'],kicker:['Kicker','Keeps its distance and kicks. Block a kick, then hit back'],blocker:['Blocker','Hides behind its guard. Punches wear it down'],boxer:['All-rounder','Does all three, each at the right time']};
 var MAXTAUGHT=3;
 
 /* ---------- save ---------- */
 var coarse=(function(){try{return matchMedia('(pointer: coarse)').matches}catch(e){return false}})();
 var prefRM=(function(){try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}})();
-var save={v:1,fv:2,list:[],cur:-1,snd:true,vib:true,fs:coarse,rm:prefRM,legacy:0};
+var save={v:1,fv:3,list:[],cur:-1,snd:true,vib:true,fs:coarse,rm:prefRM,legacy:0};
 function load(){try{var s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(s&&s.v===1&&Array.isArray(s.list)){for(var k in s)save[k]=s[k];
   var keep=save.list.filter(function(e){return e&&e.g===2});if(keep.length!==save.list.length){save.legacy=save.list.length-keep.length;save.list=keep;save.cur=keep.length?0:-1;}
-  save.fv=2;}}catch(e){}}
+  save.list.forEach(function(e){if(e.per&&e.per.length!==E.LADDER_NAMES.length){e.per=null;e.perN=null;}});
+  save.fv=3;}}catch(e){}}
 function store(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}}
 var live={};
 function entry(){return save.list[save.cur]||null}
@@ -1379,7 +1411,7 @@ function fit(cv){var r=cv.getBoundingClientRect(),d=Math.min(window.devicePixelR
   if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}var ctx=cv.getContext('2d');ctx.setTransform(d,0,0,d,0,0);return {ctx:ctx,w:r.width,h:r.height};}
 // Grey sparring partners: the art's shapes with a plain coat. "you" is the player's own fighter in a teaching bout.
 var GREY={line:'#23262E',body:'#9AA3AE',shade:'#78818D',hi:'#C9CFD6',deep:'#565E69',acc:'#D7DCE2',acc2:'#AEB5BE',glove:'#F4F7FF',glove2:'#C9D3EC',gloveHi:'#FFFFFF',iris:'#5E6772',featA:'#C9CFD6',featB:'#F4F7FF'};
-var BOTS={you:{},dummy:{sp:'sp1'},swinger:{sp:'sp3',g:{glove:'#E8364A',glove2:'#B8203A',gloveHi:'#FF8A93'}},turtle:{sp:'sp2',g:{glove:'#5DB02E',glove2:'#3F8A1C',gloveHi:'#B6E08A'}},boxer:{sp:'sp4',g:{glove:'#FFD23F',glove2:'#F2B705',gloveHi:'#FFF1B0'}}};
+var BOTS={you:{},dummy:{sp:'sp1'},rusher:{sp:'sp3',g:{glove:'#E8364A',glove2:'#B8203A',gloveHi:'#FF8A93'}},kicker:{sp:'sp4',g:{glove:'#9F7BEA',glove2:'#7A55C8',gloveHi:'#D5C4FF'}},blocker:{sp:'sp2',g:{glove:'#5DB02E',glove2:'#3F8A1C',gloveHi:'#B6E08A'}},boxer:{sp:'sp1',g:{glove:'#FFD23F',glove2:'#F2B705',gloveHi:'#FFF1B0'}}};
 function botLook(key,sp){var b=BOTS[key]||BOTS.dummy;if(!b.pal){b.pal={};var k;for(k in GREY)b.pal[k]=GREY[k];for(k in b.g||{})b.pal[k]=b.g[k];}return {sp:b.sp||sp||'sp1',el:'air',pal:b.pal};}
 var PALE={fire:'#FAECE7',water:'#E6F1FB',earth:'#FAEEDA',air:'#EEEDFE'};
 function shadow(ctx,x,y,size){ctx.beginPath();ctx.ellipse(x,y,size*0.3,size*0.045,0,0,6.2832);ctx.fillStyle='rgba(0,0,0,.28)';ctx.fill();}
@@ -1563,7 +1595,7 @@ function tickFight(){
       f.sparks.push({x:w.f[e.s].x+(e.s===0?4:-4),h:e.kick?0.34:0.5,t:0,big:e.kick||e.counter});f.trailT[e.s]=0.35;
       if(slow){f.dmg.push({s:e.s,v:Math.round(f.hp0[e.s]-w.f[e.s].hp),a:1});f.stop=e.kick||e.counter?0.09:0.06;f.shake=Math.max(f.shake,e.kick?0.2:0.14);
         tone(e.kick?120:170,.13,'square',.07);if(f.kind==='teach'&&e.s===0)buzz(30);if(e.counter)f.fx.push({t:'Counter!',s:e.s,a:1});}}
-    else if(e.t==='block'){f.sparks.push({x:w.f[e.s].x+(e.s===0?5:-5),h:0.5,t:0,blk:true});if(slow)tone(520,.06,'triangle',.04);}
+    else if(e.t==='block'){f.sparks.push({x:w.f[e.s].x+(e.s===0?5:-5),h:0.5,t:0,blk:true});f.tally[1-e.s][e.kick?'kb':'pb']=(f.tally[1-e.s][e.kick?'kb':'pb']||0)+1;if(slow){tone(520,.06,'triangle',.04);if(e.kick)f.fx.push({t:'Kick blocked!',s:1-e.s,a:1});}}
     else if(e.t==='break'){f.tally[e.s].br+=1;f.fx.push({t:'Guard broken!',s:e.s,a:1.3});if(slow){f.shake=0.3;f.stop=0.1;tone(90,.3,'sawtooth',.07);buzz(60);}}}
   f.hp0[0]=w.f[0].hp;f.hp0[1]=w.f[1].hp;
 }
@@ -1691,6 +1723,7 @@ function finishFight(forced){
 function reason(f,en,c){
   var T=f.tally[1],O=f.tally[0],r,i,low=-1;
   if(T.br>0)r='Its guard broke '+(T.br>1?T.br+' times':'once')+'.';
+  else if((T.kb||0)>=3&&T.c>=2)r=T.kb+' of its kicks were blocked, and it was hit back while stuck.';
   else if(T.c>=3)r='It was caught in the middle of a move '+T.c+' times.';
   else if(T.k>=3&&T.k>=T.p*1.5)r='Kicks did most of the damage: '+T.k+' landed.';
   else if(!f.w.ko)r='It was behind on health when time ran out.';
@@ -1720,7 +1753,7 @@ function drawFoes(){
 
 /* practising: it goes over the player's moves, then breeds better versions of itself in fast bouts. The player keeps or discards the result. */
 var pr=null;
-function showcase(c,i){var name=E.LADDER_NAMES[i%4];return {w:E.newWorld({body:E.PLAIN,element:'water'},E.fighterOf(c)),pol0:E.LADDER[name](),pol1:E.policyOf(c),rand:E.rng(E.mix(c.seed,9000+c.round*50+i)),name:FOES[name][0],key:name};}
+function showcase(c,i){var name=E.LADDER_NAMES[i%E.LADDER_NAMES.length];return {w:E.newWorld({body:E.PLAIN,element:'water'},E.fighterOf(c)),pol0:E.LADDER[name](),pol1:E.policyOf(c),rand:E.rng(E.mix(c.seed,9000+c.round*50+i)),name:FOES[name][0],key:name};}
 function startPractice(){
   var en=entry(),c=creature();if(!en||c.adult||!(en.taught>0))return;
   var m=E.measure(c,80);
@@ -1975,7 +2008,8 @@ function menu(){
 function how(){
   sheet('<div class="top"><h2>How to play</h2><button class="icon" data-act="close" aria-label="Close">✕</button></div><ul class="how">'+
     '<li>Hatch a creature and fight it. You are on the left.</li>'+
-    '<li>Step in with <b>In</b> and away with <b>Back</b>. <b>Punch</b> is quick and short. <b>Kick</b> reaches further but leaves you open if it misses. Hold <b>Block</b> to stop both, but your guard wears down.</li>'+
+    '<li>Step in with <b>In</b> and away with <b>Back</b>. <b>Punch</b> is quick and short. <b>Kick</b> reaches further and hits harder, but if it is blocked or misses you are stuck for a moment and can be hit back. Hold <b>Block</b> to stop both, but your guard wears down.</li>'+
+    '<li>A blocked punch is safe, so punches are how you break a guard. Kicks keep out someone who only walks in. Blocking, then hitting back, beats someone who only kicks.</li>'+
     '<li>A hit that catches the other fighter in the middle of a move does extra damage.</li>'+
     '<li>Your creature learns from what you do. After a bout or two, let it practise: it goes over your moves, then breeds better versions of itself over twenty generations of fast bouts.</li>'+
     '<li>After practice you see before and after. <b>Keep it</b>, or <b>Discard</b> to undo the practice and teach that training again.</li>'+
@@ -2008,7 +2042,7 @@ function act(a){
   else if(a==='discard'){if(pr&&pr.res)discardPractice();}
   else if(a==='peek'){if(pr&&pr.res){startWatch(nextRival({per:pr.res.after.per,perN:pr.res.after.perN},creature()),false);fight.back=true;}}
   else if(a==='practise'){goFS();startPractice();}
-  else if(a==='watch'){goFS();var c2=creature();startWatch(E.LADDER_NAMES[Math.min(3,Math.floor(c2.round*4/c2.cfg.rounds))],false);}
+  else if(a==='watch'){goFS();var c2=creature();startWatch(E.LADDER_NAMES[Math.min(E.LADDER_NAMES.length-1,Math.floor(c2.round*E.LADDER_NAMES.length/c2.cfg.rounds))],false);}
   else if(a==='foes'){if(rv.on)endReveal();goFS();fight=null;drawFoes();}
   else if(a==='card')drawCard();
   else if(a==='skipreveal'){if(rv.on)endReveal();}
