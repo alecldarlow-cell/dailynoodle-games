@@ -94,7 +94,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .met .d{font-size:12px;font-weight:700} .up{color:var(--good)} .down{color:var(--bad)}
 #h-chart{width:100%;height:76px;display:block}
 .rivals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.rv{border:2px solid var(--line);border-radius:10px;padding:3px 4px;font-size:12px;text-align:center;line-height:1.25;color:var(--dim)}
+.rv{border:2px solid var(--line);border-radius:10px;padding:3px 4px;font-size:12px;text-align:center;line-height:1.25;color:var(--dim);background:var(--panel);min-height:44px}
 .rv b{display:block;font-size:13px;color:var(--chalk)}
 .rv.ok{border-color:var(--el)} .rv.ok b{color:var(--el)} .rv.nx{border-style:dashed;border-color:var(--chalk)}
 .rsplit{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
@@ -167,12 +167,13 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
 </section>
 
 <section class="screen" id="s-home">
-  <div class="top"><div><h2 id="h-name"></h2><span class="chip" id="h-chip"></span></div><div style="display:flex;gap:8px;align-items:center"><button class="btn" data-act="brain" id="h-brain" style="min-height:44px;padding:4px 14px;font-size:15px">Brain</button><button class="icon" data-act="menu" aria-label="Menu">☰</button></div></div>
+  <div class="top"><div><h2 id="h-name"></h2><span class="chip" id="h-chip"></span></div><div style="display:flex;gap:8px;align-items:center"><button class="btn" data-act="brain" id="h-brain" style="min-height:44px;padding:4px 14px;font-size:15px;white-space:nowrap">Brain</button><button class="icon" data-act="menu" aria-label="Menu">☰</button></div></div>
   <div class="split">
     <div class="lcol"><canvas id="h-cv"></canvas><p id="h-line" class="small dim" style="text-align:center"></p></div>
     <div class="rcol scroll">
       <div class="steps" id="h-steps"></div>
       <div class="mets" id="h-mets"></div>
+      <div class="lab" id="h-rlab"></div>
       <div class="rivals" id="h-rivals"></div>
       <canvas id="h-chart"></canvas>
       <p class="small" id="h-habit"></p>
@@ -1367,7 +1368,7 @@ var view='';
 function show(v){view=v;var s=document.querySelectorAll('.screen');for(var i=0;i<s.length;i++)s[i].classList.toggle('on',s[i].id==='s-'+v);thumbs();}
 function setEl(el){$('app').className=el||'water';}
 function nextRival(en,c){var p=en.per,n=en.perN,i;if(p&&n)for(i=0;i<p.length;i++)if(p[i]*2<=n[i])return E.LADDER_NAMES[i];return E.LADDER_NAMES[(c?c.round:0)%E.LADDER_NAMES.length];}
-function rivalsHTML(per,perN,nx){var h='',i,k;for(i=0;i<E.LADDER_NAMES.length;i++){k=E.LADDER_NAMES[i];h+='<div class="rv'+(per[i]*2>perN[i]?' ok':(k===nx?' nx':''))+'"><b>'+FOES[k][0]+'</b>'+(per[i]%1?per[i].toFixed(1):per[i])+' of '+perN[i]+'</div>';}return h;}
+function rivalsHTML(per,perN,nx,tap){var h='',i,k;for(i=0;i<E.LADDER_NAMES.length;i++){k=E.LADDER_NAMES[i];h+='<'+(tap?'button data-drill="'+k+'"':'div')+' class="rv'+(per[i]*2>perN[i]?' ok':(k===nx?' nx':''))+'"><b>'+FOES[k][0]+'</b>'+(per[i]%1?per[i].toFixed(1):per[i])+' of '+perN[i]+'</'+(tap?'button':'div')+'>';}return h;}
 function stageName(c){return c.adult?'Adult':(c.round<2?'Hatchling':(c.round<4?'Youngster':'Nearly grown'));}
 
 /* ---------- hatching: pick an egg, pick its element, tap to hatch, name it ---------- */
@@ -1452,7 +1453,7 @@ function drawHome(){
   var en=entry();if(!en){drawHatch();return;}
   var c=creature();setEl(en.el);
   if(!en.per){var m0=E.measure(c,80);en.per=m0.per;en.perN=m0.perN;store();}
-  $('h-name').textContent=nm(en);$('h-chip').textContent=SP[en.sp].n+' · '+EL[en.el]+' · '+stageName(c);
+  $('h-name').textContent=nm(en);$('h-chip').textContent=SP[en.sp].n+' · '+EL[en.el];
   $('h-brain').textContent=c.adult||!c.grow?'Brain':'Brain '+E.unitsOn(c)+'/12';
   var H=en.hist||[],last=H[H.length-1]||[0,0],prev=H.length>1?H[H.length-2]:null,R=c.cfg.rounds,taught=en.taught||0,nx=nextRival(en,c),beaten=0,i;
   for(i=0;i<en.per.length;i++)if(en.per[i]*2>en.perN[i])beaten+=1;
@@ -1463,19 +1464,21 @@ function drawHome(){
   }
   $('h-steps').innerHTML=st;$('h-steps').style.display=c.adult?'none':'';
   d=prev?last[0]-prev[0]:0;
-  mets+='<div class="met"><div class="small dim">Ladder wins</div><div class="v">'+last[0]+'%</div><div class="d '+(d<0?'down':'up')+'">'+(prev?(d>=0?'Up ':'Down ')+Math.abs(d)+' last training':'Before any training')+'</div></div>';
+  mets+='<div class="met"><div class="small dim">Ladder wins</div><div class="v">'+last[0]+'%</div><div class="d '+(d<0?'down':(d>0?'up':'dim'))+'">'+(prev?(d?(d>0?'Up ':'Down ')+Math.abs(d)+' last training':'No change last training'):'Before any training')+'</div></div>';
   d=prev&&prev[1]?last[1]-prev[1]:0;
-  mets+='<div class="met"><div class="small dim">Fights like you</div><div class="v">'+(last[1]?last[1]+'%':'–')+'</div><div class="d '+(d<0?'down':'up')+'">'+(last[1]?(prev&&prev[1]?(d>=0?'Up ':'Down ')+Math.abs(d)+' last training':'After its first lessons'):'It has not seen you fight')+'</div></div>';
+  mets+='<div class="met"><div class="small dim">Fights like you</div><div class="v">'+(last[1]?last[1]+'%':'–')+'</div><div class="d dim">'+(last[1]?(prev&&prev[1]?(d?(d>0?'Up ':'Down ')+Math.abs(d)+' last training':'No change last training'):'After its first lessons'):'It has not seen you fight')+'</div></div>';
   $('h-mets').innerHTML=mets;
-  $('h-rivals').innerHTML=rivalsHTML(en.per,en.perN,beaten<en.per.length&&!c.adult?nx:'');
+  var canDrill=!c.adult&&taught<MAXTAUGHT;
+  $('h-rlab').textContent=canDrill?'Rivals · tap one to drill against it':'Rivals · wins out of 20';
+  $('h-rivals').innerHTML=rivalsHTML(en.per,en.perN,beaten<en.per.length&&!c.adult?nx:'',canDrill);
   $('h-habit').textContent=en.habit||'';
-  var line,btn='',drill=c.round>0?'<button class="btn" data-act="drill"'+(taught>=MAXTAUGHT?' disabled':'')+'>Drill</button>':'<button class="btn" data-act="watch">Watch it</button>';
+  var line,btn='',drill='<button class="btn" data-act="drill"'+(taught>=MAXTAUGHT?' disabled':'')+'>Drill a rival</button>';
   if(c.adult){line='Grown up. It fights on its own now. Won '+(en.w||0)+', lost '+(en.l||0)+'.';
     btn='<button class="btn main" data-act="foes">Send it to battle</button><div class="row"><button class="btn" data-act="card">Its card</button><button class="btn" data-act="list">Creatures</button></div>';}
-  else if(taught<1){line=c.round===0?'Just hatched. It flails about. Fight it to show it how.':'Training '+(c.round+1)+'. '+(beaten<en.per.length?'Up next: '+FOES[nx][0]+'. ':'')+'Fight it to teach it more.';
-    btn='<button class="btn main" data-act="teach">Fight it</button><div class="row"><button class="btn" data-act="watch">Watch it</button><button class="btn" data-act="list">Creatures</button></div>';}
-  else{line=c.round>0&&taught<MAXTAUGHT?'It watched you fight. Drill against a rival to show it more, or let it practise.':'It watched you fight. Let it practise what it saw.';
-    btn='<button class="btn main" data-act="practise">Let it practise</button><div class="row"><button class="btn" data-act="teach"'+(taught>=MAXTAUGHT?' disabled':'')+'>Fight again</button>'+drill+'</div>';}
+  else if(taught<1){line=(c.round===0?'A hatchling, and it flails about. ':stageName(c)+', training '+(c.round+1)+'. ')+'Fight '+nm(en)+' to teach it, or drill a rival while it watches.';
+    btn='<button class="btn main" data-act="teach">Fight '+nm(en)+'</button><div class="row">'+drill+'<button class="btn" data-act="watch">Watch it</button></div>';}
+  else{line=taught<MAXTAUGHT?'It watched you fight. Show it more, or let it practise.':'It has watched three bouts. Let it practise what it saw.';
+    btn='<button class="btn main" data-act="practise">Let it practise</button><div class="row"><button class="btn" data-act="teach"'+(taught>=MAXTAUGHT?' disabled':'')+'>Fight '+nm(en)+'</button>'+drill+'</div>';}
   $('h-line').textContent=line;$('h-btns').innerHTML=btn;
   show('home');drawChart();
 }
@@ -1504,7 +1507,8 @@ function layoutFight(){ // button places from the screens spec: centre x, centre
 }
 function openFight(f){
   fight=f;f.acc=0;f.fx=[];f.flash=[0,0];f.prev=[f.w.f[0].x,f.w.f[1].x];f.time=0;f.done=false;f.paused=false;
-  f.mirror=f.kind!=='teach';f.tally=[{k:0,p:0,c:0,br:0},{k:0,p:0,c:0,br:0}]; // the engine has the creature on the right; on screen the player's creature is on the left
+  f.mirror=f.kind!=='teach';f.tally=[{k:0,p:0,c:0,br:0},{k:0,p:0,c:0,br:0}];
+  f.sparks=[];f.dmg=[];f.shake=0;f.stop=0;f.trail=[1,1];f.trailT=[0,0];f.hp0=[f.w.f[0].hp,f.w.f[1].hp];f.intro=f.kind==='practice'?0:0.75; // the engine has the creature on the right; on screen the player's creature is on the left
   inp={l:false,r:false,b:false,pb:0,kb:0};
   $('f-pads').style.display=f.kind==='teach'?'':'none';
   $('f-x').style.display=f.kind==='practice'?'none':'';
@@ -1526,43 +1530,81 @@ function playerAction(){var f=fight.w.f[0],a=E.WAIT;
   else if(inp.b)a=E.BLOCK;else if(inp.r&&!inp.l)a=E.IN;else if(inp.l&&!inp.r)a=E.OUT;
   if(inp.kb>0)inp.kb--;if(inp.pb>0)inp.pb--;return a;}
 function tickFight(){
-  var f=fight,w=f.w,i,e;f.prev[0]=w.f[0].x;f.prev[1]=w.f[1].x;
+  var f=fight,w=f.w,i,e,slow=f.speed<=1;f.prev[0]=w.f[0].x;f.prev[1]=w.f[1].x;
   if(f.kind==='teach')E.teachTick(f.s,playerAction());else E.step(w,f.pol0(w,0,f.rand),f.pol1(w,1,f.rand),f.rand);
   for(i=0;i<w.ev.length;i++){e=w.ev[i];
-    if(e.t==='hit'){f.flash[e.s]=1;f.tally[e.s][e.kick?'k':'p']+=1;if(e.counter)f.tally[e.s].c+=1;if(f.speed<=1){tone(e.kick?120:170,.13,'square',.07);if(f.kind==='teach'&&e.s===0)buzz(30);if(e.counter)f.fx.push({t:'Counter',s:e.s,a:1});}}
-    else if(e.t==='block'){if(f.speed<=1)tone(520,.06,'triangle',.04);}
-    else if(e.t==='break'){f.tally[e.s].br+=1;f.fx.push({t:'Guard broken',s:e.s,a:1});if(f.speed<=1){tone(90,.3,'sawtooth',.07);buzz(60);}}}
+    if(e.t==='hit'){f.flash[e.s]=1;f.tally[e.s][e.kick?'k':'p']+=1;if(e.counter)f.tally[e.s].c+=1;
+      f.sparks.push({x:w.f[e.s].x+(e.s===0?4:-4),h:e.kick?0.34:0.5,t:0,big:e.kick||e.counter});f.trailT[e.s]=0.35;
+      if(slow){f.dmg.push({s:e.s,v:Math.round(f.hp0[e.s]-w.f[e.s].hp),a:1});f.stop=e.kick||e.counter?0.09:0.06;f.shake=Math.max(f.shake,e.kick?0.2:0.14);
+        tone(e.kick?120:170,.13,'square',.07);if(f.kind==='teach'&&e.s===0)buzz(30);if(e.counter)f.fx.push({t:'Counter!',s:e.s,a:1});}}
+    else if(e.t==='block'){f.sparks.push({x:w.f[e.s].x+(e.s===0?5:-5),h:0.5,t:0,blk:true});if(slow)tone(520,.06,'triangle',.04);}
+    else if(e.t==='break'){f.tally[e.s].br+=1;f.fx.push({t:'Guard broken!',s:e.s,a:1.3});if(slow){f.shake=0.3;f.stop=0.1;tone(90,.3,'sawtooth',.07);buzz(60);}}}
+  f.hp0[0]=w.f[0].hp;f.hp0[1]=w.f[1].hp;
+}
+function rrect(ctx,x,y,w,h,r){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h);}
+// A bar in a dark frame. What is left sits at the right end when right is true. tr is the paler trail a hit leaves behind.
+function hudBar(ctx,x,y,w,h,fr,tr,right,col){
+  rrect(ctx,x-2,y-2,w+4,h+4,(h+4)/2);ctx.fillStyle='#0a0f18';ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#3a4b68';ctx.stroke();
+  ctx.save();rrect(ctx,x,y,w,h,h/2);ctx.clip();
+  if(tr>fr){ctx.fillStyle='#f3e3bd';ctx.fillRect(right?x+w*(1-tr):x,y,w*tr,h);}
+  ctx.fillStyle=col;ctx.fillRect(right?x+w*(1-fr):x,y,w*fr,h);
+  ctx.fillStyle='rgba(255,255,255,.22)';ctx.fillRect(x,y,w,h*0.36);
+  ctx.restore();
+}
+function heart(ctx,cx,cy,r){ctx.beginPath();ctx.moveTo(cx,cy+r*0.8);ctx.bezierCurveTo(cx-r*1.4,cy-r*0.1,cx-r*0.75,cy-r*1.15,cx,cy-r*0.38);ctx.bezierCurveTo(cx+r*0.75,cy-r*1.15,cx+r*1.4,cy-r*0.1,cx,cy+r*0.8);ctx.closePath();ctx.fillStyle='#ff5d7a';ctx.fill();ctx.lineWidth=2;ctx.lineJoin='round';ctx.strokeStyle='#0a0f18';ctx.stroke();}
+function shield(ctx,cx,cy,r){ctx.beginPath();ctx.moveTo(cx,cy-r);ctx.lineTo(cx+r*0.85,cy-r*0.62);ctx.lineTo(cx+r*0.78,cy+r*0.15);ctx.quadraticCurveTo(cx+r*0.55,cy+r*0.8,cx,cy+r);ctx.quadraticCurveTo(cx-r*0.55,cy+r*0.8,cx-r*0.78,cy+r*0.15);ctx.lineTo(cx-r*0.85,cy-r*0.62);ctx.closePath();ctx.fillStyle='#45a8ff';ctx.fill();ctx.lineWidth=2;ctx.lineJoin='round';ctx.strokeStyle='#0a0f18';ctx.stroke();}
+function star8(ctx,x,y,r,rot){ctx.beginPath();for(var i=0;i<16;i++){var an=rot+i*0.3927,rr=i%2?r*0.45:r;ctx.lineTo(x+Math.cos(an)*rr,y+Math.sin(an)*rr);}ctx.closePath();}
+function bigText(ctx,t,x,y,px,fill){ctx.font='800 '+Math.round(px)+'px "Baloo 2",system-ui,sans-serif';ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=Math.max(4,px*0.16);ctx.strokeStyle='#0a0f18';ctx.strokeText(t,x,y);ctx.fillStyle=fill||'#fff';ctx.fillText(t,x,y);}
+// The training yard: a planked back wall, a soft light, bunting in the four element colours and a boarded floor.
+function drawYard(ctx,W,H,ground,size,bunt){
+  var i,x,sag,n=Math.max(8,Math.round(W/46)),C=['#EF7B52','#4A9BE8','#D89A3A','#9F97F0'],th=Math.min(15,bunt-8);
+  ctx.fillStyle='#172135';ctx.fillRect(-20,-20,W+40,ground+20);
+  ctx.fillStyle='rgba(0,0,0,.2)';for(x=ground-size*0.3;x>-10;x-=size*0.3)ctx.fillRect(-20,x,W+40,2);
+  ctx.fillStyle='rgba(8,12,20,.5)';ctx.fillRect(-20,-20,W+40,bunt*2.6+34);
+  ctx.fillStyle='rgba(255,255,255,.04)';ctx.beginPath();ctx.ellipse(W/2,ground-size*0.55,W*0.42,size*1.1,0,0,6.2832);ctx.fill();ctx.beginPath();ctx.ellipse(W/2,ground-size*0.5,W*0.26,size*0.8,0,0,6.2832);ctx.fill();
+  if(th>5){ctx.strokeStyle='rgba(238,242,247,.3)';ctx.lineWidth=1.5;ctx.beginPath();for(i=0;i<=n;i++){x=W*i/n;if(i)ctx.lineTo(x,4+Math.sin(i/n*3.1416)*3);else ctx.moveTo(x,4);}ctx.stroke();
+    for(i=0;i<n;i++){x=W*(i+0.5)/n;sag=4+Math.sin((i+0.5)/n*3.1416)*3;ctx.fillStyle=C[i%4];ctx.globalAlpha=0.85;ctx.beginPath();ctx.moveTo(x-W/n*0.26,sag);ctx.lineTo(x+W/n*0.26,sag);ctx.lineTo(x,sag+th);ctx.closePath();ctx.fill();}ctx.globalAlpha=1;}
+  ctx.fillStyle='#222e44';ctx.fillRect(-20,ground,W+40,H-ground+20);ctx.fillStyle='#3a4b68';ctx.fillRect(-20,ground,W+40,4);
+  ctx.fillStyle='rgba(0,0,0,.16)';for(i=1;i<8;i++)ctx.fillRect(W*i/8+(i-4)*8,ground+4,2,H-ground);
+  ctx.fillStyle='rgba(255,255,255,.045)';ctx.beginPath();ctx.ellipse(W/2,ground+Math.min(40,(H-ground)*0.2),W*0.32,Math.max(8,Math.min(20,(H-ground)*0.14)),0,0,6.2832);ctx.fill();
 }
 function drawArena(){
   var f=fight,g=fit($('f-cv')),ctx=g.ctx,W=g.w,H=g.h,w=f.w,up=H>W,mar=W*(up?0.065:0.045),ground=H*(up?0.44:0.625),pxu=(W-2*mar)/100;
-  var size=up?Math.min(Math.max(pxu*21.4,H*0.11),pxu*26):Math.min(pxu*21.4,ground-H*0.22),i,d,s,ff,fr,x;
-  ctx.fillStyle='#101724';ctx.fillRect(0,0,W,H);
-  ctx.fillStyle='#17202f';ctx.fillRect(0,ground-size*1.05,W,size*1.05);
-  ctx.fillStyle='#1c2636';ctx.fillRect(0,ground,W,H-ground);
-  ctx.fillStyle='#243146';ctx.fillRect(0,ground,W,4);
-  for(i=0;i<=10;i++){ctx.fillStyle='rgba(255,255,255,.06)';ctx.fillRect(mar+i*10*pxu-1,ground+4,2,10);}
-  // health (what is left sits next to the timer), guard (anchored to the outer edge), names and time
-  var hw=W*(up?0.34:0.35),hh=up?Math.max(10,H*0.016):H*0.05,ht=H*(up?0.05:0.075),gw=W*(up?0.23:0.235),gh=up?5:Math.max(4,H*0.025),gt=up?ht+hh+4:H*0.15;
-  for(d=0;d<2;d++){s=f.mirror?1-d:d;ff=w.f[s];
-    fr=Math.max(0,ff.hp)/ff.maxHp;x=d===0?mar:W-mar-hw;
-    ctx.fillStyle='#0c111a';ctx.fillRect(x,ht,hw,hh);ctx.fillStyle=fr<0.34?'#ff6b6b':'#7ddc8a';ctx.fillRect(d===0?x+hw*(1-fr):x,ht,hw*fr,hh);
-    fr=ff.guard/E.R.guardMax;x=d===0?mar:W-mar-gw;
-    ctx.fillStyle='#0c111a';ctx.fillRect(x,gt,gw,gh);
-    if(ff.st===E.BROKEN){var cx=x+gw/2;ctx.fillStyle='#ff6b6b';ctx.fillRect(x,gt,gw,gh);ctx.strokeStyle='#0c111a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx-4,gt-1);ctx.lineTo(cx+2,gt+gh*0.4);ctx.lineTo(cx-2,gt+gh*0.6);ctx.lineTo(cx+4,gt+gh+1);ctx.stroke();}
-    else{ctx.fillStyle=fr<0.25?(save.rm?'#ffc53d':(Math.floor(f.time*6)%2?'#45a8ff':'#ffffff')):'#45a8ff';ctx.fillRect(d===0?x:x+gw*(1-fr),gt,gw*fr,gh);}
-    ctx.fillStyle='#eef2f7';ctx.font='700 '+(up?12:Math.round(Math.max(11,Math.min(14,H*0.038))))+'px system-ui,sans-serif';ctx.textAlign=d===0?'left':'right';ctx.textBaseline='top';ctx.fillText(f.names[s],d===0?mar:W-mar,gt+gh+5);}
-  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='800 '+Math.round(up?20:Math.max(18,H*0.07))+'px system-ui,sans-serif';ctx.fillStyle='#eef2f7';
-  ctx.fillText(String(Math.max(0,Math.ceil((E.R.ticks-w.t)/E.TPS))),W/2,ht+hh/2+(up?4:0));ctx.textBaseline='alphabetic';
-  var a=Math.min(1,f.acc);if(f.speed>1||w.over)a=1;
+  var size=up?Math.min(Math.max(pxu*21.4,H*0.11),pxu*26):Math.min(pxu*21.4,ground-H*0.22),i,d,s,ff,fr,x,e;
+  var hw=W*(up?0.34:0.35),hh=up?Math.max(10,H*0.016):H*0.05,ht=H*(up?0.05:0.075),gw=W*(up?0.23:0.235),gh=up?5:Math.max(4,H*0.025),gt=up?ht+hh+5:H*0.15;
+  var amp=save.rm?0:Math.min(6,f.shake*30),ox=Math.sin(f.time*90)*amp,oy=Math.cos(f.time*70)*amp*0.6;
+  // the scene (it shakes on a hit; the bars do not)
+  ctx.save();ctx.translate(ox,oy);
+  drawYard(ctx,W,H,ground,size,ht);
+  var a=Math.min(1,f.acc);if(f.speed>1||w.over||f.stop>0)a=1;
   var at=function(v){return mar+(f.mirror?100-v:v)*pxu;};
   for(d=0;d<2;d++){s=f.mirror?1-d:d;ff=w.f[s];var ps=poseOf(ff,w.over,w.over&&w.winner===1-s,f.time,f.overT),L=f.looks[s],cx=at(f.prev[s]+(ff.x-f.prev[s])*a);
     shadow(ctx,cx,ground+2,size);
     // the glove or toe lands on the engine's hit distance, less a little so it meets the other fighter's front
     SparlingArt.draw(ctx,{x:cx,y:ground,size:size,facing:d===0?1:-1,species:L.sp,element:L.el,pal:L.pal,pose:ps.pose,phase:ps.phase,p:ps.p,time:f.time+s*1.7,flash:f.flash[s],reach:ps.m?Math.max(size*0.4,ps.m.range*ff.body.reach*pxu-size*0.1):undefined});}
-  ctx.font='800 16px system-ui,sans-serif';
-  for(i=0;i<f.fx.length;i++){var e=f.fx[i];ctx.fillStyle='rgba(255,224,138,'+e.a+')';ctx.fillText(e.t,at(w.f[e.s].x),ground-size*1.05-(1-e.a)*24);}
-  if(f.label&&f.kind!=='practice'&&!f.done){ctx.fillStyle='#9aa9bd';ctx.font='600 12px system-ui,sans-serif';ctx.fillText(f.label,W/2,up?H*0.56+4:H*0.955);}
-  if(f.paused){ctx.fillStyle='rgba(12,17,26,.7)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#eef2f7';ctx.font='800 20px system-ui,sans-serif';ctx.fillText('Paused. Tap to carry on.',W/2,H/2);}
+  for(i=0;i<f.sparks.length;i++){e=f.sparks[i];var r=size*(e.blk?0.13:(e.big?0.27:0.19))*(0.55+0.7*e.t);ctx.globalAlpha=1-e.t;
+    star8(ctx,at(e.x),ground-size*e.h,r,e.t*1.2);ctx.fillStyle=e.blk?'#dff1ff':'#fff';ctx.fill();ctx.lineWidth=3;ctx.lineJoin='round';ctx.strokeStyle=e.blk?'#45a8ff':'#FFD23F';ctx.stroke();ctx.globalAlpha=1;}
+  for(i=0;i<f.dmg.length;i++){e=f.dmg[i];ctx.globalAlpha=Math.min(1,e.a*1.5);bigText(ctx,'-'+e.v,at(w.f[e.s].x),ground-size*0.98-(1-e.a)*26,up?15:18,'#ff9a9a');ctx.globalAlpha=1;}
+  for(i=0;i<f.fx.length;i++){e=f.fx[i];ctx.globalAlpha=Math.min(1,e.a);bigText(ctx,e.t,Math.max(70,Math.min(W-70,at(w.f[e.s].x))),ground-size*1.12-(1-Math.min(1,e.a))*22,up?17:20,'#FFE08A');ctx.globalAlpha=1;}
+  ctx.restore();
+  // health (what is left sits next to the timer) with a heart, guard (anchored to the outer edge) with a shield and its name
+  for(d=0;d<2;d++){s=f.mirror?1-d:d;ff=w.f[s];
+    fr=Math.max(0,ff.hp)/ff.maxHp;x=d===0?mar:W-mar-hw;
+    hudBar(ctx,x,ht,hw,hh,fr,f.trail[s],d===0,fr>0.5?'#6fdc8c':(fr>0.25?'#f2c14e':'#ff6b6b'));
+    heart(ctx,d===0?x-1:x+hw+1,ht+hh/2,Math.max(8,hh*0.8));
+    fr=ff.guard/E.R.guardMax;x=d===0?mar:W-mar-gw;var broke=ff.st===E.BROKEN;
+    hudBar(ctx,x,gt,gw,gh,broke?1:fr,0,d===1,broke?'#ff6b6b':(fr<0.25?(save.rm?'#ffc53d':(Math.floor(f.time*6)%2?'#45a8ff':'#ffffff')):'#45a8ff'));
+    if(broke){var bx=x+gw/2;ctx.strokeStyle='#0a0f18';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(bx-4,gt-2);ctx.lineTo(bx+2,gt+gh*0.4);ctx.lineTo(bx-2,gt+gh*0.6);ctx.lineTo(bx+4,gt+gh+2);ctx.stroke();}
+    shield(ctx,d===0?x-1:x+gw+1,gt+gh/2,Math.max(7,gh*1.25));
+    ctx.textBaseline='middle';ctx.font='700 '+(up?10:11)+'px system-ui,sans-serif';ctx.fillStyle='#8fb8e8';ctx.textAlign=d===0?'left':'right';ctx.fillText(broke?'Guard broken':'Guard',d===0?x+gw+8:x-8,gt+gh/2+0.5);
+    ctx.fillStyle='#eef2f7';ctx.font='800 '+(up?12:Math.round(Math.max(12,Math.min(15,H*0.04))))+'px "Baloo 2",system-ui,sans-serif';ctx.textBaseline='top';ctx.fillText(f.names[s],d===0?mar+8:W-mar-8,gt+gh+6);}
+  var tw=up?40:Math.max(46,hh*2.7),tb=up?24:Math.max(26,hh+10);rrect(ctx,W/2-tw/2,ht+hh/2-tb/2,tw,tb,8);ctx.fillStyle='#0a0f18';ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#3a4b68';ctx.stroke();
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='800 '+Math.round(up?18:Math.max(18,H*0.062))+'px "Baloo 2",system-ui,sans-serif';ctx.fillStyle='#eef2f7';
+  ctx.fillText(String(Math.max(0,Math.ceil((E.R.ticks-w.t)/E.TPS))),W/2,ht+hh/2+1);ctx.textBaseline='alphabetic';
+  if(f.intro>0)bigText(ctx,f.intro>0.3?'Ready':'Fight!',W/2,ground-size*0.5,(up?34:44)*(f.intro>0.3?1:1.15),f.intro>0.3?'#eef2f7':'#FFD23F');
+  if(w.over&&f.kind!=='practice'&&!f.done)bigText(ctx,w.ko?'KO!':'Time!',W/2,ground-size*0.55,(up?40:54)*Math.min(1.15,0.6+(f.overT||0)*3),'#FFD23F');
+  if(f.label&&f.kind!=='practice'&&!f.done){ctx.fillStyle='#9aa9bd';ctx.font='600 12px system-ui,sans-serif';ctx.textAlign='center';ctx.fillText(f.label,W/2,up?H*0.56+4:H*0.955);}
+  if(f.paused){ctx.fillStyle='rgba(12,17,26,.7)';ctx.fillRect(0,0,W,H);bigText(ctx,'Paused. Tap to carry on.',W/2,H/2,20,'#eef2f7');}
 }
 var lastT=0,homeT=0;
 function frame(now){
@@ -1570,16 +1612,22 @@ function frame(now){
   if(view==='hatch'){if(hs.beat>1)hatchFrame(dt);return;}
   if(view==='result'){resultFrame(dt);return;}
   if(view==='home'){var en=entry();if(en){homeT+=dt;var g=fit($('h-cv')),c=creature();g.ctx.clearRect(0,0,g.w,g.h);
-    var hz=g.h*(0.46+0.22*(c.adult?1:c.round/c.cfg.rounds));shadow(g.ctx,g.w/2+hz*0.06,g.h*0.95,hz);SparlingArt.draw(g.ctx,{x:g.w/2+hz*0.06,y:g.h*0.94,size:hz,facing:1,species:en.sp,element:en.el,pose:'idle',time:save.rm?0:homeT});}return;}
+    var hz=g.h*(0.46+0.22*(c.adult?1:c.round/c.cfg.rounds));g.ctx.beginPath();g.ctx.ellipse(g.w/2,g.h*0.93,Math.min(g.w*0.42,g.h*0.75),g.h*0.065,0,0,6.2832);g.ctx.fillStyle=MID[en.el];g.ctx.globalAlpha=0.4;g.ctx.fill();g.ctx.globalAlpha=1;g.ctx.lineWidth=2;g.ctx.strokeStyle=MID[en.el];g.ctx.stroke();shadow(g.ctx,g.w/2+hz*0.06,g.h*0.95,hz);SparlingArt.draw(g.ctx,{x:g.w/2+hz*0.06,y:g.h*0.94,size:hz,facing:1,species:en.sp,element:en.el,pose:'idle',time:save.rm?0:homeT});}return;}
   if(view!=='fight'||!fight)return;
   var f=fight,i;
   if(!f.paused&&!f.done){
-    f.time+=dt;f.acc+=dt*E.TPS*f.speed;var guard=0;
-    while(f.acc>=1&&!f.w.over&&guard++<64){tickFight();f.acc-=1;}
-    for(i=0;i<2;i++)if(f.flash[i]>0)f.flash[i]=Math.max(0,f.flash[i]-dt*6);
+    f.time+=dt;var guard=0;
+    if(f.intro>0)f.intro-=dt;                      // "Ready ... Fight!"
+    else if(f.stop>0)f.stop-=dt;                   // a hit holds the picture for a moment
+    else{f.acc+=dt*E.TPS*f.speed;while(f.acc>=1&&!f.w.over&&guard++<64){tickFight();f.acc-=1;if(f.stop>0)break;}}
+    for(i=0;i<2;i++){if(f.flash[i]>0)f.flash[i]=Math.max(0,f.flash[i]-dt*6);
+      var hf=Math.max(0,f.w.f[i].hp)/f.w.f[i].maxHp;if(f.trail[i]<hf)f.trail[i]=hf;else if(f.trailT[i]>0)f.trailT[i]-=dt;else f.trail[i]=Math.max(hf,f.trail[i]-dt*0.7);}
     for(i=f.fx.length-1;i>=0;i--){f.fx[i].a-=dt*1.4;if(f.fx[i].a<=0)f.fx.splice(i,1);}
+    for(i=f.sparks.length-1;i>=0;i--){f.sparks[i].t+=dt*(f.speed>1?9:5.5);if(f.sparks[i].t>=1)f.sparks.splice(i,1);}
+    for(i=f.dmg.length-1;i>=0;i--){f.dmg[i].a-=dt*1.5;if(f.dmg[i].a<=0)f.dmg.splice(i,1);}
+    if(f.shake>0)f.shake=Math.max(0,f.shake-dt);
     if(f.kind==='practice'){tickPractice(now);if(!fight)return;}
-    else if(f.w.over){f.overT=(f.overT||0)+dt;if(f.overT>0.9)finishFight();}
+    else if(f.w.over){if(!f.overT){f.shake=0.35;if(f.speed<=1){tone(f.w.ko?110:330,.4,'sawtooth',.08);buzz(80);}}f.overT=(f.overT||0)+dt;if(f.overT>1.15)finishFight();}
   }
   if(!fight)return; // a finished bout can hand over to another screen
   drawArena();
@@ -1600,7 +1648,7 @@ function finishFight(forced){
     rndEnd(won,{p:n[E.PUNCH],k:n[E.KICK],b:n[E.BLOCK],i:n[E.IN],o:n[E.OUT]});
     tone(won?660:230,.25);
     h='<div class="panel col"><h2>'+(forced===undefined&&w.winner===-1?'A draw':(won?'You won':(f.rival?FOES[f.rival][0]:nm(en))+' won'))+'</h2><p class="dim small">'+nm(en)+' watched '+f.s.taught+' of your decisions: '+n[E.PUNCH]+' punches, '+n[E.KICK]+' kicks, '+n[E.BLOCK]+' blocks.</p></div>'+
-      '<button class="btn main" data-act="practise">Let it practise</button>'+((en.taught||0)<MAXTAUGHT?'<div class="row"><button class="btn" data-act="teach">Fight again</button>'+(c.round>0?'<button class="btn" data-act="drill">Drill</button>':'')+'</div>':'')+'<button class="btn" data-act="home">Back to the yard</button>';
+      '<button class="btn main" data-act="practise">Let it practise</button>'+((en.taught||0)<MAXTAUGHT?'<div class="row"><button class="btn" data-act="teach">Fight '+nm(en)+'</button><button class="btn" data-act="drill">Drill a rival</button></div>':'')+'<button class="btn" data-act="home">Back to the yard</button>';
   }else if(f.kind==='battle'){
     var bw=forced===undefined?w.winner===1:forced,draw=forced===undefined&&w.winner===-1;
     if(forced===undefined){if(bw)en.w=(en.w||0)+1;else if(!draw)en.l=(en.l||0)+1;store();}
@@ -1766,17 +1814,16 @@ function paintBrain(){
   var w1=function(i,j){return j<on?net.w1[j*NI+i]:0;},w2=function(j,k){return j<on?net.w2[k*NH+j]:0;};
   ctx.clearRect(0,0,W,H);
   ctx.beginPath();if(ctx.roundRect)ctx.roundRect(0,0,W,H,14);else ctx.rect(0,0,W,H);ctx.fillStyle=PALE[en.el]||'#EEEDFE';ctx.fill();
-  var lab=Math.min(96,W*0.28),xi=lab+14,xo=W-Math.min(70,W*0.22),xh=(xi+xo)/2,top=12,bot=H-12,step=(bot-top)/(NI+(SGROUP.length-1)*0.7);
+  var lab=Math.min(96,W*0.28),xi=lab+16,xo=W-Math.min(70,W*0.22),xh=(xi+xo)/2,top=14,bot=H-14,step=(bot-top)/(NI+(SGROUP.length-1)*0.9);
   var grp=function(i){for(var q=0;q<SGROUP.length;q++)if(i<=SGROUP[q][2])return q;return 0;};
-  var yi=function(i){return top+(i+0.5+grp(i)*0.7)*step;},yh=function(j){return top+(bot-top)*(j+0.5)/NH;},yo=function(k){return top+(bot-top)*(k+0.5)/NA;};
+  var yi=function(i){return top+(i+0.5+grp(i)*0.9)*step;},yh=function(j){return top+8+(bot-top-16)*(j+0.5)/NH;},yo=function(k){return top+(bot-top)*(k+0.5)/NA;};
   var m1=0,m2=0;for(i=0;i<NI;i++)for(j=0;j<NH;j++)m1=Math.max(m1,Math.abs(w1(i,j)));for(j=0;j<NH;j++)for(k=0;k<NA;k++)m2=Math.max(m2,Math.abs(w2(j,k)));
   ctx.lineCap='round';
-  var path=function(x1,y1,x2,y2){var mx=(x1+x2)/2;ctx.beginPath();ctx.moveTo(x1,y1);ctx.bezierCurveTo(mx,y1,mx,y2,x2,y2);};
+  var path=function(x1,y1,x2,y2){var c1=x1+(x2-x1)*0.45,c2=x1+(x2-x1)*0.55;ctx.beginPath();ctx.moveTo(x1,y1);ctx.bezierCurveTo(c1,y1,c2,y2,x2,y2);};
   var e1=[],e2=[];
-  if(!sel){
-    for(i=0;i<NI;i++)for(j=0;j<NH;j++)e1.push([i,j]);for(j=0;j<NH;j++)for(k=0;k<NA;k++)e2.push([j,k]);
-    e1.sort(function(a,b){return Math.abs(w1(b[0],b[1]))-Math.abs(w1(a[0],a[1]));});e2.sort(function(a,b){return Math.abs(w2(b[0],b[1]))-Math.abs(w2(a[0],a[1]));});
-    e1=e1.slice(0,56);e2=e2.slice(0,32);
+  if(!sel){ // nothing picked: each working hidden unit's two strongest senses, and each move's two strongest hidden units
+    for(j=0;j<on;j++)topBy(NI,2,function(i){return w1(i,j);}).forEach(function(i){e1.push([i,j]);});
+    for(k=0;k<NA;k++)topBy(on,2,function(j){return w2(j,k);}).forEach(function(j){e2.push([j,k]);});
   }else if(sel.t==='o'){
     for(j=0;j<NH;j++)e2.push([j,sel.i]);
     topBy(NH,4,function(j){return w2(j,sel.i);}).forEach(function(j){topBy(NI,5,function(i){return w1(i,j);}).forEach(function(i){e1.push([i,j]);});});
@@ -1789,16 +1836,19 @@ function paintBrain(){
   var all=[];
   for(i=0;i<e1.length;i++)if(w1(e1[i][0],e1[i][1]))all.push([xi,yi(e1[i][0]),xh,yh(e1[i][1]),w1(e1[i][0],e1[i][1])/(m1||1)]);
   for(i=0;i<e2.length;i++)if(w2(e2[i][0],e2[i][1]))all.push([xh,yh(e2[i][0]),xo,yo(e2[i][1]),w2(e2[i][0],e2[i][1])/(m2||1)]);
-  // "less" first, as dotted ink; then "more" on top, as outlined strokes in the coat colour
-  ctx.setLineDash([1,6]);ctx.strokeStyle=ink;ctx.globalAlpha=sel?0.75:0.5;
-  for(i=0;i<all.length;i++)if(all[i][4]<=0){path(all[i][0],all[i][1],all[i][2],all[i][3]);ctx.lineWidth=1.6+2.2*-all[i][4];ctx.stroke();}
-  ctx.setLineDash([]);ctx.globalAlpha=1;
-  for(i=0;i<all.length;i++)if(all[i][4]>0){path(all[i][0],all[i][1],all[i][2],all[i][3]);ctx.lineWidth=3.6+3.4*all[i][4];ctx.strokeStyle=P.line;ctx.stroke();}
-  for(i=0;i<all.length;i++)if(all[i][4]>0){path(all[i][0],all[i][1],all[i][2],all[i][3]);ctx.lineWidth=1.2+3.4*all[i][4];ctx.strokeStyle=P.body;ctx.stroke();}
-  var r=Math.max(2.6,Math.min(5.5,step*0.4)),is=function(t,i){return sel&&sel.t===t&&sel.i===i;},dot=function(x,y,rad,fill,lw){ctx.beginPath();ctx.arc(x,y,rad,0,6.2832);ctx.fillStyle=fill;ctx.fill();ctx.lineWidth=lw;ctx.strokeStyle=P.line;ctx.stroke();};
+  // a soft plate behind each group of senses keeps them tidy
+  for(i=0;i<SGROUP.length;i++){rrect(ctx,xi-9,yi(SGROUP[i][1])-step*0.5-1,18,yi(SGROUP[i][2])-yi(SGROUP[i][1])+step+2,9);ctx.fillStyle='rgba(255,255,255,.6)';ctx.fill();}
+  // "less" first, as dotted ink; then "more" on top, as fine outlined strokes in the coat colour. Weak links are fainter.
+  ctx.setLineDash([1,5]);ctx.strokeStyle=ink;
+  for(i=0;i<all.length;i++)if(all[i][4]<=0){path(all[i][0],all[i][1],all[i][2],all[i][3]);ctx.globalAlpha=0.3+0.5*-all[i][4];ctx.lineWidth=1.3+1.5*-all[i][4];ctx.stroke();}
+  ctx.setLineDash([]);
+  for(i=0;i<all.length;i++)if(all[i][4]>0){ctx.globalAlpha=0.5+0.5*all[i][4];path(all[i][0],all[i][1],all[i][2],all[i][3]);ctx.lineWidth=2.8+2.4*all[i][4];ctx.strokeStyle=P.line;ctx.stroke();
+    path(all[i][0],all[i][1],all[i][2],all[i][3]);ctx.lineWidth=1.2+2.4*all[i][4];ctx.strokeStyle=P.body;ctx.stroke();}
+  ctx.globalAlpha=1;
+  var r=Math.max(2.4,Math.min(4.5,step*0.34)),is=function(t,i){return sel&&sel.t===t&&sel.i===i;},dot=function(x,y,rad,fill,lw){ctx.beginPath();ctx.arc(x,y,rad,0,6.2832);ctx.fillStyle=fill;ctx.fill();ctx.lineWidth=lw;ctx.strokeStyle=P.line;ctx.stroke();};
   brain.pts=[];
-  for(i=0;i<NI;i++){dot(xi,yi(i),is('i',i)?r+3:r,is('i',i)?P.body:'#fff',is('i',i)?3:1.8);brain.pts.push({t:'i',i:i,x:xi,y:yi(i)});}
-  for(j=0;j<NH;j++){if(j<on)dot(xh,yh(j),is('h',j)?10:6.5,is('h',j)?'#fff':P.body,is('h',j)?3.5:2.5);
+  for(i=0;i<NI;i++){dot(xi,yi(i),is('i',i)?r+3:r,is('i',i)?P.body:'#fff',is('i',i)?3:1.4);brain.pts.push({t:'i',i:i,x:xi,y:yi(i)});}
+  for(j=0;j<NH;j++){if(j<on)dot(xh,yh(j),is('h',j)?9:5.5,is('h',j)?'#fff':P.body,is('h',j)?3:2);
     else{ctx.beginPath();ctx.arc(xh,yh(j),is('h',j)?8:5.5,0,6.2832);ctx.setLineDash([2,3]);ctx.lineWidth=1.6;ctx.strokeStyle=ink;ctx.globalAlpha=0.55;ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;} // not grown yet
     brain.pts.push({t:'h',i:j,x:xh,y:yh(j)});}
   ctx.textBaseline='middle';
@@ -1807,11 +1857,11 @@ function paintBrain(){
     ctx.fillStyle=ink;ctx.font=(is('o',k)?'800':'700')+' 13px system-ui,sans-serif';ctx.textAlign='left';ctx.fillText(MOVES[k],xo+gr+6,gy);brain.pts.push({t:'o',i:k,x:xo+18,y:gy});}
   ctx.font='600 12px system-ui,sans-serif';ctx.textAlign='right';
   for(i=0;i<SGROUP.length;i++){var y1=yi(SGROUP[i][1]),y2=yi(SGROUP[i][2]);ctx.fillStyle=ink;ctx.fillText(SGROUP[i][0],lab,(y1+y2)/2);
-    if(y2>y1){ctx.beginPath();ctx.moveTo(lab+6,y1-r);ctx.lineTo(lab+6,y2+r);ctx.lineWidth=1.5;ctx.strokeStyle=ink;ctx.globalAlpha=0.35;ctx.stroke();ctx.globalAlpha=1;}}
+    }
   ctx.textBaseline='alphabetic';
   // what the picture says, in words. Influence through the hidden units is added up as if they were straight lines, so it is a rough guide.
   var inf=function(i,k){var t=0;for(var j=0;j<NH;j++)t+=w1(i,j)*w2(j,k);return t;},cap,ord,q=function(n){return '\u201c'+n+'\u201d';};
-  if(!sel)cap='Coloured lines mean more of what they lead to; dotted lines mean less. Thicker is stronger. Tap a move, a sense or a hidden unit.';
+  if(!sel)cap='Its strongest links. A coloured line means more of what it leads to; a dotted line means less. Tap a move, a sense or a hidden unit to see all of its links.';
   else if(sel.t==='o'){ord=[];for(i=0;i<NI;i++)ord.push(i);ord.sort(function(x,y){return inf(y,sel.i)-inf(x,sel.i);});
     cap=MOVES[sel.i]+': more with '+q(SENSE[ord[0]])+' and '+q(SENSE[ord[1]])+'; less with '+q(SENSE[ord[NI-1]])+'. A rough reading.';}
   else if(sel.t==='i'){ord=[0,1,2,3,4,5];ord.sort(function(x,y){return inf(sel.i,y)-inf(sel.i,x);});
@@ -1841,7 +1891,7 @@ function menu(){
   sheet('<div class="top"><h2>Sparlings</h2><button class="icon" data-act="close" aria-label="Close">✕</button></div>'+
     '<p class="small dim">In development. Creatures raised now may not carry over.</p>'+
     sw('snd','Sound')+sw('vib','Vibration')+(fsOK?sw('fs','Full screen'):'')+sw('rm','Reduce motion')+
-    '<button class="btn" data-act="how">How to play</button>'+
+    (save.list.length?'<button class="btn" data-act="list">Your creatures</button>':'')+'<button class="btn" data-act="how">How to play</button>'+
     (save.list.length?'<button class="btn" data-act="wipe">Release every creature</button>':'')+
     '<a class="back" href="../">← Noodle Games</a>');
 }
@@ -1852,7 +1902,7 @@ function how(){
     '<li>A hit that catches the other fighter in the middle of a move does extra damage.</li>'+
     '<li>Your creature learns from what you do. After a bout or two, let it practise: it goes over your moves, then breeds better versions of itself over twenty generations of fast bouts.</li>'+
     '<li>After practice you see before and after. <b>Keep it</b>, or <b>Discard</b> to undo the practice and teach that training again.</li>'+
-    '<li>From the second training you can <b>Drill</b>: you fight the next rival it has not beaten while it watches, so it learns your answers to that rival.</li>'+
+    '<li><b>Drill a rival</b> (or tap a rival on the yard): you fight that rival while your creature watches, so it learns your answers to it.</li>'+
     '<li>Watch two numbers: how often it beats the ladder of four set fighters, and how closely it fights like you.</li>'+
     '<li><b>Brain</b> on the yard draws its network: what it senses, its hidden units and its six moves. A hatchling has four hidden units working and grows two more with each training.</li>'+
     '<li>After six trainings it is an adult. It gets a card, stops learning, and fights on its own.</li>'+
@@ -1885,7 +1935,7 @@ function act(a){
   else if(a==='foes'){goFS();fight=null;drawFoes();}
   else if(a==='card')drawCard();
   else if(a==='brain')drawBrain();
-  else if(a==='list')drawList();
+  else if(a==='list'){closeSheet();if(pr||(fight&&!fight.done))return;fight=null;drawList();}
   else if(a==='new'){resetHatch();drawHatch();}
 }
 document.addEventListener('click',function(ev){
