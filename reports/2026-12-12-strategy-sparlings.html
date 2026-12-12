@@ -97,6 +97,26 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .rv{border:2px solid var(--line);border-radius:10px;padding:3px 4px;font-size:12px;text-align:center;line-height:1.25;color:var(--dim);background:var(--panel);min-height:44px}
 .rv b{display:block;font-size:13px;color:var(--chalk)}
 .rv.ok{border-color:var(--el)} .rv.ok b{color:var(--el)} .rv.nx{border-style:dashed;border-color:var(--chalk)}
+.cgrid{flex:1;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"top" "card" "side";gap:10px}
+.ctop{grid-area:top} .cleft{grid-area:card;min-height:0;min-width:0;display:flex;align-items:center;justify-content:center} .cside{grid-area:side;display:flex;flex-direction:column;gap:8px;min-height:0}
+.tcard{--u:3px;box-sizing:border-box;border:calc(var(--u)*1.5) solid var(--ink);border-radius:calc(var(--u)*6);background:var(--pale);color:var(--ink);padding:calc(var(--u)*4);display:flex;flex-direction:column;gap:calc(var(--u)*2);font-size:calc(var(--u)*5);line-height:1.15;overflow:hidden}
+.tc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:calc(var(--u)*2)}
+.tc-name{font:800 calc(var(--u)*9.5)/1 var(--display);display:block}
+.tc-sp{font-size:calc(var(--u)*4.6);opacity:.78}
+.tc-badge{display:flex;align-items:center;gap:calc(var(--u)*1);border:calc(var(--u)*0.8) solid var(--ink);border-radius:999px;padding:calc(var(--u)*0.8) calc(var(--u)*3) calc(var(--u)*0.8) calc(var(--u)*2);font-weight:800;font-size:calc(var(--u)*4.6);background:rgba(255,255,255,.6);flex:none}
+.tc-badge svg{width:calc(var(--u)*5.5);height:calc(var(--u)*5.5)}
+.tc-port{flex:1;min-height:0;border-radius:calc(var(--u)*4);background:rgba(255,255,255,.62);position:relative;overflow:hidden}
+.tc-port canvas{position:absolute;inset:0;width:100%;height:100%}
+.tc-style{font:800 calc(var(--u)*5.6)/1.1 var(--display);text-align:center;min-height:calc(var(--u)*6.4)}
+.tc-style.stamp{animation:stamp .45s ease-out}
+@keyframes stamp{0%{transform:scale(1.7);opacity:0}60%{transform:scale(.94);opacity:1}100%{transform:scale(1)}}
+.tc-row{display:grid;grid-template-columns:calc(var(--u)*25) 1fr calc(var(--u)*9);align-items:center;gap:calc(var(--u)*2);padding:calc(var(--u)*0.7) calc(var(--u)*1.6);border-radius:calc(var(--u)*2);font-size:calc(var(--u)*4.9);font-weight:600}
+.tc-row .tb{height:calc(var(--u)*3.4);border-radius:99px;background:rgba(255,255,255,.75);border:calc(var(--u)*0.5) solid var(--ink);overflow:hidden}
+.tc-row .tb i{display:block;height:100%;width:0;background:var(--mid);transition:width .5s ease-out}
+.tc-row b{text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
+.tc-row.best{background:var(--tint)}
+.tc-rec{text-align:center;font-weight:800;font-size:calc(var(--u)*5)}
+.tc-foot{display:flex;justify-content:space-between;gap:calc(var(--u)*2);font-size:calc(var(--u)*3.7);opacity:.8}
 .rsplit{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
 #r-ladder{width:100%;height:190px;display:block;flex:none}
 .rright{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;opacity:0;transition:opacity .35s}
@@ -139,6 +159,7 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
   h1{font-size:26px}
   .picks{grid-template-columns:repeat(4,1fr)}
   .rsplit{flex-direction:row;gap:14px} #r-ladder{width:32%;height:100%}
+  .cgrid{grid-template-rows:auto minmax(0,1fr);grid-template-columns:auto minmax(0,1fr);grid-template-areas:"card top" "card side";column-gap:16px} .cside{justify-content:flex-end}
   .eggs{grid-template-columns:repeat(4,1fr)} .egg canvas{height:84px}
   .badge{width:66px;height:66px;font-size:13px} .badge svg{width:22px;height:22px}
 }
@@ -193,9 +214,11 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
 </section>
 
 <section class="screen" id="s-card">
-  <div class="top"><h2>Its card</h2><button class="icon" data-act="home" aria-label="Back">✕</button></div>
-  <div class="grow scroll col"><div class="card" id="c-card"></div><p class="small dim" id="c-note"></p></div>
-  <div class="col" id="c-btns"></div>
+  <div class="cgrid">
+    <div class="top ctop"><div><h2 id="c-rec"></h2><span class="small dim" id="c-sub"></span></div><button class="icon" data-act="menu" aria-label="Menu">☰</button></div>
+    <div class="cleft" id="c-left"><div class="tcard" id="c-card" data-act="skipreveal"></div></div>
+    <div class="cside"><p class="small dim" id="c-note"></p><div class="col" id="c-btns"></div></div>
+  </div>
 </section>
 
 <section class="screen" id="s-foes">
@@ -1452,6 +1475,7 @@ function habits(c){var out=[],p=new Float64Array(E.NA),x=new Float64Array(E.NI),
 function drawHome(){
   var en=entry();if(!en){drawHatch();return;}
   var c=creature();setEl(en.el);
+  if(c.adult&&en.card){drawCard();return;}
   if(!en.per){var m0=E.measure(c,80);en.per=m0.per;en.perN=m0.perN;store();}
   $('h-name').textContent=nm(en);$('h-chip').textContent=SP[en.sp].n+' · '+EL[en.el];
   $('h-brain').textContent=c.adult||!c.grow?'Brain':'Brain '+E.unitsOn(c)+'/12';
@@ -1611,6 +1635,7 @@ function frame(now){
   requestAnimationFrame(frame);var dt=Math.min(0.1,(now-lastT)/1000||0);lastT=now;
   if(view==='hatch'){if(hs.beat>1)hatchFrame(dt);return;}
   if(view==='result'){resultFrame(dt);return;}
+  if(view==='card'){cardFrame(dt);return;}
   if(view==='home'){var en=entry();if(en){homeT+=dt;var g=fit($('h-cv')),c=creature();g.ctx.clearRect(0,0,g.w,g.h);
     var hz=g.h*(0.46+0.22*(c.adult?1:c.round/c.cfg.rounds));g.ctx.beginPath();g.ctx.ellipse(g.w/2,g.h*0.93,Math.min(g.w*0.42,g.h*0.75),g.h*0.065,0,0,6.2832);g.ctx.fillStyle=MID[en.el];g.ctx.globalAlpha=0.4;g.ctx.fill();g.ctx.globalAlpha=1;g.ctx.lineWidth=2;g.ctx.strokeStyle=MID[en.el];g.ctx.stroke();shadow(g.ctx,g.w/2+hz*0.06,g.h*0.95,hz);SparlingArt.draw(g.ctx,{x:g.w/2+hz*0.06,y:g.h*0.94,size:hz,facing:1,species:en.sp,element:en.el,pose:'idle',time:save.rm?0:homeT});}return;}
   if(view!=='fight'||!fight)return;
@@ -1648,12 +1673,12 @@ function finishFight(forced){
     rndEnd(won,{p:n[E.PUNCH],k:n[E.KICK],b:n[E.BLOCK],i:n[E.IN],o:n[E.OUT]});
     tone(won?660:230,.25);
     h='<div class="panel col"><h2>'+(forced===undefined&&w.winner===-1?'A draw':(won?'You won':(f.rival?FOES[f.rival][0]:nm(en))+' won'))+'</h2><p class="dim small">'+nm(en)+' watched '+f.s.taught+' of your decisions: '+n[E.PUNCH]+' punches, '+n[E.KICK]+' kicks, '+n[E.BLOCK]+' blocks.</p></div>'+
-      '<button class="btn main" data-act="practise">Let it practise</button>'+((en.taught||0)<MAXTAUGHT?'<div class="row"><button class="btn" data-act="teach">Fight '+nm(en)+'</button><button class="btn" data-act="drill">Drill a rival</button></div>':'')+'<button class="btn" data-act="home">Back to the yard</button>';
+      '<button class="btn main" data-act="practise">Let it practise</button>'+((en.taught||0)<MAXTAUGHT?'<div class="row"><button class="btn" data-act="teach">Fight '+nm(en)+'</button><button class="btn" data-act="drill">Drill a rival</button></div>':'')+'<button class="btn" data-act="home">Back</button>';
   }else if(f.kind==='battle'){
     var bw=forced===undefined?w.winner===1:forced,draw=forced===undefined&&w.winner===-1;
     if(forced===undefined){if(bw)en.w=(en.w||0)+1;else if(!draw)en.l=(en.l||0)+1;store();}
     rndEnd(bw,{score:Math.round(Math.max(0,w.f[1].hp))});tone(bw?660:230,.25);
-    h='<div class="panel col"><h2>'+(draw?'A draw':(bw?nm(en)+' wins':f.names[0]+' wins'))+'</h2><p class="dim small">'+(bw?(w.ko?'By knockout.':'On health when time ran out.'):reason(f,en,c))+'</p></div><button class="btn main" data-act="foes">Fight again</button><button class="btn" data-act="home">Back to the yard</button>';
+    h='<div class="panel col"><h2>'+(draw?'A draw':(bw?nm(en)+' wins':f.names[0]+' wins'))+'</h2><p class="dim small">'+(bw?(w.ko?'By knockout.':'On health when time ran out.'):reason(f,en,c))+'</p></div><button class="btn main" data-act="foes">Fight again</button><button class="btn" data-act="home">Back</button>';
   }else{
     if(f.back&&pr&&pr.res){fight=null;drawResult(true);return;}
     h='<div class="panel col"><h2>'+(w.winner===-1?'A draw':(w.winner===1?nm(en)+' wins':f.names[0]+' wins'))+'</h2>'+(w.winner===0?'<p class="dim small">'+reason(f,en,c)+'</p>':'')+'</div><button class="btn main" data-act="home">Back to the yard</button><button class="btn" data-act="watch">Watch another</button>';
@@ -1777,6 +1802,7 @@ function paintStar(){ // its five card stats, before (dotted) and after (in its 
 function keepPractice(){
   var en=entry(),c=creature(),a=pr.res.after;E.endRound(c);
   en.hist=en.hist||[];en.hist.push([a.wins,a.like]);en.per=a.per;en.perN=a.perN;en.taught=0;en.ex0=null;en.habit=pr.res.habit;
+  if(c.adult){en.card=c.card;en.grown=new Date().toISOString().slice(0,10);en.style=styleLine(en,c);en.rev=0;}
   persist();pr=null;fight=null;if(c.adult)drawCard(true);else drawHome();
 }
 function discardPractice(){ // back to how it was before this training: the practice is undone and this training's taught bouts are forgotten
@@ -1787,13 +1813,62 @@ function discardPractice(){ // back to how it was before this training: the prac
 
 /* ---------- card and list ---------- */
 var STAT=[['power','Power'],['guard','Guard'],['cunning','Cunning'],['nerve','Nerve'],['pace','Pace']];
-function drawCard(fresh){var en=entry();if(!en||!en.card){drawHome();return;}setEl(en.el);
-  var h='<div style="display:flex;justify-content:center;background:'+PALE[en.el]+';border-radius:14px;padding:8px">'+lookTag(en.sp,en.el,'',140)+'</div><div class="top" style="min-height:0"><h2>'+nm(en)+'</h2><span class="chip">'+EL[en.el]+'</span></div>';
-  for(var i=0;i<STAT.length;i++){var v=en.card.stats[STAT[i][0]];h+='<div class="stat"><span>'+STAT[i][1]+'</span><div class="bar"><i style="width:'+v+'%"></i></div><b>'+v+'</b></div>';}
-  $('c-card').innerHTML=h;
-  $('c-note').textContent=(fresh?'It has grown up. ':'')+'Measured in 120 standard bouts against the same four fighters every creature meets. It won '+en.card.rating+'% of them. The card never changes.';
-  $('c-btns').innerHTML='<button class="btn main" data-act="foes">Send it to battle</button><button class="btn" data-act="home">Back to the yard</button>';
-  show('card');}
+var TINT={fire:'rgba(216,90,48,.26)',water:'rgba(55,138,221,.26)',earth:'rgba(186,117,23,.28)',air:'rgba(127,119,221,.28)'},SPORDER=['sp1','sp2','sp3','sp4','sp5','sp6','sp7','sp8','sp9','sp10','sp11','sp12'],ELORDER=['fire','water','earth','air'];
+// One short phrase for how it fights, from its measured card and the moves it chooses (the wording is a first draft).
+function styleLine(en,c){
+  var st=en.card.stats,a=E.measure(c,80).acts,n=a[0]+a[1]+a[2]+a[3]+a[4]+a[5]||1,adj,noun;
+  adj=a[E.BLOCK]/n>=0.22?'Patient':(a[E.OUT]/n>=0.2?'Cagey':(a[E.IN]/n>=0.34?'Eager':(a[E.WAIT]/n>=0.4?'Watchful':'Steady')));
+  noun=st.cunning>=60?'counter-puncher':(a[E.KICK]>=a[E.PUNCH]?'kicker':(st.guard>=55?'blocker':(st.pace>=70?'finisher':'brawler')));
+  return adj+' '+noun;
+}
+function cardNo(en){return SPORDER.indexOf(en.sp)*4+ELORDER.indexOf(en.el)+1;}
+var rv={on:false,t:0,i:0,w:null};
+function bestStat(st){var b=0,i;for(i=1;i<STAT.length;i++)if(st[STAT[i][0]]>st[STAT[b][0]])b=i;return b;}
+// The adult's home: its Top Trumps card (name, species, element, portrait, style line, five measured stats, win record, footer).
+function drawCard(reveal){
+  var en=entry();if(!en||!en.card){drawHome();return;}
+  var c=creature(),st=en.card.stats,h,i,d='';setEl(en.el);
+  if(!en.style){en.style=styleLine(en,c);store();}
+  if(reveal===undefined)reveal=!en.rev;
+  rv.on=!!reveal&&!save.rm;rv.t=0;rv.i=0;rv.w=null;
+  if(!rv.on&&!en.rev){en.rev=1;store();}
+  if(en.grown){try{d=new Date(en.grown+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}catch(e){d=en.grown;}}
+  h='<div class="tc-head"><div><b class="tc-name">'+nm(en)+'</b><span class="tc-sp">'+SP[en.sp].n+'</span></div><span class="tc-badge">'+icon(en.el)+EL[en.el]+'</span></div>'+
+    '<div class="tc-port"><canvas id="c-cv"></canvas></div><div class="tc-style" id="c-style">'+(rv.on?'':en.style)+'</div>';
+  for(i=0;i<STAT.length;i++)h+='<div class="tc-row'+(!rv.on&&i===bestStat(st)?' best':'')+'" id="c-row'+i+'"><span>'+STAT[i][1]+(!rv.on&&i===bestStat(st)?' ★':'')+'</span><div class="tb"><i style="width:'+(rv.on?0:st[STAT[i][0]])+'%"></i></div><b>'+(rv.on?'–':st[STAT[i][0]])+'</b></div>';
+  h+='<div class="tc-rec" id="c-wl">Won '+(en.w||0)+' · Lost '+(en.l||0)+'</div><div class="tc-foot"><span>Raised by '+(clean(save.me)||'you')+(d?' · '+d:'')+'</span><span>No. '+cardNo(en)+' of 48</span></div>';
+  var card=$('c-card');card.innerHTML=h;card.style.setProperty('--ink',DARK[en.el]);card.style.setProperty('--pale',PALE[en.el]);card.style.setProperty('--mid',MID[en.el]);card.style.setProperty('--tint',TINT[en.el]);
+  $('c-rec').textContent=rv.on?'Meet your adult':'Its card';$('c-sub').textContent=rv.on?'Measuring it in standard bouts':'Adult · fights on its own';
+  $('c-note').textContent='Its stats were measured in standard bouts against the same four rivals every creature meets. The card never changes; only its win record does.';
+  $('c-btns').innerHTML='<button class="btn main" data-act="foes">Send it to battle</button><div class="row"><button class="btn" data-act="brain">Brain</button><button class="btn" data-act="list">Creatures</button></div>';
+  show('card');sizeCard();
+}
+function sizeCard(){var b=$('c-left').getBoundingClientRect(),w=Math.max(150,Math.min(b.width,b.height*5/7,380)),card=$('c-card');card.style.width=w+'px';card.style.height=(w*1.4)+'px';card.style.setProperty('--u',(w/100)+'px');}
+function endReveal(){
+  var en=entry(),st=en.card.stats,b=bestStat(st),i,row;if(!rv.on)return;rv.on=false;
+  for(i=0;i<STAT.length;i++){row=$('c-row'+i);row.querySelector('i').style.width=st[STAT[i][0]]+'%';row.querySelector('b').textContent=st[STAT[i][0]];}
+  row=$('c-row'+b);row.classList.add('best');row.querySelector('span').textContent=STAT[b][1]+' ★';
+  $('c-style').textContent=en.style;$('c-style').classList.add('stamp');
+  $('c-rec').textContent='Its card';$('c-sub').textContent='Adult · fights on its own';
+  en.rev=1;store();tone(880,.35);buzz(40);
+}
+// While it is being measured the portrait shows its standard bouts at speed, and each stat lands on the card in turn.
+function cardFrame(dt){
+  var en=entry(),cv=$('c-cv');if(!en||!en.card||!cv)return;
+  var c=creature(),g=fit(cv),ctx=g.ctx,W=g.w,H=g.h,st=en.card.stats,i,k,row,v,d,s,size;
+  ctx.clearRect(0,0,W,H);rv.t+=dt;
+  if(!rv.on){size=Math.min(H*0.78,W*0.62);shadow(ctx,W/2+size*0.05,H*0.94,size);SparlingArt.draw(ctx,{x:W/2+size*0.05,y:H*0.93,size:size,facing:1,species:en.sp,element:en.el,pose:'idle',time:save.rm?0:rv.t});return;}
+  if(!rv.w||rv.w.w.over){rv.w=showcase(c,rv.n=(rv.n||0)+1);rv.acc=0;}
+  rv.acc+=dt*E.TPS*6;while(rv.acc>=1&&!rv.w.w.over){E.step(rv.w.w,rv.w.pol0(rv.w.w,0,rv.w.rand),rv.w.pol1(rv.w.w,1,rv.w.rand),rv.w.rand);rv.acc-=1;}
+  var ground=H*0.9,mar=W*0.05,pxu=(W-2*mar)/100;size=Math.min(H*0.66,pxu*23);
+  for(d=0;d<2;d++){s=1-d;var ff=rv.w.w.f[s],ps=poseOf(ff,rv.w.w.over,rv.w.w.over&&rv.w.w.winner===1-s,rv.t,0.5),L=s===1?{sp:en.sp,el:en.el}:botLook(rv.w.key),x=mar+(100-ff.x)*pxu;
+    shadow(ctx,x,ground+1,size);SparlingArt.draw(ctx,{x:x,y:ground,size:size,facing:d===0?1:-1,species:L.sp,element:L.el,pal:L.pal,pose:ps.pose,phase:ps.phase,p:ps.p,time:rv.t,reach:ps.m?Math.max(size*0.4,ps.m.range*ff.body.reach*pxu-size*0.1):undefined});}
+  k=Math.floor((rv.t-0.9)/1.0); // one stat a second, after a short start
+  for(i=0;i<STAT.length&&i<=k;i++){row=$('c-row'+i);v=st[STAT[i][0]];row.querySelector('i').style.width=v+'%';row.querySelector('b').textContent=Math.round(v*Math.min(1,(rv.t-0.9-i)/0.5));
+    if(i>=rv.i){rv.i=i+1;tone(520+i*60,.09);buzz(10);}}
+  $('c-style').textContent=k<STAT.length?'Measuring '+STAT[Math.max(0,Math.min(STAT.length-1,k+1>STAT.length-1?STAT.length-1:Math.max(0,k+1)))][1]+'…':'';
+  if(rv.t>0.9+STAT.length+0.5)endReveal();
+}
 function drawList(){var h='';
   for(var i=0;i<save.list.length;i++){var o=save.list[i];
     h+='<button class="pick '+o.el+(i===save.cur?' sel':'')+'" data-cur="'+i+'">'+lookTag(o.sp,o.el,0)+'<span><b>'+nm(o)+'</b><span>'+SP[o.sp].n+' · '+EL[o.el]+'. '+(o.card?'Adult. Won '+(o.w||0)+', lost '+(o.l||0):'Training '+((o.round||0)+1)+' of '+E.DEFAULTS.rounds)+'.</span></span></button>';}
@@ -1890,7 +1965,7 @@ function sw(key,label){return '<div class="sw"><span>'+label+'</span><button dat
 function menu(){
   sheet('<div class="top"><h2>Sparlings</h2><button class="icon" data-act="close" aria-label="Close">✕</button></div>'+
     '<p class="small dim">In development. Creatures raised now may not carry over.</p>'+
-    sw('snd','Sound')+sw('vib','Vibration')+(fsOK?sw('fs','Full screen'):'')+sw('rm','Reduce motion')+
+    '<div class="sw"><span>Your name</span><input id="m-me" maxlength="14" placeholder="for Raised by" autocomplete="off" value="'+clean(save.me)+'" style="width:150px;min-height:36px;border-radius:10px;border:2px solid var(--line);background:var(--ink);color:var(--chalk);font:inherit;padding:2px 10px;user-select:text;-webkit-user-select:text"></div>'+sw('snd','Sound')+sw('vib','Vibration')+(fsOK?sw('fs','Full screen'):'')+sw('rm','Reduce motion')+
     (save.list.length?'<button class="btn" data-act="list">Your creatures</button>':'')+'<button class="btn" data-act="how">How to play</button>'+
     (save.list.length?'<button class="btn" data-act="wipe">Release every creature</button>':'')+
     '<a class="back" href="../">← Noodle Games</a>');
@@ -1932,9 +2007,10 @@ function act(a){
   else if(a==='peek'){if(pr&&pr.res){startWatch(nextRival({per:pr.res.after.per,perN:pr.res.after.perN},creature()),false);fight.back=true;}}
   else if(a==='practise'){goFS();startPractice();}
   else if(a==='watch'){goFS();var c2=creature();startWatch(E.LADDER_NAMES[Math.min(3,Math.floor(c2.round*4/c2.cfg.rounds))],false);}
-  else if(a==='foes'){goFS();fight=null;drawFoes();}
+  else if(a==='foes'){if(rv.on)endReveal();goFS();fight=null;drawFoes();}
   else if(a==='card')drawCard();
-  else if(a==='brain')drawBrain();
+  else if(a==='skipreveal'){if(rv.on)endReveal();}
+  else if(a==='brain'){if(rv.on)endReveal();drawBrain();}
   else if(a==='list'){closeSheet();if(pr||(fight&&!fight.done))return;fight=null;drawList();}
   else if(a==='new'){resetHatch();drawHatch();}
 }
@@ -1967,7 +2043,8 @@ for(var pi=0;pi<pads.length;pi++)(function(b){
 var KEYS={ArrowLeft:'l',ArrowRight:'r',a:'p',A:'p',s:'k',S:'k',d:'b',D:'b'};
 document.addEventListener('keydown',function(e){if(e.target&&e.target.tagName==='INPUT'){if(e.key==='Enter'&&e.target.id==='x-name')act('name-ok');return;}var k=KEYS[e.key];if(k&&!e.repeat){press(k,true);e.preventDefault();}});
 document.addEventListener('keyup',function(e){var k=KEYS[e.key];if(k)press(k,false);});
-window.addEventListener('resize',function(){if(view==='result'&&pr&&pr.res){paintStar();paintLadder(res.done?res.to:res.from,0);}if(view==='fight'&&fight)layoutFight();if(view==='home')drawChart();if(view==='brain')paintBrain();});
+window.addEventListener('resize',function(){if(view==='card')sizeCard();if(view==='result'&&pr&&pr.res){paintStar();paintLadder(res.done?res.to:res.from,0);}if(view==='fight'&&fight)layoutFight();if(view==='home')drawChart();if(view==='brain')paintBrain();});
+document.addEventListener('input',function(e){if(e.target&&e.target.id==='m-me'){save.me=clean(e.target.value).slice(0,14);store();}});
 document.addEventListener('visibilitychange',function(){if(document.hidden){store();if(fight&&fight.kind==='teach'&&!fight.done&&fight.w.t>0)fight.paused=true;}});
 window.addEventListener('pagehide',store);
 
