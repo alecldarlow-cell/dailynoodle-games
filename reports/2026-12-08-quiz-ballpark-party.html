@@ -3396,7 +3396,7 @@ const revDur=n=>Math.min(4200,1500+600*Math.max(1,n));     // how long the TV's 
 
 /* ---------- which screen is this? ---------- */
 const TEST=window.__DGTEST===true;
-const BUILD='bfd81';     // stamped by the build; shown small on both screens so a cached copy is easy to spot
+const BUILD='68996';     // stamped by the build; shown small on both screens so a cached copy is easy to spot
 let LASTERR='';
 window.addEventListener('error',e=>{LASTERR=String(e&&e.message||e).slice(0,70)});
 const qs=new URLSearchParams(location.search), hs=location.hash||'';
@@ -3934,10 +3934,16 @@ function tvMain(){
   function zfit(){const m=$('tmain'),z=m.querySelector('.lmz,.skz,.chst');if(!z)return;const H=m.clientHeight-4,k=m.clientWidth+'x'+H;if(z.dataset.fit===k)return;z.dataset.fit=k;      /* the same care for the three new-look screens: if what is in them is taller than the room, all of it shrinks together */
     const c=z.classList.contains('chst')?z.querySelector('.chmid'):z;c.style.fontSize='';let f=1;for(let i=0;i<10&&(z.classList.contains('chst')?c.offsetHeight>H:z.scrollHeight>z.clientHeight);i++){f*=.95;c.style.fontSize=f.toFixed(3)+'em'}}
   function yfit(){const m=$('tmain'),z=m.querySelector('.yz');if(!z)return;const H=m.clientHeight-6,k=m.clientWidth+'x'+H;if(z.dataset.fit===k)return;z.dataset.fit=k;
-    [].forEach.call(z.children,c=>{c.style.fontSize='';if(c.offsetHeight<=H)return;
+    /* The results screen stretches its two columns to the full height, so measured as they stood they were always "too tall" and everything shrank to half size
+       (12 Dec 2026: tiny words in big empty cards on the projector). Measure them unstretched, and let the word cards grow to use the room they have. */
+    const rv=z.classList.contains('yrv');if(rv)z.style.alignItems='start';
+    [].forEach.call(z.children,c=>{c.style.fontSize='';
+      if(rv&&c.classList.contains('ycols')){const many=c.classList.contains('many'),over=()=>c.offsetHeight>H||[].some.call(c.querySelectorAll('.ywl'),l=>l.scrollWidth>l.clientWidth+1);
+        let f=many?1:1.6;for(let i=0;i<24;i++){c.style.fontSize=f.toFixed(3)+'em';if(f<.5||!over())break;f*=.94}return}
+      if(c.offsetHeight<=H)return;
       if(c.classList.contains('ybd')){c.style.fontSize=(parseFloat(getComputedStyle(c).fontSize)*H/c.offsetHeight).toFixed(2)+'px';return}
       const cards=c.querySelector('.ycards');if(cards&&!cards.classList.contains('many')){cards.classList.add('many');if(c.offsetHeight<=H)return}
-      let f=1;for(let i=0;i<10&&c.offsetHeight>H;i++){f*=.94;c.style.fontSize=f.toFixed(3)+'em'}})}
+      let f=1;for(let i=0;i<10&&c.offsetHeight>H;i++){f*=.94;c.style.fontSize=f.toFixed(3)+'em'}});if(rv)z.style.alignItems=''}
   /* Every TV screen is rebuilt whole when anything on it changes, and most have entrances (cards rising in turn, the answer popping, pins dropping). Rebuilt for a small
      change in the middle of a stage (a phone goes to sleep, someone locks in, a heart) they all played again: Cracker Jokes' answers "flick" was one case, and a sweep on
      11 Dec 2026 found the same on Ballpark's reveal, every game's final scores and four other reveals. So: a stage is a phase of a question (stageOf). When a stage begins,
@@ -4099,7 +4105,7 @@ function tvMain(){
       const bd='<div class="ybd'+(ylead?' lead':'')+'">'+B.tiles.map(t=>'<span class="yt">'+(ylead?'':t==='qu'?'Qu':t.toUpperCase())+'</span>').join('')+'</div>';
       if(rv){const cnt={};S.pl.forEach(p=>(p.yl[qi]||[]).forEach(w=>{cnt[w]=(cnt[w]||0)+1}));
         const found=Object.keys(cnt),best=found.sort((a,b)=>b.length-a.length||(a<b?-1:1))[0];
-        const cols=S.pl.map((p,i)=>{const live=w=>cnt[w]===1||isX(w),ws=(p.yl[qi]||[]).slice().sort((a,b)=>isX(b)-isX(a)||live(b)-live(a)||b.length-a.length||(a<b?-1:1)),mine=ws.filter(live).length,cap=many?14:30;
+        const cols=S.pl.map((p,i)=>{const live=w=>cnt[w]===1||isX(w),ws=(p.yl[qi]||[]).slice().sort((a,b)=>isX(b)-isX(a)||live(b)-live(a)||b.length-a.length||(a<b?-1:1)),mine=ws.filter(live).length,cap=many?20:60;
           return '<div class="ycol" style="--c:'+COL[p.c%6]+';--d:'+(0.15+i*0.15)+'s"><div class="ych"><span>'+esc(p.name)+'</span><b>+'+p.p[qi]+'</b></div>'+
             '<div class="ycs">'+(ws.length?mine+' of '+ws.length+' word'+(ws.length===1?'':'s')+' count'+(mine===1&&S.pl.length>1?'s':''):'No words')+'</div>'+
             '<div class="ywl">'+ws.slice(0,cap).map(w=>'<span class="yw'+(isX(w)?' yx':cnt[w]>1?' x':'')+'">'+esc(w)+(live(w)?'<small>+'+ypts(w,B.star,xs)+'</small>':'')+'</span>').join('')+(ws.length>cap?'<span class="yw">+'+(ws.length-cap)+' more</span>':'')+'</div></div>'}).join('');
