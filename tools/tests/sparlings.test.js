@@ -98,10 +98,14 @@ test('GIVEN a bout', async (t) => {
     assert.ok(wins('turtle', 'swinger') > 45);
     assert.ok(wins('boxer', 'turtle') > 45);
   });
-  await t.test('WHEN elements are uneven THEN the stronger one hits harder', () => {
+  await t.test('WHEN the fighters have different elements THEN it changes nothing (elements return later as special moves)', () => {
     const a = E.newWorld(plain('water'), plain('fire')), b = E.newWorld(plain('fire'), plain('water'));
     for (const w of [a, b]) { w.f[0].x = 43; w.f[1].x = 57; run(w, once(E.PUNCH), E.WAIT, 5); }
-    assert.ok(100 - a.f[1].hp > 100 - b.f[1].hp);
+    assert.strictEqual(a.f[1].hp, b.f[1].hp);
+  });
+  await t.test('WHEN the species are compared THEN no body is at least as good as another on every score', () => {
+    const k = ['hp', 'hit', 'speed', 'reach', 'guard'], sp = Object.values(E.SPECIES);
+    for (const x of sp) for (const y of sp) if (x !== y) assert.ok(k.some((f) => x[f] > y[f]), x.name + ' is no better than ' + y.name + ' on anything');
   });
 });
 
