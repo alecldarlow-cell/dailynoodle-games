@@ -1770,15 +1770,13 @@ function heart(ctx,cx,cy,r){ctx.beginPath();ctx.moveTo(cx,cy+r*0.8);ctx.bezierCu
 function shield(ctx,cx,cy,r){ctx.beginPath();ctx.moveTo(cx,cy-r);ctx.lineTo(cx+r*0.85,cy-r*0.62);ctx.lineTo(cx+r*0.78,cy+r*0.15);ctx.quadraticCurveTo(cx+r*0.55,cy+r*0.8,cx,cy+r);ctx.quadraticCurveTo(cx-r*0.55,cy+r*0.8,cx-r*0.78,cy+r*0.15);ctx.lineTo(cx-r*0.85,cy-r*0.62);ctx.closePath();ctx.fillStyle='#45a8ff';ctx.fill();ctx.lineWidth=2;ctx.lineJoin='round';ctx.strokeStyle='#0a0f18';ctx.stroke();}
 function star8(ctx,x,y,r,rot){ctx.beginPath();for(var i=0;i<16;i++){var an=rot+i*0.3927,rr=i%2?r*0.45:r;ctx.lineTo(x+Math.cos(an)*rr,y+Math.sin(an)*rr);}ctx.closePath();}
 function bigText(ctx,t,x,y,px,fill){ctx.font='800 '+Math.round(px)+'px "Baloo 2",system-ui,sans-serif';ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=Math.max(4,px*0.16);ctx.strokeStyle='#0a0f18';ctx.strokeText(t,x,y);ctx.fillStyle=fill||'#fff';ctx.fillText(t,x,y);}
-// The training yard: a planked back wall, a soft light, bunting in the four element colours and a boarded floor.
+// The training yard: a planked back wall, a soft light and a boarded floor. (The bunting went on 12 Dec 2026: Alec found it odd.)
 function drawYard(ctx,W,H,ground,size,bunt){
   var i,x,sag,n=Math.max(8,Math.round(W/46)),C=['#EF7B52','#4A9BE8','#D89A3A','#9F97F0'],th=Math.min(12,bunt-5);
   ctx.fillStyle='#172135';ctx.fillRect(-20,-20,W+40,ground+20);
   ctx.fillStyle='rgba(0,0,0,.2)';for(x=ground-size*0.3;x>-10;x-=size*0.3)ctx.fillRect(-20,x,W+40,2);
   ctx.fillStyle='rgba(8,12,20,.45)';ctx.fillRect(-20,-20,W+40,bunt+62);
   ctx.fillStyle='rgba(255,255,255,.04)';ctx.beginPath();ctx.ellipse(W/2,ground-size*0.55,W*0.42,size*1.1,0,0,6.2832);ctx.fill();ctx.beginPath();ctx.ellipse(W/2,ground-size*0.5,W*0.26,size*0.8,0,0,6.2832);ctx.fill();
-  if(th>5){ctx.strokeStyle='rgba(238,242,247,.3)';ctx.lineWidth=1.5;ctx.beginPath();for(i=0;i<=n;i++){x=W*i/n;if(i)ctx.lineTo(x,4+Math.sin(i/n*3.1416)*3);else ctx.moveTo(x,4);}ctx.stroke();
-    for(i=0;i<n;i++){x=W*(i+0.5)/n;sag=4+Math.sin((i+0.5)/n*3.1416)*3;ctx.fillStyle=C[i%4];ctx.globalAlpha=0.85;ctx.beginPath();ctx.moveTo(x-W/n*0.26,sag);ctx.lineTo(x+W/n*0.26,sag);ctx.lineTo(x,sag+th);ctx.closePath();ctx.fill();}ctx.globalAlpha=1;}
   ctx.fillStyle='#222e44';ctx.fillRect(-20,ground,W+40,H-ground+20);ctx.fillStyle='#3a4b68';ctx.fillRect(-20,ground,W+40,4);
   ctx.fillStyle='rgba(0,0,0,.16)';for(i=1;i<8;i++)ctx.fillRect(W*i/8+(i-4)*8,ground+4,2,H-ground);
   ctx.fillStyle='rgba(255,255,255,.045)';ctx.beginPath();ctx.ellipse(W/2,ground+Math.min(40,(H-ground)*0.2),W*0.32,Math.max(8,Math.min(20,(H-ground)*0.14)),0,0,6.2832);ctx.fill();
