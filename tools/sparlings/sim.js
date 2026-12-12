@@ -247,7 +247,7 @@ function cmdRun() {
     const twin = raise(Object.assign({ cfg: COPY_ONLY }, o)); // the same upbringing, but practice only copies the trainer
     list.push({ id, species, element: o.element, seed: o.seed, style, care, card: c.card, like: Math.round(1000 * E.likeness(c)) / 10,
       hist: c.info.hist, trainerWins: c.info.trainerWins / c.info.teachBouts, examples: c.nEx,
-      hold: heldOut(c, hold), holdCopy: heldOut(twin, hold), likeCopy: Math.round(1000 * E.likeness(twin)) / 10,
+      acts: E.measure(c, 80).acts, hold: heldOut(c, hold), holdCopy: heldOut(twin, hold), likeCopy: Math.round(1000 * E.likeness(twin)) / 10,
       fp: fingerprint(c), net: pack(c) });
     if (list.length % 50 === 0) process.stderr.write(`shard ${shard}: ${list.length} raised, ${Math.round((Date.now() - t0) / 1000)}s\n`);
   }
@@ -264,16 +264,26 @@ const TRICKS = {
   'only backs away': beat(() => OUT)
 };
 
+// A battle between two adults that also counts the punches and kicks that land.
+function fight(a, b, seed, tally) {
+  const w = E.newWorld(E.fighterOf(a), E.fighterOf(b)), rand = E.rng(E.mix(seed >>> 0, 3)), pa = E.policyOf(a), pb = E.policyOf(b);
+  while (!w.over) {
+    E.step(w, pa(w, 0, rand), pb(w, 1, rand), rand);
+    for (const e of w.ev) tally[e.t === 'hit' ? (e.kick ? 1 : 0) : 2] += 1;
+  }
+  return w;
+}
+
 function cmdLeague() {
   const sets = applySets(arg('set')), per = Number(arg('per', 20)), out = arg('out', 'league.json');
   const recs = [].concat(...files().map((f) => JSON.parse(fs.readFileSync(f, 'utf8')).creatures));
   const cs = recs.map(unpack), n = cs.length, rand = E.rng(0x1EA6);
   const L = { kind: 'league', sets, n, bouts: 0, ko: 0, draws: 0, ticks: 0, left: 0, hist: new Array(11).fill(0),
-    by: { style: {}, care: {}, species: {}, element: {} }, vs: {}, spVs: {}, pts: new Array(n).fill(0), played: new Array(n).fill(0) };
+    landed: [0, 0, 0], by: { style: {}, care: {}, species: {}, element: {} }, vs: {}, spVs: {}, pts: new Array(n).fill(0), played: new Array(n).fill(0) };
   const add = (o, k, pts) => { const e = o[k] || (o[k] = [0, 0]); e[0] += pts; e[1] += 1; };
   for (let i = 0; i < n; i++) for (let b = 0; b < per; b++) {
     let j = Math.floor(rand() * (n - 1)); if (j >= i) j += 1;
-    const l = b % 2 ? j : i, r = b % 2 ? i : j, w = E.battle(cs[l], cs[r], E.mix(0xBA77, L.bouts));
+    const l = b % 2 ? j : i, r = b % 2 ? i : j, w = fight(cs[l], cs[r], E.mix(0xBA77, L.bouts), L.landed);
     const pl = w.winner === 0 ? 1 : (w.winner === -1 ? 0.5 : 0);
     L.bouts += 1; L.ticks += w.t; L.left += pl; L.hist[Math.min(10, Math.floor(10 * w.t / R.ticks))] += 1;
     if (w.ko) L.ko += 1; if (w.winner === -1) L.draws += 1;
@@ -457,6 +467,11 @@ function cmdReport() {
     say('\nLeague win rate by care: ' + CARE_NAMES.map((c) => c + ' ' + pc(rate(L.by.care[c]))).join(', ') + '. Careful against average, same style: ' + STYLE_NAMES.map((s) => s + ' ' + pc(rate(L.care[s].average), 0)).join(', ') + '.');
     say('By element: ' + E.ELEMENTS.map((c) => c + ' ' + pc(rate(L.by.element[c]))).join(', ') + `. The fighter on the left wins ${pc(L.left / L.bouts)}.`);
     say('Bout length (tenths of the clock): ' + L.hist.map((x) => pc(x / L.bouts, 0)).join(' ') + '.');
+    if (L.landed && recs[0].acts) {
+      const kd = L.landed[1] * R.kick.dmg, pd = L.landed[0] * R.punch.dmg, edges = [0, 0.2, 0.4, 0.6, 0.8, 1.01], labels = ['under 20% kicks', '20-40%', '40-60%', '60-80%', 'over 80% kicks'];
+      say(`\nKick against punch: in league bouts ${L.landed[1]} kicks and ${L.landed[0]} punches landed, so kicks did about ${pc(kd / (kd + pd), 0)} of the damage (${L.landed[2]} attacks were blocked). League win rate by how much of a creature's attacking is kicks: ` +
+        labels.map((n, b) => { const g = recs.map((r, i) => [r.acts[4] / Math.max(1, r.acts[3] + r.acts[4]), L.pts[i] / L.played[i]]).filter((x) => x[0] >= edges[b] && x[0] < edges[b + 1]); return `${n} ${g.length ? pc(mean(g.map((x) => x[1]))) : '-'} (${g.length} creatures)`; }).join(', ') + '.');
+    }
     say('\nStyle against style (row beats column):\n\n| | ' + STYLE_NAMES.join(' | ') + ' |\n|---|' + STYLE_NAMES.map(() => '---').join('|') + '|');
     for (const a of STYLE_NAMES) say(`| ${a} | ` + STYLE_NAMES.map((b) => (a === b ? '-' : pc(rate(L.vs[a + '>' + b]), 0))).join(' | ') + ' |');
     say('\nSpecies against species (row beats column):\n\n| | ' + SPECIES_NAMES.map((s) => E.SPECIES[s].name).join(' | ') + ' |\n|---|' + SPECIES_NAMES.map(() => '---').join('|') + '|');
