@@ -1,9 +1,25 @@
 {
-  "built": "2026-12-11T23:03:58.775Z",
-  "today": "2026-12-11",
+  "built": "2026-12-12T12:39:03.516Z",
+  "today": "2026-12-12",
   "timezone": "Europe/London",
-  "count": 17,
+  "count": 18,
   "items": [
+    {
+      "path": "reports/2026-12-12-strategy-sparlings.html",
+      "kind": "game",
+      "topic": "Strategy",
+      "headline": "Sparlings",
+      "standfirst": "Hatch a creature, spar with it, and watch it learn to fight exactly like you.",
+      "date": "2026-12-12",
+      "updated": "",
+      "read": "~3 min",
+      "thumb": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48cmVjdCB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgZmlsbD0iIzEzMWEyNiIvPjxjaXJjbGUgY3g9IjkyIiBjeT0iMjYiIHI9IjMwIiBmaWxsPSIjMWMyNjM2Ii8+PHBhdGggZD0iTTAgOTZoMTIwdjI0SDB6IiBmaWxsPSIjMjQzMTQ2Ii8+PHBhdGggZD0iTTMzIDUycS0xMi0yMiA3LTI3cTcgMTIgMiAyN3pNODcgNTJxMTItMjItNy0yN3EtNyAxMi0yIDI3eiIgZmlsbD0iI2MyNDgxZiIvPjxlbGxpcHNlIGN4PSI2MCIgY3k9Ijc0IiByeD0iMzYiIHJ5PSIzMyIgZmlsbD0iI2ZmN2E0NSIvPjxlbGxpcHNlIGN4PSI2MCIgY3k9IjkwIiByeD0iMTgiIHJ5PSIxMCIgZmlsbD0iI2MyNDgxZiIgb3BhY2l0eT0iLjQ1Ii8+PGNpcmNsZSBjeD0iNDkiIGN5PSI2OSIgcj0iNy41IiBmaWxsPSIjZmZmIi8+PGNpcmNsZSBjeD0iNzEiIGN5PSI2OSIgcj0iNy41IiBmaWxsPSIjZmZmIi8+PGNpcmNsZSBjeD0iNTAuNTAwIiBjeT0iNzAuNTAwIiByPSIzLjgwMCIgZmlsbD0iIzEwMTUxZiIvPjxjaXJjbGUgY3g9IjcyLjUwMCIgY3k9IjcwLjUwMCIgcj0iMy44MDAiIGZpbGw9IiMxMDE1MWYiLz48cGF0aCBkPSJNNTQgODRxNiA1IDEyIDAiIHN0cm9rZT0iIzEwMTUxZiIgc3Ryb2tlLXdpZHRoPSIzIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMTAwIDYwbDUgOWwxMCAxbC04IDZsMyAxMGwtMTAtNmwtOSA2bDMtMTBsLTgtNmwxMC0xeiIgZmlsbD0iIzQ1YThmZiIvPjwvc3ZnPg==",
+      "stat": "",
+      "statUnit": "",
+      "statLabel": "",
+      "mask": "",
+      "badge": "In development"
+    },
     {
       "path": "reports/2026-12-08-quiz-ballpark-party.html",
       "kind": "game",

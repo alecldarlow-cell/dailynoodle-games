@@ -1,0 +1,1137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Sparlings</title>
+<meta name="dn:kind" content="game">
+<meta name="dn:headline" content="Sparlings">
+<meta name="dn:standfirst" content="Hatch a creature, spar with it, and watch it learn to fight exactly like you.">
+<meta name="dn:topic" content="Strategy">
+<meta name="dn:date" content="2026-12-12">
+<meta name="dn:read" content="~3 min">
+<meta name="dn:badge" content="In development">
+<meta name="dn:thumb" content="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48cmVjdCB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgZmlsbD0iIzEzMWEyNiIvPjxjaXJjbGUgY3g9IjkyIiBjeT0iMjYiIHI9IjMwIiBmaWxsPSIjMWMyNjM2Ii8+PHBhdGggZD0iTTAgOTZoMTIwdjI0SDB6IiBmaWxsPSIjMjQzMTQ2Ii8+PHBhdGggZD0iTTMzIDUycS0xMi0yMiA3LTI3cTcgMTIgMiAyN3pNODcgNTJxMTItMjItNy0yN3EtNyAxMi0yIDI3eiIgZmlsbD0iI2MyNDgxZiIvPjxlbGxpcHNlIGN4PSI2MCIgY3k9Ijc0IiByeD0iMzYiIHJ5PSIzMyIgZmlsbD0iI2ZmN2E0NSIvPjxlbGxpcHNlIGN4PSI2MCIgY3k9IjkwIiByeD0iMTgiIHJ5PSIxMCIgZmlsbD0iI2MyNDgxZiIgb3BhY2l0eT0iLjQ1Ii8+PGNpcmNsZSBjeD0iNDkiIGN5PSI2OSIgcj0iNy41IiBmaWxsPSIjZmZmIi8+PGNpcmNsZSBjeD0iNzEiIGN5PSI2OSIgcj0iNy41IiBmaWxsPSIjZmZmIi8+PGNpcmNsZSBjeD0iNTAuNTAwIiBjeT0iNzAuNTAwIiByPSIzLjgwMCIgZmlsbD0iIzEwMTUxZiIvPjxjaXJjbGUgY3g9IjcyLjUwMCIgY3k9IjcwLjUwMCIgcj0iMy44MDAiIGZpbGw9IiMxMDE1MWYiLz48cGF0aCBkPSJNNTQgODRxNiA1IDEyIDAiIHN0cm9rZT0iIzEwMTUxZiIgc3Ryb2tlLXdpZHRoPSIzIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMTAwIDYwbDUgOWwxMCAxbC04IDZsMyAxMGwtMTAtNmwtOSA2bDMtMTBsLTgtNmwxMC0xeiIgZmlsbD0iIzQ1YThmZiIvPjwvc3ZnPg==">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* one night-time training yard: deep ink ground, chalk text, an element colour as the only accent */
+  --ink:#131a26; --panel:#1c2636; --panel2:#243146; --line:#33435c; --chalk:#eef2f7; --dim:#9aa9bd;
+  --fire:#ff7a45; --water:#45a8ff; --earth:#8cc65a; --air:#c7b4ff; --good:#7ddc8a; --bad:#ff6b6b;
+  --el:var(--water);
+  --display:'Baloo 2',ui-rounded,'Trebuchet MS',system-ui,sans-serif; --body:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--ink);color:var(--chalk);font:16px/1.4 var(--body);overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#app{height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 16px max(12px,env(safe-area-inset-bottom))}
+h1,h2,.disp{font-family:var(--display);font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:34px} h2{font-size:22px}
+p{margin:0}
+.dim{color:var(--dim)} .small{font-size:13px}
+.screen{display:none;flex:1;min-height:0;flex-direction:column;gap:12px}
+.screen.on{display:flex}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+.grow{flex:1;min-height:0}
+.scroll{overflow-y:auto;-webkit-overflow-scrolling:touch}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+.btn{min-height:52px;padding:10px 16px;border-radius:14px;background:var(--panel2);border:2px solid var(--line);font-family:var(--display);font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+.btn.main{background:var(--el);border-color:var(--el);color:#10151f}
+.btn:disabled{opacity:.38}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn:focus-visible,.pick:focus-visible,.icon:focus-visible{outline:3px solid var(--chalk);outline-offset:2px}
+.icon{width:44px;height:44px;border-radius:12px;background:var(--panel);border:2px solid var(--line);font-size:20px;display:flex;align-items:center;justify-content:center}
+.row{display:flex;gap:10px} .row>*{flex:1}
+.col{display:flex;flex-direction:column;gap:10px}
+.panel{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;border:2px solid var(--el);color:var(--el);font-weight:700;font-size:13px}
+.lab{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);font-weight:700}
+.back{color:var(--dim);font-size:14px;text-decoration:none;padding:12px 0;display:inline-block}
+.fire{--el:var(--fire)} .water{--el:var(--water)} .earth{--el:var(--earth)} .air{--el:var(--air)}
+/* pickers */
+.picks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick{padding:10px;border-radius:14px;background:var(--panel);border:2px solid var(--line);text-align:left;display:flex;gap:10px;align-items:center;min-height:64px}
+.pick.sel{border-color:var(--el);background:var(--panel2)}
+.pick b{font-family:var(--display);font-size:18px;display:block;line-height:1.1}
+.pick span{font-size:12px;color:var(--dim);display:block}
+.pick svg{flex:none}
+.dot{width:22px;height:22px;border-radius:50%;background:var(--el);flex:none}
+/* creature */
+.stage{display:flex;align-items:flex-end;justify-content:center;min-height:150px}
+.bob{animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.sleep{opacity:.75;animation:none}
+.bar{height:12px;border-radius:999px;background:#0c111a;border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--el);border-radius:999px;transition:width .35s ease}
+.bar.hp i{background:var(--good)} .bar.hp.low i{background:var(--bad)}
+.pips{display:flex;gap:5px}
+.pips i{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);background:none}
+.pips i.on{background:var(--el);border-color:var(--el)}
+.stat{display:grid;grid-template-columns:74px 1fr 34px;align-items:center;gap:8px;font-size:14px}
+.stat b{font-variant-numeric:tabular-nums;text-align:right}
+/* arena */
+.arena{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
+.side{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center}
+.side .who{font-weight:700;font-size:14px}
+.side .bar{width:100%}
+.fig{height:120px;display:flex;align-items:flex-end;justify-content:center;transition:transform .18s ease}
+.fig.lunge-l{transform:translateX(18px)} .fig.lunge-r{transform:translateX(-18px)}
+.fig.hit{animation:hit .3s}
+@keyframes hit{30%{filter:brightness(2.2)}60%{transform:translateY(4px)}}
+.reveal{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.move{border-radius:12px;border:2px solid var(--line);background:var(--panel);padding:8px;text-align:center;font-family:var(--display);font-weight:800;font-size:18px;min-height:44px}
+.move.win{border-color:var(--good);color:var(--good)} .move.lose{border-color:var(--bad);color:var(--bad)}
+.say{min-height:44px;font-size:14.5px;text-align:center;display:flex;align-items:center;justify-content:center}
+.moves{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mv{min-height:66px;flex-direction:column;gap:0;line-height:1.1}
+.mv small{font:600 11.5px/1.2 var(--body);color:var(--dim)}
+.mv.main small{color:#10151f}
+/* card */
+.card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:3px solid var(--el);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.card .art{display:flex;justify-content:center;background:#0c111a;border-radius:14px;padding:8px}
+/* sheet */
+#sheet{position:fixed;inset:0;background:rgba(8,11,17,.78);display:none;align-items:flex-end;justify-content:center;z-index:5}
+#sheet.on{display:flex}
+#sheet .in{width:100%;max-width:520px;max-height:88%;overflow-y:auto;background:var(--panel);border-top:3px solid var(--el);border-radius:20px 20px 0 0;padding:16px 16px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.sw{display:flex;align-items:center;justify-content:space-between;min-height:48px;border-bottom:1px solid var(--line)}
+.sw button{min-width:64px;min-height:36px;border-radius:999px;border:2px solid var(--line);font-weight:700}
+.sw button.on{background:var(--el);border-color:var(--el);color:#10151f}
+ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:14.5px}
+#turn{position:fixed;inset:0;background:var(--ink);z-index:9;display:none;align-items:center;justify-content:center;text-align:center;padding:24px}
+@media (orientation:landscape) and (max-height:430px){#turn{display:flex}}
+.rm *,.rm *::before,.rm *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-height:600px){.fig{height:92px}.stage{min-height:110px}h1{font-size:28px}.mv{min-height:58px}}
+</style>
+<!-- og:start (tools/og-tags.js — do not edit by hand) -->
+<meta property="og:site_name" content="The Daily Noodle">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sparlings">
+<meta property="og:description" content="Hatch a creature, spar with it, and watch it learn to fight exactly like you.">
+<meta property="og:url" content="https://games.dailynoodle.co.uk/reports/2026-12-12-strategy-sparlings.html">
+<meta property="og:image" content="https://games.dailynoodle.co.uk/assets/share-card-v2.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Noodle Games: quick games to unwind">
+<meta name="twitter:card" content="summary_large_image">
+<!-- og:end -->
+</head>
+<body>
+<div id="app" class="water">
+
+<section class="screen" id="s-hatch">
+  <div class="top"><h1>Sparlings</h1><button class="icon" data-act="menu" aria-label="Menu">☰</button></div>
+  <p class="dim">Hatch a creature and spar with it. It copies the way you fight. When it grows up it fights on its own.</p>
+  <div class="grow scroll col">
+    <div class="lab">Choose a creature</div>
+    <div class="picks" id="pk-sp"></div>
+    <div class="lab">Choose its element</div>
+    <div class="picks" id="pk-el"></div>
+    <div class="lab">How long to raise it</div>
+    <div class="picks" id="pk-mode"></div>
+  </div>
+  <button class="btn main" data-act="hatch">Hatch the egg</button>
+</section>
+
+<section class="screen" id="s-home">
+  <div class="top"><div><h2 id="h-name"></h2><span class="chip" id="h-chip"></span></div><button class="icon" data-act="menu" aria-label="Menu">☰</button></div>
+  <div class="stage"><div id="h-art" class="bob"></div></div>
+  <p id="h-line" class="say"></p>
+  <div class="grow scroll col">
+    <div class="panel col" id="h-grow">
+      <div class="lab" id="h-prog-l"></div>
+      <div class="bar"><i id="h-prog"></i></div>
+      <div class="top" style="min-height:0"><span class="small dim" id="h-tired-l"></span><span class="pips" id="h-pips"></span></div>
+    </div>
+    <div class="panel col">
+      <div class="lab">How it fights now</div>
+      <div id="h-style" class="col" style="gap:6px"></div>
+    </div>
+  </div>
+  <div class="col" id="h-btns"></div>
+</section>
+
+<section class="screen" id="s-partner">
+  <div class="top"><h2>Who will you fight as?</h2><button class="icon" data-act="home" aria-label="Back">✕</button></div>
+  <p class="dim">You play a sparring partner against your creature. It learns from the moves you make, so fight the way you want it to fight.</p>
+  <div class="grow scroll col"><div class="picks" id="pk-partner" style="grid-template-columns:1fr"></div></div>
+</section>
+
+<section class="screen" id="s-spar">
+  <div class="top"><div><div class="lab" id="f-lab"></div><div class="small dim" id="f-turn"></div></div><button class="icon" data-act="quit" aria-label="Leave the bout">✕</button></div>
+  <div class="arena">
+    <div class="side"><div class="who" id="f-lwho"></div><div class="bar hp" id="f-lhpb"><i id="f-lhp"></i></div><div class="pips" id="f-len"></div><div class="fig" id="f-lfig"></div></div>
+    <div class="side"><div class="who" id="f-rwho"></div><div class="bar hp" id="f-rhpb"><i id="f-rhp"></i></div><div class="pips" id="f-ren"></div><div class="fig" id="f-rfig"></div></div>
+  </div>
+  <div class="reveal"><div class="move" id="f-lmv">&nbsp;</div><div class="move" id="f-rmv">&nbsp;</div></div>
+  <p class="say" id="f-say"></p>
+  <div class="grow"></div>
+  <div class="moves" id="f-moves">
+    <button class="btn mv" data-mv="0">Strike<small>beats Charge, stops a Special</small></button>
+    <button class="btn mv" data-mv="1">Guard<small>beats Strike</small></button>
+    <button class="btn mv" data-mv="2">Charge<small>powers your Special</small></button>
+    <button class="btn mv" data-mv="3">Special<small>breaks Guard, needs a Charge</small></button>
+  </div>
+  <div class="col" id="f-after" style="display:none"></div>
+</section>
+
+<section class="screen" id="s-card">
+  <div class="top"><h2 id="c-title">Its card</h2><button class="icon" data-act="home" aria-label="Back">✕</button></div>
+  <div class="grow scroll col"><div class="card" id="c-card"></div><p class="small dim" id="c-note"></p></div>
+  <div class="col" id="c-btns"></div>
+</section>
+
+<section class="screen" id="s-foes">
+  <div class="top"><h2>Pick an opponent</h2><button class="icon" data-act="home" aria-label="Back">✕</button></div>
+  <p class="dim">Your creature fights on its own now. You watch.</p>
+  <div class="grow scroll col"><div class="picks" id="pk-foe" style="grid-template-columns:1fr"></div></div>
+</section>
+
+<section class="screen" id="s-list">
+  <div class="top"><h2>Your creatures</h2><button class="icon" data-act="home" aria-label="Back">✕</button></div>
+  <div class="grow scroll col"><div class="picks" id="pk-list" style="grid-template-columns:1fr"></div></div>
+  <button class="btn main" data-act="new">Hatch another egg</button>
+</section>
+
+</div>
+
+<div id="sheet"><div class="in" id="sheet-in"></div></div>
+<div id="turn"><div><h2>Turn your phone upright</h2><p class="dim">Sparlings is played in portrait.</p></div></div>
+
+<script>
+/* ---------- sparlings engine: start (identical to the simulation's engine.js) ---------- */
+/* Creature game engine (prototype logic, P1).
+ *
+ * Plain JavaScript, no dependencies, never touches a page. The same file runs
+ * in Node (simulation, tests) and inlined in the game's HTML.
+ *
+ * Repeatability rules (Contracts tab):
+ *  - no clock and no built-in random source: every draw comes from a seed
+ *  - the network uses only add, subtract, multiply, divide and comparisons,
+ *    so a creature rebuilds identically on every device from its species,
+ *    element, hatch seed and training record
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.CreatureEngine = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var VERSION = 1;
+  var STRIKE = 0, GUARD = 1, CHARGE = 2, SPECIAL = 3;
+  var MOVES = ['strike', 'guard', 'charge', 'special'];
+  var ELEMENTS = ['fire', 'water', 'earth', 'air'];
+  // The ring (proposed order): each element is strong against the next.
+  var BEATS = { water: 'fire', fire: 'air', air: 'earth', earth: 'water' };
+
+  // Battle numbers. Proposed values: the simulation tunes them.
+  var RULES = {
+    maxTurns: 10,
+    maxEnergy: 2,
+    strike: 3,          // damage of a Strike
+    counter: 2,         // damage a striker takes from a Guard
+    strikeOnCharge: 4,  // damage of a Strike that catches a Charge
+    special: 8,         // damage of a Special
+    strong: 1.5,        // Special against the element it beats
+    weak: 0.65,         // Special against the element that beats it
+    luck: 0.15          // damage varies by plus or minus this share
+  };
+
+  // Species set the body; the network is the mind. Placeholder bodies.
+  var SPECIES = {
+    sp1: { name: 'Balanced', hp: 20, strike: 1, special: 1, counter: 1 },
+    sp2: { name: 'Striker', hp: 17, strike: 1.25, special: 0.9, counter: 1 },
+    sp3: { name: 'Tank', hp: 24, strike: 0.85, special: 0.9, counter: 1.25 },
+    sp4: { name: 'Caster', hp: 18, strike: 0.85, special: 1.3, counter: 1 }
+  };
+  // Sparring partners and benchmark fighters use a plain body.
+  var PLAIN = { name: 'Plain', hp: 20, strike: 1, special: 1, counter: 1 };
+
+  var NI = 19; // inputs
+  var NO = 4;  // one score per move
+
+  var DEFAULTS = {
+    hidden: 8,
+    lr: 0.05,           // learning step size
+    passesPerBout: 2,   // replay passes after each sparring bout
+    passesPerRest: 20,  // replay passes when the creature rests
+    sessionBouts: 8,    // sparring bouts before it is tired
+    budgetBouts: 40,    // sparring bouts before it is an adult
+    innate: 0.5,        // size of the temperament it is born with: a lasting lean towards some moves
+    frozenHidden: 4,    // hidden units fixed at birth (never learn)
+    sharpen: 2,         // 1: chances follow the scores; 2: the favourite is favoured more; between: a blend
+    floor: 0.01,        // every legal move keeps a small chance
+    initIn: 0.5,
+    initOut: 0.35
+  };
+
+  /* ---------- seeded random numbers ---------- */
+
+  function rng(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function mix(a, b) {
+    var h = ((a >>> 0) ^ Math.imul(((b >>> 0) + 0x9E3779B9) | 0, 0x85EBCA6B)) >>> 0;
+    h = Math.imul(h ^ (h >>> 16), 0x45D9F3B) >>> 0;
+    h = Math.imul(h ^ (h >>> 16), 0x45D9F3B) >>> 0;
+    return (h ^ (h >>> 16)) >>> 0;
+  }
+
+  /* ---------- elements ---------- */
+
+  function matchup(a, b) {
+    if (BEATS[a] === b) return 1;
+    if (BEATS[b] === a) return -1;
+    return 0;
+  }
+
+  /* ---------- battle ---------- */
+
+  function newState(body0, el0, body1, el1, opts) {
+    var s = {
+      body: [body0, body1],
+      el: [el0, el1],
+      maxHp: [body0.hp, body1.hp],
+      hp: [body0.hp, body1.hp],
+      en: [0, 0],
+      last: [[-1, -1], [-1, -1]], // each side's last move and the one before
+      turn: 0,
+      over: false,
+      winner: -1,                 // 0, 1, or -1 for a draw
+      ko: false,
+      dealt: [0, 0],
+      won: [0, 0],                // exchanges where its move beat the other's
+      log: []
+    };
+    if (opts && opts.startHp) {
+      s.hp[0] = body0.hp * opts.startHp[0];
+      s.hp[1] = body1.hp * opts.startHp[1];
+    }
+    return s;
+  }
+
+  function legal(st, side) {
+    return [true, true, true, st.en[side] >= 1];
+  }
+
+  function beatsMove(a, b) {
+    return (a === STRIKE && (b === CHARGE || b === SPECIAL)) ||
+      (a === GUARD && b === STRIKE) ||
+      (a === SPECIAL && (b === GUARD || b === CHARGE)) ||
+      (a === CHARGE && b === GUARD);
+  }
+
+  function luckFactor(rand) {
+    return 1 - RULES.luck + 2 * RULES.luck * rand();
+  }
+
+  // Damage that `side`'s move does to the other side, before luck.
+  function baseDamage(st, side, mine, theirs) {
+    var other = 1 - side;
+    var b = st.body[side];
+    if (mine === STRIKE) {
+      if (theirs === GUARD) return 0;
+      if (theirs === CHARGE) return RULES.strikeOnCharge * b.strike;
+      return RULES.strike * b.strike;
+    }
+    if (mine === GUARD) {
+      return theirs === STRIKE ? RULES.counter * b.counter : 0;
+    }
+    if (mine === SPECIAL) {
+      if (theirs === STRIKE) return 0; // the strike lands first and stops it
+      var m = matchup(st.el[side], st.el[other]);
+      var mult = m === 1 ? RULES.strong : (m === -1 ? RULES.weak : 1);
+      return RULES.special * b.special * mult;
+    }
+    return 0;
+  }
+
+  // Both moves happen together. Draws luck for side 0's damage, then side 1's.
+  function step(st, m0, m1, rand) {
+    if (st.over) throw new Error('bout is over');
+    if (!legal(st, 0)[m0] || !legal(st, 1)[m1]) throw new Error('illegal move');
+    var d0 = baseDamage(st, 0, m0, m1) * luckFactor(rand);
+    var d1 = baseDamage(st, 1, m1, m0) * luckFactor(rand);
+    if (m0 === SPECIAL) st.en[0] -= 1;
+    if (m1 === SPECIAL) st.en[1] -= 1;
+    if (m0 === CHARGE && st.en[0] < RULES.maxEnergy) st.en[0] += 1;
+    if (m1 === CHARGE && st.en[1] < RULES.maxEnergy) st.en[1] += 1;
+    st.hp[1] -= d0;
+    st.hp[0] -= d1;
+    st.dealt[0] += d0;
+    st.dealt[1] += d1;
+    if (beatsMove(m0, m1)) st.won[0] += 1;
+    if (beatsMove(m1, m0)) st.won[1] += 1;
+    st.last[0][1] = st.last[0][0]; st.last[0][0] = m0;
+    st.last[1][1] = st.last[1][0]; st.last[1][0] = m1;
+    st.turn += 1;
+    st.log.push([m0, m1, st.hp[0], st.hp[1]]);
+    if (st.hp[0] <= 0 || st.hp[1] <= 0) {
+      st.over = true;
+      st.ko = true;
+      st.winner = st.hp[0] > st.hp[1] ? 0 : (st.hp[1] > st.hp[0] ? 1 : -1);
+    } else if (st.turn >= RULES.maxTurns) {
+      st.over = true;
+      var f0 = st.hp[0] / st.maxHp[0], f1 = st.hp[1] / st.maxHp[1];
+      st.winner = f0 > f1 ? 0 : (f1 > f0 ? 1 : -1);
+    }
+    return st;
+  }
+
+  /* ---------- what a fighter sees ---------- */
+
+  function featuresInto(st, side, out, at) {
+    var o = 1 - side;
+    var own = st.hp[side] / st.maxHp[side];
+    var opp = st.hp[o] / st.maxHp[o];
+    if (own < 0) own = 0;
+    if (opp < 0) opp = 0;
+    out[at] = own;
+    out[at + 1] = opp;
+    out[at + 2] = st.en[side] / RULES.maxEnergy;
+    out[at + 3] = st.en[o] / RULES.maxEnergy;
+    out[at + 4] = own - opp;
+    var i;
+    for (i = 0; i < 4; i++) out[at + 5 + i] = st.last[o][0] === i ? 1 : 0;
+    for (i = 0; i < 4; i++) out[at + 9 + i] = st.last[o][1] === i ? 1 : 0;
+    out[at + 13] = matchup(st.el[side], st.el[o]);
+    out[at + 14] = (RULES.maxTurns - st.turn) / RULES.maxTurns;
+    for (i = 0; i < 4; i++) out[at + 15 + i] = st.last[side][0] === i ? 1 : 0; // its own last move
+  }
+
+  /* ---------- the network ---------- */
+
+  function makeNet(seed, cfg) {
+    var H = cfg.hidden, r = rng(mix(seed, 1)), i;
+    var net = {
+      w1: new Float64Array(H * NI), b1: new Float64Array(H),
+      w2: new Float64Array(NO * H), b2: new Float64Array(NO),
+      innate: new Float64Array(NO)
+    };
+    for (i = 0; i < H * NI; i++) net.w1[i] = (r() * 2 - 1) * cfg.initIn;
+    for (i = 0; i < NO * H; i++) net.w2[i] = (r() * 2 - 1) * cfg.initOut;
+    for (i = 0; i < NO; i++) net.innate[i] = 1 + (r() * 2 - 1) * cfg.innate; // multiplies its move chances
+    return net;
+  }
+
+  // Scores for the four moves. xs holds the inputs starting at `at`.
+  function forward(c, xs, at) {
+    var net = c.net, H = c.cfg.hidden, z = c._z, h = c._h, o = c._o, j, i, k, sum, base;
+    for (j = 0; j < H; j++) {
+      sum = net.b1[j];
+      base = j * NI;
+      for (i = 0; i < NI; i++) sum += net.w1[base + i] * xs[at + i];
+      z[j] = sum;
+      h[j] = sum > 0 ? sum : 0.1 * sum;
+    }
+    for (k = 0; k < NO; k++) {
+      sum = net.b2[k];
+      base = k * H;
+      for (j = 0; j < H; j++) sum += net.w2[base + j] * h[j];
+      o[k] = sum;
+    }
+    return o;
+  }
+
+  // One learning step towards the move the trainer made.
+  function trainStep(c, xs, at, move) {
+    var net = c.net, cfg = c.cfg, H = cfg.hidden, lr = cfg.lr;
+    var o = forward(c, xs, at), z = c._z, h = c._h, e = c._e, g = c._g, j, i, k, base, sum;
+    for (k = 0; k < NO; k++) e[k] = o[k] - (k === move ? 1 : 0);
+    for (j = 0; j < H; j++) {
+      sum = 0;
+      for (k = 0; k < NO; k++) sum += e[k] * net.w2[k * H + j];
+      g[j] = sum * (z[j] > 0 ? 1 : 0.1);
+    }
+    for (k = 0; k < NO; k++) {
+      base = k * H;
+      for (j = 0; j < H; j++) net.w2[base + j] -= lr * e[k] * h[j];
+      net.b2[k] -= lr * e[k];
+    }
+    for (j = cfg.frozenHidden; j < H; j++) { // the first units are fixed at birth
+      base = j * NI;
+      for (i = 0; i < NI; i++) net.w1[base + i] -= lr * g[j] * xs[at + i];
+      net.b1[j] -= lr * g[j];
+    }
+  }
+
+  // The chance of each move: the favoured move is likeliest, none is certain.
+  function moveChances(c, st, side, out) {
+    featuresInto(st, side, c._x, 0);
+    var o = forward(c, c._x, 0), ok = legal(st, side), k, q, total = 0;
+    for (k = 0; k < NO; k++) {
+      if (!ok[k]) { out[k] = 0; continue; }
+      q = o[k] > 0 ? o[k] : 0;
+      out[k] = ((2 - c.cfg.sharpen) * q + (c.cfg.sharpen - 1) * q * q) * c.net.innate[k] + c.cfg.floor;
+      total += out[k];
+    }
+    for (k = 0; k < NO; k++) out[k] /= total;
+    return out;
+  }
+
+  function chooseMove(c, st, side, rand) {
+    var p = moveChances(c, st, side, c._p), u = rand(), k, acc = 0, lastLegal = 0;
+    for (k = 0; k < NO; k++) {
+      if (p[k] <= 0) continue;
+      lastLegal = k;
+      acc += p[k];
+      if (u < acc) return k;
+    }
+    return lastLegal;
+  }
+
+  /* ---------- a creature ---------- */
+
+  function hatch(species, element, hatchSeed, cfgOver) {
+    if (!SPECIES[species]) throw new Error('unknown species ' + species);
+    if (ELEMENTS.indexOf(element) < 0) throw new Error('unknown element ' + element);
+    var cfg = {}, key;
+    for (key in DEFAULTS) cfg[key] = DEFAULTS[key];
+    if (cfgOver) for (key in cfgOver) cfg[key] = cfgOver[key];
+    var H = cfg.hidden;
+    return {
+      v: VERSION,
+      species: species,
+      element: element,
+      hatchSeed: hatchSeed >>> 0,
+      cfg: cfg,
+      net: makeNet(hatchSeed >>> 0, cfg),
+      record: [],     // the training record: [{ partner, seed, moves }]
+      adult: false,
+      card: null,
+      learnCount: 0,
+      nEx: 0,
+      xs: new Float64Array(NI * 64),
+      ys: new Int8Array(64),
+      _x: new Float64Array(NI), _z: new Float64Array(H), _h: new Float64Array(H),
+      _o: new Float64Array(NO), _e: new Float64Array(NO), _g: new Float64Array(H),
+      _p: new Float64Array(NO)
+    };
+  }
+
+  function pushExample(c, st, side, move) {
+    if (c.nEx === c.ys.length) {
+      var xs = new Float64Array(c.xs.length * 2), ys = new Int8Array(c.ys.length * 2);
+      xs.set(c.xs); ys.set(c.ys);
+      c.xs = xs; c.ys = ys;
+    }
+    featuresInto(st, side, c.xs, c.nEx * NI);
+    c.ys[c.nEx] = move;
+    c.nEx += 1;
+  }
+
+  // Replay every move the trainer has made so far, `passes` times over.
+  function learn(c, passes) {
+    var n = c.nEx, p, i, j, t, r, order;
+    if (n === 0 || passes <= 0) return;
+    order = new Int32Array(n);
+    for (p = 0; p < passes; p++) {
+      r = rng(mix(c.hatchSeed, 1000 + c.learnCount));
+      c.learnCount += 1;
+      for (i = 0; i < n; i++) order[i] = i;
+      for (i = n - 1; i > 0; i--) {
+        j = Math.floor(r() * (i + 1));
+        t = order[i]; order[i] = order[j]; order[j] = t;
+      }
+      for (i = 0; i < n; i++) trainStep(c, c.xs, order[i] * NI, c.ys[order[i]]);
+    }
+  }
+
+  /* ---------- sparring: the player fights the creature ---------- */
+
+  // Side 0 is the creature, side 1 is the partner whose moves the player plays.
+  function sparBegin(c, partner, seed) {
+    if (c.adult) throw new Error('an adult no longer learns');
+    if (ELEMENTS.indexOf(partner) < 0) throw new Error('unknown element ' + partner);
+    return {
+      c: c, partner: partner, seed: seed >>> 0, moves: [],
+      st: newState(SPECIES[c.species], c.element, PLAIN, partner),
+      rand: rng(mix(seed >>> 0, 7))
+    };
+  }
+
+  function sparTurn(s, playerMove) {
+    var st = s.st;
+    if (st.over) throw new Error('bout is over');
+    if (!legal(st, 1)[playerMove]) throw new Error('illegal move');
+    pushExample(s.c, st, 1, playerMove);          // seen from the player's side
+    var cm = chooseMove(s.c, st, 0, s.rand);
+    step(st, cm, playerMove, s.rand);
+    s.moves.push(playerMove);
+    return cm;
+  }
+
+  function sparFinish(s) {
+    var c = s.c;
+    if (!s.st.over) throw new Error('bout is not over');
+    c.record.push({ partner: s.partner, seed: s.seed, moves: s.moves.slice() });
+    learn(c, c.cfg.passesPerBout);
+    if (c.record.length % c.cfg.sessionBouts === 0) learn(c, c.cfg.passesPerRest); // it rests
+    if (c.record.length >= c.cfg.budgetBouts) {
+      c.adult = true;
+      c.card = weighIn(c);
+    }
+    return c;
+  }
+
+  // Replay one recorded bout.
+  function spar(c, rec) {
+    var s = sparBegin(c, rec.partner, rec.seed), i;
+    for (i = 0; i < rec.moves.length && !s.st.over; i++) sparTurn(s, rec.moves[i]);
+    if (!s.st.over) throw new Error('recorded bout ends early');
+    return sparFinish(s);
+  }
+
+  // Spar with a scripted trainer (simulation and tests). trainer(st, side, rand).
+  function sparWith(c, partner, seed, trainer) {
+    var s = sparBegin(c, partner, seed), tr = rng(mix(seed >>> 0, 11));
+    while (!s.st.over) sparTurn(s, trainer(s.st, 1, tr));
+    return sparFinish(s);
+  }
+
+  // The same creature again, from nothing but what a link carries.
+  function rebuild(species, element, hatchSeed, record, cfgOver) {
+    var c = hatch(species, element, hatchSeed, cfgOver), i;
+    for (i = 0; i < record.length; i++) spar(c, record[i]);
+    return c;
+  }
+
+  /* ---------- bouts ---------- */
+
+  function creaturePolicy(c) {
+    return function (st, side, rand) { return chooseMove(c, st, side, rand); };
+  }
+
+  // f = { body, element }, policy(st, side, rand) -> move
+  function runBout(f0, f1, seed, pol0, pol1, opts) {
+    var st = newState(f0.body, f0.element, f1.body, f1.element, opts);
+    var rand = rng(mix(seed >>> 0, 3)), m0, m1;
+    while (!st.over) {
+      m0 = pol0(st, 0, rand);
+      m1 = pol1(st, 1, rand);
+      step(st, m0, m1, rand);
+    }
+    return st;
+  }
+
+  function fighterOf(c) {
+    return { body: SPECIES[c.species], element: c.element };
+  }
+
+  // A real battle: both creatures choose for themselves.
+  function battle(a, b, seed) {
+    return runBout(fighterOf(a), fighterOf(b), seed, creaturePolicy(a), creaturePolicy(b));
+  }
+
+  /* ---------- benchmark fighters (the weigh-in's standard opponents) ---------- */
+
+  function pick(weights, ok, rand) {
+    var total = 0, k, u, acc = 0, lastLegal = 0;
+    for (k = 0; k < 4; k++) if (ok[k]) total += weights[k];
+    u = rand() * total;
+    for (k = 0; k < 4; k++) {
+      if (!ok[k] || weights[k] <= 0) continue;
+      lastLegal = k;
+      acc += weights[k];
+      if (u < acc) return k;
+    }
+    return lastLegal;
+  }
+
+  var BENCH = {
+    brawler: function (st, side, rand) {
+      return pick([6, 1, 1, 3], legal(st, side), rand);
+    },
+    turtle: function (st, side, rand) {
+      return pick([2.5, 5, 2, 3], legal(st, side), rand);
+    },
+    charger: function (st, side, rand) {
+      return st.en[side] >= 1 ? pick([1.5, 1, 0, 7.5], legal(st, side), rand)
+        : pick([1.5, 2, 6.5, 0], legal(st, side), rand);
+    },
+    reader: function (st, side, rand) {
+      var theirs = st.last[1 - side][0], ok = legal(st, side);
+      if (rand() < 0.2 || theirs < 0) return pick([1, 1, 1, 1], ok, rand);
+      if (theirs === STRIKE) return GUARD;
+      if (theirs === GUARD) return ok[SPECIAL] ? SPECIAL : CHARGE;
+      return STRIKE; // after a Charge or a Special, strike
+    },
+    wildcard: function (st, side, rand) {
+      return pick([1, 1, 1, 1], legal(st, side), rand);
+    },
+    allrounder: function (st, side, rand) {
+      return pick([3.5, 2, 2.5, 4], legal(st, side), rand);
+    },
+    // Two fighters with habits a cunning creature can read.
+    copycat: function (st, side, rand) { // repeats whatever its opponent did last
+      var theirs = st.last[1 - side][0], ok = legal(st, side);
+      if (rand() < 0.15 || theirs < 0 || !ok[theirs]) return pick([1, 1, 1, 1], ok, rand);
+      return theirs;
+    },
+    cycler: function (st, side, rand) { // works through its moves in a fixed order
+      var mine = st.last[side][0], ok = legal(st, side), next;
+      if (rand() < 0.15) return pick([1, 1, 1, 1], ok, rand);
+      next = mine === STRIKE ? GUARD : (mine === GUARD ? CHARGE : (mine === CHARGE ? SPECIAL : STRIKE));
+      return ok[next] ? next : STRIKE;
+    }
+  };
+  var BENCH_NAMES = ['brawler', 'turtle', 'charger', 'reader', 'wildcard', 'allrounder', 'copycat', 'cycler'];
+  var READABLE = { reader: true, copycat: true, cycler: true }; // Cunning is measured against these
+
+  /* ---------- the weigh-in ---------- */
+
+  var WEIGH_IN_VERSION = 1;
+  var WEIGH_SEED = 0x5EED5;
+  var WEIGH_BOUTS = 10; // bouts against each benchmark fighter in each setting
+
+  function weighIn(c, salt) {
+    var me = fighterOf(c), pol = creaturePolicy(c);
+    var n = 0, power = 0, guard = 0, won = 0, lost = 0, pace = 0, wins = 0, nWon = 0;
+    var bi, ei, si, st, f, share, base = mix(WEIGH_SEED, salt || 0);
+    for (bi = 0; bi < BENCH_NAMES.length; bi++) {
+      for (ei = 0; ei < ELEMENTS.length; ei++) {
+        for (si = 0; si < WEIGH_BOUTS; si++) {
+          f = { body: PLAIN, element: ELEMENTS[ei] };
+          st = runBout(me, f, mix(base, bi * 1000 + ei * 100 + si), pol, BENCH[BENCH_NAMES[bi]]);
+          n += 1;
+          share = st.dealt[0] / st.maxHp[1];
+          power += share > 1 ? 1 : share;
+          share = st.dealt[1] / st.maxHp[0];
+          guard += 1 - (share > 1 ? 1 : share);
+          if (READABLE[BENCH_NAMES[bi]]) { won += st.won[0]; lost += st.won[1]; }
+          if (st.winner === 0) {
+            wins += 1;
+            nWon += 1;
+            pace += (RULES.maxTurns - st.turn) / RULES.maxTurns; // 0 when it goes the distance
+          } else if (st.winner === -1) wins += 0.5;
+        }
+      }
+    }
+    // Nerve: bouts started well behind on health, against an even element.
+    var nn = 0, nerve = 0;
+    for (bi = 0; bi < BENCH_NAMES.length; bi++) {
+      for (si = 0; si < WEIGH_BOUTS; si++) {
+        f = { body: PLAIN, element: c.element };
+        st = runBout(me, f, mix(base, 50000 + bi * 100 + si), pol, BENCH[BENCH_NAMES[bi]],
+          { startHp: [0.6, 1] });
+        nn += 1;
+        if (st.winner === 0) nerve += 1;
+        else if (st.winner === -1) nerve += 0.5;
+      }
+    }
+    return {
+      species: c.species,
+      element: c.element,
+      stats: {
+        power: Math.round(100 * power / n),
+        guard: Math.round(100 * guard / n),
+        cunning: Math.round(100 * (won + lost > 0 ? won / (won + lost) : 0.5)),
+        nerve: Math.round(100 * nerve / nn),
+        pace: Math.round(nWon > 0 ? 100 * pace / nWon : 0) // among its wins, how early they come
+      },
+      rating: Math.round(100 * wins / n), // overall win rate at the weigh-in (not a card stat)
+      weighInVersion: WEIGH_IN_VERSION
+    };
+  }
+
+  /* ---------- saving ---------- */
+
+  // What a save or a link needs: everything else is rebuilt from it.
+  function toRecord(c) {
+    return { v: c.v, species: c.species, element: c.element, hatchSeed: c.hatchSeed, record: c.record };
+  }
+
+  function netToJSON(c) {
+    return {
+      w1: Array.prototype.slice.call(c.net.w1), b1: Array.prototype.slice.call(c.net.b1),
+      w2: Array.prototype.slice.call(c.net.w2), b2: Array.prototype.slice.call(c.net.b2),
+      innate: Array.prototype.slice.call(c.net.innate)
+    };
+  }
+
+  return {
+    VERSION: VERSION, MOVES: MOVES, ELEMENTS: ELEMENTS, RULES: RULES, SPECIES: SPECIES,
+    PLAIN: PLAIN, DEFAULTS: DEFAULTS, BENCH: BENCH, BENCH_NAMES: BENCH_NAMES,
+    STRIKE: STRIKE, GUARD: GUARD, CHARGE: CHARGE, SPECIAL: SPECIAL, NI: NI,
+    rng: rng, mix: mix, matchup: matchup, newState: newState, legal: legal, step: step,
+    beatsMove: beatsMove, featuresInto: featuresInto, hatch: hatch, learn: learn,
+    moveChances: moveChances, chooseMove: chooseMove, sparBegin: sparBegin, sparTurn: sparTurn,
+    sparFinish: sparFinish, spar: spar, sparWith: sparWith, rebuild: rebuild,
+    creaturePolicy: creaturePolicy, runBout: runBout, fighterOf: fighterOf, battle: battle,
+    pick: pick, weighIn: weighIn, toRecord: toRecord, netToJSON: netToJSON
+  };
+});
+/* ---------- sparlings engine: end ---------- */
+</script>
+<script>
+(function(){
+'use strict';
+var E=CreatureEngine, SLUG='sparlings', SAVE_KEY='digi-sparlings-v1';
+var $=function(id){return document.getElementById(id)};
+var MOVE=['Strike','Guard','Charge','Special'];
+var EL={fire:'Fire',water:'Water',earth:'Earth',air:'Air'};
+var SP={sp1:{n:'Moss',t:'Even all round'},sp2:{n:'Flick',t:'Hits hard, less health'},sp3:{n:'Clod',t:'Tough, hits softly'},sp4:{n:'Wisp',t:'Big Special, light Strike'}};
+var MODES={quick:{n:'Quick',t:'16 bouts, for trying it out',cfg:{budgetBouts:16,sessionBouts:4,passesPerBout:4,passesPerRest:40}},
+           full:{n:'Full',t:'40 bouts, the real thing',cfg:{}}};
+var FOES={brawler:'Brawler',turtle:'Turtle',charger:'Charger',reader:'Reader',wildcard:'Wildcard',allrounder:'All-rounder',copycat:'Copycat',cycler:'Cycler'};
+var FOE_T={brawler:'Strikes and keeps striking',turtle:'Guards and waits',charger:'Charges, then fires',reader:'Answers your last move',wildcard:'Anything at all',allrounder:'A bit of everything',copycat:'Repeats what you just did',cycler:'Works through its moves in order'};
+var NAP_MS=30000;
+
+/* ---------- save ---------- */
+var coarse=(function(){try{return matchMedia('(pointer: coarse)').matches}catch(e){return false}})();
+var prefRM=(function(){try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}})();
+var save={v:1,list:[],cur:-1,snd:true,vib:true,fs:coarse,rm:prefRM};
+function load(){try{var s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(s&&s.v===1&&Array.isArray(s.list)){for(var k in s)save[k]=s[k];}}catch(e){}}
+function store(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}}
+var live={}; // engine creatures, rebuilt from their records
+function entry(){return save.list[save.cur]||null}
+function cfgOf(en){return MODES[en.mode]?MODES[en.mode].cfg:{}}
+function creature(i){
+  if(i===undefined)i=save.cur;
+  var en=save.list[i];if(!en)return null;
+  if(!live[i]){
+    try{live[i]=E.rebuild(en.sp,en.el,en.seed,en.rec,cfgOf(en));if(en.ev!==E.VERSION){en.ev=E.VERSION;if(live[i].card)en.card=live[i].card;}}
+    catch(e){en.broken=true;live[i]=null;}
+  }
+  return live[i];
+}
+
+/* ---------- tracking (site contract) ---------- */
+var rnd={open:false,armed:false,t0:0,x:null};
+function trk(ev,x){try{if(window.digi&&window.digi.track)window.digi.track(ev,Object.assign({game:SLUG},x));}catch(e){}}
+function rndArm(x){rnd={open:false,armed:true,t0:0,x:x};}
+function rndStart(){if(!rnd.armed||rnd.open)return;rnd.armed=false;rnd.open=true;rnd.t0=Date.now();trk('game_start',Object.assign({start:'new'},rnd.x));}
+function rndEnd(win,x){if(!rnd.open)rndStart();if(!rnd.open)return;rnd.open=false;trk('game_end',Object.assign({win:!!win,secs:Math.round((Date.now()-rnd.t0)/1000)},rnd.x,x||{}));}
+function rndDrop(){rnd.open=false;rnd.armed=false;}
+
+/* ---------- sound, vibration, full screen ---------- */
+var ac=null;
+function tone(f,d,type,v){if(!save.snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.type=type||'triangle';o.frequency.value=f;g.gain.value=v||.06;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d);}catch(e){}}
+function buzz(ms){if(!save.vib)return;try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+var fsOK=(function(){try{return !!(document.fullscreenEnabled||document.webkitFullscreenEnabled)}catch(e){return false}})();
+function isFS(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
+function goFS(){if(!fsOK||!save.fs||isFS())return;try{var el=document.documentElement,rq=el.requestFullscreen||el.webkitRequestFullscreen;if(!rq)return;
+  var lock=function(){try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('portrait').catch(function(){});}catch(e){}};
+  var p=rq.call(el,{navigationUI:'hide'});if(p&&p.then)p.then(lock,function(){});else lock();}catch(e){}}
+function exitFS(){try{if(!isFS())return;var x=document.exitFullscreen||document.webkitExitFullscreen;var p=x&&x.call(document);if(p&&p.catch)p.catch(function(){});}catch(e){}}
+
+/* ---------- placeholder art, drawn in code ---------- */
+var COL={fire:['#ff7a45','#c2481f'],water:['#45a8ff','#1f6fc2'],earth:['#8cc65a','#4f8a2a'],air:['#c7b4ff','#8a72d6']};
+function art(sp,el,size,asleep){
+  var c=COL[el],b=c[0],d=c[1],body='',extra='';
+  if(sp==='sp1'){body='<ellipse cx="50" cy="60" rx="30" ry="28" fill="'+b+'"/>';extra='<path d="M28 38q-10-18 6-22q6 10 2 22zM72 38q10-18-6-22q-6 10-2 22z" fill="'+d+'"/>';}
+  else if(sp==='sp2'){body='<path d="M50 20q26 30 22 52q-4 16-22 16t-22-16q-4-22 22-52z" fill="'+b+'"/>';extra='<path d="M34 44l-12-20l18 10zM66 44l12-20l-18 10z" fill="'+d+'"/>';}
+  else if(sp==='sp3'){body='<rect x="16" y="34" width="68" height="54" rx="20" fill="'+b+'"/>';extra='<path d="M26 36l-4-14l14 8zM74 36l4-14l-14 8z" fill="'+d+'"/>';}
+  else{body='<path d="M50 18c20 0 30 18 30 36c0 12-2 22 4 34c-10 2-14-6-18-6s-8 8-16 8s-12-8-16-8s-8 8-18 6c6-12 4-22 4-34c0-18 10-36 30-36z" fill="'+b+'"/>';extra='<circle cx="50" cy="12" r="5" fill="'+d+'"/>';}
+  var eyes=asleep?'<path d="M36 58h10M54 58h10" stroke="#10151f" stroke-width="3" stroke-linecap="round"/>'
+    :'<circle cx="41" cy="56" r="6" fill="#fff"/><circle cx="59" cy="56" r="6" fill="#fff"/><circle cx="42" cy="57" r="3" fill="#10151f"/><circle cx="60" cy="57" r="3" fill="#10151f"/>';
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 100 100" aria-hidden="true">'+extra+body+'<ellipse cx="50" cy="74" rx="15" ry="9" fill="'+d+'" opacity=".45"/>'+eyes+'<path d="M45 68q5 4 10 0" stroke="#10151f" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>';
+}
+function dummy(el,size){var c=COL[el];
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 100 100" aria-hidden="true"><rect x="44" y="60" width="12" height="30" rx="4" fill="#5b6b82"/><rect x="24" y="88" width="52" height="8" rx="4" fill="#5b6b82"/><circle cx="50" cy="40" r="26" fill="'+c[1]+'"/><circle cx="50" cy="40" r="17" fill="'+c[0]+'"/><circle cx="50" cy="40" r="7" fill="#10151f"/></svg>';}
+
+/* ---------- views ---------- */
+var view='';
+function show(v){view=v;var s=document.querySelectorAll('.screen');for(var i=0;i<s.length;i++)s[i].classList.toggle('on',s[i].id==='s-'+v);}
+function setEl(el){$('app').className=el||'water';}
+function pips(node,n,on){var h='';for(var i=0;i<n;i++)h+='<i'+(i<on?' class="on"':'')+'></i>';node.innerHTML=h;}
+function stageName(c){if(c.adult)return 'Adult';var f=c.record.length/c.cfg.budgetBouts;return f<.34?'Hatchling':(f<.67?'Youngster':'Nearly grown');}
+function sizeOf(c){return c.adult?150:Math.round(96+44*c.record.length/c.cfg.budgetBouts);}
+
+// The moves it reaches for, measured over a set of fixed practice bouts.
+var styleCache={};
+function styleOf(i){
+  var c=creature(i),key=i+':'+c.record.length;if(styleCache[key])return styleCache[key];
+  var n=[0,0,0,0],t=0,b,st,k;
+  for(b=0;b<16;b++){st=E.runBout(E.fighterOf(c),{body:E.PLAIN,element:c.element},7000+b,E.creaturePolicy(c),E.BENCH.wildcard);
+    for(k=0;k<st.log.length;k++){n[st.log[k][0]]++;t++;}}
+  return styleCache[key]=n.map(function(x){return Math.round(100*x/t)});
+}
+
+var hatchPick={sp:'sp1',el:'fire',mode:'quick'};
+function drawHatch(){
+  setEl(hatchPick.el);
+  var h='',k;
+  for(k in SP)h+='<button class="pick'+(hatchPick.sp===k?' sel':'')+'" data-pick="sp" data-v="'+k+'">'+art(k,hatchPick.el,44)+'<span><b>'+SP[k].n+'</b><span>'+SP[k].t+'</span></span></button>';
+  $('pk-sp').innerHTML=h;h='';
+  for(k in EL)h+='<button class="pick '+k+(hatchPick.el===k?' sel':'')+'" data-pick="el" data-v="'+k+'"><i class="dot"></i><span><b>'+EL[k]+'</b><span>beats '+EL[beats(k)]+'</span></span></button>';
+  $('pk-el').innerHTML=h;h='';
+  for(k in MODES)h+='<button class="pick'+(hatchPick.mode===k?' sel':'')+'" data-pick="mode" data-v="'+k+'"><span><b>'+MODES[k].n+'</b><span>'+MODES[k].t+'</span></span></button>';
+  $('pk-mode').innerHTML=h;
+  show('hatch');
+}
+function beats(el){for(var k in EL)if(E.matchup(el,k)===1)return k;}
+
+function tired(en,c){return !c.adult&&c.record.length>0&&c.record.length%c.cfg.sessionBouts===0&&en.rested!==c.record.length;}
+function drawHome(){
+  var en=entry();if(!en){drawHatch();return;}
+  var c=creature();
+  if(!c){setEl(en.el);$('h-name').textContent=SP[en.sp].n;$('h-chip').textContent=EL[en.el];$('h-art').innerHTML=art(en.sp,en.el,120,true);
+    $('h-line').textContent='This creature was raised under older rules and can no longer be rebuilt.';$('h-grow').style.display='none';$('h-style').innerHTML='';
+    $('h-btns').innerHTML='<button class="btn" data-act="list">Your creatures</button><button class="btn main" data-act="new">Hatch another egg</button>';show('home');return;}
+  setEl(en.el);
+  var napping=en.nap&&Date.now()<en.nap, isTired=tired(en,c), B=c.cfg.budgetBouts, S=c.cfg.sessionBouts;
+  if(en.nap&&!napping){en.nap=0;en.rested=c.record.length;store();isTired=false;}
+  $('h-name').textContent=SP[en.sp].n;$('h-chip').textContent=EL[en.el]+' · '+stageName(c);
+  $('h-art').innerHTML=art(en.sp,en.el,sizeOf(c),napping);$('h-art').className=napping?'sleep':'bob';
+  $('h-grow').style.display=c.adult?'none':'';
+  $('h-prog-l').textContent='Sparred '+c.record.length+' of '+B+' bouts';
+  $('h-prog').style.width=(100*c.record.length/B)+'%';
+  var done=c.record.length%S;if(isTired||napping)done=S;
+  $('h-tired-l').textContent=napping?'Asleep':(isTired?'Tired out':'Energy left');
+  pips($('h-pips'),S,S-done);
+  var st=styleOf(save.cur),h='';
+  for(var k=0;k<4;k++)h+='<div class="stat"><span>'+MOVE[k]+'</span><div class="bar"><i style="width:'+st[k]+'%"></i></div><b>'+st[k]+'%</b></div>';
+  $('h-style').innerHTML=h;
+  var line,btn='';
+  if(c.adult){line='Grown up. It has stopped learning and fights on its own. Won '+(en.w||0)+', lost '+(en.l||0)+'.';
+    btn='<button class="btn main" data-act="foes">Send it to battle</button><div class="row"><button class="btn" data-act="card">Its card</button><button class="btn" data-act="list">Your creatures</button></div>';}
+  else if(napping){line='Asleep, going over what you showed it. Awake in '+Math.ceil((en.nap-Date.now())/1000)+' seconds.';
+    btn='<button class="btn" data-act="wake">Wake it now</button>';}
+  else if(isTired){line='It is tired out. A nap lets it go over everything you showed it.';
+    btn='<button class="btn main" data-act="nap">Let it nap</button>';}
+  else{line=c.record.length===0?'Just hatched. It knows nothing yet, so it fights at random.':'Ready to spar. It fights more like you after every bout.';
+    btn='<button class="btn main" data-act="partner">Spar with it</button><button class="btn" data-act="list">Your creatures</button>';}
+  $('h-line').textContent=line;$('h-btns').innerHTML=btn;
+  show('home');
+}
+var napTimer=0;
+function tickNap(){clearInterval(napTimer);napTimer=setInterval(function(){if(view==='home')drawHome();var en=entry();if(!en||!en.nap)clearInterval(napTimer);},1000);}
+
+function drawPartner(){
+  var en=entry(),h='',k,m;
+  for(k in EL){m=E.matchup(k,en.el);
+    h+='<button class="pick '+k+'" data-partner="'+k+'">'+dummy(k,44)+'<span><b>'+EL[k]+' partner</b><span>'+(m===1?'Strong against it. Teaches it to press an advantage.':(m===-1?'Weak against it. Teaches it to fight from behind.':'Even match.'))+'</span></span></button>';}
+  $('pk-partner').innerHTML=h;show('partner');
+}
+
+/* ---------- a bout on screen (sparring and battles share it) ---------- */
+var bout=null;
+function hpSet(side,st,idx){var f=Math.max(0,st.hp[idx])/st.maxHp[idx];$('f-'+side+'hp').style.width=(100*f)+'%';$('f-'+side+'hpb').classList.toggle('low',f<.34);pips($('f-'+side+'en'),E.RULES.maxEnergy,st.en[idx]);}
+function drawBout(){
+  var st=bout.st;hpSet('l',st,0);hpSet('r',st,1);
+  $('f-turn').textContent=st.over?'Bout over':'Turn '+(st.turn+1)+' of '+E.RULES.maxTurns;
+  var b=document.querySelectorAll('#f-moves .mv'),ok=E.legal(st,1);
+  for(var i=0;i<b.length;i++){b[i].disabled=bout.busy||st.over||!ok[i];b[i].classList.toggle('main',i===3&&ok[3]);}
+}
+function tell(m0,m1,d0,d1,who0,who1){ // m0, who0: left side. d0: damage the left side dealt.
+  var a=who0,b=who1,r=function(x){return Math.round(x*10)/10};
+  if(m0===m1){if(m0===0)return 'Both strike. Each takes a hit.';if(m0===1)return 'Both guard. Nothing happens.';if(m0===2)return 'Both charge up.';return 'Both Specials land.';}
+  var s=function(x,y,mx,my,dx){ // x plays mx against y playing my
+    if(mx===0&&my===1)return y+' blocks the strike and counters.';
+    if(mx===0&&my===2)return x+' strikes while '+y+' charges. A heavy hit of '+r(dx)+'.';
+    if(mx===0&&my===3)return x+' strikes first and stops the Special.';
+    if(mx===1&&my===2)return y+' charges freely while '+x+' guards.';
+    if(mx===3&&my===1)return x+' breaks the guard with a Special for '+r(dx)+'.';
+    if(mx===3&&my===2)return x+' lands a Special for '+r(dx)+' on a charging '+y+'.';
+    return '';};
+  return s(a,b,m0,m1,d0)||s(b,a,m1,m0,d1);
+}
+function showTurn(m0,m1,before,who0,who1){
+  var st=bout.st,d0=before[1]-st.hp[1],d1=before[0]-st.hp[0];
+  var l=$('f-lmv'),r=$('f-rmv');l.textContent=MOVE[m0];r.textContent=MOVE[m1];
+  l.className='move'+(E.beatsMove(m0,m1)?' win':(E.beatsMove(m1,m0)?' lose':''));
+  r.className='move'+(E.beatsMove(m1,m0)?' win':(E.beatsMove(m0,m1)?' lose':''));
+  $('f-say').textContent=tell(m0,m1,d0,d1,who0,who1);
+  var lf=$('f-lfig'),rf=$('f-rfig');
+  if(m0===0||m0===3)lf.classList.add('lunge-l');if(m1===0||m1===3)rf.classList.add('lunge-r');
+  if(d1>0){lf.classList.add('hit');buzz(25);}if(d0>0)rf.classList.add('hit');
+  tone(d0>0||d1>0?190:420,.12,d0>0||d1>0?'square':'triangle');
+  setTimeout(function(){lf.className='fig';rf.className='fig';},320);
+  drawBout();
+}
+
+/* sparring: the player is the right-hand side */
+function startSpar(partner){
+  var en=entry(),c=creature();
+  var seed=(Math.random()*4294967296)>>>0;
+  bout={kind:'spar',s:E.sparBegin(c,partner,seed),busy:false,n:[0,0,0,0]};bout.st=bout.s.st;
+  setEl(en.el);
+  $('f-lab').textContent='Sparring bout '+(c.record.length+1)+' of '+c.cfg.budgetBouts;
+  $('f-lwho').textContent=SP[en.sp].n;$('f-rwho').textContent='You, as '+EL[partner];
+  $('f-lfig').innerHTML=art(en.sp,en.el,Math.min(120,sizeOf(c)));$('f-rfig').innerHTML=dummy(partner,104);
+  $('f-lmv').innerHTML='&nbsp;';$('f-rmv').innerHTML='&nbsp;';$('f-lmv').className=$('f-rmv').className='move';
+  $('f-say').textContent='Pick a move. Both of you move at the same moment.';
+  $('f-moves').style.display='';$('f-after').style.display='none';
+  rndArm({mode:'spar',level:c.record.length+1});
+  show('spar');drawBout();
+}
+function playMove(m){
+  if(!bout||bout.kind!=='spar'||bout.busy||bout.st.over||!E.legal(bout.st,1)[m])return;
+  rndStart();
+  var before=bout.st.hp.slice(),cm=E.sparTurn(bout.s,m);bout.n[m]++;
+  showTurn(cm,m,before,SP[entry().sp].n,'You');
+  if(bout.st.over){bout.busy=true;drawBout();setTimeout(endSpar,650);}
+}
+function endSpar(forced){
+  var en=entry(),c=creature(),st=bout.st,won=forced===undefined?st.winner===1:forced;
+  if(forced===undefined){E.sparFinish(bout.s);en.rec=c.record;if(c.adult)en.card=c.card;en.ev=E.VERSION;store();}
+  else{delete live[save.cur];c=creature();} // a forced end (test hook) is not recorded
+  rndEnd(won,{s:bout.n[0],g:bout.n[1],c:bout.n[2],x:bout.n[3]});
+  var draw=forced===undefined&&st.winner===-1;
+  tone(won?660:230,.25);
+  var h='<div class="panel col"><h2>'+(draw?'A draw':(won?'You won the bout':SP[en.sp].n+' won the bout'))+'</h2><p class="dim small">It learned from your '+bout.s.moves.length+' moves.'+(c.adult?' That was its last lesson.':'')+'</p></div>';
+  if(c.adult)h+='<button class="btn main" data-act="card">See what it became</button>';
+  else if(tired(en,c))h+='<button class="btn main" data-act="home">It is tired. Back to the yard</button>';
+  else h+='<button class="btn main" data-act="partner">Spar again</button><button class="btn" data-act="home">Back to the yard</button>';
+  $('f-moves').style.display='none';$('f-after').innerHTML=h;$('f-after').style.display='';
+  bout.done=true;
+}
+function quitBout(){ // leaving mid-bout: nothing is learned and nothing is sent
+  if(bout&&!bout.done){rndDrop();if(bout.kind==='spar')delete live[save.cur];}
+  clearTimeout(playT);bout=null;drawHome();
+}
+
+/* battles: both sides choose for themselves */
+var playT=0;
+function drawFoes(){
+  var en=entry(),h='',i=0,k;
+  for(k in FOES){var el=E.ELEMENTS[i++%4];h+='<button class="pick '+el+'" data-foe="'+k+'" data-el="'+el+'">'+dummy(el,44)+'<span><b>'+FOES[k]+'</b><span>'+EL[el]+'. '+FOE_T[k]+'.</span></span></button>';}
+  for(i=0;i<save.list.length;i++){var o=save.list[i];if(i===save.cur||!o.card||o.broken)continue;
+    h+='<button class="pick '+o.el+'" data-foe="own" data-i="'+i+'">'+art(o.sp,o.el,44)+'<span><b>Your '+SP[o.sp].n+'</b><span>'+EL[o.el]+'. Another creature you raised.</span></span></button>';}
+  $('pk-foe').innerHTML=h;show('foes');
+}
+function startBattle(foe,el,idx){
+  var en=entry(),c=creature(),seed=(Math.random()*4294967296)>>>0,f,pol,name,fig;
+  if(foe==='own'){var o=creature(idx),oe=save.list[idx];if(!o)return;f=E.fighterOf(o);pol=E.creaturePolicy(o);name='Your '+SP[oe.sp].n;fig=art(oe.sp,oe.el,110);}
+  else{f={body:E.PLAIN,element:el};pol=E.BENCH[foe];name=FOES[foe];fig=dummy(el,104);}
+  var done=E.runBout(E.fighterOf(c),f,seed,E.creaturePolicy(c),pol);
+  bout={kind:'battle',log:done.log,final:done,i:0,busy:true,st:E.newState(E.fighterOf(c).body,c.element,f.body,f.element),who:[SP[en.sp].n,name]};
+  setEl(en.el);
+  $('f-lab').textContent='Battle';$('f-lwho').textContent=SP[en.sp].n;$('f-rwho').textContent=name;
+  $('f-lfig').innerHTML=art(en.sp,en.el,120);$('f-rfig').innerHTML=fig;
+  $('f-lmv').innerHTML='&nbsp;';$('f-rmv').innerHTML='&nbsp;';$('f-lmv').className=$('f-rmv').className='move';
+  $('f-say').textContent='Your creature chooses its own moves.';
+  $('f-moves').style.display='none';
+  $('f-after').innerHTML='<button class="btn" data-act="skip">Skip to the result</button>';$('f-after').style.display='';
+  rndArm({mode:'battle'});rndStart();
+  show('spar');drawBout();
+  playT=setTimeout(stepBattle,900);
+}
+function stepBattle(){
+  if(!bout||bout.kind!=='battle'||bout.done)return;
+  var row=bout.log[bout.i++],st=bout.st,before=st.hp.slice();
+  // show the recorded turn: moves, then the health the engine recorded
+  if(row[0]===3)st.en[0]-=1;if(row[1]===3)st.en[1]-=1;
+  if(row[0]===2&&st.en[0]<E.RULES.maxEnergy)st.en[0]+=1;if(row[1]===2&&st.en[1]<E.RULES.maxEnergy)st.en[1]+=1;
+  st.hp[0]=row[2];st.hp[1]=row[3];st.turn+=1;if(bout.i>=bout.log.length)st.over=true;
+  showTurn(row[0],row[1],before,bout.who[0],bout.who[1]);
+  if(st.over)playT=setTimeout(endBattle,700);else playT=setTimeout(stepBattle,save.rm?500:950);
+}
+function endBattle(forced){
+  clearTimeout(playT);if(!bout||bout.done)return;
+  var en=entry(),f=bout.final,won=forced===undefined?f.winner===0:forced,draw=forced===undefined&&f.winner===-1;
+  bout.st.hp=f.hp.slice();bout.st.en=f.en.slice();bout.st.turn=f.turn;bout.st.over=true;bout.done=true;drawBout();
+  if(forced===undefined){if(won)en.w=(en.w||0)+1;else if(!draw)en.l=(en.l||0)+1;store();}
+  rndEnd(won,{score:Math.round(Math.max(0,f.hp[0]))});
+  tone(won?660:230,.25);
+  $('f-turn').textContent='Bout over';
+  $('f-say').textContent=draw?'A draw.':(won?bout.who[0]+' wins'+(f.ko?' by knockout.':' on health.'):bout.who[1]+' wins'+(f.ko?' by knockout.':' on health.'));
+  $('f-after').innerHTML='<button class="btn main" data-act="foes">Fight again</button><button class="btn" data-act="home">Back to the yard</button>';
+}
+
+/* ---------- card and list ---------- */
+var STAT=[['power','Power'],['guard','Guard'],['cunning','Cunning'],['nerve','Nerve'],['pace','Pace']];
+function cardHTML(en){var h='<div class="art">'+art(en.sp,en.el,130)+'</div><div class="top" style="min-height:0"><h2>'+SP[en.sp].n+'</h2><span class="chip">'+EL[en.el]+'</span></div>';
+  for(var i=0;i<STAT.length;i++){var v=en.card.stats[STAT[i][0]];h+='<div class="stat"><span>'+STAT[i][1]+'</span><div class="bar"><i style="width:'+v+'%"></i></div><b>'+v+'</b></div>';}
+  return h;}
+function drawCard(){var en=entry();if(!en||!en.card){drawHome();return;}setEl(en.el);
+  $('c-card').innerHTML=cardHTML(en);
+  $('c-note').textContent='Measured in '+(E.BENCH_NAMES.length*4*10+E.BENCH_NAMES.length*10)+' standard bouts against the same eight fighters every creature meets. It won '+en.card.rating+'% of them. The card never changes.';
+  $('c-btns').innerHTML='<button class="btn main" data-act="foes">Send it to battle</button><button class="btn" data-act="list">Your creatures</button>';
+  show('card');}
+function drawList(){var h='';
+  for(var i=0;i<save.list.length;i++){var o=save.list[i];
+    h+='<button class="pick '+o.el+(i===save.cur?' sel':'')+'" data-cur="'+i+'">'+art(o.sp,o.el,44)+'<span><b>'+SP[o.sp].n+'</b><span>'+EL[o.el]+'. '+(o.broken?'From older rules':(o.card?'Adult. Won '+(o.w||0)+', lost '+(o.l||0):'Sparred '+o.rec.length+' bouts'))+'.</span></span></button>';}
+  $('pk-list').innerHTML=h||'<p class="dim">No creatures yet.</p>';setEl(entry()?entry().el:'water');show('list');}
+
+/* ---------- menu sheet ---------- */
+function sheet(html){$('sheet-in').innerHTML=html;$('sheet').classList.add('on');}
+function closeSheet(){$('sheet').classList.remove('on');}
+function sw(key,label){return '<div class="sw"><span>'+label+'</span><button data-sw="'+key+'" class="'+(save[key]?'on':'')+'">'+(save[key]?'On':'Off')+'</button></div>';}
+function menu(){
+  sheet('<div class="top"><h2>Sparlings</h2><button class="icon" data-act="close" aria-label="Close">✕</button></div>'+
+    '<p class="small dim">In development. This is an early build with placeholder art, and creatures raised now may not carry over.</p>'+
+    sw('snd','Sound')+sw('vib','Vibration')+(fsOK?sw('fs','Full screen'):'')+sw('rm','Reduce motion')+
+    '<button class="btn" data-act="how">How to play</button>'+
+    (save.list.length?'<button class="btn" data-act="wipe">Release every creature</button>':'')+
+    '<a class="back" href="../">← Noodle Games</a>');
+}
+function how(){
+  sheet('<div class="top"><h2>How to play</h2><button class="icon" data-act="close" aria-label="Close">✕</button></div><ul class="how">'+
+    '<li>Hatch a creature and spar with it. You play a sparring partner, and both of you move at the same moment.</li>'+
+    '<li><b>Guard</b> beats <b>Strike</b>. <b>Strike</b> beats <b>Charge</b> and stops a <b>Special</b>. <b>Charge</b> powers the <b>Special</b>, which breaks <b>Guard</b>.</li>'+
+    '<li>A bout lasts 10 turns, or until one side is knocked out.</li>'+
+    '<li>Your creature learns from every move you make. Fight the way you want it to fight.</li>'+
+    '<li>It tires after a few bouts. While it naps it goes over what you showed it.</li>'+
+    '<li>When its training is used up it is an adult. It gets a card, stops learning, and fights on its own.</li>'+
+    '<li>Each element is strong against the next: Water, Fire, Air, Earth, then Water again. A Special does more to the element it beats.</li></ul>'+
+    '<a class="back" href="../">← Noodle Games</a>');
+}
+
+/* ---------- actions ---------- */
+function act(a,t){
+  if(a==='menu')menu();
+  else if(a==='close')closeSheet();
+  else if(a==='how')how();
+  else if(a==='wipe')sheet('<h2>Release every creature?</h2><p class="dim">This removes all of them from this phone. It cannot be undone.</p><button class="btn" data-act="wipe2">Release them</button><button class="btn main" data-act="close">Keep them</button>');
+  else if(a==='wipe2'){save.list=[];save.cur=-1;live={};styleCache={};store();closeSheet();drawHatch();}
+  else if(a==='hatch'){goFS();var seed=(Math.random()*4294967296)>>>0;
+    save.list.push({sp:hatchPick.sp,el:hatchPick.el,seed:seed,mode:hatchPick.mode,rec:[],card:null,w:0,l:0,ev:E.VERSION,rested:0,nap:0});
+    save.cur=save.list.length-1;store();tone(520,.2);drawHome();}
+  else if(a==='home'){if(bout&&!bout.done){quitBout();return;}bout=null;drawHome();}
+  else if(a==='quit')quitBout();
+  else if(a==='partner'){goFS();drawPartner();}
+  else if(a==='nap'){var en=entry();en.nap=Date.now()+NAP_MS;store();drawHome();tickNap();}
+  else if(a==='wake'){var e2=entry();e2.nap=0;e2.rested=creature().record.length;store();drawHome();}
+  else if(a==='card')drawCard();
+  else if(a==='foes'){goFS();bout=null;drawFoes();}
+  else if(a==='skip')endBattle();
+  else if(a==='list')drawList();
+  else if(a==='new'){hatchPick={sp:'sp1',el:'fire',mode:hatchPick.mode};drawHatch();}
+}
+document.addEventListener('click',function(ev){
+  var t=ev.target.closest('[data-act],[data-pick],[data-partner],[data-mv],[data-foe],[data-cur],[data-sw]');if(!t)return;
+  var d=t.dataset;
+  if(d.act)act(d.act,t);
+  else if(d.pick){hatchPick[d.pick]=d.v;drawHatch();}
+  else if(d.partner)startSpar(d.partner);
+  else if(d.mv!==undefined)playMove(+d.mv);
+  else if(d.foe)startBattle(d.foe,d.el,+d.i);
+  else if(d.cur!==undefined){save.cur=+d.cur;store();drawHome();}
+  else if(d.sw){save[d.sw]=!save[d.sw];store();if(d.sw==='fs'){if(save.fs)goFS();else exitFS();}document.body.classList.toggle('rm',!!save.rm);menu();}
+});
+document.addEventListener('visibilitychange',function(){if(document.hidden)store();});
+window.addEventListener('pagehide',store);
+
+/* ---------- test hook (site contract) ---------- */
+if(window.__DGTEST===true){
+  window.__dg={E:E,save:function(){return save},view:function(){return view},bout:function(){return bout},creature:creature,
+    hatch:function(sp,el,mode){hatchPick={sp:sp||'sp1',el:el||'fire',mode:mode||'quick'};act('hatch');},
+    spar:function(partner){startSpar(partner||'water');},
+    move:playMove,
+    end:function(win){ // finish the current round through the real finish path, starting one if needed
+      if(!entry())this.hatch();
+      if(!bout||bout.done){var c=creature();if(c&&c.adult)startBattle('wildcard','fire');else{var en=entry();en.nap=0;en.rested=creature().record.length;startSpar('water');}}
+      if(bout.kind==='spar'){rndStart();endSpar(!!win);}else endBattle(!!win);
+    }};
+}
+
+load();document.body.classList.toggle('rm',!!save.rm);
+if(entry()){drawHome();if(entry().nap)tickNap();}else drawHatch();
+})();
+</script>
+<script src="../dn-track.js" defer></script>
+</body>
+</html>
