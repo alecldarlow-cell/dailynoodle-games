@@ -179,6 +179,32 @@ test('GIVEN a drill', async (t) => {
   });
 });
 
+test('GIVEN the redesigned teaching (12 Dec 2026)', async (t) => {
+  await t.test('WHEN the player teaches THEN they fight in the creature\'s own body, against a plain dummy or the creature itself', () => {
+    const c = E.hatch('sp2', 'water', 3), drill = E.teachBegin(c, 'water', 1, 'rusher'), spar = E.teachBegin(c, 'water', 1);
+    assert.strictEqual(drill.w.f[0].maxHp, E.SPECIES.sp2.hp);
+    assert.strictEqual(drill.w.f[1].maxHp, E.PLAIN.hp);
+    assert.strictEqual(spar.w.f[0].maxHp, E.SPECIES.sp2.hp);
+    assert.strictEqual(spar.w.f[1].maxHp, E.SPECIES.sp2.hp);
+  });
+  await t.test('WHEN a creature is measured THEN it gets five skills, each from 0 to 100', () => {
+    const m = E.measure(E.hatch('sp1', 'fire', 5), 80);
+    assert.deepStrictEqual(Object.keys(m.skills), E.SKILLS);
+    assert.deepStrictEqual(E.SKILLS, ['punch', 'kick', 'defence', 'movement', 'counters']);
+    for (const k of E.SKILLS) assert.ok(Number.isInteger(m.skills[k]) && m.skills[k] >= 0 && m.skills[k] <= 100, k);
+  });
+  await t.test('WHEN a bout is fought THEN every punch and kick thrown is counted as landed, blocked or missed', () => {
+    const w = E.runBout(plain(), plain(), 4, E.LADDER.kicker(), E.LADDER.blocker());
+    for (const f of w.f) for (const k of [0, 1]) assert.ok(f.ld[k] + f.bk[k] <= f.th[k]);
+    assert.ok(w.f[0].th[1] > 0 && w.f[0].bk[1] > 0 && w.f[1].pun > 0, 'the blocker blocks kicks and hits back while the kicker is stuck');
+  });
+  await t.test('WHEN the all-rounder is built with other habits THEN the ladder\'s own one is unchanged', () => {
+    const before = JSON.stringify(E.T); E.allRounder(Object.assign({}, E.T, { boxBlock: 1 }));
+    assert.strictEqual(JSON.stringify(E.T), before);
+    assert.ok(E.T.boxBlock < 1 && E.T.boxPunish < 1, 'softened so a well-taught adult beats it about half the time');
+  });
+});
+
 test('GIVEN a creature', async (t) => {
   const good = raise('sp1', 'fire', 7, 'boxer'), poor = raise('sp1', 'fire', 7, 'dummy');
 

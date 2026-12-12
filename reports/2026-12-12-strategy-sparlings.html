@@ -41,6 +41,9 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .btn{min-height:50px;padding:8px 16px;border-radius:14px;background:var(--panel2);border:2px solid var(--line);font-family:var(--display);font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center}
 .btn.main{background:var(--el);border-color:var(--el);color:#10151f}
 .btn:disabled{opacity:.38}
+.pick:disabled,.rv:disabled{opacity:.45}
+.skl{display:block;width:100%;text-align:left;font-size:13px;font-weight:700;color:var(--chalk);background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:7px 10px;min-height:44px}
+#sk-cv{width:100%;height:200px;display:block}
 .btn:active:not(:disabled){transform:scale(.97)}
 .btn:focus-visible,.pick:focus-visible,.icon:focus-visible{outline:3px solid var(--chalk);outline-offset:2px}
 .icon{width:44px;height:44px;border-radius:12px;background:var(--panel);border:2px solid var(--line);font-size:20px;display:flex;align-items:center;justify-content:center;flex:none}
@@ -199,6 +202,7 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
       <div class="lab" id="h-rlab"></div>
       <div class="rivals" id="h-rivals"></div>
       <canvas id="h-chart"></canvas>
+      <button class="skl" id="h-skill" data-act="skills"></button>
       <p class="small" id="h-habit"></p>
     </div>
     <div class="col" id="h-btns"></div>
@@ -336,6 +340,7 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
   /* ---------- the fight ---------- */
   function fighter(body, el, x) {
     return { body: body, el: el, x: x, hp: body.hp, maxHp: body.hp, guard: R.guardMax, st: FREE, k: 0, dur: 0,
+      th: [0, 0], ld: [0, 0], bk: [0, 0], pun: 0,   // pun: hits on a rival stuck after its own attack; punches and kicks thrown, landed and blocked (for the skills chart)
       hitDone: false, act: WAIT, dealt: 0, taken: 0, counters: 0, hits: 0, blocks: 0, n: [0, 0, 0, 0, 0, 0] };
   }
   function snap(f) { return { x: f.x, st: f.st, k: f.k, act: f.act, hp: f.hp, guard: f.guard, ext: f.ext || 0 }; }
@@ -362,8 +367,8 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
       me = f[s];
       if (me.st !== FREE) continue;
       me.act = asks[s];
-      if (me.act === PUNCH) { me.st = PUNCHING; me.k = 0; me.hitDone = false; me.ext = 0; }
-      else if (me.act === KICK) { me.st = KICKING; me.k = 0; me.hitDone = false; me.ext = 0; }
+      if (me.act === PUNCH) { me.st = PUNCHING; me.k = 0; me.hitDone = false; me.ext = 0; me.th[0] += 1; }
+      else if (me.act === KICK) { me.st = KICKING; me.k = 0; me.hitDone = false; me.ext = 0; me.th[1] += 1; }
       else if (me.act === IN) me.x += (s === 0 ? 1 : -1) * R.stepIn * me.body.speed;
       else if (me.act === OUT) me.x -= (s === 0 ? 1 : -1) * R.stepOut * me.body.speed;
     }
@@ -385,15 +390,15 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
       var luck = 1 - R.luck + 2 * R.luck * rand();
       if (wasBlocking[o]) {
         them.guard -= m.guard / them.body.guard;
-        them.blocks += 1;
+        them.blocks += 1; me.bk[m === R.kick ? 1 : 0] += 1;
         them.x += (o === 0 ? -1 : 1) * m.push * R.blockPush;
         me.ext = m.brec; // a blocked attack takes longer to recover from, so blocking earns a chance to hit back
         if (them.guard <= 0) { them.st = BROKEN; them.k = 0; them.dur = R.breakStun; them.guard = R.breakReset; w.ev.push({ t: 'break', s: o }); }
         else { them.st = BSTUN; them.k = 0; them.dur = m.bstun; w.ev.push({ t: 'block', s: o, kick: m === R.kick }); }
       } else {
         var em = matchup(me.el, them.el), dmg = m.dmg * me.body.hit * (em === 1 ? R.strong : (em === -1 ? R.weak : 1)) * luck;
-        if (wasBusy[o]) { dmg *= R.counter; me.counters += 1; }
-        them.hp -= dmg; them.taken += dmg; me.dealt += dmg; me.hits += 1;
+        if (wasBusy[o]) { dmg *= R.counter; me.counters += 1; if (them.k >= moveOf(them.st).start + moveOf(them.st).active) me.pun += 1; }
+        them.hp -= dmg; them.taken += dmg; me.dealt += dmg; me.hits += 1; me.ld[m === R.kick ? 1 : 0] += 1;
         them.st = HIT; them.k = 0; them.dur = m.stun;
         them.x += (o === 0 ? -1 : 1) * m.push;
         w.ev.push({ t: 'hit', s: o, kick: m === R.kick, counter: wasBusy[o] });
@@ -570,7 +575,7 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
   function teachBegin(c, partner, seed, rival) {
     if (c.adult) throw new Error('an adult no longer learns');
     if (rival && !LADDER[rival]) throw new Error('unknown rival ' + rival);
-    return { c: c, rival: rival || null, w: newWorld({ body: PLAIN, element: partner }, rival ? { body: PLAIN, element: partner } : fighterOf(c)), rand: rng(mix(seed >>> 0, 7)),
+    return { c: c, rival: rival || null, w: newWorld({ body: fighterOf(c).body, element: partner }, rival ? { body: PLAIN, element: partner } : fighterOf(c)), rand: rng(mix(seed >>> 0, 7)),
       pol: rival ? LADDER[rival]() : policyOf(c), feats: new Float64Array(NI), open: false, best: WAIT, n: [0, 0, 0, 0, 0, 0], taught: 0, buf: [] };
   }
   var RANK = [0, 1, 1, 3, 4, 2]; // within one decision window, the strongest thing the player did
@@ -655,7 +660,7 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
   }
   // Five training dummies. Each of the middle three has one habit and one answer:
   // kicks keep a rusher out, blocking then hitting back beats a kicker, and safe punches wear a blocker down.
-  var T = { rushPunch: 0.85, kickKick: 0.8, kickBack: 0.6, blockPoke: 0.5, boxKick: 0.9, boxPunch: 0.3, boxOut: 0.1, boxSlip: 0.2, boxFar: 10, boxNear: 2, boxMidKick: 0, boxNearKick: 0 };
+  var T = { rushPunch: 0.85, kickKick: 0.8, kickBack: 0.6, blockPoke: 0.5, boxKick: 0.9, boxPunch: 0.3, boxOut: 0.1, boxSlip: 0.2, boxFar: 10, boxNear: 2, boxMidKick: 0, boxNearKick: 0, boxBlock: 0.8, boxPunish: 0.7 };
   var LADDER = {
     dummy: script(function (gap, me, them, u) {
       if (gap > R.punch.range) return u < 0.6 ? IN : WAIT;
@@ -677,10 +682,14 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
       if (gap <= R.punch.range - 1 && them.st === FREE && u < T.blockPoke) return PUNCH;
       return BLOCK;
     }),
-    boxer: script(function (gap, me, them, u) {        // the all-rounder: does each of those when it is the right answer
+    boxer: null
+  };
+  // The all-rounder does each of those when it is the right answer. T.boxBlock and T.boxPunish are how often it manages to.
+  function allRounder(T) {
+    return script(function (gap, me, them, u) {
       var p = punish(gap, them), near = gap <= R.punch.range - 1, mid = gap <= R.kick.range - 1;
-      if (p >= 0) return p;
-      if (them.st === PUNCHING || them.st === KICKING) return gap <= R.kick.range + 3 ? (near && u < T.boxSlip ? OUT : BLOCK) : WAIT;
+      if (p >= 0 && u < T.boxPunish) return p;
+      if (them.st === PUNCHING || them.st === KICKING) return gap <= R.kick.range + 3 ? (near && u < T.boxSlip ? OUT : (u > T.boxBlock ? WAIT : BLOCK)) : WAIT;
       if (them.st === BROKEN || them.st === HIT) return near ? PUNCH : (mid ? KICK : IN);
       if (them.act === BLOCK || them.st === BSTUN) return near ? PUNCH : IN;   // a blocked punch is safe, a blocked kick is not
       if (them.act === IN && gap > R.punch.range - 1) {   // someone walking in: kick early enough to land first, else cover up
@@ -691,13 +700,15 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
       if (!mid) return IN;
       if (!near) return u < 0.6 ? IN : (u < 0.9 ? BLOCK : KICK);
       return u < T.boxPunch ? PUNCH : (u < T.boxPunch + T.boxOut ? OUT : (u < T.boxPunch + T.boxOut + T.boxNearKick ? KICK : BLOCK));
-    })
-  };
+    });
+  }
+  LADDER.boxer = allRounder(T);
   var LADDER_NAMES = ['dummy', 'rusher', 'kicker', 'blocker', 'boxer'];
 
   // Fast bouts against the ladder. The creature fights on the right.
   function ladder(c, bouts, salt, opts) {
-    var me = fighterOf(c), res = { n: 0, wins: 0, score: 0, dealt: 0, taken: 0, counters: 0, hits: 0, pace: 0, kos: 0, acts: [0, 0, 0, 0, 0, 0], per: LADDER_NAMES.map(function () { return 0; }), perN: LADDER_NAMES.map(function () { return 0; }) }, i, w, name, k;
+    var me = fighterOf(c), res = { n: 0, wins: 0, score: 0, dealt: 0, taken: 0, counters: 0, hits: 0, pace: 0, kos: 0, acts: [0, 0, 0, 0, 0, 0], per: LADDER_NAMES.map(function () { return 0; }), perN: LADDER_NAMES.map(function () { return 0; }),
+      sk: { th: [0, 0], ld: [0, 0], oth: 0, old: 0, obk: 0, pun: 0 } }, i, w, name, k;
     for (i = 0; i < bouts; i++) {
       name = LADDER_NAMES[i % LADDER_NAMES.length];
       w = runBout({ body: PLAIN, element: ELEMENTS[(i >> 2) % 4] }, me, mix(salt >>> 0, i), LADDER[name](), policyOf(c), opts);
@@ -709,6 +720,8 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
       res.dealt += (w.f[1].dealt > w.f[0].maxHp ? w.f[0].maxHp : w.f[1].dealt) / w.f[0].maxHp;
       res.taken += (w.f[1].taken > w.f[1].maxHp ? w.f[1].maxHp : w.f[1].taken) / w.f[1].maxHp;
       res.counters += w.f[1].counters; res.hits += w.f[1].hits;
+      res.sk.pun += w.f[1].pun;
+      for (k = 0; k < 2; k++) { res.sk.th[k] += w.f[1].th[k]; res.sk.ld[k] += w.f[1].ld[k]; res.sk.oth += w.f[0].th[k]; res.sk.old += w.f[0].ld[k]; res.sk.obk += w.f[0].bk[k]; }
       for (k = 0; k < NA; k++) res.acts[k] += w.f[1].n[k];
     }
     return res;
@@ -783,11 +796,21 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
   /* ---------- the weigh-in and the card ---------- */
   var WEIGH_VERSION = 3, WEIGH_SEED = 0x5EED5;
   function pct(x) { return Math.round(100 * (x < 0 ? 0 : (x > 1 ? 1 : x))); }
+  // Five skills a trainer can do something about, each 0 to 100, from the same ladder bouts.
+  // Punch and Kick: how often they land, marked down if it hardly throws them. Defence: of the hits that reached it, how many it blocked.
+  // Movement: how many of the rival's attacks hit nothing at all. Counters: of the rival's attacks that were blocked or missed, how many it answered with a hit while the rival was still stuck.
+  var SKILLS = ['punch', 'kick', 'defence', 'movement', 'counters'];
+  function skillsOf(r) {
+    var k = r.sk, use0 = Math.min(1, k.th[0] / r.n / SK.punchUse), use1 = Math.min(1, k.th[1] / r.n / SK.kickUse), met = k.old + k.obk;
+    return { punch: pct(k.th[0] ? k.ld[0] / k.th[0] * use0 / SK.land : 0), kick: pct(k.th[1] ? k.ld[1] / k.th[1] * use1 / SK.land : 0),
+      defence: pct(met ? k.obk / met / SK.defence : 0.5), movement: pct(k.oth ? (k.oth - met) / k.oth / SK.movement : 0.5), counters: pct(k.oth - k.old > 0 ? k.pun / (k.oth - k.old) / SK.counters : 0) };
+  }
+  var SK = { punchUse: 2, kickUse: 1.5, land: 0.7, defence: 0.7, movement: 0.6, counters: 0.5 };   // what scores 100 on each
   function measure(c, bouts) { // the numbers shown while it grows up
     var r = ladder(c, bouts, WEIGH_SEED);
     var beaten = 0, k;
     for (k = 0; k < r.per.length; k++) if (r.per[k] * 2 > r.perN[k]) beaten += 1;
-    return { wins: pct(r.wins / r.n), like: pct(likeness(c)), acts: r.acts, per: r.per, perN: r.perN, beaten: beaten };
+    return { wins: pct(r.wins / r.n), like: pct(likeness(c)), acts: r.acts, per: r.per, perN: r.perN, beaten: beaten, skills: skillsOf(r) };
   }
   function weighIn(c) {
     var r = ladder(c, 80, WEIGH_SEED), b = ladder(c, 40, mix(WEIGH_SEED, 9), { startHp: [1, 0.6] });
@@ -807,7 +830,7 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
   return { VERSION: VERSION, TPS: TPS, R: R, SPECIES: SPECIES, PLAIN: PLAIN, ELEMENTS: ELEMENTS, ACTIONS: ACTIONS, DEFAULTS: DEFAULTS,
     NI: NI, NA: NA, WAIT: WAIT, IN: IN, OUT: OUT, PUNCH: PUNCH, KICK: KICK, BLOCK: BLOCK,
     FREE: FREE, PUNCHING: PUNCHING, KICKING: KICKING, HIT: HIT, BSTUN: BSTUN, BROKEN: BROKEN,
-    LADDER: LADDER, LADDER_NAMES: LADDER_NAMES, T: T,
+    LADDER: LADDER, LADDER_NAMES: LADDER_NAMES, T: T, allRounder: allRounder, SKILLS: SKILLS, SK: SK,
     rng: rng, mix: mix, matchup: matchup, newWorld: newWorld, step: step, isBlocking: isBlocking, featuresInto: featuresInto,
     hatch: hatch, fighterOf: fighterOf, policyOf: policyOf, decide: decide, chancesAt: chancesAt, pushExample: pushExample,
     teachBegin: teachBegin, teachTick: teachTick, teachCommit: teachCommit, learn: learn, likeness: likeness, runBout: runBout, battle: battle,
@@ -1412,11 +1435,79 @@ function fit(cv){var r=cv.getBoundingClientRect(),d=Math.min(window.devicePixelR
 // Grey sparring partners: the art's shapes with a plain coat. "you" is the player's own fighter in a teaching bout.
 var GREY={line:'#23262E',body:'#9AA3AE',shade:'#78818D',hi:'#C9CFD6',deep:'#565E69',acc:'#D7DCE2',acc2:'#AEB5BE',glove:'#F4F7FF',glove2:'#C9D3EC',gloveHi:'#FFFFFF',iris:'#5E6772',featA:'#C9CFD6',featB:'#F4F7FF'};
 var BOTS={you:{},dummy:{sp:'sp1'},rusher:{sp:'sp3',g:{glove:'#E8364A',glove2:'#B8203A',gloveHi:'#FF8A93'}},kicker:{sp:'sp4',g:{glove:'#9F7BEA',glove2:'#7A55C8',gloveHi:'#D5C4FF'}},blocker:{sp:'sp2',g:{glove:'#5DB02E',glove2:'#3F8A1C',gloveHi:'#B6E08A'}},boxer:{sp:'sp1',g:{glove:'#FFD23F',glove2:'#F2B705',gloveHi:'#FFF1B0'}}};
-function botLook(key,sp){var b=BOTS[key]||BOTS.dummy;if(!b.pal){b.pal={};var k;for(k in GREY)b.pal[k]=GREY[k];for(k in b.g||{})b.pal[k]=b.g[k];}return {sp:b.sp||sp||'sp1',el:'air',pal:b.pal};}
+function botLook(key,sp){var b=BOTS[key]||BOTS.dummy;if(key!=='you')return {dummy:BOTS[key]?key:'dummy',g:b.g,sp:'sp1',el:'air'};if(!b.pal){b.pal={};var k;for(k in GREY)b.pal[k]=GREY[k];}return {sp:sp||'sp1',el:'air',pal:b.pal};}
+function drawFighter(ctx,o,L){o.species=L.sp;o.element=L.el;o.pal=L.pal;o.kind=L.dummy;o.g=L.g;if(L.dummy)o.size*=0.9;(L.dummy?DummyArt:SparlingArt).draw(ctx,o);}
+/* ---------- training dummies: stuffed sack figures (the rivals; drawn by the build chat, 12 Dec 2026) ---------- */
+// Same call as SparlingArt.draw: {x,y,size,facing,pose,phase,p,time,flash,reach} plus kind (which dummy) and g (glove colours).
+var DummyArt=(function(){
+  var INK='#4A3626',CAN='#E2C79B',SHADE='#C7A570',ROPE='#8A6A46',fl=0;
+  function mixc(c){if(fl<=0)return c;var n=parseInt(c.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255,k=Math.min(1,fl)*0.75;return 'rgb('+Math.round(r+(255-r)*k)+','+Math.round(g+(255-g)*k)+','+Math.round(b+(255-b)*k)+')';}
+  function limb(ctx,x0,y0,x1,y1,w,col){ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.strokeStyle=INK;ctx.lineWidth=w+0.044;ctx.stroke();ctx.strokeStyle=mixc(col);ctx.lineWidth=w;ctx.stroke();}
+  function blob(ctx,x,y,rx,ry,rot,col,sh){ctx.beginPath();ctx.ellipse(x,y,rx,ry,rot,0,6.2832);ctx.fillStyle=mixc(col);ctx.fill();
+    if(sh){ctx.save();ctx.clip();ctx.beginPath();ctx.ellipse(x-rx*0.5,y+ry*0.35,rx,ry,rot,0,6.2832);ctx.fillStyle=mixc(sh);ctx.fill();ctx.restore();ctx.beginPath();ctx.ellipse(x,y,rx,ry,rot,0,6.2832);}
+    ctx.strokeStyle=INK;ctx.lineWidth=0.022;ctx.stroke();}
+  function glove(ctx,x,y,g){blob(ctx,x,y,0.085,0.08,0,g.glove,g.glove2);ctx.beginPath();ctx.ellipse(x+0.025,y-0.03,0.028,0.018,-0.5,0,6.2832);ctx.fillStyle=mixc(g.gloveHi);ctx.fill();}
+  function stitch(ctx,x0,y0,x1,y1,n){ctx.strokeStyle=INK;ctx.lineWidth=0.012;ctx.lineCap='round';ctx.beginPath();for(var i=0;i<n;i++){var a=i/n,b=(i+0.55)/n;ctx.moveTo(x0+(x1-x0)*a,y0+(y1-y0)*a);ctx.lineTo(x0+(x1-x0)*b,y0+(y1-y0)*b);}ctx.stroke();}
+  function cross(ctx,x,y,r){ctx.strokeStyle=INK;ctx.lineWidth=0.018;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x-r,y-r);ctx.lineTo(x+r,y+r);ctx.moveTo(x+r,y-r);ctx.lineTo(x-r,y+r);ctx.stroke();}
+  function mark(ctx,kind,x,y,col){ // what the dummy does, painted on its patch
+    var i;ctx.fillStyle=mixc(col);ctx.strokeStyle=INK;ctx.lineWidth=0.012;ctx.lineJoin='round';ctx.beginPath();
+    if(kind==='rusher'){for(i=0;i<2;i++){var o=i*0.045-0.04;ctx.moveTo(x+o,y-0.04);ctx.lineTo(x+o+0.04,y);ctx.lineTo(x+o,y+0.04);ctx.lineTo(x+o+0.018,y+0.04);ctx.lineTo(x+o+0.058,y);ctx.lineTo(x+o+0.018,y-0.04);ctx.closePath();}}
+    else if(kind==='kicker'){ctx.moveTo(x+0.015,y-0.05);ctx.lineTo(x-0.035,y+0.008);ctx.lineTo(x-0.004,y+0.008);ctx.lineTo(x-0.018,y+0.05);ctx.lineTo(x+0.035,y-0.012);ctx.lineTo(x+0.004,y-0.012);ctx.closePath();}
+    else if(kind==='blocker'){ctx.moveTo(x,y-0.048);ctx.lineTo(x+0.04,y-0.032);ctx.lineTo(x+0.036,y+0.008);ctx.quadraticCurveTo(x+0.026,y+0.04,x,y+0.05);ctx.quadraticCurveTo(x-0.026,y+0.04,x-0.036,y+0.008);ctx.lineTo(x-0.04,y-0.032);ctx.closePath();}
+    else if(kind==='boxer'){for(i=0;i<10;i++){var an=-1.5708+i*0.6283,r=i%2?0.022:0.05;ctx.lineTo(x+Math.cos(an)*r,y+Math.sin(an)*r);}ctx.closePath();}
+    else{ctx.fill();cross(ctx,x,y,0.022);return;}
+    ctx.fill();ctx.stroke();}
+  function draw(ctx,o){
+    var pose=o.pose||'idle',ph=o.phase|0,p=o.p==null?0:o.p,t=o.time||0,kind=o.kind||'dummy',g=o.g||{glove:'#F4F1EA',glove2:'#CFC8BA',gloveHi:'#FFFFFF'};
+    var lean=0,dx=0,bob=Math.sin(t*3)*0.008,crouch=0,fall=0,e,s2;
+    var gN=[0.2,-0.5],gF=[0.11,-0.57],fN=[0.07,0],fF=[-0.08,0];   // near and far gloves and feet, in heights from the feet, x forward
+    var Rp=typeof o.reach==='number'?o.reach/o.size:0.5,Rk=typeof o.reach==='number'?o.reach/o.size:0.75;
+    if(pose==='in'||pose==='out'){s2=Math.sin(p*6.2832);lean=pose==='in'?0.07:-0.06;fN[0]+=0.05*s2;fF[0]-=0.05*s2;fN[1]=-Math.max(0,s2)*0.03;fF[1]=-Math.max(0,-s2)*0.03;bob=Math.abs(s2)*0.012;}
+    else if(pose==='punch'){
+      if(ph===0){gN=[0.2-0.14*p,-0.52];lean=-0.05*p;}
+      else if(ph===1){dx=Math.max(0,Rp-0.5);gN=[Rp-dx,-0.55];lean=0.14;}
+      else{e=1-p;dx=Math.max(0,Rp-0.5)*e;gN=[0.2+(Rp-dx-0.2)*e,-0.5-0.05*e];lean=0.14*e;}}
+    else if(pose==='kick'){
+      if(ph===0){fN=[0.07+0.06*p,-0.2*p];lean=-0.08*p;}
+      else if(ph===1){dx=Math.max(0,Rk-0.62);fN=[Rk-dx,-0.34];lean=-0.2;gN=[0.12,-0.55];}
+      else{e=1-p;dx=Math.max(0,Rk-0.62)*e;fN=[0.07+(Rk-dx-0.07)*e,-0.34*e];lean=-0.2*e;}}
+    else if(pose==='block'){gN=[0.2,-0.7];gF=[0.21,-0.5];crouch=0.03;lean=-0.03;}
+    else if(pose==='hit'){e=1-p;lean=-0.22*e;gN=[0.16-0.1*e,-0.42];gF=[0.05-0.1*e,-0.5];dx=-0.03*e;}
+    else if(pose==='broken'){lean=Math.sin(t*9)*0.09;gN=[0.16,-0.3];gF=[0.02,-0.32];crouch=0.02;}
+    else if(pose==='ko'){fall=Math.min(1,p);gN=[0.18,-0.4];gF=[0.02,-0.42];}
+    fl=o.flash||0;
+    ctx.save();ctx.translate(o.x,o.y);ctx.scale((o.facing||1)*o.size,o.size);
+    if(fall>0){ctx.translate(-0.12*fall,-0.1*fall);ctx.rotate(-fall*1.45);}
+    ctx.translate(dx,-bob+crouch);
+    var by=-0.42,hx=lean*0.9,bx=lean*0.4,hy=-0.79+crouch*0.5;
+    // far limbs first
+    limb(ctx,bx-0.06,by+0.17,fF[0],fF[1]-0.035+bob-crouch,0.09,SHADE);
+    limb(ctx,bx-0.02+lean*0.3,by-0.13,gF[0],gF[1],0.065,SHADE);glove(ctx,gF[0],gF[1],g);
+    // near leg, then the sack body with its patch, rope and head
+    limb(ctx,bx+0.06,by+0.17,fN[0],fN[1]-0.035+(fN[1]<-0.05?0:bob-crouch),0.095,CAN);
+    blob(ctx,bx,by,0.2,0.235,lean*0.5,CAN,SHADE);
+    ctx.save();ctx.translate(bx+0.03,by+0.05);ctx.rotate(lean*0.5-0.08);ctx.beginPath();ctx.rect(-0.075,-0.07,0.15,0.14);ctx.fillStyle=mixc(kind==='dummy'?'#D2AE7C':g.glove2);ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=0.014;ctx.stroke();
+    stitch(ctx,-0.075,-0.085,0.075,-0.085,5);stitch(ctx,-0.075,0.085,0.075,0.085,5);mark(ctx,kind,0,0,kind==='dummy'?CAN:g.gloveHi);ctx.restore();
+    limb(ctx,bx-0.1+hx*0.4,by-0.215,bx+0.11+hx*0.4,by-0.215,0.03,ROPE);
+    blob(ctx,hx,hy,0.15,0.14,lean*0.6,CAN,SHADE);
+    ctx.beginPath();ctx.moveTo(hx-0.05,hy-0.13);ctx.lineTo(hx-0.07,hy-0.2);ctx.lineTo(hx,hy-0.17);ctx.lineTo(hx+0.06,hy-0.21);ctx.lineTo(hx+0.05,hy-0.13);ctx.closePath();ctx.fillStyle=mixc(CAN);ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=0.02;ctx.lineJoin='round';ctx.stroke();
+    limb(ctx,hx-0.055,hy-0.13,hx+0.055,hy-0.13,0.022,ROPE);
+    // a stitched face: crosses for eyes, a sewn mouth (open when hit, brows on the ones that mean it)
+    cross(ctx,hx+0.02,hy-0.015,0.024);cross(ctx,hx+0.1,hy-0.015,0.022);
+    if(pose==='hit'||pose==='ko'||pose==='broken'){ctx.beginPath();ctx.ellipse(hx+0.065,hy+0.06,0.022,0.028,0,0,6.2832);ctx.fillStyle=INK;ctx.fill();}
+    else stitch(ctx,hx+0.01,hy+0.06,hx+0.12,hy+0.055,4);
+    if(kind!=='dummy'){ctx.strokeStyle=INK;ctx.lineWidth=0.02;ctx.beginPath();ctx.moveTo(hx-0.015,hy-0.065);ctx.lineTo(hx+0.045,hy-0.045);ctx.moveTo(hx+0.13,hy-0.062);ctx.lineTo(hx+0.078,hy-0.045);ctx.stroke();}
+    // near arm and glove on top
+    limb(ctx,bx+0.05+lean*0.3,by-0.12,gN[0],gN[1],0.07,CAN);glove(ctx,gN[0],gN[1],g);
+    ctx.restore();fl=0;
+  }
+  return {draw:draw};
+})();
+
 var PALE={fire:'#FAECE7',water:'#E6F1FB',earth:'#FAEEDA',air:'#EEEDFE'};
 function shadow(ctx,x,y,size){ctx.beginPath();ctx.ellipse(x,y,size*0.3,size*0.045,0,0,6.2832);ctx.fillStyle='rgba(0,0,0,.28)';ctx.fill();}
 function thumb(cv,look,size){cv.width=size*2;cv.height=size*2;cv.style.width=size+'px';cv.style.height=size+'px';var ctx=cv.getContext('2d');ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,size,size);
-  SparlingArt.draw(ctx,{x:size*0.56,y:size*0.96,size:size*0.7,facing:1,species:look.sp,element:look.el,pal:look.pal,pose:'idle',time:0});}
+  drawFighter(ctx,{x:size*(look.dummy?0.44:0.56),y:size*0.96,size:size*(look.dummy?0.95:0.7),facing:1,pose:'idle',time:0},look);}
 function thumbs(){var a=document.querySelectorAll('canvas[data-look]');for(var i=0;i<a.length;i++){var d=a[i].dataset.look.split(',');thumb(a[i],d[2]?botLook(d[2],d[0]):{sp:d[0],el:d[1]},+a[i].dataset.size||44);}}
 function lookTag(sp,el,bot,size){return '<canvas data-look="'+sp+','+el+','+(bot||'')+'" data-size="'+(size||44)+'"></canvas>';}
 
@@ -1425,7 +1516,16 @@ var view='';
 function show(v){view=v;document.body.classList.toggle('bleed',v==='fight');var s=document.querySelectorAll('.screen');for(var i=0;i<s.length;i++)s[i].classList.toggle('on',s[i].id==='s-'+v);thumbs();}
 function setEl(el){$('app').className=el||'water';}
 function nextRival(en,c){var p=en.per,n=en.perN,i;if(p&&n)for(i=0;i<p.length;i++)if(p[i]*2<=n[i])return E.LADDER_NAMES[i];return E.LADDER_NAMES[(c?c.round:0)%E.LADDER_NAMES.length];}
-function rivalsHTML(per,perN,nx,tap){var h='',i,k;for(i=0;i<E.LADDER_NAMES.length;i++){k=E.LADDER_NAMES[i];h+='<'+(tap?'button data-drill="'+k+'"':'div')+' class="rv'+(per[i]*2>perN[i]?' ok':(k===nx?' nx':''))+'"><b>'+FOES[k][0]+'</b>'+(per[i]%1?per[i].toFixed(1):per[i])+' of '+perN[i]+'</'+(tap?'button':'div')+'>';}return h;}
+var SKL=[['punch','Punch','Punch from close, and keep punching a blocker.'],['kick','Kick','Kick when the rival walks in. Never kick a blocker.'],['defence','Defence','Hold Block when the rival attacks.'],['movement','Movement','Step back out of reach, then step in to hit.'],['counters','Counters','Block or dodge, then hit while the rival is stuck.']];
+function weakest(sk){var i,low=0;for(i=1;i<SKL.length;i++)if(sk[SKL[i][0]]<sk[SKL[low][0]])low=i;return low;}
+function weakLine(sk){var i=weakest(sk);return 'Weakest skill: '+SKL[i][1]+' '+sk[SKL[i][0]]+'. '+SKL[i][2];}
+var OPEN_AT=3;
+function isOpen(k,c){return (k!=='boxer'&&k!=='self')||c.round>=OPEN_AT;}
+function nextTeach(en,c){ // who the main button fights: the next unbeaten rival, or while that is still locked the dummy the creature does worst against
+  var k=nextRival(en,c),i,best=0;if(isOpen(k,c))return k;
+  if(en.per)for(i=1;i<4;i++)if(en.per[i]/en.perN[i]<en.per[best]/en.perN[best])best=i;
+  return E.LADDER_NAMES[en.per?best:c.round%4];}
+function rivalsHTML(per,perN,nx,tap,c){var h='',i,k;for(i=0;i<E.LADDER_NAMES.length;i++){k=E.LADDER_NAMES[i];h+='<'+(tap?'button data-drill="'+k+'"'+(c&&!isOpen(k,c)?' disabled':''):'div')+' class="rv'+(per[i]*2>perN[i]?' ok':(k===nx?' nx':''))+'"><b>'+FOES[k][0]+'</b>'+(per[i]%1?per[i].toFixed(1):per[i])+' of '+perN[i]+'</'+(tap?'button':'div')+'>';}return h;}
 function stageName(c){return c.adult?'Adult':(c.round<2?'Hatchling':(c.round<4?'Youngster':'Nearly grown'));}
 
 /* ---------- hatching: pick an egg, pick its element, tap to hatch, name it ---------- */
@@ -1494,7 +1594,7 @@ function hatchFrame(dt){
 function makeCreature(sp,el,name){
   var seed=(Math.random()*4294967296)>>>0;save.legacy=0;
   save.list.push({sp:sp,el:el,name:clean(name),seed:seed,g:2,bg:1,round:0,taught:0,hist:[],card:null,w:0,l:0});
-  save.cur=save.list.length-1;live={};var c=creature(),m=E.measure(c,80),en=entry();en.hist.push([m.wins,0]);en.per=m.per;en.perN=m.perN;persist();
+  save.cur=save.list.length-1;live={};var c=creature(),m=E.measure(c,80),en=entry();en.hist.push([m.wins,0]);en.per=m.per;en.perN=m.perN;en.sk=m.skills;persist();
 }
 
 // What it tends to do in a few telling moments, so a new habit can be named.
@@ -1510,14 +1610,14 @@ function drawHome(){
   var en=entry();if(!en){drawHatch();return;}
   var c=creature();setEl(en.el);
   if(c.adult&&en.card){drawCard();return;}
-  if(!en.per){var m0=E.measure(c,80);en.per=m0.per;en.perN=m0.perN;store();}
+  if(!en.per||!en.sk){var m0=E.measure(c,80);en.per=m0.per;en.perN=m0.perN;en.sk=m0.skills;store();}
   $('h-name').textContent=nm(en);$('h-chip').textContent=SP[en.sp].n+' · '+EL[en.el];
   $('h-brain').textContent=c.adult||!c.grow?'Brain':'Brain '+E.unitsOn(c)+'/12';
   var H=en.hist||[],last=H[H.length-1]||[0,0],prev=H.length>1?H[H.length-2]:null,R=c.cfg.rounds,taught=en.taught||0,nx=nextRival(en,c),beaten=0,i;
   for(i=0;i<en.per.length;i++)if(en.per[i]*2>en.perN[i])beaten+=1;
   var st='',mets='',d;
   if(!c.adult){
-    st='<div class="step'+(taught<1?' now':'')+'"><b>1. You fight it</b>'+(taught?taught+' bout'+(taught>1?'s':'')+' taught':'Training '+(c.round+1)+' of '+R)+'</div>'+
+    st='<div class="step'+(taught<1?' now':'')+'"><b>1. You fight as it</b>'+(taught?taught+' bout'+(taught>1?'s':'')+' taught':'Training '+(c.round+1)+' of '+R)+'</div>'+
        '<div class="step'+(taught>=1?' now':'')+'"><b>2. It practises</b>'+(taught>=1?'Ready when you are':'After you fight')+'</div>';
   }
   $('h-steps').innerHTML=st;$('h-steps').style.display=c.adult?'none':'';
@@ -1527,16 +1627,16 @@ function drawHome(){
   mets+='<div class="met"><div class="small dim">Fights like you</div><div class="v">'+(last[1]?last[1]+'%':'–')+'</div><div class="d dim">'+(last[1]?(prev&&prev[1]?(d?(d>0?'Up ':'Down ')+Math.abs(d)+' last training':'No change last training'):'After its first lessons'):'It has not seen you fight')+'</div></div>';
   $('h-mets').innerHTML=mets;
   var canDrill=!c.adult&&taught<MAXTAUGHT;
-  $('h-rlab').textContent=canDrill?'Rivals · tap one to drill against it':'Rivals · wins out of 20';
-  $('h-rivals').innerHTML=rivalsHTML(en.per,en.perN,beaten<en.per.length&&!c.adult?nx:'',canDrill);
-  $('h-habit').textContent=en.habit||'';
-  var line,btn='',drill='<button class="btn" data-act="drill"'+(taught>=MAXTAUGHT?' disabled':'')+'>Drill a rival</button>';
+  $('h-rlab').textContent=canDrill?'Rivals · tap one to fight it':'Rivals · wins out of 16';
+  $('h-rivals').innerHTML=rivalsHTML(en.per,en.perN,beaten<en.per.length&&!c.adult?nx:'',canDrill,c);
+  $('h-habit').textContent=en.habit||'';$('h-skill').textContent=weakLine(en.sk)+' ›';
+  var line,btn='',tk=c.adult?'':nextTeach(en,c),fightB='Fight the '+(tk?FOES[tk][0]:''),drill='<button class="btn" data-act="drill"'+(taught>=MAXTAUGHT?' disabled':'')+'>Choose opponent</button>';
   if(c.adult){line='Grown up. It fights on its own now. Won '+(en.w||0)+', lost '+(en.l||0)+'.';
     btn='<button class="btn main" data-act="foes">Send it to battle</button><div class="row"><button class="btn" data-act="card">Its card</button><button class="btn" data-act="list">Creatures</button></div>';}
-  else if(taught<1){line=(c.round===0?'A hatchling, and it flails about. ':stageName(c)+', training '+(c.round+1)+'. ')+'Fight '+nm(en)+' to teach it, or drill a rival while it watches.';
-    btn='<button class="btn main" data-act="teach">Fight '+nm(en)+'</button><div class="row">'+drill+'<button class="btn" data-act="watch">Watch it</button></div>';}
+  else if(taught<1){line=(c.round===0?'A hatchling, and it flails about. ':stageName(c)+', training '+(c.round+1)+'. ')+'You fight as '+nm(en)+', in grey. It watches and learns your answers.';
+    btn='<button class="btn main" data-act="teach">'+fightB+'</button><div class="row">'+drill+'<button class="btn" data-act="watch">Watch it</button></div>';}
   else{line=taught<MAXTAUGHT?'It watched you fight. Show it more, or let it practise.':'It has watched three bouts. Let it practise what it saw.';
-    btn='<button class="btn main" data-act="practise">Let it practise</button><div class="row"><button class="btn" data-act="teach"'+(taught>=MAXTAUGHT?' disabled':'')+'>Fight '+nm(en)+'</button>'+drill+'</div>';}
+    btn='<button class="btn main" data-act="practise">Let it practise</button><div class="row"><button class="btn" data-act="teach"'+(taught>=MAXTAUGHT?' disabled':'')+'>'+fightB+'</button>'+drill+'</div>';}
   $('h-line').textContent=line;$('h-btns').innerHTML=btn;
   show('home');drawChart();
 }
@@ -1639,7 +1739,7 @@ function drawArena(){
   for(d=0;d<2;d++){s=f.mirror?1-d:d;ff=w.f[s];var ps=poseOf(ff,w.over,w.over&&w.winner===1-s,f.time,f.overT),L=f.looks[s],cx=at(f.prev[s]+(ff.x-f.prev[s])*a);
     shadow(ctx,cx,ground+2,size);
     // the glove or toe lands on the engine's hit distance, less a little so it meets the other fighter's front
-    SparlingArt.draw(ctx,{x:cx,y:ground,size:size,facing:d===0?1:-1,species:L.sp,element:L.el,pal:L.pal,pose:ps.pose,phase:ps.phase,p:ps.p,time:f.time+s*1.7,flash:f.flash[s],reach:ps.m?Math.max(size*0.4,ps.m.range*ff.body.reach*pxu-size*0.1):undefined});}
+    drawFighter(ctx,{x:cx,y:ground,size:size,facing:d===0?1:-1,pose:ps.pose,phase:ps.phase,p:ps.p,time:f.time+s*1.7,flash:f.flash[s],reach:ps.m?Math.max(size*0.4,ps.m.range*ff.body.reach*pxu-size*0.1):undefined},L);}
   for(i=0;i<f.sparks.length;i++){e=f.sparks[i];var r=size*(e.blk?0.13:(e.big?0.27:0.19))*(0.55+0.7*e.t);ctx.globalAlpha=1-e.t;
     star8(ctx,at(e.x),ground-size*e.h,r,e.t*1.2);ctx.fillStyle=e.blk?'#dff1ff':'#fff';ctx.fill();ctx.lineWidth=3;ctx.lineJoin='round';ctx.strokeStyle=e.blk?'#45a8ff':'#FFD23F';ctx.stroke();ctx.globalAlpha=1;}
   for(i=0;i<f.dmg.length;i++){e=f.dmg[i];ctx.globalAlpha=Math.min(1,e.a*1.5);bigText(ctx,'-'+e.v,at(w.f[e.s].x),ground-size*0.98-(1-e.a)*26,up?15:18,'#ff9a9a');ctx.globalAlpha=1;}
@@ -1693,10 +1793,11 @@ function frame(now){
 }
 
 /* teaching: the player is on the left */
-function startTeach(rival){ // with a rival it is a drill: the player fights that rival and the creature watches
+function startTeach(rival){ // the player fights as the creature, in grey. A rival's key: against that dummy. null: sparring the creature itself. Nothing: whoever is up next.
+  if(rival===undefined)rival=nextTeach(entry(),creature());
   var en=entry(),c=creature(),seed=(Math.random()*4294967296)>>>0,s=E.teachBegin(c,en.el,seed,rival||null);
   rndArm({mode:'teach',level:c.round+1,partner:rival||'self'});
-  openFight({kind:'teach',s:s,w:s.w,speed:1,rival:rival||null,label:'Training '+(c.round+1)+' of '+c.cfg.rounds+(rival?' · drill: '+FOES[rival][0]:' · bout '+((en.taught||0)+1)),
+  openFight({kind:'teach',s:s,w:s.w,speed:1,rival:rival||null,label:'Training '+(c.round+1)+' of '+c.cfg.rounds+' · you are '+nm(en)+(rival?'':', sparring'),
     names:['You',rival?FOES[rival][0]:nm(en)],looks:[botLook('you',en.sp),rival?botLook(rival):lookOf(en)]});
 }
 function finishFight(forced){
@@ -1707,7 +1808,7 @@ function finishFight(forced){
     rndEnd(won,{p:n[E.PUNCH],k:n[E.KICK],b:n[E.BLOCK],i:n[E.IN],o:n[E.OUT]});
     tone(won?660:230,.25);
     h='<div class="panel col"><h2>'+(forced===undefined&&w.winner===-1?'A draw':(won?'You won':(f.rival?FOES[f.rival][0]:nm(en))+' won'))+'</h2><p class="dim small">'+nm(en)+' watched '+f.s.taught+' of your decisions: '+n[E.PUNCH]+' punches, '+n[E.KICK]+' kicks, '+n[E.BLOCK]+' blocks.</p></div>'+
-      '<button class="btn main" data-act="practise">Let it practise</button>'+((en.taught||0)<MAXTAUGHT?'<div class="row"><button class="btn" data-act="teach">Fight '+nm(en)+'</button><button class="btn" data-act="drill">Drill a rival</button></div>':'')+'<button class="btn" data-act="home">Back</button>';
+      '<button class="btn main" data-act="practise">Let it practise</button>'+((en.taught||0)<MAXTAUGHT?'<div class="row"><button class="btn" data-act="teach">Fight the '+FOES[nextTeach(en,c)][0]+'</button><button class="btn" data-act="drill">Choose opponent</button></div>':'')+'<button class="btn" data-act="home">Back</button>';
   }else if(f.kind==='battle'){
     var bw=forced===undefined?w.winner===1:forced,draw=forced===undefined&&w.winner===-1;
     if(forced===undefined){if(bw)en.w=(en.w||0)+1;else if(!draw)en.l=(en.l||0)+1;store();}
@@ -1729,7 +1830,7 @@ function reason(f,en,c){
   else if(!f.w.ko)r='It was behind on health when time ran out.';
   else r='It took '+(T.k+T.p)+' hits and landed '+(O.k+O.p)+'.';
   if(en.card){for(i=0;i<STAT.length;i++)if(low<0||en.card.stats[STAT[i][0]]<en.card.stats[STAT[low][0]])low=i;r+=' Weakest on its card: '+STAT[low][1]+' '+en.card.stats[STAT[low][0]]+'.';}
-  else if(c.round>0)r+=' A drill against '+f.names[0]+' would show it your answer.';
+  else if(c.round>0)r+=' Fight the '+f.names[0]+' yourself to show it your answer.';
   return r;
 }
 function quitFight(){if(fight&&fight.back&&pr&&pr.res){fight=null;drawResult(true);return;}if(fight&&!fight.done)rndDrop();fight=null;drawHome();}
@@ -1757,7 +1858,7 @@ function showcase(c,i){var name=E.LADDER_NAMES[i%E.LADDER_NAMES.length];return {
 function startPractice(){
   var en=entry(),c=creature();if(!en||c.adult||!(en.taught>0))return;
   var m=E.measure(c,80);
-  pr={stats0:E.weighIn(c).stats,st:E.practiceBegin(c),t0:0,i:c.round,hab:habits(c),before:m,shown:0,wins:m.wins,per:m.per.slice(),res:null};
+  pr={st:E.practiceBegin(c),t0:0,i:c.round,hab:habits(c),before:m,shown:0,wins:m.wins,per:m.per.slice(),res:null};
   var sc=showcase(c,pr.i);
   openFight({kind:'practice',w:sc.w,pol0:sc.pol0,pol1:sc.pol1,rand:sc.rand,speed:save.rm?4:8,label:'',names:[sc.name,nm(en)],looks:[botLook(sc.key),lookOf(en)]});
   $('f-ptext').textContent='Going over what you showed it';$('f-pbar').style.width='0%';
@@ -1780,18 +1881,20 @@ function tickPractice(now){
 function showResult(){
   var c=creature(),a=E.measure(c,80),h2=habits(c),i,best=-1,gain=0.08;
   for(i=0;i<h2.length;i++)if(h2[i]-pr.hab[i]>gain){gain=h2[i]-pr.hab[i];best=i;}
-  pr.res={after:a,stats:E.weighIn(c).stats,habit:best>=0?'New habit: it now '+HABITS[best][0]+' more often.':'It fights a little more like you.'};
+  pr.res={after:a,habit:best>=0?'New habit: it now '+HABITS[best][0]+' more often.':'It fights a little more like you.'};
   fight=null;drawResult(false);
 }
 // The result: the creature climbs the ladder of rivals first, then the numbers appear, then the player keeps or discards.
 var res={t:0,from:0,to:0,done:true,at:0};
 function drawResult(skip){
-  var en=entry(),c=creature(),b=pr.before,a=pr.res.after,d=a.wins-b.wins,last=c.round+1>=c.cfg.rounds,nb=a.beaten,ob=b.beaten,N=a.per.length,i,k,dd,rows='',s0=pr.stats0,s1=pr.res.stats;
+  var en=entry(),c=creature(),b=pr.before,a=pr.res.after,d=a.wins-b.wins,last=c.round+1>=c.cfg.rounds,nb=a.beaten,ob=b.beaten,N=a.per.length,i,k,dd,rows='',s0=b.skills,s1=a.skills;
   setEl(en.el);
-  for(i=0;i<STAT.length;i++){k=STAT[i][0];dd=s1[k]-s0[k];rows+='<span>'+STAT[i][1]+'</span><b class="'+(dd<0?'down':(dd>0?'up':''))+'">'+s0[k]+' to '+s1[k]+'</b>';}
+  var wk=weakest(s1);
+  for(i=0;i<SKL.length;i++){k=SKL[i][0];dd=s1[k]-s0[k];rows+='<span>'+SKL[i][1]+(i===wk?' <span class="dim">· weakest</span>':'')+'</span><b class="'+(dd<0?'down':(dd>0?'up':''))+'">'+s0[k]+' to '+s1[k]+'</b>';}
   $('r-info').innerHTML='<div><h2>'+(nb>ob?'Beat '+nb+' of '+N+' rivals':(nb<ob?'Slipped to '+nb+' of '+N+' rivals':'Held at '+nb+' of '+N+' rivals'))+'</h2>'+
     '<p class="dim small">'+(nb>ob?'Up from '+ob+' before practice.':(nb<ob?'Down from '+ob+' before practice. You can discard this and teach the training again.':(d<0?'It got a little worse. You can discard this and teach the training again.':'Teach it something new.')))+'</p></div>'+
-    '<div class="starrow"><canvas id="r-star"></canvas><div class="srows"><span class="lab" style="grid-column:1/3">Its card so far</span>'+rows+'</div></div>'+
+    '<div class="starrow"><canvas id="r-star"></canvas><div class="srows"><span class="lab" style="grid-column:1/3">Its skills</span>'+rows+'</div></div>'+
+    '<p class="small"><b>'+weakLine(s1)+'</b></p>'+
     '<p class="small">Ladder wins <b class="'+(d<0?'down':'up')+'">'+b.wins+'% to '+a.wins+'%</b> · fights like you '+a.like+'%</p>'+
     '<p class="small dim">'+pr.res.habit+' Training '+(c.round+1)+' of '+c.cfg.rounds+'.</p>';
   $('r-btns').innerHTML='<div class="row"><button class="btn main" data-act="keep">'+(last?'Keep: meet your adult':'Keep it')+'</button><button class="btn" data-act="discard">Discard</button></div><button class="btn" data-act="peek">Watch a bout</button>';
@@ -1817,18 +1920,19 @@ function paintLadder(pos,hop){
   ctx.globalAlpha=0.35;ctx.beginPath();ctx.moveTo(8,gy);ctx.lineTo(W-8,gy);ctx.stroke();ctx.globalAlpha=1;
   ctx.textBaseline='middle';ctx.textAlign='left';
   for(i=1;i<=N;i++){y=yr(i);ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(lx-lw/2,y);ctx.lineTo(lx+lw/2,y);ctx.stroke();
-    var won=a.per[i-1]*2>a.perN[i-1];ctx.fillStyle=ink;ctx.globalAlpha=won?1:0.6;ctx.font=(won?'800':'600')+' 13px system-ui,sans-serif';ctx.fillText(FOES[E.LADDER_NAMES[i-1]][0]+(won?' ✓':''),lx+lw/2+10,y);ctx.globalAlpha=1;}
+    var won=a.per[i-1]*2>a.perN[i-1];ctx.fillStyle=ink;ctx.globalAlpha=won?1:0.6;ctx.font=(won?'800':'600')+' 13px system-ui,sans-serif';ctx.fillText(FOES[E.LADDER_NAMES[i-1]][0]+(won?' ✓':''),lx+lw/2+10,y,W-(lx+lw/2+10)-4);ctx.globalAlpha=1;}
   if(res.from!==res.to){y=yr(res.from);ctx.setLineDash([4,5]);ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(lx,y-size*0.5,size*0.34,size*0.5,0,0,6.2832);ctx.stroke();ctx.setLineDash([]);} // where it stood before
   SparlingArt.draw(ctx,{x:lx+size*0.05,y:yr(pos)-size*(hop||0),size:size,facing:1,species:en.sp,element:en.el,pose:'idle',time:0});
   ctx.textBaseline='alphabetic';
 }
-function paintStar(){ // its five card stats, before (dotted) and after (in its coat colour)
-  var en=entry(),g=fit($('r-star')),ctx=g.ctx,W=g.w,H=g.h,P=SparlingArt.palette(en.sp,en.el),ink=DARK[en.el],cx=W/2,cy=H/2+5,R=Math.min(W,H)*0.29,i,k,s0=pr.stats0,s1=pr.res.stats;
+function paintStar(){spider($('r-star'),pr.before.skills,pr.res.after.skills);}
+function spider(cv,s0,s1){ // five skills: before (dotted, if given) and now (in its coat colour)
+  var en=entry(),g=fit(cv),ctx=g.ctx,W=g.w,H=g.h,P=SparlingArt.palette(en.sp,en.el),ink=DARK[en.el],cx=W/2,cy=H/2+5,R=Math.min(W,H)*0.29,i,k,STAT=SKL;
   var pt=function(i,v){var an=-1.5708+i*1.2566;return [cx+Math.cos(an)*R*v,cy+Math.sin(an)*R*v];},poly=function(f){ctx.beginPath();for(i=0;i<5;i++){var q=pt(i,f(i));if(i)ctx.lineTo(q[0],q[1]);else ctx.moveTo(q[0],q[1]);}ctx.closePath();};
   ctx.clearRect(0,0,W,H);ctx.beginPath();if(ctx.roundRect)ctx.roundRect(0,0,W,H,12);else ctx.rect(0,0,W,H);ctx.fillStyle=PALE[en.el];ctx.fill();
   ctx.strokeStyle=ink;ctx.lineWidth=1;ctx.globalAlpha=0.3;poly(function(){return 1;});ctx.stroke();poly(function(){return 0.5;});ctx.stroke();
   for(i=0;i<5;i++){var e=pt(i,1);ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(e[0],e[1]);ctx.stroke();}ctx.globalAlpha=1;
-  ctx.setLineDash([1,5]);ctx.lineCap='round';ctx.lineWidth=2.2;poly(function(i){return Math.max(0.04,s0[STAT[i][0]]/100);});ctx.stroke();ctx.setLineDash([]);
+  if(s0){ctx.setLineDash([1,5]);ctx.lineCap='round';ctx.lineWidth=2.2;poly(function(i){return Math.max(0.04,s0[STAT[i][0]]/100);});ctx.stroke();ctx.setLineDash([]);}
   poly(function(i){return Math.max(0.04,s1[STAT[i][0]]/100);});ctx.fillStyle=P.body;ctx.globalAlpha=0.45;ctx.fill();ctx.globalAlpha=1;ctx.lineJoin='round';ctx.lineWidth=5;ctx.strokeStyle=P.line;ctx.stroke();ctx.lineWidth=2.4;ctx.strokeStyle=P.body;ctx.stroke();
   ctx.fillStyle=ink;ctx.font='700 11px system-ui,sans-serif';ctx.textBaseline='middle';
   for(i=0;i<5;i++){var q=pt(i,1.2);ctx.textAlign=i===0?'center':(i<3?'left':'right');ctx.fillText(STAT[i][1],i===0?q[0]:(i<3?Math.min(q[0]-4,W-6-ctx.measureText(STAT[i][1]).width):Math.max(q[0]+4,6+ctx.measureText(STAT[i][1]).width)),q[1]+(i===0?1:(i===2||i===3?6:0)));}
@@ -1836,7 +1940,7 @@ function paintStar(){ // its five card stats, before (dotted) and after (in its 
 }
 function keepPractice(){
   var en=entry(),c=creature(),a=pr.res.after;E.endRound(c);
-  en.hist=en.hist||[];en.hist.push([a.wins,a.like]);en.per=a.per;en.perN=a.perN;en.taught=0;en.ex0=null;en.habit=pr.res.habit;
+  en.hist=en.hist||[];en.hist.push([a.wins,a.like]);en.per=a.per;en.perN=a.perN;en.sk=a.skills;en.taught=0;en.ex0=null;en.habit=pr.res.habit;
   if(c.adult){en.card=c.card;en.grown=new Date().toISOString().slice(0,10);en.style=styleLine(en,c);en.rev=0;}
   persist();pr=null;fight=null;if(c.adult)drawCard(true);else drawHome();
 }
@@ -1897,7 +2001,7 @@ function cardFrame(dt){
   rv.acc+=dt*E.TPS*6;while(rv.acc>=1&&!rv.w.w.over){E.step(rv.w.w,rv.w.pol0(rv.w.w,0,rv.w.rand),rv.w.pol1(rv.w.w,1,rv.w.rand),rv.w.rand);rv.acc-=1;}
   var ground=H*0.9,mar=W*0.05,pxu=(W-2*mar)/100;size=Math.min(H*0.66,pxu*23);
   for(d=0;d<2;d++){s=1-d;var ff=rv.w.w.f[s],ps=poseOf(ff,rv.w.w.over,rv.w.w.over&&rv.w.w.winner===1-s,rv.t,0.5),L=s===1?{sp:en.sp,el:en.el}:botLook(rv.w.key),x=mar+(100-ff.x)*pxu;
-    shadow(ctx,x,ground+1,size);SparlingArt.draw(ctx,{x:x,y:ground,size:size,facing:d===0?1:-1,species:L.sp,element:L.el,pal:L.pal,pose:ps.pose,phase:ps.phase,p:ps.p,time:rv.t,reach:ps.m?Math.max(size*0.4,ps.m.range*ff.body.reach*pxu-size*0.1):undefined});}
+    shadow(ctx,x,ground+1,size);drawFighter(ctx,{x:x,y:ground,size:size,facing:d===0?1:-1,pose:ps.pose,phase:ps.phase,p:ps.p,time:rv.t,reach:ps.m?Math.max(size*0.4,ps.m.range*ff.body.reach*pxu-size*0.1):undefined},L);}
   k=Math.floor((rv.t-0.9)/1.0); // one stat a second, after a short start
   for(i=0;i<STAT.length&&i<=k;i++){row=$('c-row'+i);v=st[STAT[i][0]];row.querySelector('i').style.width=v+'%';row.querySelector('b').textContent=Math.round(v*Math.min(1,(rv.t-0.9-i)/0.5));
     if(i>=rv.i){rv.i=i+1;tone(520+i*60,.09);buzz(10);}}
@@ -1987,9 +2091,16 @@ $('b-cv').addEventListener('click',function(ev){
   brain.sel=best&&!(brain.sel&&brain.sel.t===best.t&&brain.sel.i===best.i)?{t:best.t,i:best.i}:null;paintBrain();
 });
 
-function drillSheet(){ // choose who to drill against; the next unbeaten rival comes marked
-  var en=entry(),c=creature(),nx=nextRival(en,c),i,k,h='<div class="top"><h2>Drill against</h2><button class="icon" data-act="close" aria-label="Close">✕</button></div><p class="small dim">You fight the rival while '+nm(en)+' watches and learns your answers.</p>';
-  for(i=0;i<E.LADDER_NAMES.length;i++){k=E.LADDER_NAMES[i];h+='<button class="pick'+(k===nx?' sel':'')+'" data-drill="'+k+'">'+lookTag('sp1','air',k)+'<span><b>'+FOES[k][0]+(k===nx?' · up next':'')+'</b><span>'+FOES[k][1]+'. '+nm(en)+' wins '+(en.per[i]%1?en.per[i].toFixed(1):en.per[i])+' of '+en.perN[i]+'.</span></span></button>';}
+function skillSheet(){ // the creature's five skills, measured over the same 80 ladder bouts, and what to do about the weakest
+  var en=entry(),sk=en.sk,i,h='<div class="top"><h2>'+nm(en)+'’s skills</h2><button class="icon" data-act="close" aria-label="Close">✕</button></div><canvas id="sk-cv"></canvas><div class="srows" style="margin:8px 0">';
+  for(i=0;i<SKL.length;i++)h+='<span>'+SKL[i][1]+'</span><b>'+sk[SKL[i][0]]+'</b>';
+  h+='</div><p class="small"><b>'+weakLine(sk)+'</b></p><p class="small dim">It learns from what you do, so show it that in your next bouts.</p>';
+  sheet(h);spider($('sk-cv'),null,sk);
+}
+function drillSheet(){ // choose who to fight; the next unbeaten rival comes marked, and the last two open after training three
+  var en=entry(),c=creature(),nx=nextTeach(en,c),i,k,ok,h='<div class="top"><h2>Choose your opponent</h2><button class="icon" data-act="close" aria-label="Close">✕</button></div><p class="small dim">You fight as '+nm(en)+', in grey. It watches and learns your answers.</p>';
+  for(i=0;i<E.LADDER_NAMES.length;i++){k=E.LADDER_NAMES[i];ok=isOpen(k,c);h+='<button class="pick'+(k===nx?' sel':'')+'" data-drill="'+k+'"'+(ok?'':' disabled')+'>'+lookTag('sp1','air',k)+'<span><b>'+FOES[k][0]+(k===nx?' · up next':'')+'</b><span>'+(ok?FOES[k][1]+'. '+nm(en)+' wins '+(en.per[i]%1?en.per[i].toFixed(1):en.per[i])+' of '+en.perN[i]+'.':'Opens after training '+OPEN_AT+'.')+'</span></span></button>';}
+  ok=isOpen('self',c);h+='<button class="pick '+en.el+'" data-drill="self"'+(ok?'':' disabled')+'>'+lookTag(en.sp,en.el,0)+'<span><b>Spar with '+nm(en)+'</b><span>'+(ok?'Fight your own creature and see what it has learned.':'Opens after training '+OPEN_AT+'.')+'</span></span></button>';
   sheet(h);thumbs();
 }
 
@@ -2007,7 +2118,7 @@ function menu(){
 }
 function how(){
   sheet('<div class="top"><h2>How to play</h2><button class="icon" data-act="close" aria-label="Close">✕</button></div><ul class="how">'+
-    '<li>Hatch a creature and fight it. You are on the left.</li>'+
+    '<li>Hatch a creature and fight as it. You control its body, drawn in grey, on the left, against a training dummy. It watches and learns your answers.</li>'+
     '<li>Step in with <b>In</b> and away with <b>Back</b>. <b>Punch</b> is quick and short. <b>Kick</b> reaches further and hits harder, but if it is blocked or misses you are stuck for a moment and can be hit back. Hold <b>Block</b> to stop both, but your guard wears down.</li>'+
     '<li>A blocked punch is safe, so punches are how you break a guard. Kicks keep out someone who only walks in. Blocking, then hitting back, beats someone who only kicks.</li>'+
     '<li>A hit that catches the other fighter in the middle of a move does extra damage.</li>'+
@@ -2036,8 +2147,9 @@ function act(a){
     makeCreature(hs.sp,hs.el,nv);resetHatch();goFS();startTeach();}
   else if(a==='home'){if(pr)return;if(fight&&!fight.done){quitFight();return;}fight=null;drawHome();}
   else if(a==='quit'){if(fight&&fight.kind==='practice')return;quitFight();}
-  else if(a==='teach'){goFS();startTeach();}
+  else if(a==='teach'){goFS();startTeach(nextTeach(entry(),creature()));}
   else if(a==='drill'){drillSheet();}
+  else if(a==='skills'){skillSheet();}
   else if(a==='keep'){if(pr&&pr.res)keepPractice();}
   else if(a==='discard'){if(pr&&pr.res)discardPractice();}
   else if(a==='peek'){if(pr&&pr.res){startWatch(nextRival({per:pr.res.after.per,perN:pr.res.after.perN},creature()),false);fight.back=true;}}
@@ -2055,7 +2167,7 @@ document.addEventListener('click',function(ev){
   if(!t){if(fight&&fight.paused){fight.paused=false;}return;}
   var d=t.dataset;
   if(d.act)act(d.act);
-  else if(d.drill){closeSheet();goFS();startTeach(d.drill);}
+  else if(d.drill){if(!isOpen(d.drill,creature()))return;closeSheet();goFS();startTeach(d.drill==='self'?null:d.drill);}
   else if(d.egg){if(hs.sp===d.egg){hs.beat=2;tone(520,.12);}else{hs.sp=d.egg;tone(440,.08);}drawHatch();}
   else if(d.el){hs.el=d.el;tone(560,.1);buzz(15);drawHatch();}
   else if(d.foe)startWatch(d.foe,true,+d.i);
@@ -2091,7 +2203,8 @@ if(window.__DGTEST===true){
     teachAuto:function(style,rival){ // a whole taught bout at once, with a ladder fighter standing in for the player
       var en=entry(),c=creature(),seed=(Math.random()*4294967296)>>>0,s=E.teachBegin(c,en.el,seed,rival||null),pol=E.LADDER[style||'boxer'](),r=E.rng(seed+1);
       while(!s.w.over)E.teachTick(s,pol(s.w,0,r));if(!(en.taught>0))en.ex0=[c.nEx,c.exAt];E.teachCommit(s);en.taught=(en.taught||0)+1;persist();return s.taught;},
-    practiseNow:function(discard,stop){var c=creature();pr={stats0:E.weighIn(c).stats,st:E.practiceBegin(c),hab:habits(c),before:E.measure(c,80),res:null};while(!E.practiceStep(c,pr.st)){}
+    draw:drawFighter,look:botLook,
+    practiseNow:function(discard,stop){var c=creature();pr={st:E.practiceBegin(c),hab:habits(c),before:E.measure(c,80),res:null};while(!E.practiceStep(c,pr.st)){}
       if(stop){showResult();return;}pr.res={after:E.measure(c,80),habit:''};if(discard)discardPractice();else keepPractice();},
     home:function(){fight=null;drawHome();},pending:function(){return pr&&pr.res?{before:pr.before.wins,after:pr.res.after.wins}:null;},
     end:function(win){ // finish the current round through the real finish path, starting one if needed
