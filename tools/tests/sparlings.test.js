@@ -232,6 +232,19 @@ test('GIVEN the master dummies and the cups (12 Dec 2026)', async (t) => {
   });
 });
 
+test('GIVEN the quick loop (12 Dec 2026)', async (t) => {
+  await t.test('WHEN a creature has bought brain units THEN it works with exactly that many, whatever its age, and never grows up by itself', () => {
+    const c = E.hatch('sp1', 'fire', 12, { rounds: 1e9 }); c.bu = 5;
+    assert.strictEqual(E.unitsOn(c), 5);
+    for (let k = 0; k < 8; k++) { const s = E.teachBegin(c, 'fire', k, 'dummy'), pol = E.LADDER.boxer(), r = E.rng(k + 1); while (!s.w.over) E.teachTick(s, pol(s.w, 0, r)); E.teachCommit(s); E.practise(c); }
+    assert.strictEqual(c.round, 8); assert.ok(!c.adult); assert.strictEqual(E.unitsOn(c), 5);
+    c.bu = 40; assert.strictEqual(E.unitsOn(c), 12);
+    c.card = E.weighIn(c); c.adult = true; c.bu = 7;
+    assert.strictEqual(E.unitsOn(c), 7, 'a retired creature keeps the brain it had');
+    assert.ok(c.card.rating >= 0 && c.card.rating <= 100);
+  });
+});
+
 test('GIVEN a creature', async (t) => {
   const good = raise('sp1', 'fire', 7, 'boxer'), poor = raise('sp1', 'fire', 7, 'dummy');
 
