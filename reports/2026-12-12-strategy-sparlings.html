@@ -51,6 +51,22 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .lab{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);font-weight:700}
 .back{color:var(--dim);font-size:14px;text-decoration:none;padding:12px 0;display:inline-block}
 .fire{--el:var(--fire)} .water{--el:var(--water)} .earth{--el:var(--earth)} .air{--el:var(--air)}
+.eggs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.egg{padding:8px 6px;border-radius:16px;background:var(--panel);border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:1px;transition:transform .15s,opacity .15s}
+.egg canvas{width:100%;height:100px;display:block;transform-origin:50% 92%;animation:rock 2.6s ease-in-out infinite alternate}
+.egg:nth-child(2) canvas{animation-delay:-.7s}.egg:nth-child(3) canvas{animation-delay:-1.3s}.egg:nth-child(4) canvas{animation-delay:-2s}
+.egg b{font-family:var(--display);font-size:18px;line-height:1.1}.egg span{font-size:12px;color:var(--dim);text-align:center}
+.egg.sel{border-color:var(--chalk);background:var(--panel2);transform:translateY(-6px)}
+.eggs.has .egg:not(.sel){opacity:.45}
+@keyframes rock{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.elpick{position:relative;flex:1;min-height:0;width:100%;max-width:460px;margin:0 auto}
+.elpick canvas{position:absolute;inset:0;width:100%;height:100%}
+.badge{position:absolute;width:84px;height:84px;border-radius:50%;background:var(--panel);border:3px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--display);font-weight:800;font-size:15px;line-height:1}
+.badge svg{width:30px;height:30px}
+.badge.sel{border-color:var(--el);background:var(--panel2)}
+.badge.b0{left:2%;top:2%}.badge.b1{right:2%;top:2%}.badge.b2{left:2%;bottom:2%}.badge.b3{right:2%;bottom:2%}
+#x-name{width:100%;max-width:460px;margin:0 auto;display:block;min-height:50px;border-radius:14px;border:2px solid var(--line);background:var(--panel);color:var(--chalk);font:800 20px var(--display);text-align:center;padding:6px 12px;user-select:text;-webkit-user-select:text}
+#x-name:focus{outline:3px solid var(--el);outline-offset:2px}
 .picks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pick{padding:8px 10px;border-radius:14px;background:var(--panel);border:2px solid var(--line);text-align:left;display:flex;gap:10px;align-items:center;min-height:64px}
 .pick.sel{border-color:var(--el);background:var(--panel2)}
@@ -114,6 +130,8 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
   .step{padding:4px 10px} .met{padding:6px 10px} .met .v{font-size:24px} #h-chart{height:64px}
   h1{font-size:26px}
   .picks{grid-template-columns:repeat(4,1fr)}
+  .eggs{grid-template-columns:repeat(4,1fr)} .egg canvas{height:84px}
+  .badge{width:66px;height:66px;font-size:13px} .badge svg{width:22px;height:22px}
 }
 </style>
 <!-- og:start (tools/og-tags.js — do not edit by hand) -->
@@ -133,15 +151,10 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
 <div id="app" class="water">
 
 <section class="screen" id="s-hatch">
-  <div class="top"><h1>Sparlings</h1><button class="icon" data-act="menu" aria-label="Menu">☰</button></div>
-  <p class="dim" id="x-intro">Hatch a creature and fight it. It learns from the way you fight, then practises on its own.</p>
-  <div class="grow scroll col">
-    <div class="lab">Choose a creature</div>
-    <div class="picks" id="pk-sp"></div>
-    <div class="lab">Choose its element</div>
-    <div class="picks" id="pk-el"></div>
-  </div>
-  <button class="btn main" data-act="hatch">Hatch the egg</button>
+  <div class="top"><h1 id="x-title"></h1><button class="icon" data-act="menu" aria-label="Menu">☰</button></div>
+  <p class="dim small" id="x-intro" style="min-height:1.4em"></p>
+  <div class="grow" id="x-body" style="display:flex;flex-direction:column;justify-content:center;gap:8px"></div>
+  <div class="col" id="x-foot"></div>
 </section>
 
 <section class="screen" id="s-home">
@@ -1341,15 +1354,73 @@ function nextRival(en,c){var p=en.per,n=en.perN,i;if(p&&n)for(i=0;i<p.length;i++
 function rivalsHTML(per,perN,nx){var h='',i,k;for(i=0;i<E.LADDER_NAMES.length;i++){k=E.LADDER_NAMES[i];h+='<div class="rv'+(per[i]*2>perN[i]?' ok':(k===nx?' nx':''))+'"><b>'+FOES[k][0]+'</b>'+(per[i]%1?per[i].toFixed(1):per[i])+' of '+perN[i]+'</div>';}return h;}
 function stageName(c){return c.adult?'Adult':(c.round<2?'Hatchling':(c.round<4?'Youngster':'Nearly grown'));}
 
-var hatchPick={sp:'sp1',el:'fire'};
+/* ---------- hatching: pick an egg, pick its element, tap to hatch, name it ---------- */
+var MID={fire:'#D85A30',water:'#378ADD',earth:'#BA7517',air:'#7F77DD'},DARK={fire:'#712B13',water:'#0C447C',earth:'#633806',air:'#3C3489'};
+var EGG={sp1:{w:0.74,h:1},sp2:{w:1.04,h:0.8},sp3:{w:0.72,h:0.74},sp4:{w:0.56,h:1.16}}; // each egg hints at the body inside
+var ICON={fire:'<path d="M0 5C-17 5 -21 -10 -13 -23C-11 -15 -7 -15 -7 -21C-7 -33 2 -39 4 -47C15 -35 21 -25 19 -10C18 1 10 5 0 5Z"/>',water:'<path d="M-15 5C-20 -12 -9 -31 9 -42C5 -31 9 -25 17 -23C11 -18 13 -10 17 -4C10 3 -4 7 -15 5Z"/>',earth:'<path d="M0 2C-4 -13 -22 -17 -31 -31C-10 -34 0 -22 0 2Z"/><path d="M0 2C2 -17 16 -30 31 -37C29 -18 17 -5 0 2Z"/>',air:'<path d="M-4 4C-6 -11 -21 -17 -21 -30C-21 -43 -2 -47 4 -35C8 -25 -6 -22 -7 -30" fill="none" stroke-width="9"/>'};
+function icon(el){return '<svg viewBox="-36 -52 72 62" aria-hidden="true"><g fill="'+MID[el]+'" stroke="'+(el==='air'?MID[el]:DARK[el])+'" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">'+ICON[el]+'</g></svg>';}
+function clean(v){return String(v||'').replace(/[<>&"]/g,'').replace(/\s+/g,' ').trim().slice(0,12);}
+function nm(en){return clean(en.name)||SP[en.sp].n;} // the name the player gave it, or its species for creatures hatched before naming
+function eggPath(ctx,W,H){ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(W*1.12,0,W*1.05,-H*0.62,0,-H);ctx.bezierCurveTo(-W*1.05,-H*0.62,-W*1.12,0,0,0);ctx.closePath();}
+// An egg drawn like the creatures: dark outline, one flat shade, a highlight. half 1 is the top of a cracked shell, 2 the bottom.
+function egg(ctx,cx,by,size,sp,el,cracks,rot,half,alpha){
+  var g=EGG[sp]||EGG.sp1,H=size*g.h,W=size*g.w/2,ink=el?DARK[el]:'#4A3410',base=el?PALE[el]:'#FFF2DF',spot=el?MID[el]:'#D6AA4A',lw=Math.max(2.5,size*0.035),i,f,x;
+  ctx.save();ctx.translate(cx,by);ctx.rotate(rot||0);ctx.globalAlpha=alpha===undefined?1:alpha;
+  if(half){ctx.beginPath();if(half===1)ctx.rect(-W*2,-H*1.3,W*4,H*0.8);else ctx.rect(-W*2,-H*0.5,W*4,H*0.8);ctx.clip();}
+  eggPath(ctx,W,H);ctx.fillStyle=base;ctx.fill();
+  ctx.save();eggPath(ctx,W,H);ctx.clip();
+  ctx.fillStyle=spot;ctx.globalAlpha*=0.38;ctx.fillRect(-W*2,-H*1.2,W*4,H*1.4);ctx.globalAlpha/=0.38;
+  ctx.translate(W*0.16,-H*0.08);eggPath(ctx,W,H);ctx.fillStyle=base;ctx.fill();ctx.translate(-W*0.16,H*0.08);
+  ctx.fillStyle=spot;var S=[[-0.42,-0.3,0.13],[0.3,-0.5,0.1],[-0.1,-0.68,0.08],[0.42,-0.2,0.09],[-0.25,-0.14,0.07]];
+  for(i=0;i<S.length;i++){ctx.beginPath();ctx.ellipse(S[i][0]*W,S[i][1]*H,S[i][2]*W*1.5,S[i][2]*H,0.3,0,6.2832);ctx.fill();}
+  ctx.fillStyle='rgba(255,255,255,.75)';ctx.beginPath();ctx.ellipse(-W*0.36,-H*0.72,W*0.16,H*0.07,-0.7,0,6.2832);ctx.fill();
+  if(cracks){f=[0,0.36,0.7,1.1][cracks];ctx.beginPath();for(i=0;i<=8;i++){x=(-f+2*f*i/8)*W;if(i)ctx.lineTo(x,-H*0.5+(i%2?-1:1)*H*0.07);else ctx.moveTo(x,-H*0.5);}ctx.lineWidth=lw*0.8;ctx.lineJoin='round';ctx.strokeStyle=ink;ctx.stroke();}
+  ctx.restore();
+  eggPath(ctx,W,H);ctx.lineWidth=lw;ctx.lineJoin='round';ctx.strokeStyle=ink;ctx.stroke();
+  ctx.restore();
+}
+var hs;function resetHatch(){hs={beat:1,sp:null,el:null,taps:0,tapT:-9,t:0};}resetHatch();
 function drawHatch(){
-  setEl(hatchPick.el);var h='',k;
-  for(k in SP)h+='<button class="pick'+(hatchPick.sp===k?' sel':'')+'" data-pick="sp" data-v="'+k+'">'+lookTag(k,hatchPick.el,'',52)+'<span><b>'+SP[k].n+'</b><span>'+SP[k].t+'</span></span></button>';
-  $('pk-sp').innerHTML=h;h='';
-  for(k in EL)h+='<button class="pick '+k+(hatchPick.el===k?' sel':'')+'" data-pick="el" data-v="'+k+'"><i class="dot"></i><span><b>'+EL[k]+'</b><span>Special move later: '+MOVE[k]+'</span></span></button>';
-  $('pk-el').innerHTML=h;
-  $('x-intro').textContent=save.legacy?'The fights have changed, so the creatures from the first demo were released. Hatch a new one and fight it.':'Hatch a creature and fight it. It learns from the way you fight, then practises on its own.';
+  var h='',k,i,ks=['fire','water','earth','air'];setEl(hs.beat>1&&hs.el?hs.el:'water');
+  $('x-title').textContent=['','Pick an egg','Pick its element','Tap to hatch','Name it'][hs.beat];
+  if(hs.beat===1){
+    $('x-intro').textContent=save.legacy?'The fights have changed, so the creatures from the first demo were released. Pick an egg to start again.':'Each egg holds a different body. You teach it to fight by fighting it.';
+    for(k in SP)h+='<button class="egg'+(hs.sp===k?' sel':'')+'" data-egg="'+k+'"><canvas data-eggcv="'+k+'"></canvas><b>'+SP[k].n+'</b><span>'+SP[k].t+'</span></button>';
+    $('x-body').innerHTML='<div class="eggs'+(hs.sp?' has':'')+'">'+h+'</div>';
+    $('x-foot').innerHTML='<button class="btn main" data-act="egg-ok">Choose this egg</button>';
+  }else if(hs.beat===2){
+    $('x-intro').textContent='Try each one. This is for life.';
+    for(i=0;i<4;i++)h+='<button class="badge b'+i+' '+ks[i]+(hs.el===ks[i]?' sel':'')+'" data-el="'+ks[i]+'">'+icon(ks[i])+EL[ks[i]]+'</button>';
+    $('x-body').innerHTML='<div class="elpick"><canvas id="x-cv"></canvas>'+h+'</div>';
+    $('x-foot').innerHTML='<div class="row"><button class="btn" data-act="egg-back">Another egg</button><button class="btn main" data-act="el-ok">Hatch it</button></div>';
+  }else if(hs.beat===3){
+    $('x-intro').textContent='';
+    $('x-body').innerHTML='<div class="elpick" data-act="crack"><canvas id="x-cv"></canvas></div>';$('x-foot').innerHTML='';
+  }else{
+    $('x-intro').textContent=SP[hs.sp].n+' · '+EL[hs.el];
+    $('x-body').innerHTML='<div class="elpick" style="min-height:90px"><canvas id="x-cv"></canvas></div><input id="x-name" maxlength="12" placeholder="Biscuit" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-label="Its name"><p class="small" id="x-err" style="color:var(--bad);min-height:1.4em;text-align:center"></p>';
+    $('x-foot').innerHTML='<button class="btn main" data-act="name-ok">Start teaching</button>';
+  }
   show('hatch');
+  var a=document.querySelectorAll('canvas[data-eggcv]'),g;for(i=0;i<a.length;i++){g=fit(a[i]);g.ctx.clearRect(0,0,g.w,g.h);egg(g.ctx,g.w/2,g.h*0.95,g.h*0.74,a[i].dataset.eggcv,null,0,0);}
+}
+function hatchFrame(dt){
+  var cv=$('x-cv');if(!cv)return;
+  var g=fit(cv),ctx=g.ctx,W=g.w,H=g.h,cx=W/2,by=H*0.92,size,t,e,cs;hs.t+=dt;ctx.clearRect(0,0,W,H);
+  if(hs.beat===2){size=Math.min(H*0.62,W*0.42);by=Math.min(by,H*0.5+size*0.5);shadow(ctx,cx,by,size*1.1);egg(ctx,cx,by,size,hs.sp,hs.el,0,save.rm?0:Math.sin(hs.t*2.4)*0.05);}
+  else if(hs.beat===3){size=Math.min(H*0.66,W*0.56);by=Math.min(by,H*0.52+size*0.5);shadow(ctx,cx,by,size*1.1);
+    if(hs.taps<3){t=hs.t-hs.tapT;egg(ctx,cx,by,size,hs.sp,hs.el,hs.taps,t<0.6&&!save.rm?Math.sin(t*26)*0.16*(1-t/0.6)*(0.5+hs.taps*0.25):0);
+      ctx.fillStyle='#9aa9bd';ctx.font='700 15px system-ui,sans-serif';ctx.textAlign='center';ctx.fillText(['Tap the egg','Again','Once more'][hs.taps],cx,18);}
+    else{t=Math.min(1,(hs.t-hs.tapT)/0.9);e=1-(1-t)*(1-t);cs=size*(0.4+0.6*e)*(1+0.12*Math.sin(t*3.1416));
+      SparlingArt.draw(ctx,{x:cx+cs*0.06,y:by,size:cs,facing:1,species:hs.sp,element:hs.el,pose:'idle',time:save.rm?0:hs.t});
+      if(t<1){egg(ctx,cx-size*0.34*e,by-size*0.4*e,size,hs.sp,hs.el,3,-0.7*e,1,1-e);egg(ctx,cx+size*0.22*e,by,size,hs.sp,hs.el,3,0.25*e,2,1-e);}
+      if(hs.t-hs.tapT>1.5){hs.beat=4;drawHatch();}}}
+  else if(hs.beat===4){size=Math.min(H*0.8,W*0.5);shadow(ctx,cx,by,size);SparlingArt.draw(ctx,{x:cx+size*0.06,y:by,size:size,facing:1,species:hs.sp,element:hs.el,pose:'idle',time:save.rm?0:hs.t});}
+}
+function makeCreature(sp,el,name){
+  var seed=(Math.random()*4294967296)>>>0;save.legacy=0;
+  save.list.push({sp:sp,el:el,name:clean(name),seed:seed,g:2,bg:1,round:0,taught:0,hist:[],card:null,w:0,l:0});
+  save.cur=save.list.length-1;live={};var c=creature(),m=E.measure(c,80),en=entry();en.hist.push([m.wins,0]);en.per=m.per;en.perN=m.perN;persist();
 }
 
 // What it tends to do in a few telling moments, so a new habit can be named.
@@ -1365,7 +1436,7 @@ function drawHome(){
   var en=entry();if(!en){drawHatch();return;}
   var c=creature();setEl(en.el);
   if(!en.per){var m0=E.measure(c,80);en.per=m0.per;en.perN=m0.perN;store();}
-  $('h-name').textContent=SP[en.sp].n;$('h-chip').textContent=EL[en.el]+' · '+stageName(c);
+  $('h-name').textContent=nm(en);$('h-chip').textContent=SP[en.sp].n+' · '+EL[en.el]+' · '+stageName(c);
   $('h-brain').textContent=c.adult||!c.grow?'Brain':'Brain '+E.unitsOn(c)+'/12';
   var H=en.hist||[],last=H[H.length-1]||[0,0],prev=H.length>1?H[H.length-2]:null,R=c.cfg.rounds,taught=en.taught||0,nx=nextRival(en,c),beaten=0,i;
   for(i=0;i<en.per.length;i++)if(en.per[i]*2>en.perN[i])beaten+=1;
@@ -1480,8 +1551,9 @@ function drawArena(){
 var lastT=0,homeT=0;
 function frame(now){
   requestAnimationFrame(frame);var dt=Math.min(0.1,(now-lastT)/1000||0);lastT=now;
+  if(view==='hatch'){if(hs.beat>1)hatchFrame(dt);return;}
   if(view==='home'){var en=entry();if(en){homeT+=dt;var g=fit($('h-cv')),c=creature();g.ctx.clearRect(0,0,g.w,g.h);
-    var hs=g.h*(0.46+0.22*(c.adult?1:c.round/c.cfg.rounds));shadow(g.ctx,g.w/2+hs*0.06,g.h*0.95,hs);SparlingArt.draw(g.ctx,{x:g.w/2+hs*0.06,y:g.h*0.94,size:hs,facing:1,species:en.sp,element:en.el,pose:'idle',time:save.rm?0:homeT});}return;}
+    var hz=g.h*(0.46+0.22*(c.adult?1:c.round/c.cfg.rounds));shadow(g.ctx,g.w/2+hz*0.06,g.h*0.95,hz);SparlingArt.draw(g.ctx,{x:g.w/2+hz*0.06,y:g.h*0.94,size:hz,facing:1,species:en.sp,element:en.el,pose:'idle',time:save.rm?0:homeT});}return;}
   if(view!=='fight'||!fight)return;
   var f=fight,i;
   if(!f.paused&&!f.done){
@@ -1500,7 +1572,7 @@ function startTeach(rival){ // with a rival it is a drill: the player fights tha
   var en=entry(),c=creature(),seed=(Math.random()*4294967296)>>>0,s=E.teachBegin(c,en.el,seed,rival||null);
   rndArm({mode:'teach',level:c.round+1,partner:rival||'self'});
   openFight({kind:'teach',s:s,w:s.w,speed:1,rival:rival||null,label:'Training '+(c.round+1)+' of '+c.cfg.rounds+(rival?' · drill: '+FOES[rival][0]:' · bout '+((en.taught||0)+1)),
-    names:['You',rival?FOES[rival][0]:SP[en.sp].n],looks:[botLook('you',en.sp),rival?botLook(rival):lookOf(en)]});
+    names:['You',rival?FOES[rival][0]:nm(en)],looks:[botLook('you',en.sp),rival?botLook(rival):lookOf(en)]});
 }
 function finishFight(forced){
   var f=fight,en=entry(),c=creature(),w=f.w,h='';if(f.done)return;f.done=true;$('f-x').style.display='none';
@@ -1509,16 +1581,16 @@ function finishFight(forced){
     if(forced===undefined){if(!(en.taught>0))en.ex0=[c.nEx,c.exAt];E.teachCommit(f.s);en.taught=(en.taught||0)+1;persist();}
     rndEnd(won,{p:n[E.PUNCH],k:n[E.KICK],b:n[E.BLOCK],i:n[E.IN],o:n[E.OUT]});
     tone(won?660:230,.25);
-    h='<div class="panel col"><h2>'+(forced===undefined&&w.winner===-1?'A draw':(won?'You won':(f.rival?FOES[f.rival][0]:SP[en.sp].n)+' won'))+'</h2><p class="dim small">'+SP[en.sp].n+' watched '+f.s.taught+' of your decisions: '+n[E.PUNCH]+' punches, '+n[E.KICK]+' kicks, '+n[E.BLOCK]+' blocks.</p></div>'+
+    h='<div class="panel col"><h2>'+(forced===undefined&&w.winner===-1?'A draw':(won?'You won':(f.rival?FOES[f.rival][0]:nm(en))+' won'))+'</h2><p class="dim small">'+nm(en)+' watched '+f.s.taught+' of your decisions: '+n[E.PUNCH]+' punches, '+n[E.KICK]+' kicks, '+n[E.BLOCK]+' blocks.</p></div>'+
       '<button class="btn main" data-act="practise">Let it practise</button>'+((en.taught||0)<MAXTAUGHT?'<div class="row"><button class="btn" data-act="teach">Fight again</button>'+(c.round>0?'<button class="btn" data-act="drill">Drill: '+FOES[nextRival(en,c)][0]+'</button>':'')+'</div>':'')+'<button class="btn" data-act="home">Back to the yard</button>';
   }else if(f.kind==='battle'){
     var bw=forced===undefined?w.winner===1:forced,draw=forced===undefined&&w.winner===-1;
     if(forced===undefined){if(bw)en.w=(en.w||0)+1;else if(!draw)en.l=(en.l||0)+1;store();}
     rndEnd(bw,{score:Math.round(Math.max(0,w.f[1].hp))});tone(bw?660:230,.25);
-    h='<div class="panel col"><h2>'+(draw?'A draw':(bw?SP[en.sp].n+' wins':f.names[0]+' wins'))+'</h2><p class="dim small">'+(w.ko?'By knockout':'On health when time ran out')+'.</p></div><button class="btn main" data-act="foes">Fight again</button><button class="btn" data-act="home">Back to the yard</button>';
+    h='<div class="panel col"><h2>'+(draw?'A draw':(bw?nm(en)+' wins':f.names[0]+' wins'))+'</h2><p class="dim small">'+(w.ko?'By knockout':'On health when time ran out')+'.</p></div><button class="btn main" data-act="foes">Fight again</button><button class="btn" data-act="home">Back to the yard</button>';
   }else{
     if(f.back&&pr&&pr.res){paintResult();return;}
-    h='<div class="panel col"><h2>'+(w.winner===-1?'A draw':(w.winner===1?SP[en.sp].n+' wins':f.names[0]+' wins'))+'</h2></div><button class="btn main" data-act="home">Back to the yard</button><button class="btn" data-act="watch">Watch another</button>';
+    h='<div class="panel col"><h2>'+(w.winner===-1?'A draw':(w.winner===1?nm(en)+' wins':f.names[0]+' wins'))+'</h2></div><button class="btn main" data-act="home">Back to the yard</button><button class="btn" data-act="watch">Watch another</button>';
   }
   $('f-after').innerHTML=h;$('f-after').style.display='flex';
 }
@@ -1527,17 +1599,17 @@ function quitFight(){if(fight&&fight.back&&pr&&pr.res){fight.done=true;$('f-x').
 /* watching and battles: the creature is on the right and chooses for itself */
 function startWatch(foe,battle,idx){
   var en=entry(),c=creature(),seed=(Math.random()*4294967296)>>>0,f0,pol0,name,look;
-  if(foe==='own'){var o=creature(idx),oe=save.list[idx];if(!o)return;f0=E.fighterOf(o);pol0=E.policyOf(o);name='Your '+SP[oe.sp].n;look=lookOf(oe);}
+  if(foe==='own'){var o=creature(idx),oe=save.list[idx];if(!o)return;f0=E.fighterOf(o);pol0=E.policyOf(o);name=nm(oe);look=lookOf(oe);}
   else{f0={body:E.PLAIN,element:E.ELEMENTS[E.LADDER_NAMES.indexOf(foe)%4]};pol0=E.LADDER[foe]();name=FOES[foe][0];look=botLook(foe);}
   if(battle){rndArm({mode:'battle'});rndStart();}
   openFight({kind:battle?'battle':'watch',w:E.newWorld(f0,E.fighterOf(c)),rand:E.rng(E.mix(seed,3)),pol0:pol0,pol1:E.policyOf(c),speed:1,
-    label:battle?'Battle · '+SP[en.sp].n+' chooses its own moves':'Watching · '+SP[en.sp].n+' chooses its own moves',names:[name,SP[en.sp].n],looks:[look,lookOf(en)]});
+    label:battle?'Battle · '+nm(en)+' chooses its own moves':'Watching · '+nm(en)+' chooses its own moves',names:[name,nm(en)],looks:[look,lookOf(en)]});
 }
 function drawFoes(){
-  var en=entry(),h='',k,i;$('x-foes').textContent=SP[en.sp].n+' fights on its own now. You watch.';
+  var en=entry(),h='',k,i;$('x-foes').textContent=nm(en)+' fights on its own now. You watch.';
   for(k in FOES)h+='<button class="pick" data-foe="'+k+'">'+lookTag('sp1','air',k)+'<span><b>'+FOES[k][0]+'</b><span>'+FOES[k][1]+'.</span></span></button>';
   for(i=0;i<save.list.length;i++){var o=save.list[i];if(i===save.cur||!o.card)continue;
-    h+='<button class="pick '+o.el+'" data-foe="own" data-i="'+i+'">'+lookTag(o.sp,o.el,0)+'<span><b>Your '+SP[o.sp].n+'</b><span>'+EL[o.el]+'. Another creature you raised.</span></span></button>';}
+    h+='<button class="pick '+o.el+'" data-foe="own" data-i="'+i+'">'+lookTag(o.sp,o.el,0)+'<span><b>'+nm(o)+'</b><span>'+SP[o.sp].n+' · '+EL[o.el]+'. Another creature you raised.</span></span></button>';}
   $('pk-foe').innerHTML=h;show('foes');
 }
 
@@ -1549,7 +1621,7 @@ function startPractice(){
   var m=E.measure(c,80);
   pr={st:E.practiceBegin(c),t0:0,i:c.round,hab:habits(c),before:m,shown:0,wins:m.wins,per:m.per.slice(),res:null};
   var sc=showcase(c,pr.i);
-  openFight({kind:'practice',w:sc.w,pol0:sc.pol0,pol1:sc.pol1,rand:sc.rand,speed:save.rm?4:8,label:'',names:[sc.name,SP[en.sp].n],looks:[botLook(sc.key),lookOf(en)]});
+  openFight({kind:'practice',w:sc.w,pol0:sc.pol0,pol1:sc.pol1,rand:sc.rand,speed:save.rm?4:8,label:'',names:[sc.name,nm(en)],looks:[botLook(sc.key),lookOf(en)]});
   $('f-ptext').textContent='Going over what you showed it';$('f-pbar').style.width='0%';
 }
 function tickPractice(now){
@@ -1595,7 +1667,7 @@ function discardPractice(){ // back to how it was before this training: the prac
 /* ---------- card and list ---------- */
 var STAT=[['power','Power'],['guard','Guard'],['cunning','Cunning'],['nerve','Nerve'],['pace','Pace']];
 function drawCard(fresh){var en=entry();if(!en||!en.card){drawHome();return;}setEl(en.el);
-  var h='<div style="display:flex;justify-content:center;background:'+PALE[en.el]+';border-radius:14px;padding:8px">'+lookTag(en.sp,en.el,'',140)+'</div><div class="top" style="min-height:0"><h2>'+SP[en.sp].n+'</h2><span class="chip">'+EL[en.el]+'</span></div>';
+  var h='<div style="display:flex;justify-content:center;background:'+PALE[en.el]+';border-radius:14px;padding:8px">'+lookTag(en.sp,en.el,'',140)+'</div><div class="top" style="min-height:0"><h2>'+nm(en)+'</h2><span class="chip">'+EL[en.el]+'</span></div>';
   for(var i=0;i<STAT.length;i++){var v=en.card.stats[STAT[i][0]];h+='<div class="stat"><span>'+STAT[i][1]+'</span><div class="bar"><i style="width:'+v+'%"></i></div><b>'+v+'</b></div>';}
   $('c-card').innerHTML=h;
   $('c-note').textContent=(fresh?'It has grown up. ':'')+'Measured in 120 standard bouts against the same four fighters every creature meets. It won '+en.card.rating+'% of them. The card never changes.';
@@ -1603,16 +1675,15 @@ function drawCard(fresh){var en=entry();if(!en||!en.card){drawHome();return;}set
   show('card');}
 function drawList(){var h='';
   for(var i=0;i<save.list.length;i++){var o=save.list[i];
-    h+='<button class="pick '+o.el+(i===save.cur?' sel':'')+'" data-cur="'+i+'">'+lookTag(o.sp,o.el,0)+'<span><b>'+SP[o.sp].n+'</b><span>'+EL[o.el]+'. '+(o.card?'Adult. Won '+(o.w||0)+', lost '+(o.l||0):'Training '+((o.round||0)+1)+' of '+E.DEFAULTS.rounds)+'.</span></span></button>';}
+    h+='<button class="pick '+o.el+(i===save.cur?' sel':'')+'" data-cur="'+i+'">'+lookTag(o.sp,o.el,0)+'<span><b>'+nm(o)+'</b><span>'+SP[o.sp].n+' · '+EL[o.el]+'. '+(o.card?'Adult. Won '+(o.w||0)+', lost '+(o.l||0):'Training '+((o.round||0)+1)+' of '+E.DEFAULTS.rounds)+'.</span></span></button>';}
   $('pk-list').innerHTML=h||'<p class="dim">No creatures yet.</p>';setEl(entry()?entry().el:'water');show('list');}
 
 /* ---------- the brain: a picture of the creature's own network ---------- */
 var SENSE=['How far apart','My punch reaches','My kick reaches','My health','Their health','My health lead','My guard','Their guard','Room behind me','Room behind them','They wait','They step in','They step back','They punch','Their punch is ending','They kick','Their kick is ending','They block','They are stunned','How far into their move','Time left'];
 var SGROUP=[['Distance',0,2],['Health',3,5],['Guard',6,7],['Room',8,9],['Their move',10,19],['Clock',20,20]];
 var MOVES=['Wait','In','Back','Punch','Kick','Block'],brain={sel:null,pts:[]};
-function drawBrain(){var en=entry();if(!en){drawHatch();return;}setEl(en.el);$('b-name').textContent=SP[en.sp].n+"'s brain";$('b-face').innerHTML=lookTag(en.sp,en.el,'',46);brain.sel=null;show('brain');paintBrain();}
+function drawBrain(){var en=entry();if(!en){drawHatch();return;}setEl(en.el);$('b-name').textContent=nm(en)+"'s brain";$('b-face').innerHTML=lookTag(en.sp,en.el,'',46);brain.sel=null;show('brain');paintBrain();}
 function topBy(n,count,val){var a=[],i;for(i=0;i<n;i++)a.push(i);a.sort(function(x,y){return Math.abs(val(y))-Math.abs(val(x));});return a.slice(0,count);}
-var DARK={fire:'#712B13',water:'#0C447C',earth:'#633806',air:'#3C3489'};
 // Drawn like the creature itself: on its element's pale panel, in its own coat colour with its dark outline, and its gloves for the six moves.
 function paintBrain(){
   var c=creature(),en=entry();if(!c||!en)return;
@@ -1716,10 +1787,13 @@ function act(a){
   else if(a==='close')closeSheet();
   else if(a==='how')how();
   else if(a==='wipe')sheet('<h2>Release every creature?</h2><p class="dim">This removes all of them from this phone. It cannot be undone.</p><button class="btn" data-act="wipe2">Release them</button><button class="btn main" data-act="close">Keep them</button>');
-  else if(a==='wipe2'){save.list=[];save.cur=-1;live={};store();closeSheet();drawHatch();}
-  else if(a==='hatch'){goFS();var seed=(Math.random()*4294967296)>>>0;save.legacy=0;
-    save.list.push({sp:hatchPick.sp,el:hatchPick.el,seed:seed,g:2,bg:1,round:0,taught:0,hist:[],card:null,w:0,l:0});
-    save.cur=save.list.length-1;live={};var c=creature(),m=E.measure(c,80);entry().hist.push([m.wins,0]);entry().per=m.per;entry().perN=m.perN;persist();tone(520,.2);drawHome();}
+  else if(a==='wipe2'){save.list=[];save.cur=-1;live={};store();closeSheet();resetHatch();drawHatch();}
+  else if(a==='egg-ok'){if(!hs.sp)$('x-intro').textContent='Pick an egg first.';else{hs.beat=2;tone(520,.12);drawHatch();}}
+  else if(a==='egg-back'){hs.beat=1;drawHatch();}
+  else if(a==='el-ok'){if(!hs.el)$('x-intro').textContent='Pick its element first.';else{goFS();hs.beat=3;hs.taps=0;hs.tapT=-9;drawHatch();}}
+  else if(a==='crack'){if(hs.beat===3&&hs.taps<3){hs.taps+=1;hs.tapT=hs.t;buzz([20,45,90][hs.taps-1]);tone(300+hs.taps*120,.12,'square',.05);if(hs.taps===3)tone(780,.35);}}
+  else if(a==='name-ok'){var nv=clean($('x-name').value);if(!nv){$('x-err').textContent='Give it a name first';return;}
+    makeCreature(hs.sp,hs.el,nv);resetHatch();goFS();startTeach();}
   else if(a==='home'){if(pr)return;if(fight&&!fight.done){quitFight();return;}fight=null;drawHome();}
   else if(a==='quit'){if(fight&&fight.kind==='practice')return;quitFight();}
   else if(a==='teach'){goFS();startTeach();}
@@ -1733,14 +1807,15 @@ function act(a){
   else if(a==='card')drawCard();
   else if(a==='brain')drawBrain();
   else if(a==='list')drawList();
-  else if(a==='new'){hatchPick={sp:'sp1',el:'fire'};drawHatch();}
+  else if(a==='new'){resetHatch();drawHatch();}
 }
 document.addEventListener('click',function(ev){
-  var t=ev.target.closest('[data-act],[data-pick],[data-foe],[data-cur],[data-sw]');
+  var t=ev.target.closest('[data-act],[data-egg],[data-el],[data-foe],[data-cur],[data-sw]');
   if(!t){if(fight&&fight.paused){fight.paused=false;}return;}
   var d=t.dataset;
   if(d.act)act(d.act);
-  else if(d.pick){hatchPick[d.pick]=d.v;drawHatch();}
+  else if(d.egg){if(hs.sp===d.egg){hs.beat=2;tone(520,.12);}else{hs.sp=d.egg;tone(440,.08);}drawHatch();}
+  else if(d.el){hs.el=d.el;tone(560,.1);buzz(15);drawHatch();}
   else if(d.foe)startWatch(d.foe,true,+d.i);
   else if(d.cur!==undefined){save.cur=+d.cur;store();drawHome();}
   else if(d.sw){save[d.sw]=!save[d.sw];store();if(d.sw==='fs'){if(save.fs)goFS();else exitFS();}document.body.classList.toggle('rm',!!save.rm);menu();}
@@ -1760,7 +1835,7 @@ for(var pi=0;pi<pads.length;pi++)(function(b){
   b.addEventListener('contextmenu',function(e){e.preventDefault();});
 })(pads[pi]);
 var KEYS={ArrowLeft:'l',ArrowRight:'r',a:'p',A:'p',s:'k',S:'k',d:'b',D:'b'};
-document.addEventListener('keydown',function(e){var k=KEYS[e.key];if(k&&!e.repeat){press(k,true);e.preventDefault();}});
+document.addEventListener('keydown',function(e){if(e.target&&e.target.tagName==='INPUT'){if(e.key==='Enter'&&e.target.id==='x-name')act('name-ok');return;}var k=KEYS[e.key];if(k&&!e.repeat){press(k,true);e.preventDefault();}});
 document.addEventListener('keyup',function(e){var k=KEYS[e.key];if(k)press(k,false);});
 window.addEventListener('resize',function(){if(view==='fight'&&fight)layoutFight();if(view==='home')drawChart();if(view==='brain')paintBrain();});
 document.addEventListener('visibilitychange',function(){if(document.hidden){store();if(fight&&fight.kind==='teach'&&!fight.done&&fight.w.t>0)fight.paused=true;}});
@@ -1769,7 +1844,7 @@ window.addEventListener('pagehide',store);
 /* ---------- test hook (site contract) ---------- */
 if(window.__DGTEST===true){
   window.__dg={E:E,save:function(){return save},view:function(){return view},fight:function(){return fight},creature:creature,
-    hatch:function(sp,el){hatchPick={sp:sp||'sp1',el:el||'fire'};act('hatch');},
+    hatch:function(sp,el,name){makeCreature(sp||'sp1',el||'fire',name||'');resetHatch();fight=null;drawHome();},hatching:function(){return hs;},
     teachAuto:function(style,rival){ // a whole taught bout at once, with a ladder fighter standing in for the player
       var en=entry(),c=creature(),seed=(Math.random()*4294967296)>>>0,s=E.teachBegin(c,en.el,seed,rival||null),pol=E.LADDER[style||'boxer'](),r=E.rng(seed+1);
       while(!s.w.over)E.teachTick(s,pol(s.w,0,r));if(!(en.taught>0))en.ex0=[c.nEx,c.exAt];E.teachCommit(s);en.taught=(en.taught||0)+1;persist();return s.taught;},
@@ -1777,7 +1852,7 @@ if(window.__DGTEST===true){
       pr.res={after:E.measure(c,80),habit:''};if(discard)discardPractice();else keepPractice();},
     home:function(){fight=null;drawHome();},pending:function(){return pr&&pr.res?{before:pr.before.wins,after:pr.res.after.wins}:null;},
     end:function(win){ // finish the current round through the real finish path, starting one if needed
-      if(!entry())this.hatch();
+    if(!entry())this.hatch();
       if(!fight||fight.done||(fight.kind!=='teach'&&fight.kind!=='battle')){var c=creature();if(c.adult)startWatch('dummy',true);else startTeach();}
       rndStart();finishFight(!!win);
     }};
