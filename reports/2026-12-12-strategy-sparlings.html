@@ -140,7 +140,7 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
 </section>
 
 <section class="screen" id="s-home">
-  <div class="top"><div><h2 id="h-name"></h2><span class="chip" id="h-chip"></span></div><button class="icon" data-act="menu" aria-label="Menu">☰</button></div>
+  <div class="top"><div><h2 id="h-name"></h2><span class="chip" id="h-chip"></span></div><div style="display:flex;gap:8px;align-items:center"><button class="btn" data-act="brain" style="min-height:44px;padding:4px 14px;font-size:15px">Brain</button><button class="icon" data-act="menu" aria-label="Menu">☰</button></div></div>
   <div class="split">
     <div class="lcol"><canvas id="h-cv"></canvas><p id="h-line" class="small dim" style="text-align:center"></p></div>
     <div class="rcol scroll">
@@ -173,6 +173,12 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
   <div class="top"><h2>Pick an opponent</h2><button class="icon" data-act="home" aria-label="Back">✕</button></div>
   <p class="dim" id="x-foes"></p>
   <div class="grow scroll col"><div class="picks" id="pk-foe" style="grid-template-columns:1fr"></div></div>
+</section>
+
+<section class="screen" id="s-brain">
+  <div class="top"><div><h2 id="b-name"></h2><span class="small dim">21 senses, 12 hidden units, 6 moves</span></div><button class="icon" data-act="home" aria-label="Back">✕</button></div>
+  <div class="grow" style="position:relative"><canvas id="b-cv" style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>
+  <p class="small" id="b-cap" style="min-height:2.9em"></p>
 </section>
 
 <section class="screen" id="s-list">
@@ -1516,6 +1522,69 @@ function drawList(){var h='';
     h+='<button class="pick '+o.el+(i===save.cur?' sel':'')+'" data-cur="'+i+'">'+lookTag(o.sp,o.el,0)+'<span><b>'+SP[o.sp].n+'</b><span>'+EL[o.el]+'. '+(o.card?'Adult. Won '+(o.w||0)+', lost '+(o.l||0):'Round '+((o.round||0)+1)+' of '+E.DEFAULTS.rounds)+'.</span></span></button>';}
   $('pk-list').innerHTML=h||'<p class="dim">No creatures yet.</p>';setEl(entry()?entry().el:'water');show('list');}
 
+/* ---------- the brain: a picture of the creature's own network ---------- */
+var SENSE=['How far apart','My punch reaches','My kick reaches','My health','Their health','My health lead','My guard','Their guard','Room behind me','Room behind them','They wait','They step in','They step back','They punch','Their punch is ending','They kick','Their kick is ending','They block','They are stunned','How far into their move','Time left'];
+var SGROUP=[['Distance',0,2],['Health',3,5],['Guard',6,7],['Room',8,9],['Their move',10,19],['Clock',20,20]];
+var MOVES=['Wait','In','Back','Punch','Kick','Block'],brain={sel:null,pts:[]};
+function drawBrain(){var en=entry();if(!en){drawHatch();return;}setEl(en.el);$('b-name').textContent=SP[en.sp].n+"'s brain";brain.sel=null;show('brain');paintBrain();}
+function topBy(n,count,val){var a=[],i;for(i=0;i<n;i++)a.push(i);a.sort(function(x,y){return Math.abs(val(y))-Math.abs(val(x));});return a.slice(0,count);}
+function paintBrain(){
+  var c=creature();if(!c)return;
+  var net=c.net,NI=E.NI,NA=E.NA,NH=net.b1.length,g=fit($('b-cv')),ctx=g.ctx,W=g.w,H=g.h,i,j,k,sel=brain.sel;
+  var w1=function(i,j){return net.w1[j*NI+i];},w2=function(j,k){return net.w2[k*NH+j];};
+  ctx.clearRect(0,0,W,H);
+  var lab=Math.min(92,W*0.27),xi=lab+12,xo=W-Math.min(62,W*0.2),xh=(xi+xo)/2,top=8,bot=H-8,step=(bot-top)/(NI+(SGROUP.length-1)*0.7);
+  var grp=function(i){for(var q=0;q<SGROUP.length;q++)if(i<=SGROUP[q][2])return q;return 0;};
+  var yi=function(i){return top+(i+0.5+grp(i)*0.7)*step;},yh=function(j){return top+(bot-top)*(j+0.5)/NH;},yo=function(k){return top+(bot-top)*(k+0.5)/NA;};
+  var m1=0,m2=0;for(i=0;i<NI;i++)for(j=0;j<NH;j++)m1=Math.max(m1,Math.abs(w1(i,j)));for(j=0;j<NH;j++)for(k=0;k<NA;k++)m2=Math.max(m2,Math.abs(w2(j,k)));
+  var edge=function(x1,y1,x2,y2,w,max,alpha){var up=w>0,mx=(x1+x2)/2;ctx.beginPath();ctx.moveTo(x1,y1);ctx.bezierCurveTo(mx,y1,mx,y2,x2,y2);ctx.lineWidth=0.6+2.6*Math.abs(w)/(max||1);ctx.setLineDash(up?[]:[5,4]);ctx.globalAlpha=alpha;ctx.strokeStyle=up?'#F2B25C':'#5AA6F0';ctx.stroke();};
+  var e1=[],e2=[];
+  if(!sel){ // the strongest connections of each layer
+    for(i=0;i<NI;i++)for(j=0;j<NH;j++)e1.push([i,j]);for(j=0;j<NH;j++)for(k=0;k<NA;k++)e2.push([j,k]);
+    e1.sort(function(a,b){return Math.abs(w1(b[0],b[1]))-Math.abs(w1(a[0],a[1]));});e2.sort(function(a,b){return Math.abs(w2(b[0],b[1]))-Math.abs(w2(a[0],a[1]));});
+    e1=e1.slice(0,64);e2=e2.slice(0,36);
+  }else if(sel.t==='o'){
+    for(j=0;j<NH;j++)e2.push([j,sel.i]);
+    topBy(NH,4,function(j){return w2(j,sel.i);}).forEach(function(j){topBy(NI,5,function(i){return w1(i,j);}).forEach(function(i){e1.push([i,j]);});});
+  }else if(sel.t==='i'){
+    for(j=0;j<NH;j++)e1.push([sel.i,j]);
+    topBy(NH,4,function(j){return w1(sel.i,j);}).forEach(function(j){for(k=0;k<NA;k++)e2.push([j,k]);});
+  }else{
+    topBy(NI,8,function(i){return w1(i,sel.i);}).forEach(function(i){e1.push([i,sel.i]);});for(k=0;k<NA;k++)e2.push([sel.i,k]);
+  }
+  var a=sel?0.9:0.6;
+  for(i=0;i<e1.length;i++)edge(xi,yi(e1[i][0]),xh,yh(e1[i][1]),w1(e1[i][0],e1[i][1]),m1,a);
+  for(i=0;i<e2.length;i++)edge(xh,yh(e2[i][0]),xo,yo(e2[i][1]),w2(e2[i][0],e2[i][1]),m2,a);
+  ctx.setLineDash([]);ctx.globalAlpha=1;
+  var col=getComputedStyle($('app')).getPropertyValue('--el').trim()||'#4A9BE8',r=Math.max(2.5,Math.min(5,step*0.38));
+  brain.pts=[];
+  var is=function(t,i){return sel&&sel.t===t&&sel.i===i;};
+  for(i=0;i<NI;i++){ctx.beginPath();ctx.arc(xi,yi(i),is('i',i)?r+3:r,0,6.2832);ctx.fillStyle=is('i',i)?'#fff':'#131a26';ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#5fd0b5';ctx.stroke();brain.pts.push({t:'i',i:i,x:xi,y:yi(i)});}
+  for(j=0;j<NH;j++){ctx.beginPath();ctx.arc(xh,yh(j),is('h',j)?9:6,0,6.2832);ctx.fillStyle=is('h',j)?'#fff':'#2f8f7c';ctx.fill();brain.pts.push({t:'h',i:j,x:xh,y:yh(j)});}
+  ctx.textBaseline='middle';
+  for(k=0;k<NA;k++){ctx.beginPath();ctx.arc(xo,yo(k),is('o',k)?10:7,0,6.2832);ctx.fillStyle=is('o',k)?col:'#131a26';ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle=col;ctx.stroke();
+    ctx.fillStyle='#eef2f7';ctx.font='700 13px system-ui,sans-serif';ctx.textAlign='left';ctx.fillText(MOVES[k],xo+14,yo(k));brain.pts.push({t:'o',i:k,x:xo+18,y:yo(k)});}
+  ctx.font='600 12px system-ui,sans-serif';ctx.textAlign='right';
+  for(i=0;i<SGROUP.length;i++){var y1=yi(SGROUP[i][1]),y2=yi(SGROUP[i][2]);ctx.fillStyle='#9aa9bd';ctx.fillText(SGROUP[i][0],lab,(y1+y2)/2);
+    if(y2>y1){ctx.beginPath();ctx.moveTo(lab+5,y1-r);ctx.lineTo(lab+5,y2+r);ctx.lineWidth=1;ctx.strokeStyle='#33435c';ctx.stroke();}}
+  ctx.textBaseline='alphabetic';
+  // what the picture says, in words. Influence through the hidden units is added up as if they were straight lines, so it is a rough guide.
+  var inf=function(i,k){var t=0;for(var j=0;j<NH;j++)t+=w1(i,j)*w2(j,k);return t;},cap,ord,q=function(n){return '\u201c'+n+'\u201d';};
+  if(!sel)cap='Amber lines push the next thing up; blue dashes push it down. Thicker is stronger. Tap a move, a sense or a hidden unit.';
+  else if(sel.t==='o'){ord=[];for(i=0;i<NI;i++)ord.push(i);ord.sort(function(x,y){return inf(y,sel.i)-inf(x,sel.i);});
+    cap=MOVES[sel.i]+': pushed up most by '+q(SENSE[ord[0]])+' and '+q(SENSE[ord[1]])+'; held back most by '+q(SENSE[ord[NI-1]])+'. A rough reading.';}
+  else if(sel.t==='i'){ord=[0,1,2,3,4,5];ord.sort(function(x,y){return inf(sel.i,y)-inf(sel.i,x);});
+    cap=q(SENSE[sel.i])+' pushes it most towards '+MOVES[ord[0]]+' and away from '+MOVES[ord[NA-1]]+'. A rough reading.';}
+  else{ord=topBy(NI,2,function(i){return w1(i,sel.i);});var ks=[0,1,2,3,4,5];ks.sort(function(x,y){return w2(sel.i,y)-w2(sel.i,x);});
+    cap='Hidden unit '+(sel.i+1)+' listens most to '+q(SENSE[ord[0]])+' and '+q(SENSE[ord[1]])+'. It pushes '+MOVES[ks[0]]+' up and '+MOVES[ks[NA-1]]+' down.';}
+  $('b-cap').textContent=cap;
+}
+$('b-cv').addEventListener('click',function(ev){
+  var r=ev.currentTarget.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top,best=null,bd=28*28,i,p,d;
+  for(i=0;i<brain.pts.length;i++){p=brain.pts[i];d=(p.x-x)*(p.x-x)+(p.y-y)*(p.y-y);if(d<bd){bd=d;best=p;}}
+  brain.sel=best&&!(brain.sel&&brain.sel.t===best.t&&brain.sel.i===best.i)?{t:best.t,i:best.i}:null;paintBrain();
+});
+
 /* ---------- menu ---------- */
 function sheet(html){$('sheet-in').innerHTML=html;$('sheet').classList.add('on');}
 function closeSheet(){$('sheet').classList.remove('on');}
@@ -1535,6 +1604,7 @@ function how(){
     '<li>A hit that catches the other fighter in the middle of a move does extra damage.</li>'+
     '<li>Your creature learns from what you do. After a bout or two, let it practise: it goes over your moves, then polishes them in fast bouts of its own.</li>'+
     '<li>Watch two numbers: how often it beats the ladder of four set fighters, and how closely it fights like you.</li>'+
+    '<li><b>Brain</b> on the yard draws its network: what it senses, its hidden units and its six moves. It changes every time it practises.</li>'+
     '<li>After six rounds it is an adult. It gets a card, stops learning, and fights on its own.</li>'+
     '<li>With a keyboard: arrow keys to move, A to punch, S to kick, D to block.</li></ul>'+
     '<a class="back" href="../">← Noodle Games</a>');
@@ -1557,6 +1627,7 @@ function act(a){
   else if(a==='watch'){goFS();var c2=creature();startWatch(E.LADDER_NAMES[Math.min(3,Math.floor(c2.round*4/c2.cfg.rounds))],false);}
   else if(a==='foes'){goFS();fight=null;drawFoes();}
   else if(a==='card')drawCard();
+  else if(a==='brain')drawBrain();
   else if(a==='list')drawList();
   else if(a==='new'){hatchPick={sp:'sp1',el:'fire'};drawHatch();}
 }
@@ -1587,7 +1658,7 @@ for(var pi=0;pi<pads.length;pi++)(function(b){
 var KEYS={ArrowLeft:'l',ArrowRight:'r',a:'p',A:'p',s:'k',S:'k',d:'b',D:'b'};
 document.addEventListener('keydown',function(e){var k=KEYS[e.key];if(k&&!e.repeat){press(k,true);e.preventDefault();}});
 document.addEventListener('keyup',function(e){var k=KEYS[e.key];if(k)press(k,false);});
-window.addEventListener('resize',function(){if(view==='fight'&&fight)layoutFight();if(view==='home')drawChart();});
+window.addEventListener('resize',function(){if(view==='fight'&&fight)layoutFight();if(view==='home')drawChart();if(view==='brain')paintBrain();});
 document.addEventListener('visibilitychange',function(){if(document.hidden){store();if(fight&&fight.kind==='teach'&&!fight.done&&fight.w.t>0)fight.paused=true;}});
 window.addEventListener('pagehide',store);
 
