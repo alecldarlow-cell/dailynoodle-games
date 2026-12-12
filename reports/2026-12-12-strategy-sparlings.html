@@ -1452,6 +1452,12 @@ function persist(){var en=entry(),c=creature();if(!en||!c)return;en.net=E.netToJ
 /* ---------- tracking (site contract) ---------- */
 var rnd={open:false,armed:false,t0:0,x:null};
 function trk(ev,x){try{if(window.digi&&window.digi.track)window.digi.track(ev,Object.assign({game:SLUG},x));}catch(e){}}
+// One 'training_end' per training, kept or discarded: who the player fought, what they pressed, and what practice did to the creature.
+// Arrays are in fixed order (decisions: wait, in, out, punch, kick, block; rivals: the five; skills: punch, kick, defence, movement, counters).
+function trainLog(en,c,kept){var t=en.tr||{a:[0,0,0,0,0,0],o:[],w:0,dm:0,tk:0},b=pr.before,a=pr.res.after,sk=function(m){return E.SKILLS.map(function(k){return m.skills[k];});};
+  trk('training_end',{cid:(en.seed>>>0)%100000,sp:en.sp,el:en.el,round:c.round+(kept?0:1),kept:!!kept,bouts:t.o.length,opp:t.o.join(','),won:t.w,acts:t.a,dealt:Math.round(t.dm),taken:Math.round(t.tk),
+    w0:b.wins,w1:a.wins,like:a.like,per0:b.per,per1:a.per,sk0:sk(b),sk1:sk(a),champ:pr.st.keptChampion?1:0,units:E.unitsOn(c),belt:en.belt||0,ms:(en.ms||[]).length,dan:en.dan||0,adult:c.adult?1:0,rating:c.adult&&c.card?c.card.rating:null,fv:save.fv});
+  en.tr=null;}
 function rndArm(x){rnd={open:false,armed:true,t0:0,x:x};}
 function rndStart(){if(!rnd.armed||rnd.open)return;rnd.armed=false;rnd.open=true;rnd.t0=Date.now();trk('game_start',Object.assign({start:'new'},rnd.x));}
 function rndEnd(win,x){if(!rnd.open)rndStart();if(!rnd.open)return;rnd.open=false;trk('game_end',Object.assign({win:!!win,secs:Math.round((Date.now()-rnd.t0)/1000)},rnd.x,x||{}));}
@@ -1861,7 +1867,8 @@ function finishFight(forced){
   if(f.kind==='teach'){
     var won=forced===undefined?w.winner===0:forced,n=f.s.n;
     if(forced===undefined){if(!(en.taught>0))en.ex0=[c.nEx,c.exAt];E.teachCommit(f.s);en.taught=(en.taught||0)+1;persist();}
-    rndEnd(won,{p:n[E.PUNCH],k:n[E.KICK],b:n[E.BLOCK],i:n[E.IN],o:n[E.OUT]});
+    if(forced===undefined){var tr=en.tr=en.tr||{a:[0,0,0,0,0,0],o:[],w:0,dm:0,tk:0},ti;for(ti=0;ti<6;ti++)tr.a[ti]+=n[ti];tr.o.push(f.rival||'self');if(won)tr.w+=1;tr.dm+=w.f[0].dealt;tr.tk+=w.f[0].taken;store();}
+    rndEnd(won,{p:n[E.PUNCH],k:n[E.KICK],b:n[E.BLOCK],i:n[E.IN],o:n[E.OUT],w:n[E.WAIT],dealt:Math.round(w.f[0].dealt),taken:Math.round(w.f[0].taken),kb:f.tally[0].kb||0,ko:w.ko?1:0});
     tone(won?660:230,.25);
     h='<div class="panel col"><h2>'+(forced===undefined&&w.winner===-1?'A draw':(won?'You won':(f.rival?FOES[f.rival][0]:nm(en))+' won'))+'</h2><p class="dim small">'+nm(en)+' watched '+f.s.taught+' of your decisions: '+n[E.PUNCH]+' punches, '+n[E.KICK]+' kicks, '+n[E.BLOCK]+' blocks.</p></div>'+
       '<button class="btn main" data-act="practise">Let it practise</button>'+((en.taught||0)<MAXTAUGHT?'<div class="row"><button class="btn" data-act="teach">Fight the '+FOES[nextTeach(en,c)][0]+'</button><button class="btn" data-act="drill">Choose opponent</button></div>':'')+'<button class="btn" data-act="home">Back</button>';
@@ -1909,7 +1916,7 @@ function startWatch(foe,battle,idx){
 }
 function cupBout(){ // the next bout of the cup run: the creature against a raised rival, on its own
   var en=entry(),c=creature(),k=cupRun.cup,i=k*4+cupRun.i,o=CUPR[i],r=rivalCreature(i),seed=(Math.random()*4294967296)>>>0;
-  rndArm({mode:'cup',level:k+1,partner:o.name});rndStart();
+  rndArm({mode:'cup',level:k+1,partner:o.name,bout:cupRun.i+1,cid:(en.seed>>>0)%100000,rating:c.card?c.card.rating:null});rndStart();
   openFight({kind:'battle',cup:{cup:k,i:cupRun.i},w:E.newWorld(E.fighterOf(r),E.fighterOf(c)),rand:E.rng(E.mix(seed,3)),pol0:E.policyOf(r),pol1:E.policyOf(c),speed:1,
     label:CUPS[k][0]+' · bout '+(cupRun.i+1)+' of 4',names:[o.name,nm(en)],looks:[{sp:o.sp,el:o.el,belt:[BELTS[5][1],BELTS[5][2]]},lookOf(en)]});
 }
@@ -2014,12 +2021,12 @@ function keepPractice(){
   var en=entry(),c=creature(),a=pr.res.after;E.endRound(c);
   en.hist=en.hist||[];en.hist.push([a.wins,a.like]);pr.res.belt=progress(en,c,a);en.taught=0;en.ex0=null;en.habit=pr.res.habit+(pr.res.belt?' New belt: '+BELTS[en.belt][0]+'.':'');
   if(c.adult){en.card=c.card;en.grown=new Date().toISOString().slice(0,10);en.style=styleLine(en,c);en.rev=0;}
-  persist();pr=null;fight=null;if(c.adult)drawCard(true);else drawHome();
+  trainLog(en,c,true);persist();pr=null;fight=null;if(c.adult)drawCard(true);else drawHome();
 }
 function discardPractice(){ // back to how it was before this training: the practice is undone and this training's taught bouts are forgotten
   var en=entry(),c=creature();c.net=pr.st.champ;if(en.ex0){c.nEx=en.ex0[0];c.exAt=en.ex0[1];}
   en.taught=0;en.ex0=null;en.habit='You discarded that practice. Teach this training again.';
-  persist();pr=null;fight=null;drawHome();
+  trainLog(en,c,false);persist();pr=null;fight=null;drawHome();
 }
 
 /* ---------- card and list ---------- */
