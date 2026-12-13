@@ -177,6 +177,13 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
 .shbal{font:800 22px var(--display);color:#ffd23f;display:flex;align-items:center;gap:6px}
 .shsec{margin:6px 0 2px} .shcard{background:var(--panel);border-radius:14px;padding:4px 12px}
 .shcard .shoprow{min-height:56px}
+.skstrip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.skstrip div{background:var(--panel);border-radius:10px;padding:6px 2px;text-align:center;font-size:11px;color:var(--dim)}
+.skstrip b{display:block;font:800 18px var(--display);color:#edf2f8}
+.skstrip .weak{background:color-mix(in srgb,#f0b43c 28%,#121926);color:#ffe08a;outline:2px solid #f0b43c}
+.tagw{display:inline-block;font-size:11px;font-weight:800;border-radius:99px;padding:2px 8px;margin:3px 4px 0 0;background:#3a2f12;color:#ffd23f}
+.tagr{background:#13304d;color:#9cc8f5}
+.pick .tagw{display:inline-block;width:auto}
 .linkbtn{background:none;border:0;color:var(--el);font-weight:700;font-size:inherit;padding:4px;min-height:32px;text-decoration:underline}
 .ladder{display:flex;flex-direction:column;gap:5px}
 .rung{display:flex;align-items:center;gap:10px;min-height:38px;padding:0 12px;border-radius:10px;background:#151c28;color:#7f8da3;font-size:14px}
@@ -282,6 +289,11 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
     <div class="cleft" id="c-left"><div class="tcard" id="c-card" data-act="skipreveal"></div></div>
     <div class="cside"><p class="small dim" id="c-note"></p><div class="col" id="c-btns"></div></div>
   </div>
+</section>
+
+<section class="screen" id="s-partner">
+  <div class="top"><h2>Pick a sparring partner</h2><button class="icon" data-act="home" aria-label="Back">✕</button></div>
+  <div class="grow scroll col" id="pt-body"></div>
 </section>
 
 <section class="screen" id="s-shop">
@@ -1670,6 +1682,35 @@ function styleDummy(en,c){if(c.round<1)return null;var k=STYLE_DUMMY[CUPR[rungId
 var TABS=[['home','Home','<path d="M3 11l9-7 9 7v9H3z"/>'],['cups','League','<path d="M8 4h8v5a4 4 0 01-8 0zM6 5H3v2a3 3 0 003 3M18 5h3v2a3 3 0 01-3 3M12 13v4M8 20h8"/>'],['shop','Shop','<path d="M4 8h16l-1.5 12h-13zM8 8a4 4 0 018 0"/>'],['list','Creatures','<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>']];
 function tabsHTML(on){return TABS.map(function(t){return '<button data-act="'+t[0]+'" class="'+(t[0]===on?'on':'')+'"'+(t[0]===on?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+t[2]+'</svg>'+t[1]+'</button>';}).join('');}
 function oddBar(was,now){return '<div class="obar"><i class="'+(now>was?'up':'')+'" style="width:'+now+'%"></i>'+(was!==null&&now>was?'<i style="width:'+was+'%"></i>':'')+'</div>';}
+
+/* partners and feedback (13 Dec 2026, Alec: practice uses your play as today; the partner is the real choice, aimed at the creature's weakest skill; more messaging and feedback) */
+var SKILL_OF={dummy:['punch','movement'],rusher:['kick','defence'],kicker:['defence','counters'],blocker:['punch','counters'],boxer:['counters','movement'],
+  mrusher:['kick','movement'],mkicker:['defence','counters'],mblocker:['punch','counters'],mboxer:['punch','kick','defence','movement','counters'],self:[]};
+function skName(k){for(var i=0;i<SKL.length;i++)if(SKL[i][0]===k)return SKL[i][1];return k;}
+function weakKey(en){return en.sk?SKL[weakest(en.sk)][0]:'defence';}
+function partnerList(c){return E.LADDER_NAMES.concat(E.MASTER_NAMES).filter(function(k){return isOpen(k,c);});}
+function recPartner(en,c){ // the partner that works on the weakest skill; among those, the one like the next rival, else the one it does worst against
+  var wk=weakKey(en),sd=styleDummy(en,c),L=partnerList(c).filter(function(k){return SKILL_OF[k].indexOf(wk)>=0&&k!=='mboxer';}),best=null,bs=9,i,k,sc;
+  if(!L.length)return nextTeach(en,c);if(sd&&L.indexOf(sd)>=0)return sd;
+  for(i=0;i<L.length;i++){k=L[i];var li=E.LADDER_NAMES.indexOf(k),mi=E.MASTER_NAMES.indexOf(k);sc=li>=0?(en.per[li]/Math.max(1,en.perN[li])):(en.mper&&en.mperN?en.mper[mi]/Math.max(1,en.mperN[mi]):1);if(sc<bs){bs=sc;best=k;}}
+  return best||L[0];}
+function focusOf(en,rival){var wk=weakKey(en),sk=SKILL_OF[rival||'self']||[];return sk.indexOf(wk)>=0||!sk.length?wk:sk[0];}
+function shownOf(f,k){var t=f.tally[0],o=f.tally[1],n=f.s?f.s.n:[0,0,0,0,0,0];return k==='punch'?t.p:k==='kick'?t.k:k==='defence'?(o.pb||0)+(o.kb||0):k==='counters'?t.c:n[E.OUT];}
+var SHOWN_WORD={punch:'punches landed',kick:'kicks landed',defence:'attacks blocked',counters:'counters',movement:'steps back'};
+function drawPartners(){
+  var en=entry(),c=creature();if(!en||c.adult)return;closeSheet();fight=null;setEl(en.el);
+  var sk=en.sk||{},wk=weakKey(en),rec=c.round<3?recPartner(en,c):null, // a suggestion only while learning (Alec: suggested at the start as a tutorial, then their choice)
+    sd=styleDummy(en,c),o=CUPR[rungIdx(en)],i,k,h='';
+  h+='<p class="small" style="margin:0">'+nm(en)+' learns from what you show it. Its skills now; its weakest is marked.</p><div class="skstrip">';
+  for(i=0;i<SKL.length;i++)h+='<div class="'+(SKL[i][0]===wk?'weak':'')+'"><b>'+(sk[SKL[i][0]]||0)+'</b>'+SKL[i][1]+'</div>';
+  h+='</div><p class="small" style="margin:0"><b>To raise '+skName(wk)+':</b> '+SKL[weakest(sk)][2]+(rec?' The marked partner is a good start; after a few trainings it is up to you.':' Each partner works on the skills it names.')+'</p><div class="picks" style="grid-template-columns:1fr">';
+  var all=E.LADDER_NAMES.concat(E.MASTER_NAMES);
+  for(i=0;i<all.length;i++){k=all[i];var ok=isOpen(k,c),li=E.LADDER_NAMES.indexOf(k),mi=E.MASTER_NAMES.indexOf(k),rec2=(li>=0?(en.per&&en.per[li]):(en.mper&&en.mper[mi])),n2=(li>=0?(en.perN&&en.perN[li]):(en.mperN&&en.mperN[mi]));
+    if(!ok&&mi>=0)continue;
+    var tags=(k===rec?'<span class="tagw">Best for '+skName(wk)+'</span>':(SKILL_OF[k].indexOf(wk)>=0?'<span class="tagw">Works on '+skName(wk)+'</span>':''))+(k===sd?'<span class="tagw tagr">Fights like '+o.name+'</span>':'');
+    h+='<button class="pick'+(k===rec?' sel':'')+'" data-drill="'+k+'"'+(ok?'':' disabled')+'>'+lookTag('sp1','air',k)+'<span><b>'+FOES[k][0]+'</b><span>'+(ok?'Teaches '+SKILL_OF[k].map(skName).join(' and ')+'. '+FOES[k][1]+'.'+(n2?' '+nm(en)+' wins '+(rec2%1?rec2.toFixed(1):rec2)+' of '+n2+'.':''):'Opens after training '+OPEN_AT+'.')+'</span>'+(ok?tags:'')+'</span></button>';}
+  var okS=isOpen('self',c);h+='<button class="pick '+en.el+'" data-drill="self"'+(okS?'':' disabled')+'>'+lookTag(en.sp,en.el,0)+'<span><b>Spar with '+nm(en)+'</b><span>'+(okS?'Fight your own creature and see what it has learned.':'Opens after training '+OPEN_AT+'.')+'</span></span></button></div>';
+  $('pt-body').innerHTML=h;show('partner');thumbs();}
 function nextTeach(en,c){ // who the main button fights: the dummy that fights like the next ranked rival; else the next unbeaten rival, or while that is still locked the dummy the creature does worst against
   if(!c.adult&&!en.card&&c.round>0){var sd=styleDummy(en,c);if(sd)return sd;}
   var k=nextRival(en,c),i,best=0,all=true;for(i=0;i<5&&en.per;i++)if(en.per[i]*2<=en.perN[i])all=false;
@@ -1773,13 +1814,13 @@ function drawHome(){
   $('h-next').innerHTML='<span class="lab">Next ranked bout</span><b>'+(top?'Top of the league':'Rung '+(i+1)+' of 12')+(gate?' · <span class="dim" style="font-weight:600">'+gate+'</span>':'')+'</b>';
   $('h-odds').innerHTML='<div class="orow"><span>Chance to beat '+o.name+'</span><span class="ov">'+od+'%</span></div>'+oddBar(null,od);
   $('h-steps').innerHTML='';$('h-steps').style.display='none';
-  var tk=nextTeach(en,c),sd=styleDummy(en,c),line,more=taught<MAXTAUGHT,paidLoss=!en.lossPaid;
-  var ready=od>=50,tr=taught<1?'<button class="btn choice'+(ready?'':' main')+'" data-act="teach"><b>Train</b><span>Fight the '+FOES[tk][0]+', then it practises</span></button>'
+  var tk=en.lastP&&isOpen(en.lastP,c)?en.lastP:recPartner(en,c),sd=styleDummy(en,c),line,more=taught<MAXTAUGHT,paidLoss=!en.lossPaid;
+  var ready=od>=50,tr=taught<1?'<button class="btn choice'+(ready?'':' main')+'" data-act="drill"><b>Train</b><span>Work on its '+skName(weakKey(en))+'</span></button>'
                  :'<button class="btn choice'+(ready?'':' main')+'" data-act="practise"><b>Let it practise</b><span>It watched '+taught+' bout'+(taught>1?'s':'')+'</span></button>';
   var cp='<button class="btn choice'+(ready?' main':'')+'" data-act="rank"><b>Compete</b><span>v '+o.name+' · '+(top?'stay top':'win for rung '+(i+2))+'</span></button>';
   var btn='<div class="row choices">'+tr+cp+'</div>'+(taught>=1&&more?'<div class="row"><button class="btn" data-act="teach">Fight the '+FOES[tk][0]+' again</button><button class="btn" data-act="drill">Change partner</button></div>':'');
-  if(taught<1)line=(sd===tk?o.name+' fights like the '+FOES[tk][0]+'. ':'')+'Train to raise its chance, or compete now. <button class="linkbtn" data-act="drill">Change partner</button>';
-  else line=more?'Show it more, or let it practise what it saw.':'It has watched three bouts: let it practise.';
+  if(taught<1)line='Its weakest skill is '+skName(weakKey(en))+'. Train to raise its chance, or compete now.';
+  else line=(en.shownN?'So far you showed it '+en.shownN+' '+SHOWN_WORD[en.focus]+'. ':'')+(more?'Show it more, or let it practise what it saw.':'It has watched three bouts: let it practise.');
   line+=paidLoss?'':'<br><span class="small">A loss pays no coins until it has trained again.</span>';
   $('h-btns').innerHTML=btn;$('h-line').innerHTML=line;
   show('home');
@@ -1819,8 +1860,9 @@ function openFight(f){
   show('fight');layoutFight();
 }
 
-function coachTip(f){ // a short tip over the first bout of each of the first three trainings; the very first bout teaches the controls
-  var en=entry(),c=creature();if(!en||c.round>2||(en.taught||0)>0)return '';
+function coachTip(f){ // the very first bout teaches the controls; after that, each bout names the skill it is teaching and how
+  var en=entry(),c=creature();if(!en)return '';
+  if(!(save.list.length===1&&c.round===0)){var fk=focusOf(en,f.rival),si;for(si=0;si<SKL.length;si++)if(SKL[si][0]===fk)return '<b>Teach '+SKL[si][1]+':</b> '+SKL[si][2]+' Each one counts.';}
   if(save.list.length===1&&c.round===0)return '<b>Hold Block</b> when it swings, then <b>Punch</b> while it is stuck. '+nm(en)+' copies what you do.';
   return f.rival?'<b>'+FOES[f.rival][0]+':</b> '+FOES[f.rival][1]+'.':'';}
 function poseOf(f,over,lost,time,overT){
@@ -1911,6 +1953,7 @@ function drawArena(){
   ctx.fillText(String(Math.max(0,Math.ceil((E.R.ticks-w.t)/E.TPS))),W/2,ht+hh/2+1);ctx.textBaseline='alphabetic';
   if(f.intro>0)bigText(ctx,f.intro>0.3?'Ready':'Fight!',W/2,ground-size*0.5,(up?34:44)*(f.intro>0.3?1:1.15),f.intro>0.3?'#eef2f7':'#FFD23F');
   if(w.over&&f.kind!=='practice'&&!f.done)bigText(ctx,w.ko?'KO!':'Time!',W/2,ground-size*0.55,(up?40:54)*Math.min(1.15,0.6+(f.overT||0)*3),'#FFD23F');
+  if(f.kind==='teach'&&f.focus&&!f.done){var sn=shownOf(f,f.focus);if(sn>f.shown){f.shown=sn;f.fx.push({t:'+1 '+skName(f.focus),s:0,a:1});tone(880,.05,'triangle',.03);}f.label='Teaching '+skName(f.focus)+' · '+sn+' '+SHOWN_WORD[f.focus];}
   if(f.label&&f.kind!=='practice'&&!f.done){ctx.fillStyle='#9aa9bd';ctx.font='600 11px system-ui,sans-serif';ctx.textAlign='center';ctx.fillText(f.label,W/2,up?gt+gh+16:ht+hh/2+Math.max(22,hh+10)/2+13);}
   if(f.paused){ctx.fillStyle='rgba(12,17,26,.7)';ctx.fillRect(0,0,W,H);bigText(ctx,'Paused. Tap to carry on.',W/2,H/2,20,'#eef2f7');}
 }
@@ -1959,7 +2002,13 @@ function startTeach(rival){ // the player fights as the creature, in grey. A riv
   rndArm({mode:'teach',level:c.round+1,partner:rival||'self'});
   openFight({kind:'teach',s:s,w:s.w,speed:1,rival:rival||null,label:'Training '+(c.round+1)+' · you are '+nm(en)+(rival?'':', sparring'),
     names:['You',rival?FOES[rival][0]:nm(en)],looks:[botLook('you',en.sp),rival?botLook(rival):lookOf(en)]});
+  fight.focus=focusOf(en,rival);fight.shown=0;if(rival)en.lastP=rival;
 }
+function teachLine(f,en){ // what this bout showed the creature, in terms of the skill it was teaching
+  var k=f.focus||'defence',sn=shownOf(f,k);en.focus=k;en.shownN=(en.shownN||0)+sn;store();
+  if(sn>=6)return '<b>Good lesson.</b> You showed '+nm(en)+' '+sn+' '+SHOWN_WORD[k]+': plenty to copy for '+skName(k)+'.';
+  if(sn>=2)return 'You showed '+nm(en)+' '+sn+' '+SHOWN_WORD[k]+'. More would teach '+skName(k)+' faster.';
+  return 'Only '+sn+' '+SHOWN_WORD[k]+' this bout, so '+nm(en)+' has little '+skName(k)+' to copy. '+SKL.filter(function(x){return x[0]===k;})[0][2];}
 function finishFight(forced){
   var f=fight,en=entry(),c=creature(),w=f.w,h='';if(f.done)return;f.done=true;$('f-x').style.display='none';$('f-tip').style.display='none';$('f-pads').style.display='none';$('f-wrap').classList.add('over');
   if(f.kind==='teach'){
@@ -1968,8 +2017,8 @@ function finishFight(forced){
     if(forced===undefined){var tr=en.tr=en.tr||{a:[0,0,0,0,0,0],o:[],w:0,dm:0,tk:0},ti;for(ti=0;ti<6;ti++)tr.a[ti]+=n[ti];tr.o.push(f.rival||'self');if(won)tr.w+=1;tr.dm+=w.f[0].dealt;tr.tk+=w.f[0].taken;store();}
     rndEnd(won,{p:n[E.PUNCH],k:n[E.KICK],b:n[E.BLOCK],i:n[E.IN],o:n[E.OUT],w:n[E.WAIT],dealt:Math.round(w.f[0].dealt),taken:Math.round(w.f[0].taken),kb:f.tally[0].kb||0,ko:w.ko?1:0});
     tone(won?660:230,.25);
-    h='<div class="panel col"><h2>'+(forced===undefined&&w.winner===-1?'A draw':(won?'You won':(f.rival?FOES[f.rival][0]:nm(en))+' won'))+'</h2><p class="dim small">'+nm(en)+' watched '+f.s.taught+' of your decisions: '+n[E.PUNCH]+' punches, '+n[E.KICK]+' kicks, '+n[E.BLOCK]+' blocks.</p></div>'+
-      '<button class="btn main" data-act="practise">Let it practise</button>'+((en.taught||0)<MAXTAUGHT?'<div class="row"><button class="btn" data-act="teach">Fight the '+FOES[nextTeach(en,c)][0]+'</button><button class="btn" data-act="drill">Change partner</button></div>':'')+'<button class="btn" data-act="home">Back</button>';
+    h='<div class="panel col"><h2>'+(forced===undefined&&w.winner===-1?'A draw':(won?'You won':(f.rival?FOES[f.rival][0]:nm(en))+' won'))+'</h2><p class="small" style="margin:0">'+teachLine(f,en)+'</p><p class="dim small" style="margin:0">It watched '+f.s.taught+' of your decisions: '+n[E.PUNCH]+' punches, '+n[E.KICK]+' kicks, '+n[E.BLOCK]+' blocks.</p></div>'+
+      '<button class="btn main" data-act="practise">Let it practise</button>'+((en.taught||0)<MAXTAUGHT?'<div class="row"><button class="btn" data-act="teach">Fight the '+FOES[en.lastP&&isOpen(en.lastP,c)?en.lastP:nextTeach(en,c)][0]+' again</button><button class="btn" data-act="drill">Change partner</button></div>':'')+'<button class="btn" data-act="home">Back</button>';
   }else if(f.kind==='battle'){
     var bw=forced===undefined?w.winner===1:forced,draw=forced===undefined&&w.winner===-1;
     if(forced===undefined){if(bw)en.w=(en.w||0)+1;else if(!draw)en.l=(en.l||0)+1;store();}
@@ -2101,7 +2150,7 @@ function showcase(c,i){var name=E.LADDER_NAMES[i%E.LADDER_NAMES.length];return {
 function startPractice(){
   var en=entry(),c=creature();if(!en||c.adult||!(en.taught>0))return;
   var m=E.measure(c,80);
-  pr={st:E.practiceBegin(c),t0:0,i:c.round,hab:habits(c),before:m,shown:0,wins:m.wins,per:m.per.slice(),res:null,ri:rungIdx(en),o0:oddsOf(en,c)};
+  pr={focus:en.focus,shownN:en.shownN||0,st:E.practiceBegin(c),t0:0,i:c.round,hab:habits(c),before:m,shown:0,wins:m.wins,per:m.per.slice(),res:null,ri:rungIdx(en),o0:oddsOf(en,c)};
   var sc=showcase(c,pr.i);
   openFight({kind:'practice',w:sc.w,pol0:sc.pol0,pol1:sc.pol1,rand:sc.rand,speed:save.rm?4:8,label:'',names:[sc.name,nm(en)],looks:[botLook(sc.key),lookOf(en)]});
   $('f-ptext').textContent='Going over what you showed it';$('f-pbar').style.width='0%';
@@ -2117,7 +2166,8 @@ function tickPractice(now){
       for(i=0;i<m.per.length;i++)if(m.per[i]*2>m.perN[i]&&!(pr.per[i]*2>m.perN[i])){f.fx.push({t:'Now beats '+FOES[E.LADDER_NAMES[i]][0],s:1,a:1.8});tone(880,.2);}
       pr.per=m.per.slice();}
     $('f-pbar').style.width=(15+85*Math.min(1,(st.gen+st.i/cfg.evoPop)/cfg.evoGens))+'%';
-    $('f-ptext').textContent=(done?'Practice done':'Generation '+Math.min(cfg.evoGens,st.gen+1)+' of '+cfg.evoGens)+' · ladder wins '+pr.before.wins+'% '+(pr.wins>=pr.before.wins?'up to ':'down to ')+pr.wins+'%';
+    var g1=Math.min(cfg.evoGens,st.gen+1),stage=g1<=3?'Copying what you showed it':(g1<=cfg.evoGens*0.7?'Trying small changes, keeping what wins':'Keeping the best version');
+    $('f-ptext').textContent=done?'Practice done':stage+' · round '+g1+' of '+cfg.evoGens+' · wins '+pr.wins+'%';
   }
   if(done&&now-pr.t0>(save.rm?1500:5000))showResult();
 }
@@ -2133,6 +2183,8 @@ function showResult(){ // practice is over: measure it, keep it (or, if it made 
 }
 // The result: the creature climbs the ladder of rivals first, then the numbers appear, then the player keeps or discards.
 var res={t:0,from:0,to:0,done:true,at:0};
+function focusLine(pr,a){var k=pr.focus,b0=pr.before.skills[k],b1=a.skills[k];
+  return 'You showed it '+(pr.shownN||0)+' '+SHOWN_WORD[k]+'. '+skName(k)+' '+b0+' → <b>'+b1+'</b>'+(b1>b0?'.':(b1<b0?': it did not stick this time.':': no change yet.'));}
 function drawResult(skip){
   var en=entry(),c=creature(),r=pr.res,o=CUPR[pr.ri],o0=pr.o0,o1=r.o1,up=o1>o0,dn=o1<o0,a=r.after;
   setEl(en.el);
@@ -2140,7 +2192,7 @@ function drawResult(skip){
     '<div class="oddcard"><div class="orow"><span>Chance to beat '+o.name+'</span><span><span class="dim" style="font-size:18px">'+o0+'%</span> <span style="color:'+(up?'var(--good)':'var(--dim)')+'">→</span> <span class="ov" style="color:'+(up?'var(--good)':(dn?'var(--bad)':'var(--el)'))+'">'+o1+'%</span></span></div>'+
       '<div class="obar"><i id="r-ob" class="'+(up?'up':'')+'" style="width:'+o0+'%"></i>'+(up?'<i class="was" style="width:'+o0+'%"></i>':'')+'</div></div>'+
     '<div class="oddcard"><span class="lab" style="margin:0">What changed</span><span class="small">'+(r.held?'Practice made it worse, so '+nm(en)+' kept the habits it had. What you showed it still counts next cycle.':r.habit+(dn?' It got better against the training dummies but a little worse against '+o.name+'.':''))+(r.belt?' <b>New belt: '+BELTS[en.belt][0]+'.</b>':'')+'</span>'+
-      '<span class="small dim">'+weakLine(a.skills)+'</span><button class="linkbtn" data-act="rdetails" style="align-self:flex-start">Details: skills, rivals, brain</button></div>';
+      (pr.focus?'<span class="small">'+focusLine(pr,a)+'</span>':'')+'<span class="small dim">'+weakLine(a.skills)+'</span><button class="linkbtn" data-act="rdetails" style="align-self:flex-start">Details: skills, rivals, brain</button></div>';
   $('r-btns').innerHTML='<div class="row choices"><button class="btn choice" data-act="rhome"><b>Back to the yard</b><span>Train more first</span></button><button class="btn choice main" data-act="rgo"><b>Compete</b><span>v '+o.name+' · '+o1+'% chance</span></button></div>';
   $('r-right').classList.add('shown');res={t:0,from:0,to:0,done:true,at:0};
   show('result');paintPic(0);
@@ -2180,7 +2232,7 @@ function spider(cv,s0,s1){ // five skills: before (dotted, if given) and now (in
 }
 function commitPractice(kept){ // the practice is kept: a training ends (en.due is still set but nothing waits for it now)
   var en=entry(),c=creature(),a=pr.res.after;E.endRound(c);
-  en.hist=en.hist||[];en.hist.push([a.wins,a.like]);pr.res.belt=progress(en,c,a);en.taught=0;en.ex0=null;en.lossPaid=0;en.habit=(pr.res.held?'':pr.res.habit)+(pr.res.belt?' New belt: '+BELTS[en.belt][0]+'.':'');
+  en.hist=en.hist||[];en.hist.push([a.wins,a.like]);pr.res.belt=progress(en,c,a);en.taught=0;en.ex0=null;en.lossPaid=0;en.shownN=0;en.habit=(pr.res.held?'':pr.res.habit)+(pr.res.belt?' New belt: '+BELTS[en.belt][0]+'.':'');
   if(c.adult){en.card=c.card;en.grown=new Date().toISOString().slice(0,10);en.style=styleLine(en,c);en.rev=0;}
   if(pr.res.belt)pay(PAY.belt,'belt');en.due=1;
   trainLog(en,c,kept!==false);persist();}
@@ -2340,7 +2392,8 @@ function skillSheet(){ // the creature's five skills, measured over the same 80 
   h+='<p class="small">Training dummies beaten: <b>'+(en.per||[]).filter(function(v,i){return v*2>en.perN[i];}).length+' of 5</b> · ladder wins <b>'+last[0]+'%</b> · fights like you <b>'+(last[1]?last[1]+'%':'–')+'</b></p><div class="rivals">'+rivalsHTML(en.per,en.perN,'',false,c)+'</div><button class="btn" data-act="brain">'+nm(en)+'’s brain · '+E.unitsOn(c)+' of 12 units</button>';
   sheet(h);spider($('sk-cv'),null,sk);
 }
-function drillSheet(){ // choose who to fight; the next unbeaten rival comes marked, and the last two open after training three
+function drillSheet(){drawPartners();}
+function drillSheetOld(){ // the old pop-up; kept unused. Choose who to fight; the next unbeaten rival comes marked, and the last two open after training three
   var en=entry(),c=creature(),nx=nextTeach(en,c),i,k,ok,h='<div class="top"><h2>Choose your opponent</h2><button class="icon" data-act="close" aria-label="Close">✕</button></div><p class="small dim">You fight as '+nm(en)+', in grey. It watches and learns your answers.</p>';
   for(i=0;i<E.LADDER_NAMES.length;i++){k=E.LADDER_NAMES[i];ok=isOpen(k,c);h+='<button class="pick'+(k===nx?' sel':'')+'" data-drill="'+k+'"'+(ok?'':' disabled')+'>'+lookTag('sp1','air',k)+'<span><b>'+FOES[k][0]+(k===nx?' · up next':'')+'</b><span>'+(ok?FOES[k][1]+'. '+nm(en)+' wins '+(en.per[i]%1?en.per[i].toFixed(1):en.per[i])+' of '+en.perN[i]+'.':'Opens after training '+OPEN_AT+'.')+'</span></span></button>';}
   for(i=0;i<4;i++){k=E.MASTER_NAMES[i];ok=isOpen(k,c);h+='<button class="pick'+(k===nx?' sel':'')+'" data-drill="'+k+'"'+(ok?'':' disabled')+'>'+lookTag('sp1','air',k)+'<span><b>'+FOES[k][0]+(k===nx?' · up next':'')+'</b><span>'+(ok?FOES[k][1]+'. '+nm(en)+' wins '+(en.mper[i]%1?en.mper[i].toFixed(1):en.mper[i])+' of '+en.mperN[i]+'.':'Opens when '+nm(en)+' beats the '+FOES[E.MASTER_OF[k]][0]+'.')+'</span></span></button>';}
@@ -2393,7 +2446,7 @@ function act(a){
     makeCreature(hs.sp,hs.el,nv);resetHatch();goFS();startTeach();}
   else if(a==='home'){if(pr)return;if(fight&&!fight.done){quitFight();return;}fight=null;drawHome();}
   else if(a==='quit'){if(fight&&fight.kind==='practice')return;quitFight();}
-  else if(a==='teach'){goFS();startTeach(nextTeach(entry(),creature()));}
+  else if(a==='teach'){var te=entry(),tc=creature();goFS();startTeach(te.lastP&&isOpen(te.lastP,tc)?te.lastP:nextTeach(te,tc));}
   else if(a==='drill'){drillSheet();}
   else if(a==='skills'){skillSheet();}
   else if(a==='cupnext'){if(cupRun)cupBout();}
