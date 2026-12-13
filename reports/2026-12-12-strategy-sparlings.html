@@ -1513,11 +1513,12 @@ var MAXTAUGHT=3;
 /* ---------- save ---------- */
 var coarse=(function(){try{return matchMedia('(pointer: coarse)').matches}catch(e){return false}})();
 var prefRM=(function(){try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}})();
-var save={v:1,fv:4,coins:0,eggs:['sp1'],list:[],cur:-1,snd:true,vib:true,fs:coarse,rm:prefRM,legacy:0};
+var save={v:1,fv:4,cx:2,coins:0,eggs:['sp1'],list:[],cur:-1,snd:true,vib:true,fs:coarse,rm:prefRM,legacy:0};
 function load(){try{var s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(s&&s.v===1&&Array.isArray(s.list)){for(var k in s)save[k]=s[k];
   var keep=save.list.filter(function(e){return e&&e.g===2});if(keep.length!==save.list.length){save.legacy=save.list.length-keep.length;save.list=keep;save.cur=keep.length?0:-1;}
   save.list.forEach(function(e){if(e.per&&e.per.length!==E.LADDER_NAMES.length){e.per=null;e.perN=null;}});
-  save.coins=save.coins||0;if(!save.eggs){save.eggs=['sp1'];save.list.forEach(function(e){if(save.eggs.indexOf(e.sp)<0)save.eggs.push(e.sp);});}
+  save.coins=save.coins||0;if(!s.cx)save.coins=Math.round(save.coins*2.5);save.cx=2; // coins were scaled by 2.5 on 13 Dec 2026: balances earned before then are scaled once
+  if(!save.eggs){save.eggs=['sp1'];save.list.forEach(function(e){if(save.eggs.indexOf(e.sp)<0)save.eggs.push(e.sp);});}
   save.list.forEach(function(e){if(!e.card&&!e.bu)e.bu=E.DEFAULTS.units[Math.min(e.round||0,E.DEFAULTS.units.length-1)];});
   save.fv=4;}}catch(e){}}
 function store(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}}
@@ -1665,7 +1666,7 @@ function weakest(sk){var i,low=0;for(i=1;i<SKL.length;i++)if(sk[SKL[i][0]]<sk[SK
 function weakLine(sk){var i=weakest(sk);return 'Weakest skill: '+SKL[i][1]+' '+sk[SKL[i][0]]+'. '+SKL[i][2];}
 var OPEN_AT=3;
 /* ---------- the quick loop (12 Dec 2026): fight, practise, one ranked bout, paid in coins ---------- */
-var PAY={loss:5,win:20,first:20,belt:30,cup:[150,300,600]},BRAIN_COST=[105,140,175,230,280,350,440,520],EGG_COST={sp2:600,sp3:1000,sp4:1600},BREED_AT=4,BRED_UNITS=6,BRED_MIX=0.35,SPAN=12;
+var PAY={loss:15,win:50,first:50,belt:75,cup:[375,750,1500]},BRAIN_COST=[260,350,440,575,700,875,1100,1300],EGG_COST={sp2:1500,sp3:2500,sp4:4000},BREED_AT=4,BRED_UNITS=6,BRED_MIX=0.35,SPAN=12;
 function coinTag(n){return '<span class="coin">'+coinSvg(16)+' '+n+'</span>';}
 function coinSvg(sz){return '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-3px"><circle cx="12" cy="12" r="9.5" fill="#FFD23F" stroke="#0a0f18" stroke-width="1.6"/><circle cx="12" cy="12" r="5.6" fill="none" stroke="#B98300" stroke-width="1.6"/></svg>';}
 function pay(n,why){save.coins=(save.coins||0)+n;store();trk('coins',{n:n,why:why,total:save.coins});}
