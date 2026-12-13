@@ -57,7 +57,8 @@ function raise(rep) {
   const sp = V.sp || 'sp1', el = ['fire', 'water', 'earth', 'air'][rep % 4];
   const c = E.hatch(sp, el, E.mix(rep, 4242), Object.assign({ rounds: 1e9, step: 0.3, leash: 0.97 }, V.cfg || {}));
   c.bu = V.startUnits || 1; c.grow = true;
-  let lost = 0, part = 0, rankN = 0, rankW = 0, rung = 0, top = 0, coins = 0, belt = 0, m = E.measure(c, 80), teachWins = 0, teachN = 0;
+  if (V.fo) c.fo = V.fo;   // Focus level (needs the focus patch): it leans harder on its favourite move
+  let shopAt = 0, lost = 0, part = 0, rankN = 0, rankW = 0, rung = 0, top = 0, coins = 0, belt = 0, m = E.measure(c, 80), teachWins = 0, teachN = 0;
   const rows = [];
   for (let t = 0; t < T; t++) {
     // partner: Alec's habit, the open dummy it does worst against (the All-rounder opens after training 3)
@@ -104,7 +105,9 @@ function raise(rep) {
     rankN += fought; rankW += won;
     const nb = m.beaten > belt ? m.beaten : belt; if (nb > belt) { coins += PAY.belt * (nb - belt); belt = nb; }
     while (c.bu < 4 && coins >= BRAIN_COST[c.bu - 1]) { coins -= BRAIN_COST[c.bu - 1]; c.bu++; }
-    rows.push({ t: t + 1, partner, per: m.per.slice(), wins: m.wins, sk: [m.skills.punch, m.skills.kick, m.skills.defence, m.skills.movement, m.skills.counters], o0, o1, held, rung, units: c.bu, coins, rankN, rankW, part, like: likeNew });
+    // V.shop: permanent upgrades bought in order once the brain is full: ['gens', rounds of practice, price] or ['fo', Focus level, price]
+    while (V.shop && c.bu >= 4 && shopAt < V.shop.length && coins >= V.shop[shopAt][2]) { const it = V.shop[shopAt++]; coins -= it[2]; if (it[0] === 'gens') c.cfg.evoGens = it[1]; else c.fo = it[1]; }
+    rows.push({ t: t + 1, partner, per: m.per.slice(), wins: m.wins, sk: [m.skills.punch, m.skills.kick, m.skills.defence, m.skills.movement, m.skills.counters], o0, o1, held, rung, units: c.bu, coins, rankN, rankW, part, like: likeNew, shop: shopAt });
   }
   return { rep, rows, teach: teachWins / teachN };
 }

@@ -71,3 +71,23 @@ Object.assign(module.exports, {
 });
 Object.assign(module.exports, { tire4: mk({ search: [0.5, 0.25], tire: 0.04, tireCap: 0.2 }), tire6: mk({ search: [0.5, 0.25], tire: 0.06, tireCap: 0.3 }) });
 Object.assign(module.exports, { live_k: mk({ search: [0.5, 0.25], patches: [[KV, "sp3: { name: 'Kivit', hp: 94, hit: 0.98,"]] }) });   // Ombly against a league whose three Kivit rivals have the retuned body
+
+// ---- round four (about 18:40): permanent upgrades Alec asked about: more practice rounds, and Focus ----
+// Focus: the chance of each move is its score times a share of (score / best score), so the favourite takes more of the choices. 1: half-way to squared, 2: squared, 3: cubed.
+const FOCUSP = [["for (k = 0; k < NA; k++) { q = o[k] > 0 ? o[k] : 0; out[k] = q * c.net.temper[k] + c.cfg.floor; total += out[k]; }",
+  "var fm = 0, fr; if (c.fo) for (k = 0; k < NA; k++) if (o[k] > fm) fm = o[k];\n    for (k = 0; k < NA; k++) { q = o[k] > 0 ? o[k] : 0; if (c.fo && fm > 0) { fr = q / fm; q = c.fo === 1 ? q * (0.5 + 0.5 * fr) : (c.fo === 2 ? q * fr : q * fr * fr); } out[k] = q * c.net.temper[k] + c.cfg.floor; total += out[k]; }"]];
+const L10 = { gate: 'rival', startUnits: 2, cfg: { step: 1, evoGens: 10 }, search: [0.5, 0.25] }, mk10 = (o) => Object.assign({}, L10, o, { cfg: Object.assign({}, L10.cfg, o.cfg || {}) });
+Object.assign(module.exports, {
+  gens15: mk10({ cfg: { evoGens: 15 } }), gens20: mk10({ cfg: { evoGens: 20 } }),
+  focus1: mk10({ fo: 1, patches: FOCUSP }), focus2: mk10({ fo: 2, patches: FOCUSP }), focus3: mk10({ fo: 3, patches: FOCUSP }),
+  focus2g5: mk10({ fo: 2, patches: FOCUSP, cfg: { evoGens: 5 } })
+});
+// the upgrades as a shop on a five-round base: ten rounds of practice, then Focus 1 to 3
+const SHOP5 = { gate: 'rival', startUnits: 2, cfg: { step: 1, evoGens: 5 }, search: [0.5, 0.25], patches: FOCUSP };
+Object.assign(module.exports, {
+  shopA: Object.assign({}, SHOP5, { shop: [['gens', 10, 400], ['fo', 1, 400], ['fo', 2, 600], ['fo', 3, 800]] }),
+  shopB: Object.assign({}, SHOP5, { shop: [['fo', 1, 300], ['gens', 10, 400], ['fo', 2, 500], ['fo', 3, 700]] })
+});
+Object.assign(module.exports, {   // the same shop on the ten-round base that is live: Focus 1, fifteen rounds, Focus 2, Focus 3
+  shopC: Object.assign({}, SHOP5, { cfg: { step: 1, evoGens: 10 }, shop: [['fo', 1, 400], ['gens', 15, 400], ['fo', 2, 600], ['fo', 3, 800]] })
+});
