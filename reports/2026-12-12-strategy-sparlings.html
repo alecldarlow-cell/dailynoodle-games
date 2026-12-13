@@ -173,6 +173,10 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
 .tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:56px;justify-content:center;font-size:11px;font-weight:700;color:var(--dim);background:none;border:0}
 .tabs button.on{color:var(--el)}
 .tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.choices{gap:8px}.btn.choice{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:64px;padding:8px 10px;line-height:1.15}.btn.choice b{font-family:var(--display);font-size:19px}.btn.choice span{font-size:12px;font-weight:600;opacity:.85}
+.shbal{font:800 22px var(--display);color:#ffd23f;display:flex;align-items:center;gap:6px}
+.shsec{margin:6px 0 2px} .shcard{background:var(--panel);border-radius:14px;padding:4px 12px}
+.shcard .shoprow{min-height:56px}
 .linkbtn{background:none;border:0;color:var(--el);font-weight:700;font-size:inherit;padding:4px;min-height:32px;text-decoration:underline}
 .ladder{display:flex;flex-direction:column;gap:5px}
 .rung{display:flex;align-items:center;gap:10px;min-height:38px;padding:0 12px;border-radius:10px;background:#151c28;color:#7f8da3;font-size:14px}
@@ -278,6 +282,12 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
     <div class="cleft" id="c-left"><div class="tcard" id="c-card" data-act="skipreveal"></div></div>
     <div class="cside"><p class="small dim" id="c-note"></p><div class="col" id="c-btns"></div></div>
   </div>
+</section>
+
+<section class="screen" id="s-shop">
+  <div class="top"><h2>Shop</h2><span id="sh-coins" class="shbal"></span></div>
+  <div class="grow scroll col" id="sh-body"></div>
+  <nav class="tabs" id="sh-tabs"></nav>
 </section>
 
 <section class="screen" id="s-foes">
@@ -1762,16 +1772,15 @@ function drawHome(){
   var taught=en.taught||0,i=rungIdx(en),top=(en.rung||0)>=CUPR.length,o=CUPR[i],od=oddsOf(en,c),gate=top?'':(i<4?'Yard Cup at 4':(i<8?'Town Cup at 8':'Champions Cup at 12'));
   $('h-next').innerHTML='<span class="lab">Next ranked bout</span><b>'+(top?'Top of the league':'Rung '+(i+1)+' of 12')+(gate?' · <span class="dim" style="font-weight:600">'+gate+'</span>':'')+'</b>';
   $('h-odds').innerHTML='<div class="orow"><span>Chance to beat '+o.name+'</span><span class="ov">'+od+'%</span></div>'+oddBar(null,od);
-  $('h-steps').innerHTML='<div class="step'+(!en.due&&taught<1?' now':'')+'"><b>1. Fight as it</b>'+(taught?taught+' bout'+(taught>1?'s':''):'Cycle '+(c.round+1))+'</div>'+
-     '<div class="step'+(!en.due&&taught>=1?' now':'')+'"><b>2. It practises</b>'+(taught>=1?'Ready':'Next')+'</div>'+
-     '<div class="step'+(en.due?' now':'')+'"><b>3. Ranked bout</b>v '+o.name+'</div>';
-  var tk=nextTeach(en,c),sd=styleDummy(en,c),line,btn,more=taught<MAXTAUGHT;
-  if(en.due){btn='<button class="btn main" data-act="rank">Ranked bout v '+o.name+'</button>';
-    line=nm(en)+' fights alone. '+(top?'Win to stay top of the league.':'Win to climb to rung '+(i+2)+'.');}
-  else if(taught<1){btn='<button class="btn main" data-act="teach">Train: fight the '+FOES[tk][0]+'</button>';
-    line=(sd===tk?o.name+' fights like the '+FOES[tk][0]+'. ':'')+FOES[tk][1]+'. '+nm(en)+' copies what you do. <button class="linkbtn" data-act="drill">Change partner</button>';}
-  else{btn='<button class="btn main" data-act="practise">Let it practise</button>'+(more?'<div class="row"><button class="btn" data-act="teach">Fight the '+FOES[tk][0]+' again</button><button class="btn" data-act="drill">Change partner</button></div>':'');
-    line=more?'It watched '+taught+' bout'+(taught>1?'s':'')+'. Show it more, or let it practise.':'It has watched three bouts. Let it practise what it saw.';}
+  $('h-steps').innerHTML='';$('h-steps').style.display='none';
+  var tk=nextTeach(en,c),sd=styleDummy(en,c),line,more=taught<MAXTAUGHT,paidLoss=!en.lossPaid;
+  var ready=od>=50,tr=taught<1?'<button class="btn choice'+(ready?'':' main')+'" data-act="teach"><b>Train</b><span>Fight the '+FOES[tk][0]+', then it practises</span></button>'
+                 :'<button class="btn choice'+(ready?'':' main')+'" data-act="practise"><b>Let it practise</b><span>It watched '+taught+' bout'+(taught>1?'s':'')+'</span></button>';
+  var cp='<button class="btn choice'+(ready?' main':'')+'" data-act="rank"><b>Compete</b><span>v '+o.name+' · '+(top?'stay top':'win for rung '+(i+2))+'</span></button>';
+  var btn='<div class="row choices">'+tr+cp+'</div>'+(taught>=1&&more?'<div class="row"><button class="btn" data-act="teach">Fight the '+FOES[tk][0]+' again</button><button class="btn" data-act="drill">Change partner</button></div>':'');
+  if(taught<1)line=(sd===tk?o.name+' fights like the '+FOES[tk][0]+'. ':'')+'Train to raise its chance, or compete now. <button class="linkbtn" data-act="drill">Change partner</button>';
+  else line=more?'Show it more, or let it practise what it saw.':'It has watched three bouts: let it practise.';
+  line+=paidLoss?'':'<br><span class="small">A loss pays no coins until it has trained again.</span>';
   $('h-btns').innerHTML=btn;$('h-line').innerHTML=line;
   show('home');
 }
@@ -1810,7 +1819,7 @@ function openFight(f){
   show('fight');layoutFight();
 }
 
-function coachTip(f){ // a short tip over the first bouts of each cycle; the very first bout teaches the controls
+function coachTip(f){ // a short tip over the first bout of each of the first three trainings; the very first bout teaches the controls
   var en=entry(),c=creature();if(!en||c.round>2||(en.taught||0)>0)return '';
   if(save.list.length===1&&c.round===0)return '<b>Hold Block</b> when it swings, then <b>Punch</b> while it is stuck. '+nm(en)+' copies what you do.';
   return f.rival?'<b>'+FOES[f.rival][0]+':</b> '+FOES[f.rival][1]+'.':'';}
@@ -1948,7 +1957,7 @@ function startTeach(rival){ // the player fights as the creature, in grey. A riv
   if(rival===undefined)rival=nextTeach(entry(),creature());
   var en=entry(),c=creature(),seed=(Math.random()*4294967296)>>>0,s=E.teachBegin(c,en.el,seed,rival||null);
   rndArm({mode:'teach',level:c.round+1,partner:rival||'self'});
-  openFight({kind:'teach',s:s,w:s.w,speed:1,rival:rival||null,label:'Cycle '+(c.round+1)+' · you are '+nm(en)+(rival?'':', sparring'),
+  openFight({kind:'teach',s:s,w:s.w,speed:1,rival:rival||null,label:'Training '+(c.round+1)+' · you are '+nm(en)+(rival?'':', sparring'),
     names:['You',rival?FOES[rival][0]:nm(en)],looks:[botLook('you',en.sp),rival?botLook(rival):lookOf(en)]});
 }
 function finishFight(forced){
@@ -1967,8 +1976,8 @@ function finishFight(forced){
     rndEnd(bw,{score:Math.round(Math.max(0,w.f[1].hp))});tone(bw?660:230,.25);
     if(f.rank&&forced===undefined){var got=0,first=false;
       if(draw)h='<div class="panel col"><h2>A draw</h2><p class="dim small">Level on health when time ran out. The bout is fought again.</p></div><button class="btn main" data-act="rank">Fight it again</button>';
-      else{en.due=0;if(bw){first=!f.rank.top;got=PAY.win+(first?PAY.first:0);if(first)en.rung=(en.rung||0)+1;}else got=PAY.loss;pay(got,bw?(first?'rank_first':'rank_win'):'rank_loss');
-        h=rewardPanel(bw,first,f.names[0],got,bw?(PAY.win+' for the win'+(first?' · '+PAY.first+' for a new rung':'')):PAY.loss+' for turning up',bw?'':reason(f,en,c));$('f-after').classList.add('full');}
+      else{en.due=0;if(bw){first=!f.rank.top;got=PAY.win+(first?PAY.first:0);if(first)en.rung=(en.rung||0)+1;}else if(!en.lossPaid){got=PAY.loss;en.lossPaid=1;}if(got)pay(got,bw?(first?'rank_first':'rank_win'):'rank_loss');else store();
+        h=rewardPanel(bw,first,f.names[0],got,bw?(PAY.win+' for the win'+(first?' · '+PAY.first+' for a new rung':'')):(got?PAY.loss+' for turning up':'No coins: it has not trained since its last loss'),bw?'':reason(f,en,c));$('f-after').classList.add('full');}
     }else
     if(f.cup&&forced===undefined){var ck=f.cup.cup,cn=CUPS[ck][0];
       if(draw)h='<div class="panel col"><h2>A draw</h2><p class="dim small">Level on health when time ran out. The bout is fought again.</p></div><button class="btn main" data-act="cupnext">Fight it again</button><button class="btn" data-act="home">Leave the cup</button>';
@@ -2008,8 +2017,8 @@ function startWatch(foe,battle,idx){
   openFight({kind:battle?'battle':'watch',w:E.newWorld(f0,E.fighterOf(c)),rand:E.rng(E.mix(seed,3)),pol0:pol0,pol1:E.policyOf(c),speed:1,
     label:battle?'Battle · '+nm(en)+' chooses its own moves':'Watching · '+nm(en)+' chooses its own moves',names:[name,nm(en)],looks:[look,lookOf(en)]});
 }
-function rankBout(){ // step three of a cycle: the creature against its league rival, alone, at double speed
-  var en=entry(),c=creature();if(!en||c.adult||!en.due||(fight&&!fight.done&&view==='fight'))return;var top=(en.rung||0)>=CUPR.length,i=top?CUPR.length-1:(en.rung||0),o=CUPR[i],r=rivalCreature(i),seed=(Math.random()*4294967296)>>>0;
+function rankBout(){ // compete: the creature against its next league rival, alone, at double speed, whenever the player chooses
+  var en=entry(),c=creature();if(!en||c.adult||(fight&&!fight.done&&view==='fight'))return;var top=(en.rung||0)>=CUPR.length,i=top?CUPR.length-1:(en.rung||0),o=CUPR[i],r=rivalCreature(i),seed=(Math.random()*4294967296)>>>0;
   rndArm({mode:'rank',level:i+1,partner:o.name,cid:(en.seed>>>0)%100000,units:E.unitsOn(c),cycle:c.round});rndStart();
   openFight({kind:'battle',rank:{i:i,top:top},w:E.newWorld(E.fighterOf(r),E.fighterOf(c)),rand:E.rng(E.mix(seed,3)),pol0:E.policyOf(r),pol1:E.policyOf(c),speed:2,
     label:'Ranked bout · '+rungName(en),names:[o.name,nm(en)],looks:[{sp:o.sp,el:o.el,belt:[BELTS[5][1],BELTS[5][2]]},lookOf(en)]});
@@ -2027,24 +2036,30 @@ function rewardPanel(win,first,foe,got,lines,why){ // after a ranked bout: the r
   h='<div class="rw"><div class="rwl"><span class="rk" style="color:'+(win?'#FFD23F':'#9aa9bd')+'">'+(win?'Ranked win':'Ranked loss')+'</span><h2 style="margin:0">'+(win?nm(en)+' beat '+foe:foe+' won')+'</h2>'+
     '<canvas id="w-cv"></canvas></div><div class="rwr">'+
     (win?'<div class="rclimb">'+(first?'<span class="dim">Rung '+r+'</span><span style="color:#FFD23F">→</span><span style="font:800 22px var(--display)">'+(top?'Top of the league':'Rung '+(r+1)+' of 12')+'</span>':'<span>Still top of the league</span>')+'</div>':'<p class="small dim" style="margin:0">'+why+'</p>')+
-    '<div class="rcoin">'+coinSvg(36)+'+'+got+'</div><p class="small dim" style="margin:0">'+lines+' · you have '+coinSvg(14)+' <b id="paid-n">'+(have-got)+'</b></p>'+
+    (got?'<div class="rcoin">'+coinSvg(36)+'+'+got+'</div>':'')+'<p class="small dim" style="margin:0">'+lines+' · you have '+coinSvg(14)+' <b id="paid-n">'+(have-got)+'</b></p>'+
     '<div class="rnext">'+nxt+'</div>'+
-    '<button class="btn main" data-act="home">Next cycle</button>'+(u<12&&have>=bc?'<button class="btn" data-act="shop">Shop: brain unit '+bc+'</button>':'<button class="btn" data-act="shop">Shop</button>')+'</div></div>';
+    '<button class="btn main" data-act="home">Back to the yard</button>'+(u<12&&have>=bc?'<button class="btn" data-act="shop">Shop: brain unit '+bc+'</button>':'<button class="btn" data-act="shop">Shop</button>')+'</div></div>';
   setTimeout(function(){var el=document.getElementById('paid-n'),t0=performance.now(),from=have-got;if(!el)return;(function tick(now){var k=Math.min(1,(now-t0)/700);el.textContent=Math.round(from+got*k);if(k<1&&document.getElementById('paid-n')===el)requestAnimationFrame(tick);})(t0);
     for(var q=0;q<Math.min(6,Math.ceil(got/10));q++)setTimeout(function(q){return function(){tone(660+q*70,.07,'triangle',.05);};}(q),q*90);buzz(got>=40?60:25);
     var cv=document.getElementById('w-cv');if(cv){var g=fit(cv),sz=Math.min(g.w,g.h)*0.9;g.ctx.clearRect(0,0,g.w,g.h);shadow(g.ctx,g.w/2,g.h*0.96,sz);SparlingArt.draw(g.ctx,{x:g.w/2,y:g.h*0.95,size:sz,facing:1,species:en.sp,element:en.el,belt:beltCol(en),pose:win?'idle':'idle',time:0.4});}},60);
   return h;}
-function shopSheet(){
-  var en=entry(),c=creature(),u=units(en),bc=brainCost(en),k,h='<div class="top"><h2>Shop</h2><button class="icon" data-act="close" aria-label="Close">✕</button></div><p class="small">You have '+coinTag(save.coins||0)+'</p>';
-  if(en&&!c.adult)h+='<div class="shoprow"><span><b>'+(u>=12?'Brain is full':'Brain unit '+(u+1)+' of 12')+'</b><span class="small dim">'+(u>=12?nm(en)+' has all twelve working units.':'One more working unit, so '+nm(en)+' can learn more.')+'</span></span>'+(u>=12?'':'<button class="btn'+((save.coins||0)>=bc?' main':'')+'" data-buy="brain"'+((save.coins||0)>=bc?'':' disabled')+'>'+bc+' '+coinSvg(14)+'</button>')+'</div>';
-  for(k in EGG_COST)h+='<div class="shoprow"><span><b>'+SP[k].n+' egg</b><span class="small dim">'+SP[k].t+'</span></span>'+(ownsEgg(k)?'<span class="small dim">Owned</span>':'<button class="btn'+((save.coins||0)>=EGG_COST[k]?' main':'')+'" data-buy="'+k+'"'+((save.coins||0)>=EGG_COST[k]?'':' disabled')+'>'+EGG_COST[k]+' '+coinSvg(14)+'</button>')+'</div>';
-  h+='<div class="shoprow"><span><b>Breeding</b><span class="small dim">'+(canBreed()?'Open: retire a creature and its egg starts with a faint copy of its habits and '+BRED_UNITS+' brain units.':'Opens with your fourth creature. You have '+save.list.length+'.')+'</span></span></div>';
-  h+='<div class="shoprow"><span><b>A new egg</b><span class="small dim">Hatch another creature from an egg you own.</span></span><button class="btn" data-act="newegg">Hatch</button></div>';
-  if(en&&!c.adult)h+='<div class="shoprow"><span><b>Retire '+nm(en)+'</b><span class="small dim">'+(en.cups&&(en.cups[0]||en.cups[1]||en.cups[2])?'Its card is measured and fixed for good.':'It can retire once it has won a cup.')+'</span></span><button class="btn" data-act="retire"'+(en.cups&&(en.cups[0]||en.cups[1]||en.cups[2])?'':' disabled')+'>Retire</button></div>';
-  sheet(h);}
+function shopSheet(){drawShop();}
+function drawShop(){ // the shop is a page of its own (Alec, 13 Dec 2026: "a weird pop up, not a page")
+  var en=entry(),c=creature(),u=units(en),bc=brainCost(en),have=save.coins||0,k,h='',live=en&&!c.adult,cupWon=en&&en.cups&&(en.cups[0]||en.cups[1]||en.cups[2]);
+  closeSheet();fight=null;if(en)setEl(en.el);
+  $('sh-coins').innerHTML=coinSvg(22)+have;$('sh-tabs').innerHTML=tabsHTML('shop');
+  if(live){h+='<p class="lab shsec">For '+nm(en)+'</p><div class="shcard"><div class="shoprow"><span><b>'+(u>=12?'Brain is full':'Brain unit '+(u+1)+' of 12')+'</b><span class="small dim">'+(u>=12?nm(en)+' has all twelve working units.':'One more working unit, so '+nm(en)+' can learn more from each training.')+'</span></span>'+(u>=12?'':'<button class="btn'+(have>=bc?' main':'')+'" data-buy="brain"'+(have>=bc?'':' disabled')+'>'+bc+' '+coinSvg(14)+'</button>')+'</div>'+
+    '<div class="shoprow"><span><b>Brain picture</b><span class="small dim">See its '+u+' working units.</span></span><button class="btn" data-act="brain">Look</button></div></div>';}
+  h+='<p class="lab shsec">Eggs</p><div class="shcard">';
+  for(k in EGG_COST)h+='<div class="shoprow"><span><b>'+SP[k].n+' egg</b><span class="small dim">'+SP[k].t+'</span></span>'+(ownsEgg(k)?'<span class="small dim">Owned</span>':'<button class="btn'+(have>=EGG_COST[k]?' main':'')+'" data-buy="'+k+'"'+(have>=EGG_COST[k]?'':' disabled')+'>'+EGG_COST[k]+' '+coinSvg(14)+'</button>')+'</div>';
+  h+='<div class="shoprow"><span><b>Hatch a new creature</b><span class="small dim">From any egg you own.</span></span><button class="btn" data-act="newegg">Hatch</button></div></div>';
+  h+='<p class="lab shsec">Later in a career</p><div class="shcard"><div class="shoprow"><span><b>Breeding</b><span class="small dim">'+(canBreed()?'Open: retire a creature and its egg starts with a faint copy of its habits and '+BRED_UNITS+' brain units.':'Opens with your fourth creature. You have '+save.list.length+'.')+'</span></span></div>';
+  if(live)h+='<div class="shoprow"><span><b>Retire '+nm(en)+'</b><span class="small dim">'+(cupWon?'Its card is measured and fixed for good.':'It can retire once it has won a cup.')+'</span></span><button class="btn" data-act="retire"'+(cupWon?'':' disabled')+'>Retire</button></div>';
+  h+='</div><p class="small dim">Coins: '+PAY.win+' for a ranked win, '+PAY.first+' more for a new rung, '+PAY.belt+' for a new belt, '+PAY.loss+' for a loss (once until it trains again), and more for cups.</p>';
+  $('sh-body').innerHTML=h;show('shop');}
 function buy(k){var en=entry(),c=creature(),cost=k==='brain'?brainCost(en):EGG_COST[k];if(!cost||(save.coins||0)<cost)return;
   if(k==='brain'){if(c.adult||units(en)>=12)return;en.bu=units(en)+1;c.bu=en.bu;}else{if(ownsEgg(k))return;save.eggs.push(k);}
-  save.coins-=cost;store();trk('shop_buy',{item:k==='brain'?'brain'+en.bu:k,cost:cost,total:save.coins});tone(520,.12,'triangle',.06);setTimeout(function(){tone(780,.18,'triangle',.06);},110);buzz(40);shopSheet();if(view==='home')drawHome();}
+  save.coins-=cost;store();trk('shop_buy',{item:k==='brain'?'brain'+en.bu:k,cost:cost,total:save.coins});tone(520,.12,'triangle',.06);setTimeout(function(){tone(780,.18,'triangle',.06);},110);buzz(40);drawShop();}
 function retire(){ // its card is measured now and never changes again
   var en=entry(),c=creature();if(!en||c.adult)return;closeSheet();c.card=E.weighIn(c);c.adult=true;en.card=c.card;en.due=0;en.grown=new Date().toISOString().slice(0,10);en.style=styleLine(en,c);en.rev=0;
   trk('retire',{cid:(en.seed>>>0)%100000,sp:en.sp,cycles:c.round,units:E.unitsOn(c),rating:c.card.rating,rung:en.rung||0,belt:en.belt||0});persist();if(canBreed())save.breed=save.cur;store();drawCard(true);}
@@ -2121,12 +2136,12 @@ var res={t:0,from:0,to:0,done:true,at:0};
 function drawResult(skip){
   var en=entry(),c=creature(),r=pr.res,o=CUPR[pr.ri],o0=pr.o0,o1=r.o1,up=o1>o0,dn=o1<o0,a=r.after;
   setEl(en.el);
-  $('r-info').innerHTML='<div><span class="lab">Practice done · cycle '+c.round+'</span><h2 style="margin:2px 0 0">'+(r.held?'No better this time':(up?nm(en)+' got better':(dn?'A mixed practice':'Held steady')))+'</h2></div>'+
+  $('r-info').innerHTML='<div><span class="lab">Practice done · training '+c.round+'</span><h2 style="margin:2px 0 0">'+(r.held?'No better this time':(up?nm(en)+' got better':(dn?'A mixed practice':'Held steady')))+'</h2></div>'+
     '<div class="oddcard"><div class="orow"><span>Chance to beat '+o.name+'</span><span><span class="dim" style="font-size:18px">'+o0+'%</span> <span style="color:'+(up?'var(--good)':'var(--dim)')+'">→</span> <span class="ov" style="color:'+(up?'var(--good)':(dn?'var(--bad)':'var(--el)'))+'">'+o1+'%</span></span></div>'+
       '<div class="obar"><i id="r-ob" class="'+(up?'up':'')+'" style="width:'+o0+'%"></i>'+(up?'<i class="was" style="width:'+o0+'%"></i>':'')+'</div></div>'+
     '<div class="oddcard"><span class="lab" style="margin:0">What changed</span><span class="small">'+(r.held?'Practice made it worse, so '+nm(en)+' kept the habits it had. What you showed it still counts next cycle.':r.habit+(dn?' It got better against the training dummies but a little worse against '+o.name+'.':''))+(r.belt?' <b>New belt: '+BELTS[en.belt][0]+'.</b>':'')+'</span>'+
       '<span class="small dim">'+weakLine(a.skills)+'</span><button class="linkbtn" data-act="rdetails" style="align-self:flex-start">Details: skills, rivals, brain</button></div>';
-  $('r-btns').innerHTML='<button class="btn main" data-act="rgo">Ranked bout v '+o.name+'</button><button class="btn" data-act="rhome">Back to the yard</button>';
+  $('r-btns').innerHTML='<div class="row choices"><button class="btn choice" data-act="rhome"><b>Back to the yard</b><span>Train more first</span></button><button class="btn choice main" data-act="rgo"><b>Compete</b><span>v '+o.name+' · '+o1+'% chance</span></button></div>';
   $('r-right').classList.add('shown');res={t:0,from:0,to:0,done:true,at:0};
   show('result');paintPic(0);
   setTimeout(function(){var b=$('r-ob');if(b)b.style.width=o1+'%';},save.rm?0:250);
@@ -2163,9 +2178,9 @@ function spider(cv,s0,s1){ // five skills: before (dotted, if given) and now (in
   for(i=0;i<5;i++){var q=pt(i,1.2);ctx.textAlign=i===0?'center':(i<3?'left':'right');ctx.fillText(STAT[i][1],i===0?q[0]:(i<3?Math.min(q[0]-4,W-6-ctx.measureText(STAT[i][1]).width):Math.max(q[0]+4,6+ctx.measureText(STAT[i][1]).width)),q[1]+(i===0?1:(i===2||i===3?6:0)));}
   ctx.textBaseline='alphabetic';
 }
-function commitPractice(kept){ // the practice is kept: a cycle ends and the ranked bout is due
+function commitPractice(kept){ // the practice is kept: a training ends (en.due is still set but nothing waits for it now)
   var en=entry(),c=creature(),a=pr.res.after;E.endRound(c);
-  en.hist=en.hist||[];en.hist.push([a.wins,a.like]);pr.res.belt=progress(en,c,a);en.taught=0;en.ex0=null;en.habit=(pr.res.held?'':pr.res.habit)+(pr.res.belt?' New belt: '+BELTS[en.belt][0]+'.':'');
+  en.hist=en.hist||[];en.hist.push([a.wins,a.like]);pr.res.belt=progress(en,c,a);en.taught=0;en.ex0=null;en.lossPaid=0;en.habit=(pr.res.held?'':pr.res.habit)+(pr.res.belt?' New belt: '+BELTS[en.belt][0]+'.':'');
   if(c.adult){en.card=c.card;en.grown=new Date().toISOString().slice(0,10);en.style=styleLine(en,c);en.rev=0;}
   if(pr.res.belt)pay(PAY.belt,'belt');en.due=1;
   trainLog(en,c,kept!==false);persist();}
@@ -2347,7 +2362,7 @@ function menu(){
 }
 function how(){
   sheet('<div class="top"><h2>How to play</h2><button class="icon" data-act="close" aria-label="Close">✕</button></div><ul class="how">'+
-    '<li><b>One cycle:</b> you fight a bout as your creature, it practises, then it fights a ranked bout on its own and you are paid in coins, win or lose. Coins buy brain units and new eggs in the shop.</li>'+
+    '<li><b>Train or compete, your choice:</b> train by fighting a bout or more as your creature, then it practises. Compete when you think it is ready: it fights its next league rival on its own. A win climbs a rung and pays coins; a loss pays a little, once until it trains again. Coins buy brain units and new eggs in the shop.</li>'+
     '<li>A creature keeps going for as long as you like. Once it has won a cup you can retire it: its card is measured and fixed, and from your fourth creature on, a retired one passes a head start to its egg.</li>'+
     '<li>Hatch a creature and fight as it. You control its body, drawn in grey, on the left, against a training dummy. It watches and learns your answers.</li>'+
     '<li>Step in with <b>In</b> and away with <b>Back</b>. <b>Punch</b> is quick and short. <b>Kick</b> reaches further and hits harder, but if it is blocked or misses you are stuck for a moment and can be hit back. Hold <b>Block</b> to stop both, but your guard wears down.</li>'+
@@ -2383,7 +2398,7 @@ function act(a){
   else if(a==='skills'){skillSheet();}
   else if(a==='cupnext'){if(cupRun)cupBout();}
   else if(a==='rank'){goFS();rankBout();}
-  else if(a==='shop'){if(!entry())return;shopSheet();}
+  else if(a==='shop'){if(!entry()||pr)return;drawShop();}
   else if(a==='cups'){if(pr||!entry())return;closeSheet();fight=null;drawFoes();}
   else if(a==='retire'){retire();}
   else if(a==='newegg'){closeSheet();fight=null;resetHatch();drawHatch();}
