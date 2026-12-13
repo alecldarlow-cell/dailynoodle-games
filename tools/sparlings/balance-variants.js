@@ -31,12 +31,6 @@ Object.assign(module.exports, {
   sp4a: { gate: 'broad', startUnits: 2, cfg: { step: 1 }, sp: 'sp4', patches: [[LK, "sp4: { name: 'Lankit', hp: 92, hit: 0.88,"]] },
   sp4b: { gate: 'broad', startUnits: 2, cfg: { step: 1 }, sp: 'sp4', patches: [[LK, "sp4: { name: 'Lankit', hp: 90, hit: 0.92,"]] }
 });
-Object.assign(module.exports, {
-  live_sp2: { gate: 'rival', startUnits: 2, cfg: { step: 1, evoGens: 10 }, search: [0.5, 0.25], shop: [['fo', 1, 400], ['gens', 15, 400], ['fo', 2, 600], ['fo', 3, 800]], sp: 'sp2' },
-  live_sp3: { gate: 'rival', startUnits: 2, cfg: { step: 1, evoGens: 10 }, search: [0.5, 0.25], shop: [['fo', 1, 400], ['gens', 15, 400], ['fo', 2, 600], ['fo', 3, 800]], sp: 'sp3' },
-  live_sp4: { gate: 'rival', startUnits: 2, cfg: { step: 1, evoGens: 10 }, search: [0.5, 0.25], shop: [['fo', 1, 400], ['gens', 15, 400], ['fo', 2, 600], ['fo', 3, 800]], sp: 'sp4' }
-});
-
 // ---- round two (13 Dec 2026, about 16:35): candidates against the targets ----
 const JUDGE = [["st.bestScore = ladder(c, cfg.evoBouts, salt, { names: rivalsOf(c) }).score + 0.5;", "st.bestScore = ladder(c, cfg.evoBouts, salt, { names: rivalsOf(c) }).score + (c.judge ? c.judge(c, salt) : 0) + 0.5;"],
   ["{ s = ladder(c, cfg.evoBouts, salt, { names: rivalsOf(c) }).score; if (s > st.bestScore)", "{ s = ladder(c, cfg.evoBouts, salt, { names: rivalsOf(c) }).score + (c.judge ? c.judge(c, salt) : 0); if (s > st.bestScore)"]];

@@ -7,7 +7,8 @@
 const fs = require('fs');
 const variant = process.argv[2] || 'live', skill = process.argv[3] || 'ok', N = +(process.argv[4] || 6), T = +(process.argv[5] || 16);
 const shard = +(process.argv[6] || 0), shards = +(process.argv[7] || 1);
-const V = require('./balance-variants.js')[variant];
+const VS = require('./balance-variants.js'), spm = /^(.+)_(sp[234])$/.exec(variant);
+const V = VS[variant] || (spm && VS[spm[1]] ? Object.assign({}, VS[spm[1]], { sp: spm[2] }) : null);   // <variant>_sp2, _sp3, _sp4: the same settings in a Dorbel, Kivit or Lankit body
 if (!V) throw new Error('unknown variant ' + variant);
 const E = require(__dirname + '/engine-from-page.js').load(V.patches || []), R = E.R;
 const page = fs.readFileSync(__dirname + '/../../reports/2026-12-12-strategy-sparlings.html', 'utf8');
@@ -51,15 +52,15 @@ function teacher(seed) {
 function blend(a, b, t) { const n = E.copyNet(b); for (const k of ['w1', 'b1', 'w2', 'b2']) for (let q = 0; q < n[k].length; q++) n[k][q] = a[k][q] + t * (b[k][q] - a[k][q]); return n; }
 // ---------- the loop ----------
 const RANK = process.env.RANK || 'every';
-const PAY = { loss: 15, win: 50, first: 50, belt: 75 }, BRAIN_COST = [150, 300, 500], ODDS_N = V.oddsN || 200;   // as the page measures it
+const PAY = { loss: 15, win: 50, first: 50, belt: 75, cup: [375, 750, 1500] }, BRAIN_COST = [150, 300, 500], CUP_TRIES = V.cupTries == null ? 2 : V.cupTries, ODDS_N = V.oddsN || 200;   // as the page measures it
 const NAMES = E.LADDER_NAMES;
 function raise(rep) {
   const sp = V.sp || 'sp1', el = ['fire', 'water', 'earth', 'air'][rep % 4];
   const c = E.hatch(sp, el, E.mix(rep, 4242), Object.assign({ rounds: 1e9, step: 0.3, leash: 0.97 }, V.cfg || {}));
   c.bu = V.startUnits || 1; c.grow = true;
   if (V.fo) c.fo = V.fo;   // Focus level (needs the focus patch): it leans harder on its favourite move
-  let shopAt = 0, lost = 0, part = 0, rankN = 0, rankW = 0, rung = 0, top = 0, coins = 0, belt = 0, m = E.measure(c, 80), teachWins = 0, teachN = 0;
-  const rows = [];
+  let shopAt = 0, lost = 0, part = 0, rankN = 0, rankW = 0, rung = 0, coins = 0, belt = 0, cupN = 0, star = 0, m = E.measure(c, 80), teachWins = 0, teachN = 0;
+  const rows = [], cups = [0, 0, 0];
   for (let t = 0; t < T; t++) {
     // partner: Alec's habit, the open dummy it does worst against (the All-rounder opens after training 3)
     const open = NAMES.filter(n => n !== 'boxer' || t >= 3);
@@ -100,14 +101,25 @@ function raise(rep) {
       if (RANK === 'every' ? k > 0 : oj <= 50) break;
       const b = E.battle(tired(rj, lost), c, E.mix(rep * 77 + t * 5 + k, 31)), win = b.winner === 1;
       fought++; if (win) won++;
-      if (win) { coins += PAY.win; if (rung >= top) { coins += PAY.first; top = rung + 1; } rung++; lost = 0; } else { if (b.winner === 0) lost++; if (!lossPaid) coins += PAY.loss; lossPaid = true; if (RANK !== 'every') break; }
+      if (win) { coins += PAY.win; if (rung < CUPR.length) { coins += PAY.first; rung++; } lost = 0; } /* at the top of the league it fights the last rival again for the win money only, as the page */ else { if (b.winner === 0) lost++; if (!lossPaid) coins += PAY.loss; lossPaid = true; if (RANK !== 'every') break; }
     }
     rankN += fought; rankW += won;
-    const nb = m.beaten > belt ? m.beaten : belt; if (nb > belt) { coins += PAY.belt * (nb - belt); belt = nb; }
+    if (V.econ === 'bots') { const nb = m.beaten > belt ? m.beaten : belt; if (nb > belt) { coins += PAY.belt * (nb - belt); belt = nb; } }   // the coin model of the runs before 20:00 on 13 Dec 2026: a belt for each bot beaten, no cups
+    else {
+      // belts and cups as the page pays them: a belt (75) for the first ranked win, rung 6, rung 10 and each cup (leagueBelt, beltUp: one payment a result);
+      // a cup opens once all four rivals of its tier are beaten, is free to enter, means beating the four in a row, and pays the first time (375, 750, 1,500).
+      // V.cupTries: how many times a training the player enters an open cup (2 unless set).
+      const beltUp = () => { const nb = (rung >= 1 ? 1 : 0) + cups[0] + (rung >= 6 ? 1 : 0) + cups[1] + (rung >= 10 ? 1 : 0); let up = nb > belt; if (up) belt = nb; if (cups[2] && !star) { star = 1; up = true; } if (up) coins += PAY.belt; };
+      if (won) beltUp();
+      for (let k = 0; k < 3; k++) { if (cups[k] || rung < 4 * (k + 1)) continue;
+        for (let a = 0; a < CUP_TRIES && !cups[k]; a++) { cupN++; let ok = true;
+          for (let i = 0; i < 4 && ok; i++) ok = E.battle(rival(k * 4 + i), c, E.mix(rep * 131 + t * 17 + k * 5 + a, 53 + i)).winner === 1;
+          if (ok) { cups[k] = 1; coins += PAY.cup[k]; beltUp(); } } }
+    }
     while (c.bu < 4 && coins >= BRAIN_COST[c.bu - 1]) { coins -= BRAIN_COST[c.bu - 1]; c.bu++; }
     // V.shop: permanent upgrades bought in order once the brain is full: ['gens', rounds of practice, price] or ['fo', Focus level, price]
     while (V.shop && c.bu >= 4 && shopAt < V.shop.length && coins >= V.shop[shopAt][2]) { const it = V.shop[shopAt++]; coins -= it[2]; if (it[0] === 'gens') c.cfg.evoGens = it[1]; else c.fo = it[1]; }
-    rows.push({ t: t + 1, partner, per: m.per.slice(), wins: m.wins, sk: [m.skills.punch, m.skills.kick, m.skills.defence, m.skills.movement, m.skills.counters], o0, o1, held, rung, units: c.bu, coins, rankN, rankW, part, like: likeNew, shop: shopAt });
+    rows.push({ t: t + 1, partner, per: m.per.slice(), wins: m.wins, sk: [m.skills.punch, m.skills.kick, m.skills.defence, m.skills.movement, m.skills.counters], o0, o1, held, rung, units: c.bu, coins, rankN, rankW, part, like: likeNew, shop: shopAt, cups: cups[0] + cups[1] + cups[2], cupN });
   }
   return { rep, rows, teach: teachWins / teachN };
 }

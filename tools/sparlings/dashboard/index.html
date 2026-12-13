@@ -1,0 +1,265 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="freeform">
+<style>
+.sb { display: flex; flex-direction: column; gap: var(--cds-gap-lg); max-width: 980px; }
+.sb h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+.sb h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
+.sb p, .sb ol { margin: 0; }
+.sb ol { padding-left: 1.3em; display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+.sb-lead { font-size: var(--cds-font-size-heading); line-height: 1.4; }
+.sb-num { font-variant-numeric: tabular-nums; font-weight: var(--cds-font-weight-medium); }
+.sb-muted { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.sb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--cds-gap-lg); }
+.sb-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; }
+.sb-chart { position: relative; min-height: 230px; width: 100%; }
+.sb-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm) var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.sb-key { display: inline-flex; align-items: center; gap: 6px; }
+.sb-tk { color: var(--color-fg); }
+.sb-sw { display: inline-block; width: 18px; height: 0; border-top: 3px solid currentColor; }
+.sb-sw.dash { border-top: 2px dotted currentColor; }
+.sb-sw.tgt { border-top: 3px dashed currentColor; width: 24px; }
+.sb-chart svg text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+.sb-chart .grid line { stroke: var(--cds-chart-grid); }
+.sb-chart .domain { stroke: var(--cds-chart-axis); }
+.sb-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 6px 8px; font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 2; }
+.sb-tip b { font-weight: var(--cds-font-weight-medium); }
+.sb-fail { color: var(--color-bad); font-size: var(--cds-font-size-caption); }
+.sb-scroll { overflow-x: auto; }
+.sb-table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-body); }
+.sb-table th, .sb-table td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); font-variant-numeric: tabular-nums; }
+.sb-table th:first-child, .sb-table td:first-child { text-align: left; }
+.sb-table th { font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.sb-table td.over { color: var(--color-warn); } .sb-table td.far { color: var(--color-bad); } .sb-table td.near { color: var(--color-ok); }
+.sb a { color: inherit; }
+</style>
+
+<div class="sb">
+  <header id="top" style="display:flex;flex-direction:column;gap:var(--cds-gap-sm)">
+    <h1>Is Sparlings well balanced?</h1>
+    <p class="sb-lead" id="lead">Better than this morning, but not yet the best it could be. An average trainer's fox now beats the Kicker <span class="sb-num dash-skeleton" data-draw="kick-after" data-source="runs" data-field="kicker" data-where="rank_rule=Every training&amp;setting=After&amp;teacher=Average&amp;species=Ombly&amp;training=10">—</span> times in 16 after ten trainings, up from <span class="sb-num dash-skeleton" data-draw="kick-before" data-source="runs" data-field="kicker" data-where="rank_rule=Every training&amp;setting=Before&amp;teacher=Average&amp;species=Ombly&amp;training=10">—</span>. The dashed line on each chart is where the best player experience would put it.</p>
+    <p class="sb-muted">Bot creatures raised through the game's own loop: a teacher who sees the screen a little late and sometimes slips (good, average or sloppy), fighting the partner its creature does worst against, then practice, the never-lower check, ranked bouts and coins buying brain units. 24 creatures per line, 20 trainings; a training is about a minute and a half of play. "Before today" is the 30% step with 1 brain unit at hatching. Solid lines are the game as of about 19:25: the part-way step, ten rounds of practice, the Kivit retune, and Focus and long practice bought once the brain is full.</p>
+    <p class="sb-muted"><b>Corrected at about 20:00 on 13 Dec.</b> Until then the bots were paid a belt for each practice bot beaten and never entered a cup. They are now paid as the game pays: belts for league results, and the three cups (375, 750 and 1,500 coins), entering an open cup twice a training. That makes the first trainings a little slower and the later ones much richer than this page first showed. The dotted "before" and "16:05" lines still use the older pay.</p>
+  </header>
+
+  <section class="sb-card" id="gaps-card" data-embeddable>
+    <h2>Where it falls short of the best experience</h2>
+    <p class="sb-muted">One ranked bout per training unless a row says otherwise. "Last run" is the same game measured before cup prizes were counted; "Now" counts them. Targets are for an average trainer.</p>
+    <div class="sb-scroll"><table class="sb-table" id="gaps-table" data-source="gaps" data-row-key="metric">
+      <thead><tr><th data-field="metric">Measure</th><th data-field="was">Last run</th><th data-field="now">Now</th><th data-field="target">Target</th><th data-field="gap">Gap</th></tr></thead>
+      <tbody data-draw="gaps"></tbody>
+    </table></div>
+  </section>
+
+  <section class="sb-card" id="next">
+    <h2>What changed this evening, and what is left</h2>
+    <p><b>Shipped since 16:05.</b> A part-way step: when a whole practice would lower the chance against the next rival, the creature takes half of it, or a quarter, before giving the lesson up. Ten rounds of practice in place of five. A held practice now says why. Kivit a little stronger. And upgrades for good, once a creature's brain is full: Focus 1 to 3 (it picks its best move more often) and long practice (15 rounds).</p>
+    <p class="sb-muted">Tested and left out, each flat or worse: weighting the newest lesson, a shorter memory, judging practice on the partner just fought or on the next rival, letting a held lesson go, and a rival that tires after beating you. Alec turned down a rematch button and paying to study the next rival.</p>
+    <ol>
+      <li><b>Cups pay more than the upgrades cost.</b> The three cups pay 2,625 coins and the four upgrades cost 2,200, so an average trainer has most of them by training 20 with over a thousand coins spare, and a good trainer has all four by about training 14. Either the upgrades are too cheap or coins need more to buy.</li>
+      <li><b>Weaker trainers' ranked bouts.</b> A sloppy trainer still loses more ranked bouts than the target, and earns the upgrades last. To watch in real play before adding anything.</li>
+      <li><b>A kit shop of looks</b> is mocked and not decided.</li>
+      <li><b>Good trainers need more league.</b> They win ranked bouts more easily than the target, are through the league in about two sessions, and Focus makes them quicker still.</li>
+      <li><b>Held trainings.</b> Down by about a third, still above the target. What is left is mostly real: a bot teacher never improves, so past a point practice has nothing new to find.</li>
+      <li><b>Dorbel, creature against creature.</b> Level with the others against the bots, but the weakest of the four when raised creatures fight each other.</li>
+    </ol>
+  </section>
+
+  <div class="sb-grid">
+    <div class="sb-card" id="kick-card" data-embeddable>
+      <h2>Wins against the Kicker, of 16</h2>
+      <p class="sb-muted">The bot Alec's fox was stuck on. Ombly, by training.</p>
+      <div class="sb-legend"><span class="sb-key" data-key="0"><span class="sb-sw"></span>Good</span><span class="sb-key" data-key="1"><span class="sb-sw"></span>Average</span><span class="sb-key" data-key="2"><span class="sb-sw"></span>Sloppy</span><span class="sb-key"><span class="sb-sw dash"></span>Before today</span><span class="sb-key sb-tk"><span class="sb-sw tgt"></span>Best experience (target)</span></div>
+      <div class="sb-chart dash-skeleton" id="kick-chart" data-draw="lines" data-y="kicker" data-max="16" data-was="Before" data-rule="Every training" data-source="runs targets"></div>
+    </div>
+    <div class="sb-card" id="block-card" data-embeddable>
+      <h2>Wins against the Blocker, of 16</h2>
+      <p class="sb-muted">The other bot it couldn't crack.</p>
+      <div class="sb-legend"><span class="sb-key" data-key="0"><span class="sb-sw"></span>Good</span><span class="sb-key" data-key="1"><span class="sb-sw"></span>Average</span><span class="sb-key" data-key="2"><span class="sb-sw"></span>Sloppy</span><span class="sb-key"><span class="sb-sw dash"></span>Before today</span><span class="sb-key sb-tk"><span class="sb-sw tgt"></span>Best experience (target)</span></div>
+      <div class="sb-chart dash-skeleton" id="block-chart" data-draw="lines" data-y="blocker" data-max="16" data-was="Before" data-rule="Every training" data-source="runs targets"></div>
+    </div>
+    <div class="sb-card" id="ladder-card" data-embeddable>
+      <h2>Wins against all five bots, %</h2>
+      <p class="sb-muted">Better trainers raise better creatures. Average and sloppy trainers level off too early.</p>
+      <div class="sb-legend"><span class="sb-key" data-key="0"><span class="sb-sw"></span>Good</span><span class="sb-key" data-key="1"><span class="sb-sw"></span>Average</span><span class="sb-key" data-key="2"><span class="sb-sw"></span>Sloppy</span><span class="sb-key sb-tk"><span class="sb-sw tgt"></span>Best experience (target)</span></div>
+      <div class="sb-chart dash-skeleton" id="ladder-chart" data-draw="lines" data-y="ladder_pct" data-max="100" data-rule="Every training" data-source="runs targets"></div>
+    </div>
+    <div class="sb-card" id="rung-card" data-embeddable>
+      <h2>League rung reached, of 12</h2>
+      <p class="sb-muted">One ranked bout per training. The pace for an average trainer is close to the target; good trainers run ahead of it.</p>
+      <div class="sb-legend"><span class="sb-key" data-key="0"><span class="sb-sw"></span>Good</span><span class="sb-key" data-key="1"><span class="sb-sw"></span>Average</span><span class="sb-key" data-key="2"><span class="sb-sw"></span>Sloppy</span><span class="sb-key sb-tk"><span class="sb-sw tgt"></span>Best experience (target)</span></div>
+      <div class="sb-chart dash-skeleton" id="rung-chart" data-draw="lines" data-y="rung" data-max="12" data-rule="Every training" data-source="runs targets"></div>
+    </div>
+    <div class="sb-card" id="o50-card" data-embeddable>
+      <h2>League rung, ranked bouts only when over 50%</h2>
+      <p class="sb-muted">A bout whenever the chance shown is over 50%, up to four a training. Good trainers race through; sloppy ones stall.</p>
+      <div class="sb-legend"><span class="sb-key" data-key="0"><span class="sb-sw"></span>Good</span><span class="sb-key" data-key="1"><span class="sb-sw"></span>Average</span><span class="sb-key" data-key="2"><span class="sb-sw"></span>Sloppy</span><span class="sb-key"><span class="sb-sw dash"></span>Before today</span><span class="sb-key sb-tk"><span class="sb-sw tgt"></span>Best experience (target)</span></div>
+      <div class="sb-chart dash-skeleton" id="o50-chart" data-draw="lines" data-y="rung" data-max="12" data-was="Before" data-rule="Over 50%" data-source="runs targets"></div>
+    </div>
+    <div class="sb-card" id="winrate-card" data-embeddable>
+      <h2>Ranked bouts won, %</h2>
+      <p class="sb-muted">Shipped settings, over 20 trainings. The over-50% rule lifts everyone, but win rate still follows skill.</p>
+      <div class="sb-legend"><span class="sb-key" data-key="0"><span class="sb-sw"></span>One bout every training</span><span class="sb-key" data-key="1"><span class="sb-sw"></span>Only when over 50%</span><span class="sb-key sb-tk"><span class="sb-sw tgt"></span>Best experience (target)</span></div>
+      <div class="sb-chart dash-skeleton" id="winrate-chart" data-draw="bars" data-y="win_pct" data-source="ranked targets"></div>
+    </div>
+    <div class="sb-card" id="idle-card" data-embeddable>
+      <h2>Trainings that end with no ranked bout, %</h2>
+      <p class="sb-muted">The cost of the over-50% rule: sessions where nothing is won or lost.</p>
+      <div class="sb-legend"><span class="sb-key" data-key="0"><span class="sb-sw"></span>One bout every training</span><span class="sb-key" data-key="1"><span class="sb-sw"></span>Only when over 50%</span><span class="sb-key sb-tk"><span class="sb-sw tgt"></span>Best experience (target)</span></div>
+      <div class="sb-chart dash-skeleton" id="idle-chart" data-draw="bars" data-y="idle_pct" data-source="ranked targets"></div>
+    </div>
+    <div class="sb-card" id="held-card" data-embeddable>
+      <h2>Trainings that changed nothing, %</h2>
+      <p class="sb-muted">The never-lower check keeps the old brain when practice would lower the chance against the next ranked rival. Three-training average. Dotted: at 16:05.</p>
+      <div class="sb-legend"><span class="sb-key" data-key="0"><span class="sb-sw"></span>Good</span><span class="sb-key" data-key="1"><span class="sb-sw"></span>Average</span><span class="sb-key" data-key="2"><span class="sb-sw"></span>Sloppy</span><span class="sb-key"><span class="sb-sw dash"></span>At 16:05</span><span class="sb-key sb-tk"><span class="sb-sw tgt"></span>Best experience (target)</span></div>
+      <div class="sb-chart dash-skeleton" id="held-chart" data-draw="lines" data-y="held_avg3" data-max="100" data-was="16:05" data-rule="Every training" data-source="runs targets"></div>
+    </div>
+    <div class="sb-card" id="cups-card" data-embeddable>
+      <h2>Cups won, of 3</h2>
+      <p class="sb-muted">A cup opens when all four rivals of its tier are beaten, and means beating the four in a row. The bot enters twice a training.</p>
+      <div class="sb-legend"><span class="sb-key" data-key="0"><span class="sb-sw"></span>Good</span><span class="sb-key" data-key="1"><span class="sb-sw"></span>Average</span><span class="sb-key" data-key="2"><span class="sb-sw"></span>Sloppy</span><span class="sb-key sb-tk"><span class="sb-sw tgt"></span>Best experience (target)</span></div>
+      <div class="sb-chart dash-skeleton" id="cups-chart" data-draw="lines" data-y="cups" data-max="3" data-rule="Every training" data-source="runs targets"></div>
+    </div>
+    <div class="sb-card" id="units-card" data-embeddable>
+      <h2>Brain units owned, of 4</h2>
+      <p class="sb-muted">Coins from ranked bouts buy units 3 (300 coins) and 4 (500 coins).</p>
+      <div class="sb-legend"><span class="sb-key" data-key="0"><span class="sb-sw"></span>Good</span><span class="sb-key" data-key="1"><span class="sb-sw"></span>Average</span><span class="sb-key" data-key="2"><span class="sb-sw"></span>Sloppy</span><span class="sb-key sb-tk"><span class="sb-sw tgt"></span>Best experience (target)</span></div>
+      <div class="sb-chart dash-skeleton" id="units-chart" data-draw="lines" data-y="units" data-max="4" data-rule="Every training" data-source="runs targets"></div>
+    </div>
+    <div class="sb-card" id="upgrades-card" data-embeddable>
+      <h2>Upgrades bought, of 4</h2>
+      <p class="sb-muted">Focus 1, long practice, Focus 2 and Focus 3, bought in that order once the brain is full. With cup prizes they arrive about twice as fast as the target.</p>
+      <div class="sb-legend"><span class="sb-key" data-key="0"><span class="sb-sw"></span>Good</span><span class="sb-key" data-key="1"><span class="sb-sw"></span>Average</span><span class="sb-key" data-key="2"><span class="sb-sw"></span>Sloppy</span><span class="sb-key sb-tk"><span class="sb-sw tgt"></span>Best experience (target)</span></div>
+      <div class="sb-chart dash-skeleton" id="upgrades-chart" data-draw="lines" data-y="upgrades" data-max="4" data-rule="Every training" data-source="runs targets"></div>
+    </div>
+    <div class="sb-card" id="coins-card" data-embeddable>
+      <h2>Coins unspent</h2>
+      <p class="sb-muted">After the fourth unit coins go on Focus (400, 600, 800) and long practice (400). Cup prizes outrun them: coins pile up from about training 12.</p>
+      <div class="sb-legend"><span class="sb-key" data-key="0"><span class="sb-sw"></span>Good</span><span class="sb-key" data-key="1"><span class="sb-sw"></span>Average</span><span class="sb-key" data-key="2"><span class="sb-sw"></span>Sloppy</span><span class="sb-key sb-tk"><span class="sb-sw tgt"></span>Best experience (target)</span></div>
+      <div class="sb-chart dash-skeleton" id="coins-chart" data-draw="lines" data-y="coins" data-max="2000" data-rule="Every training" data-source="runs targets"></div>
+    </div>
+    <div class="sb-card" id="species-card" data-embeddable>
+      <h2>The four species, %</h2>
+      <p class="sb-muted">Raised creatures fighting each other, and wins against the five bots after 20 trainings with an average teacher. The target is for raised v raised.</p>
+      <div class="sb-legend"><span class="sb-key" data-key="0"><span class="sb-sw"></span>Raised v raised</span><span class="sb-key" data-key="1"><span class="sb-sw"></span>Against the bots</span><span class="sb-key sb-tk"><span class="sb-sw tgt"></span>Best experience (target)</span></div>
+      <div class="sb-chart dash-skeleton" id="species-chart" data-draw="species" data-source="species targets"></div>
+    </div>
+  </div>
+
+  <section class="sb-card" id="why">
+    <h2>How the target lines were set</h2>
+    <p class="sb-muted">They are judgements, not measurements, and were set before looking at where the game sits. Sources opens the reason for each line. They rest on four things. Learning is fastest when about 85% of attempts succeed (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6831579">Wilson and others, Nature Communications, 2019</a>), so a practice bot is "learned" at 85% and about one training in seven may fail. In a retention study of Madden NFL 11, the win rate that kept players longest was 40 to 60% in head-to-head play and 60 to 80% in the modes where you manage a team (<a href="https://ojs.aaai.org/index.php/AAAI/article/view/18864/18631">paper published by AAAI</a>); a ranked bout here is watched, not played, so the target is in the upper band. Games whose first session runs past about nine minutes keep more players the next day (<a href="https://www.pocketgamer.biz/sponsored-how-first-session-length-impacts-gamer-performance-in-f2p/">deltaDNA, 275 games</a>), which is six or seven trainings: enough to master a bot, buy a unit and win the first cup. And difficulty should climb in a sawtooth, with easy rungs after each hard gate, not as a straight ramp.</p>
+  </section>
+</div>
+
+<script>
+(function () {
+  var keys = document.querySelectorAll('.sb-key[data-key]');
+  for (var i = 0; i < keys.length; i++) keys[i].style.color = dash.colors[+keys[i].dataset.key];
+})();
+window.sbFail = function (el, d) {
+  el.classList.toggle('dash-skeleton', d.status === 'loading');
+  el.replaceChildren();
+  if (d.status === 'error') { var f = document.createElement('p'); f.className = 'sb-fail'; f.textContent = 'These numbers did not load.'; el.appendChild(f); return true; }
+  if (d.status !== 'ok') { if (el.tagName !== 'TBODY') el.textContent = '—'; return true; }
+  return false;
+};
+window.sbTargets = function (chart) {
+  var t = dash.data('targets'); if (t.status !== 'ok') return [];
+  return t.data.filter(function (r) { return r.chart === chart; }).map(function (r) { return { x: +r.training, y: +r.value }; }).sort(function (a, b) { return a.x - b.x; });
+};
+window.sbOne = function (el, setting) {
+  var d = dash.data('runs');
+  el.classList.toggle('dash-skeleton', d.status === 'loading');
+  if (d.status !== 'ok') { el.textContent = '—'; return; }
+  var r = d.data.find(function (x) { return x.rank_rule === 'Every training' && x.setting === setting && x.teacher === 'Average' && x.species === 'Ombly' && +x.training === 10; });
+  el.textContent = r ? String(r.kicker) : '—';
+};
+dash.draw('kick-after', function (el) { sbOne(el, 'After'); });
+dash.draw('kick-before', function (el) { sbOne(el, 'Before'); });
+
+dash.draw('gaps', function (el) {
+  var d = dash.data('gaps'); if (sbFail(el, d)) return;
+  d.data.forEach(function (r) {
+    var tr = document.createElement('tr'); tr.dataset.key = encodeURIComponent(r.metric);
+    var ratio = Math.abs(+r.gap) / Math.max(1, Math.abs(+r.target));
+    [r.metric, r.was, r.now, r.target, (+r.gap > 0 ? '+' : '') + r.gap].forEach(function (v, i) {
+      var td = document.createElement('td'); td.textContent = String(v);
+      if (i === 4) td.className = r.status ? (r.status === 'on target' ? 'near' : (r.status === 'close' ? 'over' : 'far')) : (ratio < 0.12 ? 'near' : (ratio < 0.4 ? 'over' : 'far'));
+      tr.appendChild(td); });
+    el.appendChild(tr);
+  });
+});
+
+dash.draw('lines', function (el) {
+  var d = dash.data('runs'); if (sbFail(el, d)) return;
+  var field = el.dataset.y, yMax = +el.dataset.max, was = el.dataset.was || '', rule = el.dataset.rule;
+  var teachers = ['Good', 'Average', 'Sloppy'], settings = was ? ['After', was] : ['After'], series = [];
+  settings.forEach(function (s) { teachers.forEach(function (t, ti) {
+    var pts = d.data.filter(function (r) { return r.rank_rule === rule && r.setting === s && r.teacher === t && r.species === 'Ombly'; })
+      .map(function (r) { return { x: +r.training, y: +r[field] }; }).sort(function (a, b) { return a.x - b.x; });
+    if (pts.length) series.push({ name: t + (s === 'Before' ? ', before today' : (s === '16:05' ? ', at 16:05' : '')), color: dash.colors[ti], before: s !== 'After', pts: pts });
+  }); });
+  var tg = sbTargets(field);
+  if (tg.length) series.push({ name: 'Target', color: 'var(--color-fg)', target: true, pts: tg });
+  var W = el.clientWidth || 300, H = 230, m = { t: 8, r: 10, b: 28, l: 38 };
+  var x = d3.scaleLinear().domain([1, 20]).range([m.l, W - m.r]), y = d3.scaleLinear().domain([0, yMax]).range([H - m.b, m.t]);
+  var svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
+    .attr('aria-label', el.closest('.sb-card').querySelector('h2').textContent + ' by training, for good, average and sloppy trainers, with the target line');
+  svg.append('g').attr('class', 'grid').attr('transform', 'translate(' + m.l + ',0)')
+    .call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)).tickFormat('')).call(function (g) { g.select('.domain').remove(); });
+  svg.append('g').attr('transform', 'translate(0,' + (H - m.b) + ')').call(d3.axisBottom(x).ticks(W < 360 ? 5 : 10).tickFormat(d3.format('d')));
+  svg.append('g').attr('transform', 'translate(' + m.l + ',0)').call(d3.axisLeft(y).ticks(4)).call(function (g) { g.select('.domain').remove(); });
+  svg.append('text').attr('x', W - m.r).attr('y', H - 2).attr('text-anchor', 'end').text('training');
+  var line = d3.line().x(function (p) { return x(p.x); }).y(function (p) { return y(Math.min(yMax, p.y)); });
+  series.forEach(function (s) {
+    svg.append('path').attr('d', line(s.pts)).attr('fill', 'none').style('stroke', s.color)
+      .attr('stroke-width', s.target ? 3 : (s.before ? 1.4 : 2.2)).attr('stroke-dasharray', s.target ? '8 5' : (s.before ? '2 3' : null)).attr('opacity', s.before ? 0.7 : 1);
+  });
+  var tip = document.createElement('div'); tip.className = 'sb-tip'; tip.hidden = true; el.appendChild(tip);
+  var guide = svg.append('line').style('stroke', 'var(--cds-chart-reference)').attr('y1', m.t).attr('y2', H - m.b).attr('opacity', 0);
+  svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'transparent')
+    .on('pointermove', function (ev) {
+      var t = Math.max(1, Math.min(20, Math.round(x.invert(d3.pointer(ev)[0]))));
+      guide.attr('x1', x(t)).attr('x2', x(t)).attr('opacity', 1);
+      tip.replaceChildren();
+      var h = document.createElement('b'); h.textContent = 'Training ' + t; tip.appendChild(h);
+      series.forEach(function (s) { var p = s.pts.find(function (q) { return q.x === t; }); if (!p) return;
+        var row = document.createElement('div'); row.style.color = s.color; row.textContent = s.name + ': ' + p.y; tip.appendChild(row); });
+      tip.hidden = false;
+      var left = x(t) + 12; if (left + tip.offsetWidth > W) left = x(t) - 12 - tip.offsetWidth;
+      tip.style.left = Math.max(0, left) + 'px'; tip.style.top = m.t + 'px';
+    })
+    .on('pointerleave', function () { tip.hidden = true; guide.attr('opacity', 0); });
+});
+
+window.sbBars = function (el, groups, keys, value, target, label) {
+  var W = el.clientWidth || 300, H = 230, m = { t: 8, r: 34, b: 24, l: 62 };
+  var y = d3.scaleBand().domain(groups).range([m.t, H - m.b]).padding(0.25), y2 = d3.scaleBand().domain(keys).range([0, y.bandwidth()]).padding(0.1);
+  var x = d3.scaleLinear().domain([0, 100]).range([m.l, W - m.r]);
+  var svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', label);
+  svg.append('g').attr('class', 'grid').attr('transform', 'translate(0,' + (H - m.b) + ')')
+    .call(d3.axisBottom(x).ticks(4).tickSize(-(H - m.t - m.b)).tickFormat('')).call(function (g) { g.select('.domain').remove(); });
+  svg.append('g').attr('transform', 'translate(0,' + (H - m.b) + ')').call(d3.axisBottom(x).ticks(4)).call(function (g) { g.select('.domain').remove(); });
+  svg.append('g').attr('transform', 'translate(' + m.l + ',0)').call(d3.axisLeft(y).tickSize(0)).call(function (g) { g.select('.domain').remove(); });
+  groups.forEach(function (g) { keys.forEach(function (k, i) {
+    var v = value(g, k); if (v === null) return; var yy = y(g) + y2(k);
+    svg.append('rect').attr('x', x(0)).attr('y', yy).attr('width', Math.max(1, x(v) - x(0))).attr('height', y2.bandwidth()).style('fill', dash.colors[i]);
+    svg.append('text').attr('x', x(v) + 4).attr('y', yy + y2.bandwidth() / 2).attr('dy', '0.35em').text(v);
+  }); });
+  if (target !== null) svg.append('line').attr('x1', x(target)).attr('x2', x(target)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--color-fg)').attr('stroke-width', 3).attr('stroke-dasharray', '8 5');
+};
+dash.draw('bars', function (el) {
+  var d = dash.data('ranked'); if (sbFail(el, d)) return;
+  var f = el.dataset.y, tg = sbTargets(f), rows = d.data.filter(function (r) { return r.setting === 'After'; });
+  sbBars(el, ['Good', 'Average', 'Sloppy'], ['Every training', 'Over 50%'], function (g, k) {
+    var r = rows.find(function (q) { return q.teacher === g && q.rank_rule === k; }); return r ? +r[f] : null;
+  }, tg.length ? tg[0].y : null, el.closest('.sb-card').querySelector('h2').textContent + ' by trainer skill and ranked rule, with the target');
+});
+dash.draw('species', function (el) {
+  var d = dash.data('species'); if (sbFail(el, d)) return;
+  var tg = sbTargets('species');
+  sbBars(el, d.data.map(function (r) { return r.species; }), ['raised_v_raised_pct', 'ladder_t20_pct'], function (g, k) {
+    return +d.data.find(function (r) { return r.species === g; })[k];
+  }, tg.length ? tg[0].y : null, 'For each species, raised-against-raised win share and win share against the five bots, with the target');
+});
+</script>

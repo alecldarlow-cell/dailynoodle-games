@@ -1,0 +1,502 @@
+{
+ "about": "Sparlings balance targets: where the best player experience would put each measure, for an average trainer unless a check says otherwise. Proposed by Claude on 13 Dec 2026 from the research below and the game's session length; judgements, not measurements, and not fitted to the game as it stood. Alec has not signed them off: change them here and rerun.",
+ "set": "2026-12-13",
+ "basis": {
+  "session": "A training is about 1.5 minutes of play, so a ten-minute session is 6 or 7 trainings.",
+  "learning": "Learning is fastest when about 85% of attempts succeed (Wilson, Shenhav, Straccia, Cohen: The Eighty Five Percent Rule for optimal learning, Nature Communications 2019). So a practice bot counts as learned at 85% wins (13.6 of 16) and about one training in seven may fail to improve the creature.",
+  "win_rate": "In a retention study of Madden NFL 11 (Weber and others, AAAI), the win ratio that kept players longest was about 40 to 60% in head-to-head play and 60 to 80% in the modes where the player manages a team. A ranked bout here is watched, not played, so the target sits in the upper band, and is the same at every skill: a weaker trainer should need more trainings, not lose more bouts.",
+  "first_session": "Games whose first session runs past about nine minutes keep more players the next day (deltaDNA, 275 games): the first session should master a bot, buy something and win a cup.",
+  "pacing": "Difficulty should climb in a sawtooth, with easy rungs after each hard gate, not as a straight ramp."
+ },
+ "curves": {
+  "kicker": {
+   "kind": "curve",
+   "points": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     3,
+     9
+    ],
+    [
+     4,
+     11
+    ],
+    [
+     5,
+     12.5
+    ],
+    [
+     6,
+     13.6
+    ],
+    [
+     20,
+     13.6
+    ]
+   ],
+   "why": "A lesson shows the same training (well beyond the 2 to 3 wins of noise in 16 bouts), a fair fight within three, and 85% (13.6 of 16) by the end of a ten-minute first session. It stops at 85%: past that the bot has nothing left to teach and a harder one should take over."
+  },
+  "blocker": {
+   "kind": "curve",
+   "points": [
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     3,
+     9
+    ],
+    [
+     4,
+     11
+    ],
+    [
+     5,
+     12.5
+    ],
+    [
+     6,
+     13.6
+    ],
+    [
+     20,
+     13.6
+    ]
+   ],
+   "why": "Same as the Kicker: each practice bot should be learnable in one session."
+  },
+  "ladder_pct": {
+   "kind": "curve",
+   "points": [
+    [
+     1,
+     40
+    ],
+    [
+     2,
+     52
+    ],
+    [
+     3,
+     62
+    ],
+    [
+     4,
+     69
+    ],
+    [
+     5,
+     75
+    ],
+    [
+     6,
+     79
+    ],
+    [
+     8,
+     85
+    ],
+    [
+     20,
+     88
+    ]
+   ],
+   "why": "A big first jump, then gains that shrink but never stop, reaching 85% around training 8 so the five bots are mastered in the second session."
+  },
+  "rung": {
+   "kind": "step",
+   "points": [
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     7,
+     5
+    ],
+    [
+     8,
+     6
+    ],
+    [
+     10,
+     7
+    ],
+    [
+     12,
+     8
+    ],
+    [
+     13,
+     9
+    ],
+    [
+     15,
+     10
+    ],
+    [
+     17,
+     11
+    ],
+    [
+     19,
+     12
+    ]
+   ],
+   "why": "A ranked win in the first training, quick rungs inside a tier and a pause at each cup (a sawtooth, not a ramp), a cup per ten-minute session, and the league done in about three sessions at a 70 to 75% win rate."
+  },
+  "upgrades": {
+   "kind": "step",
+   "points": [
+    [
+     1,
+     0
+    ],
+    [
+     16,
+     1
+    ]
+   ],
+   "why": "From a full brain (about training 10) one upgrade a session of six or seven trainings, so the first by about training 16 and each of the four a goal for a session."
+  },
+  "units": {
+   "kind": "step",
+   "points": [
+    [
+     1,
+     2
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     10,
+     4
+    ]
+   ],
+   "why": "One purchase in each of the first two sessions."
+  },
+  "coins": {
+   "kind": "curve",
+   "points": [
+    [
+     1,
+     250
+    ],
+    [
+     20,
+     250
+    ]
+   ],
+   "why": "About two wins of coins in hand: there is always something worth buying within a couple of bouts."
+  },
+  "held_avg3": {
+   "kind": "curve",
+   "points": [
+    [
+     1,
+     15
+    ],
+    [
+     20,
+     15
+    ]
+   ],
+   "why": "About one training in seven may fail to improve the creature (the 85% rule); more than that reads as \"nothing happened\"."
+  },
+  "cups": {
+   "kind": "step",
+   "points": [
+    [
+     1,
+     0
+    ],
+    [
+     7,
+     1
+    ],
+    [
+     14,
+     2
+    ],
+    [
+     20,
+     3
+    ]
+   ],
+   "why": "A cup to end each ten-minute session: the Beginner Cup by training 7, the Amateur Cup by 14, the Pro Cup by about 20."
+  }
+ },
+ "bars": {
+  "win_pct": {
+   "value": 72,
+   "why": "Watched bouts in a progression game keep players best at 60 to 80% wins; head-to-head play at 40 to 60%. The same target for every skill level."
+  },
+  "idle_pct": {
+   "value": 20,
+   "why": "At least four trainings in five should end with a ranked bout worth fighting, so every short session has a result."
+  },
+  "species": {
+   "value": 50,
+   "why": "No species should win more than about 53% or less than 47% against the others."
+  }
+ },
+ "status": "A check is 'on target' within `ok` of its target (default 12% of the target), 'close' within `near` (default 40%), else 'off'. side low: at or under the target is on target; high: at or over; both: either way counts.",
+ "checks": [
+  {
+   "id": "held_1_10",
+   "label": "Trainings 1 to 10 that changed nothing, average trainer, %",
+   "metric": "span",
+   "field": "held_pct",
+   "teacher": "Average",
+   "from": 1,
+   "to": 10,
+   "target": 15,
+   "side": "low"
+  },
+  {
+   "id": "held_11_20",
+   "label": "Trainings 11 to 20 that changed nothing, average trainer, %",
+   "metric": "span",
+   "field": "held_pct",
+   "teacher": "Average",
+   "from": 11,
+   "to": 20,
+   "target": 15,
+   "side": "low"
+  },
+  {
+   "id": "held_11_20_sloppy",
+   "label": "Trainings 11 to 20 that changed nothing, sloppy trainer, %",
+   "metric": "span",
+   "field": "held_pct",
+   "teacher": "Sloppy",
+   "from": 11,
+   "to": 20,
+   "target": 15,
+   "side": "low"
+  },
+  {
+   "id": "ladder_8",
+   "label": "Wins against the five bots at training 8, %",
+   "metric": "at",
+   "field": "ladder_pct",
+   "teacher": "Average",
+   "training": 8,
+   "curve": "ladder_pct",
+   "side": "high"
+  },
+  {
+   "id": "ladder_20",
+   "label": "Wins against the five bots at training 20, %",
+   "metric": "at",
+   "field": "ladder_pct",
+   "teacher": "Average",
+   "training": 20,
+   "curve": "ladder_pct",
+   "side": "high"
+  },
+  {
+   "id": "kicker_6",
+   "label": "Kicker wins of 16 at training 6",
+   "metric": "at",
+   "field": "kicker",
+   "teacher": "Average",
+   "training": 6,
+   "curve": "kicker",
+   "side": "high"
+  },
+  {
+   "id": "blocker_6",
+   "label": "Blocker wins of 16 at training 6",
+   "metric": "at",
+   "field": "blocker",
+   "teacher": "Average",
+   "training": 6,
+   "curve": "blocker",
+   "side": "high"
+  },
+  {
+   "id": "rung_6",
+   "label": "League rung at training 6",
+   "metric": "at",
+   "field": "rung",
+   "teacher": "Average",
+   "training": 6,
+   "curve": "rung",
+   "side": "both"
+  },
+  {
+   "id": "rung_12",
+   "label": "League rung at training 12",
+   "metric": "at",
+   "field": "rung",
+   "teacher": "Average",
+   "training": 12,
+   "curve": "rung",
+   "side": "both"
+  },
+  {
+   "id": "rank_good",
+   "label": "Ranked win rate, good trainer, %",
+   "metric": "ranked",
+   "field": "win_pct",
+   "teacher": "Good",
+   "bar": "win_pct",
+   "side": "both"
+  },
+  {
+   "id": "rank_avg",
+   "label": "Ranked win rate, average trainer, %",
+   "metric": "ranked",
+   "field": "win_pct",
+   "teacher": "Average",
+   "bar": "win_pct",
+   "side": "both"
+  },
+  {
+   "id": "rank_sloppy",
+   "label": "Ranked win rate, sloppy trainer, %",
+   "metric": "ranked",
+   "field": "win_pct",
+   "teacher": "Sloppy",
+   "bar": "win_pct",
+   "side": "both"
+  },
+  {
+   "id": "cups_7",
+   "label": "Cups won by training 7, of 3",
+   "metric": "at",
+   "field": "cups",
+   "teacher": "Average",
+   "training": 7,
+   "curve": "cups",
+   "ok": 0.25,
+   "near": 0.5,
+   "side": "high"
+  },
+  {
+   "id": "cups_14",
+   "label": "Cups won by training 14, of 3",
+   "metric": "at",
+   "field": "cups",
+   "teacher": "Average",
+   "training": 14,
+   "curve": "cups",
+   "ok": 0.25,
+   "near": 0.75,
+   "side": "high"
+  },
+  {
+   "id": "coins_20",
+   "label": "Coins unspent at training 20",
+   "metric": "at",
+   "field": "coins",
+   "teacher": "Average",
+   "training": 20,
+   "curve": "coins",
+   "side": "both"
+  },
+  {
+   "id": "upgrades_20",
+   "label": "Upgrades bought by training 20, of 4",
+   "metric": "at",
+   "field": "upgrades",
+   "teacher": "Average",
+   "training": 20,
+   "curve": "upgrades",
+   "side": "both",
+   "ok": 0.5,
+   "near": 1.5
+  },
+  {
+   "id": "idle_avg",
+   "label": "Over-50% rule: trainings with no ranked bout, average trainer, %",
+   "metric": "ranked",
+   "rule": "Over 50%",
+   "field": "idle_pct",
+   "teacher": "Average",
+   "bar": "idle_pct",
+   "side": "low"
+  },
+  {
+   "id": "idle_sloppy",
+   "label": "Over-50% rule: trainings with no ranked bout, sloppy trainer, %",
+   "metric": "ranked",
+   "rule": "Over 50%",
+   "field": "idle_pct",
+   "teacher": "Sloppy",
+   "bar": "idle_pct",
+   "side": "low"
+  },
+  {
+   "id": "rvr_ombly",
+   "label": "Ombly, raised creature against raised, %",
+   "metric": "species",
+   "field": "raised_v_raised_pct",
+   "name": "Ombly",
+   "bar": "species",
+   "ok": 3,
+   "near": 6,
+   "side": "both"
+  },
+  {
+   "id": "rvr_dorbel",
+   "label": "Dorbel, raised creature against raised, %",
+   "metric": "species",
+   "field": "raised_v_raised_pct",
+   "name": "Dorbel",
+   "bar": "species",
+   "ok": 3,
+   "near": 6,
+   "side": "both"
+  },
+  {
+   "id": "rvr_kivit",
+   "label": "Kivit, raised creature against raised, %",
+   "metric": "species",
+   "field": "raised_v_raised_pct",
+   "name": "Kivit",
+   "bar": "species",
+   "ok": 3,
+   "near": 6,
+   "side": "both"
+  },
+  {
+   "id": "rvr_lankit",
+   "label": "Lankit, raised creature against raised, %",
+   "metric": "species",
+   "field": "raised_v_raised_pct",
+   "name": "Lankit",
+   "bar": "species",
+   "ok": 3,
+   "near": 6,
+   "side": "both"
+  }
+ ]
+}
