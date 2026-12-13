@@ -123,11 +123,12 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .tc-rec{text-align:center;font-weight:800;font-size:calc(var(--u)*5)}
 .tc-foot{display:flex;justify-content:space-between;gap:calc(var(--u)*2);font-size:calc(var(--u)*3.7);opacity:.8}
 .rsplit{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+.rleft{display:flex;flex-direction:column;gap:8px}#r-sk:empty{display:none}
 #r-ladder{width:100%;height:190px;display:block;flex:none}
 .rright{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;opacity:0;transition:opacity .35s}
 .rright.shown{opacity:1}
 .starrow{display:flex;gap:10px;align-items:center}
-#r-star{width:168px;height:146px;flex:none}
+#r-star{width:150px;height:130px;flex:none}
 .srows{flex:1;min-width:0;font-size:13px;display:grid;grid-template-columns:1fr auto;gap:1px 8px;align-content:center}
 .srows b{text-align:right;font-variant-numeric:tabular-nums}
 .res{display:grid;grid-template-columns:1fr auto;gap:2px 12px;font-size:14px} .res b{text-align:right;font-variant-numeric:tabular-nums}
@@ -210,7 +211,7 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
   .nextbar{grid-area:n} .hgrid .lcol{grid-area:l} .hright{grid-area:r;justify-content:flex-end}
   .tabs button{min-height:44px;flex-direction:row;gap:6px;font-size:12px}
   .oddcard .ov{font-size:24px}
-  #r-pic{width:34%;height:100%;min-height:120px}
+  .rleft{width:36%;height:100%}.rleft #r-pic{width:100%;flex:1;min-height:0;height:auto}
   .rright{flex:1}
   #w-cv{max-height:44vh}
   #f-after.full .rw{display:grid;grid-template-columns:38% 1fr;column-gap:18px;width:min(100%,780px);align-items:center}
@@ -312,7 +313,7 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
 
 <section class="screen" id="s-result">
   <div class="rsplit">
-    <canvas id="r-ladder" style="display:none"></canvas><canvas id="r-pic"></canvas>
+    <canvas id="r-ladder" style="display:none"></canvas><div class="rleft"><canvas id="r-pic"></canvas><div id="r-sk"></div></div>
     <div class="rright" id="r-right"><div class="grow scroll col" id="r-info"></div><div class="col" id="r-btns"></div></div>
   </div>
 </section>
@@ -1698,6 +1699,7 @@ function recPartner(en,c){ // the partner that works on the weakest skill; among
 function focusOf(en,rival){var wk=weakKey(en),sk=SKILL_OF[rival||'self']||[];return sk.indexOf(wk)>=0||!sk.length?wk:sk[0];}
 function shownOf(f,k){var t=f.tally[0],o=f.tally[1],n=f.s?f.s.n:[0,0,0,0,0,0];return k==='punch'?t.p:k==='kick'?t.k:k==='defence'?(o.pb||0)+(o.kb||0):k==='counters'?t.c:n[E.OUT];}
 var SHOWN_ONE={punch:'punch landed',kick:'kick landed',defence:'attack blocked',counters:'counter',movement:'step back'};
+function shownTxt(n,k){return n+' '+(n===1?SHOWN_ONE[k]:SHOWN_WORD[k]);}
 var SHOWN_WORD={punch:'punches landed',kick:'kicks landed',defence:'attacks blocked',counters:'counters',movement:'steps back'};
 function drawPartners(){
   var en=entry(),c=creature();if(!en||c.adult)return;closeSheet();fight=null;setEl(en.el);
@@ -1824,7 +1826,7 @@ function drawHome(){
   var cp='<button class="btn choice'+(ready?' main':'')+'" data-act="rank"><b>Compete</b><span>v '+o.name+' · '+(top?'stay top':'win for rung '+(i+2))+'</span></button>';
   var btn='<div class="row choices">'+tr+cp+'</div>'+(taught>=1&&more?'<div class="row"><button class="btn" data-act="teach">Fight the '+FOES[tk][0]+' again</button><button class="btn" data-act="drill">Change partner</button></div>':'');
   if(taught<1)line='Its weakest skill is '+skName(weakKey(en))+'. Train to raise its chance, or compete now.';
-  else line=(en.shownN?'So far you showed it '+en.shownN+' '+SHOWN_WORD[en.focus]+'. ':'')+(more?'Show it more, or let it practise what it saw.':'It has watched three bouts: let it practise.');
+  else line=(en.shownN?'So far you showed it '+shownTxt(en.shownN,en.focus)+'. ':'')+(more?'Show it more, or let it practise what it saw.':'It has watched three bouts: let it practise.');
   line+=paidLoss?'':'<br><span class="small">A loss pays no coins until it has trained again.</span>';
   $('h-btns').innerHTML=btn;$('h-line').innerHTML=line;
   show('home');
@@ -2189,39 +2191,34 @@ function showResult(){ // practice is over: measure it, keep it (or, if it made 
 // The result: the creature climbs the ladder of rivals first, then the numbers appear, then the player keeps or discards.
 var res={t:0,from:0,to:0,done:true,at:0};
 function focusLine(pr,a){var k=pr.focus,b0=pr.before.skills[k],b1=a.skills[k];
-  return 'You showed it '+(pr.shownN||0)+' '+SHOWN_WORD[k]+'. '+skName(k)+' '+b0+' → <b>'+b1+'</b>'+(b1>b0?'.':(b1<b0?': it did not stick this time.':': no change yet.'));}
+  return 'You showed it '+shownTxt(pr.shownN||0,k)+'. '+skName(k)+' '+b0+' → <b>'+b1+'</b>'+(b1>b0?'.':(b1<b0?': it did not stick this time.':': no change yet.'));}
 function drawResult(skip){
   var en=entry(),c=creature(),r=pr.res,o=CUPR[pr.ri],o0=pr.o0,o1=r.o1,up=o1>o0,dn=o1<o0,a=r.after;
   setEl(en.el);
   $('r-info').innerHTML='<div><span class="lab">Practice done · training '+c.round+'</span><h2 style="margin:2px 0 0">'+(r.held?'No better this time':(up?nm(en)+' got better':(dn?'A mixed practice':'Held steady')))+'</h2></div>'+
-    '<div class="oddcard"><div class="orow"><span>Chance to beat '+o.name+'</span><span><span class="dim" style="font-size:18px">'+o0+'%</span> <span style="color:'+(up?'var(--good)':'var(--dim)')+'">→</span> <span class="ov" style="color:'+(up?'var(--good)':(dn?'var(--bad)':'var(--el)'))+'">'+o1+'%</span></span></div>'+
+    '<div class="oddcard"><div class="orow"><span>Chance to beat '+o.name+'</span><span><span class="dim" style="font-size:18px">'+o0+'%</span> <span style="color:'+(up?'var(--good)':'var(--dim)')+'">→</span> <span class="ov" id="r-ov" style="color:'+(up?'var(--good)':(dn?'var(--bad)':'var(--el)'))+'">'+(up&&!skip&&!save.rm?o0:o1)+'%</span></span></div>'+
       '<div class="obar"><i id="r-ob" class="'+(up?'up':'')+'" style="width:'+o0+'%"></i>'+(up?'<i class="was" style="width:'+o0+'%"></i>':'')+'</div></div>'+
     '<div class="oddcard"><span class="lab" style="margin:0">What changed</span><span class="small">'+(r.held?'Practice made it worse, so '+nm(en)+' kept the habits it had. What you showed it still counts next time.':r.habit+(dn?' It got better against the training dummies but a little worse against '+o.name+'.':''))+(r.belt?' <b>New belt: '+BELTS[en.belt][0]+'.</b>':'')+'</span>'+
-      (pr.focus?'<span class="small">'+focusLine(pr,a)+'</span>':'')+'<span class="small dim">'+weakLine(a.skills)+'</span><button class="linkbtn" data-act="rdetails" style="align-self:flex-start">Details: skills, rivals, brain</button></div>';
+      (pr.focus?'<span class="small">'+focusLine(pr,a)+'</span>':'')+'<span class="small dim">'+weakLine(a.skills)+'</span></div>';
+  var skc='<div class="oddcard" style="flex-direction:row;align-items:center;gap:10px"><canvas id="r-star"></canvas><div class="col" style="gap:4px;align-items:flex-start"><span class="lab" style="margin:0">Skills</span><span class="small dim">Dotted: before. Solid: now.</span><button class="linkbtn" data-act="rdetails">All details</button><button class="linkbtn" data-act="brain">Its brain</button></div></div>',wide=innerWidth>innerHeight&&innerHeight<=540;
+  $('r-sk').innerHTML=wide?skc:'';if(!wide)$('r-info').innerHTML+=skc;
   $('r-btns').innerHTML='<div class="row choices"><button class="btn choice" data-act="rhome"><b>Back to the yard</b><span>Train more first</span></button><button class="btn choice main" data-act="rgo"><b>Compete</b><span>v '+o.name+' · '+o1+'% chance</span></button></div>';
   $('r-right').classList.add('shown');res={t:0,from:0,to:0,done:true,at:0};
-  show('result');paintPic(0);
+  res.cheer=up&&!r.held&&!skip&&!save.rm;show('result');paintPic(0);paintStar();
   setTimeout(function(){var b=$('r-ob');if(b)b.style.width=o1+'%';},save.rm?0:250);
-  if(!skip)tone(up?760:(dn?300:560),.3);
+  if(res.cheer){var el=$('r-ov'),t0=performance.now(),last=o0;(function tick(now){var k=Math.min(1,(now-t0-250)/1100),v=Math.round(o0+(o1-o0)*Math.max(0,k));if($('r-ov')!==el)return;if(v!==last){last=v;el.textContent=v+'%';if(v%3===0||v===o1)tone(420+6*v,.04,'triangle',.035);}if(k<1)requestAnimationFrame(tick);})(t0);
+    [1500,1900,2300].forEach(function(ms){setTimeout(function(){if(view==='result'){tone(170,.1,'square',.06);buzz(20);}},ms);}); // its one-two-three
+    [[2800,523],[2920,659],[3040,784],[3200,1047]].forEach(function(n){setTimeout(function(){if(view==='result')tone(n[1],n[0]===3200?.4:.12,'triangle',.07);},n[0]);});setTimeout(function(){if(view==='result')buzz(60);},3200);}
+  else if(!skip)tone(up?760:(dn?300:560),.3);
 }
 function resultFrame(dt){if(!pr||!pr.res)return;res.t+=dt;paintPic(save.rm?0:res.t);}
-function paintPic(t){var en=entry(),cv=$('r-pic');if(!en||!cv)return;var g=fit(cv),ctx=g.ctx,W=g.w,H=g.h,sz=Math.min(H*0.92,W*0.6);
-  ctx.clearRect(0,0,W,H);rrect(ctx,0,0,W,H,16);ctx.fillStyle=PALE[en.el];ctx.fill();shadow(ctx,W/2,H*0.97,sz);
-  SparlingArt.draw(ctx,{x:W/2,y:H*0.97,size:sz,facing:1,species:en.sp,element:en.el,belt:beltCol(en),pose:'idle',time:t});}
-function paintLadder(pos,hop){
-  var en=entry(),g=fit($('r-ladder')),ctx=g.ctx,W=g.w,H=g.h,a=pr.res.after,N=a.per.length,ink=DARK[en.el],i,y;
-  ctx.clearRect(0,0,W,H);ctx.beginPath();if(ctx.roundRect)ctx.roundRect(0,0,W,H,14);else ctx.rect(0,0,W,H);ctx.fillStyle=PALE[en.el];ctx.fill();
-  var gy=H-18,sp=(H-40)/(N+0.9),lx=Math.max(70,W*0.36),lw=Math.min(54,sp*1.3),size=Math.min(sp*1.05,lx*0.9),yr=function(r){return gy-r*sp;};
-  ctx.strokeStyle=ink;ctx.lineCap='round';ctx.lineWidth=4;
-  ctx.beginPath();ctx.moveTo(lx-lw/2,gy);ctx.lineTo(lx-lw/2,yr(N)-sp*0.5);ctx.moveTo(lx+lw/2,gy);ctx.lineTo(lx+lw/2,yr(N)-sp*0.5);ctx.stroke();
-  ctx.globalAlpha=0.35;ctx.beginPath();ctx.moveTo(8,gy);ctx.lineTo(W-8,gy);ctx.stroke();ctx.globalAlpha=1;
-  ctx.textBaseline='middle';ctx.textAlign='left';
-  for(i=1;i<=N;i++){y=yr(i);ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(lx-lw/2,y);ctx.lineTo(lx+lw/2,y);ctx.stroke();
-    var won=a.per[i-1]*2>a.perN[i-1];ctx.fillStyle=ink;ctx.globalAlpha=won?1:0.6;ctx.font=(won?'800':'600')+' 13px system-ui,sans-serif';ctx.fillText(FOES[E.LADDER_NAMES[i-1]][0]+(won?' ✓':''),lx+lw/2+10,y,W-(lx+lw/2+10)-4);ctx.globalAlpha=1;}
-  if(res.from!==res.to){y=yr(res.from);ctx.setLineDash([4,5]);ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(lx,y-size*0.5,size*0.34,size*0.5,0,0,6.2832);ctx.stroke();ctx.setLineDash([]);} // where it stood before
-  SparlingArt.draw(ctx,{x:lx+size*0.05,y:yr(pos)-size*(hop||0),size:size,facing:1,species:en.sp,element:en.el,belt:beltCol(en),pose:'idle',time:0});
-  ctx.textBaseline='alphabetic';
-}
+function paintPic(t){var en=entry(),cv=$('r-pic');if(!en||!cv)return;var g=fit(cv),ctx=g.ctx,W=g.w,H=g.h,sz=Math.min(H*0.8,W*0.6),o={x:W/2,y:H*0.97,size:sz,facing:1,species:en.sp,element:en.el,belt:beltCol(en),pose:'idle',time:t},u,i,j=0;
+  ctx.clearRect(0,0,W,H);rrect(ctx,0,0,W,H,16);ctx.fillStyle=PALE[en.el];ctx.fill();
+  if(res&&res.cheer){ // it got better: a one-two-three, then it jumps for joy
+    if(t>=1.4&&t<2.6){u=((t-1.4)%0.4)/0.4;o.pose='punch';o.reach=sz*0.55;if(u<0.25){o.phase=0;o.p=u/0.25;}else if(u<0.55){o.phase=1;o.p=(u-0.25)/0.3;}else{o.phase=2;o.p=(u-0.55)/0.45;}}
+    else if(t>=2.8&&t<4.4){u=((t-2.8)%0.8)/0.8;j=Math.sin(u*Math.PI)*sz*0.22;
+      for(i=0;i<10;i++){var a=i*0.628+t,rd=sz*(0.5+0.25*((t-2.8)%0.8));ctx.globalAlpha=Math.max(0,1-((t-2.8)%0.8)/0.8);ctx.fillStyle=i%2?'#FFD23F':MID[en.el];ctx.beginPath();ctx.arc(W/2+Math.cos(a)*rd,H*0.97-sz*0.5+Math.sin(a)*rd*0.7,sz*0.022,0,6.2832);ctx.fill();}ctx.globalAlpha=1;}}
+  shadow(ctx,W/2,H*0.97,sz*(1-j/sz*0.6));o.y-=j;SparlingArt.draw(ctx,o);}
 function paintStar(){if($('r-star'))spider($('r-star'),pr.before.skills,pr.res.after.skills);}
 function spider(cv,s0,s1){ // five skills: before (dotted, if given) and now (in its coat colour)
   var en=entry(),g=fit(cv),ctx=g.ctx,W=g.w,H=g.h,P=SparlingArt.palette(en.sp,en.el),ink=DARK[en.el],cx=W/2,cy=H/2+5,R=Math.min(W,H)*0.29,i,k,STAT=SKL;
@@ -2499,15 +2496,19 @@ function press(k,down){
 var pads=document.querySelectorAll('[data-pad]');
 for(var pi=0;pi<pads.length;pi++)(function(b){
   var k=b.dataset.pad;
-  b.addEventListener('pointerdown',function(e){e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(x){}b.classList.add('dn');press(k,true);});
-  var up=function(e){b.classList.remove('dn');press(k,false);};
+  var mv=k==='l'||k==='r',held=false,L=document.querySelector('[data-pad=l]'),Rr=document.querySelector('[data-pad=r]');
+  b.addEventListener('pointerdown',function(e){e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(x){}b.classList.add('dn');held=true;press(k,true);});
+  if(mv)b.addEventListener('pointermove',function(e){ // keep the thumb down and slide between Back and In (Alec, 13 Dec 2026)
+    if(!held)return;var a=L.getBoundingClientRect(),c=Rr.getBoundingClientRect(),side=e.clientX<(a.right+c.left)/2?'l':'r';
+    if((side==='l')!==L.classList.contains('dn')){L.classList.toggle('dn',side==='l');Rr.classList.toggle('dn',side==='r');press('l',side==='l');press('r',side==='r');buzz(8);}});
+  var up=function(e){if(!held&&!b.classList.contains('dn'))return;held=false;b.classList.remove('dn');press(k,false);if(mv){L.classList.remove('dn');Rr.classList.remove('dn');press('l',false);press('r',false);}};
   b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up);
   b.addEventListener('contextmenu',function(e){e.preventDefault();});
 })(pads[pi]);
 var KEYS={ArrowLeft:'l',ArrowRight:'r',a:'p',A:'p',s:'k',S:'k',d:'b',D:'b'};
 document.addEventListener('keydown',function(e){if(e.target&&e.target.tagName==='INPUT'){if(e.key==='Enter'&&e.target.id==='x-name')act('name-ok');return;}var k=KEYS[e.key];if(k&&!e.repeat){press(k,true);e.preventDefault();}});
 document.addEventListener('keyup',function(e){var k=KEYS[e.key];if(k)press(k,false);});
-window.addEventListener('resize',function(){if(view==='card')sizeCard();if(view==='result'&&pr&&pr.res)paintPic(res.t);if(view==='fight'&&fight)layoutFight();if(view==='home')drawChart();if(view==='brain')paintBrain();});
+window.addEventListener('resize',function(){if(view==='card')sizeCard();if(view==='result'&&pr&&pr.res){var ch0=res.cheer,t0r=res.t;drawResult(true);res.cheer=ch0;res.t=t0r;paintPic(res.t);}if(view==='fight'&&fight)layoutFight();if(view==='home')drawChart();if(view==='brain')paintBrain();});
 document.addEventListener('input',function(e){if(e.target&&e.target.id==='m-me'){save.me=clean(e.target.value).slice(0,14);store();}});
 document.addEventListener('visibilitychange',function(){if(document.hidden){store();if(fight&&fight.kind==='teach'&&!fight.done&&fight.w.t>0)fight.paused=true;}});
 window.addEventListener('pagehide',store);
