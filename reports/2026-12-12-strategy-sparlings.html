@@ -1606,11 +1606,12 @@ var MAXTAUGHT=3;
 /* ---------- save ---------- */
 var coarse=(function(){try{return matchMedia('(pointer: coarse)').matches}catch(e){return false}})();
 var prefRM=(function(){try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}})();
-var save={v:1,fv:4,cx:2,coins:0,eggs:['sp1'],list:[],cur:-1,snd:true,vib:true,fs:coarse,rm:prefRM,legacy:0};
+var save={v:1,fv:4,cx:2,bx:1,coins:0,eggs:['sp1'],list:[],cur:-1,snd:true,vib:true,fs:coarse,rm:prefRM,legacy:0};
 function load(){try{var s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(s&&s.v===1&&Array.isArray(s.list)){for(var k in s)save[k]=s[k];
   var keep=save.list.filter(function(e){return e&&e.g===2});if(keep.length!==save.list.length){save.legacy=save.list.length-keep.length;save.list=keep;save.cur=keep.length?0:-1;}
   save.list.forEach(function(e){if(e.per&&e.per.length!==E.LADDER_NAMES.length){e.per=null;e.perN=null;}});
   save.coins=save.coins||0;if(!s.cx)save.coins=Math.round(save.coins*2.5);save.cx=2; // coins were scaled by 2.5 on 13 Dec 2026: balances earned before then are scaled once
+  if(!s.bx){var OLDB=[260,350,440,575,700,875,1100,1300];save.list.forEach(function(e){var u=e.bu||4,j;if(u>4&&!e.card){for(j=Math.max(4,e.par?6:4);j<u;j++)save.coins+=OLDB[j-4];e.bu=4;e.odds=null;}});save.bx=1;} // the brain is 4 units since 13 Dec 2026 (units 5 to 12 measured no gain): those bought are refunded at what they cost
   if(!save.eggs){save.eggs=['sp1'];save.list.forEach(function(e){if(save.eggs.indexOf(e.sp)<0)save.eggs.push(e.sp);});}
   save.list.forEach(function(e){if(!e.card&&!e.bu)e.bu=E.DEFAULTS.units[Math.min(e.round||0,E.DEFAULTS.units.length-1)];});
   save.fv=4;}}catch(e){}}
@@ -1804,12 +1805,12 @@ function weakest(sk){var i,low=0;for(i=1;i<SKL.length;i++)if(sk[SKL[i][0]]<sk[SK
 function weakLine(sk){var i=weakest(sk);return 'Weakest skill: '+SKL[i][1]+' '+sk[SKL[i][0]]+'. '+SKL[i][2];}
 var OPEN_AT=3;
 /* ---------- the quick loop (12 Dec 2026): fight, practise, one ranked bout, paid in coins ---------- */
-var PAY={loss:15,win:50,first:50,belt:75,cup:[375,750,1500]},BRAIN_COST=[260,350,440,575,700,875,1100,1300],EGG_COST={sp2:1500,sp3:2500,sp4:4000},BREED_AT=1,BRED_UNITS=6,BRED_MIX=0.35,SPAN=12;
+var PAY={loss:15,win:50,first:50,belt:75,cup:[375,750,1500]},BRAIN_COST=[150,300,500],BRAIN_MAX=4,BRAIN_START=1,EGG_COST={sp2:1500,sp3:2500,sp4:4000},BREED_AT=1,BRED_UNITS=2,BRED_MIX=0.35,SPAN=12;
 function coinTag(n){return '<span class="coin">'+coinSvg(16)+' '+n+'</span>';}
 function coinSvg(sz){return '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-3px"><circle cx="12" cy="12" r="9.5" fill="#FFD23F" stroke="#0a0f18" stroke-width="1.6"/><circle cx="12" cy="12" r="5.6" fill="none" stroke="#B98300" stroke-width="1.6"/></svg>';}
 function pay(n,why){save.coins=(save.coins||0)+n;store();trk('coins',{n:n,why:why,total:save.coins});}
 function units(en){return en.bu||4;}
-function brainCost(en){var u=units(en);return u>=12?0:BRAIN_COST[u-4];}
+function brainCost(en){var u=units(en);return u>=BRAIN_MAX?0:BRAIN_COST[u-1];} // a creature hatches with 1 unit; units 2, 3 and 4 are bought and each really helps (bot runs: 45-60, 72-77, 81-85, 78-87% ladder wins); more than 4 adds nothing
 function ownsEgg(k){return (save.eggs||['sp1']).indexOf(k)>=0;}
 function canBreed(){return save.list.length>=BREED_AT;}
 function rungName(en){var r=en.rung||0;return r>=CUPR.length?'top of the league':'rung '+(r+1)+' of '+CUPR.length;}
@@ -1884,14 +1885,14 @@ function drawMe(career){ // the creature's own page: skills, brain, record, and 
   if(view==='home'||view==='partner'||view==='shop')meFrom=view;else if(view==='fight')meFrom='home';
   closeSheet();fight=null;setEl(en.el);var sk=en.sk||{},wk=weakKey(en),u=units(en),bc=brainCost(en),i,h='',cupWon=en.cups&&(en.cups[0]||en.cups[1]||en.cups[2]),ri=rungIdx(en);
   $('m-name').textContent=career?'Raise an egg from '+nm(en):nm(en);$('m-chip').innerHTML=SP[en.sp].n+' · '+EL[en.el]+' · '+beltName(en)+' '+trophies(en);
-  var steps='<ol class="steps3 small"><li><b>Retire '+nm(en)+'.</b> Its card is measured and fixed for good. It stops training, but can still enter cups.</li><li><b>Its egg appears.</b> A new '+SP[en.sp].n+' that starts with a faint copy of '+nm(en)+"'s habits and "+BRED_UNITS+' brain units, not 4.</li><li><b>Pick its element and name</b>, then teach it as usual. It starts at the bottom of the league.</li></ol>';
+  var steps='<ol class="steps3 small"><li><b>Retire '+nm(en)+'.</b> Its card is measured and fixed for good. It stops training, but can still enter cups.</li><li><b>Its egg appears.</b> A new '+SP[en.sp].n+' that starts with a faint copy of '+nm(en)+"'s habits and "+BRED_UNITS+' brain units, not 1.</li><li><b>Pick its element and name</b>, then teach it as usual. It starts at the bottom of the league.</li></ol>';
   if(career){h='<div class="shcard"><div class="merow">'+lookTag(en.sp,en.el,'',96)+'<span class="small" style="flex:1 1 180px">'+(cupWon?nm(en)+' has won a cup, so it can retire a champion.':nm(en)+' can retire once it has won a cup. The first is the '+CUPS[0][0]+', at rung 4.')+'</span></div>'+steps+'</div>'+
       (cupWon?'<p class="small dim" style="margin:0">Retiring cannot be undone.</p><button class="btn main" data-act="retire">Retire '+nm(en)+' and raise its egg</button>':'')+'<button class="btn" data-act="mex">'+(cupWon?'Not yet':'Back')+'</button>';}
   else{h='<div class="shcard"><div class="merow">'+lookTag(en.sp,en.el,'',96)+'<canvas id="m-star"></canvas><span class="small" style="flex:1 1 150px"><b>'+rankName(Math.min(ri,CUPR.length-1))+'</b> · rung '+(Math.min(ri,CUPR.length-1)+1)+' of 12<br>Won '+(en.w||0)+' · Lost '+(en.l||0)+'<br>Trained '+c.round+' time'+(c.round===1?'':'s')+'</span></div></div><div class="skstrip">';
     for(i=0;i<SKL.length;i++)h+='<div class="'+(SKL[i][0]===wk?'weak':'')+'"><b>'+(sk[SKL[i][0]]||0)+'</b>'+SKL[i][1]+'</div>';
     h+='</div><p class="small" style="margin:0"><b>To raise '+skName(wk)+':</b> '+SKL[weakest(sk)][2]+'</p>'+(en.tr&&rushLine(en.tr.a)?'<p class="small" style="margin:0"><b>Coach:</b> so far it has mostly seen you walk in and punch. That style struggles higher up the league. Show it blocks and kicks too.</p>':'')+
-      '<div class="shcard"><div class="shoprow"><span><b>Brain: '+u+' of 12 units</b><span class="small dim">Bought with coins in the shop.</span></span><button class="btn" data-act="brain">Look</button></div>'+
-      (u<12?'<div class="shoprow"><span><b>Brain unit '+(u+1)+'</b><span class="small dim">'+bc+' coins in the shop. You have '+(save.coins||0)+'.</span></span><button class="btn" data-act="shop">Shop</button></div>':'')+'</div>'+
+      '<div class="shcard"><div class="shoprow"><span><b>Brain: '+Math.min(u,BRAIN_MAX)+' of '+BRAIN_MAX+' units</b><span class="small dim">Each unit lets it hold more of what you teach it.</span></span><button class="btn" data-act="brain">Look</button></div>'+
+      (u<BRAIN_MAX?'<div class="shoprow"><span><b>Brain unit '+(u+1)+'</b><span class="small dim">'+bc+' coins in the shop. You have '+(save.coins||0)+'.</span></span><button class="btn" data-act="shop">Shop</button></div>':'')+'</div>'+
       '<div class="shcard"><div class="shoprow"><span><b>Raise an egg from '+nm(en)+'</b><span class="small dim">'+(cupWon?'It has won a cup: retire it a champion and its egg starts with its habits.':'Once it wins a cup it can retire, and its egg starts with its habits.')+'</span></span><button class="btn'+(cupWon?' main':'')+'" data-act="career">'+(cupWon?'Raise':'How')+'</button></div></div>';}
   $('m-body').innerHTML=h;show('me');$('m-body').scrollTop=0;if(!career&&en.sk)spider($('m-star'),null,en.sk);}
 function openCup(en,c){var k;if(!en||c.adult)return -1;for(k=0;k<3;k++)if((en.rung||0)>=4*(k+1)&&!(en.cups&&en.cups[k]))return k;return -1;} // the lowest cup this creature may enter and has not won (Alec: the league never sent him to the cups, so he missed them)
@@ -1903,7 +1904,7 @@ function nextTeach(en,c){ // who the main button fights: the dummy that fights l
   if(en.per)for(i=1;i<4;i++)if(en.per[i]/en.perN[i]<en.per[best]/en.perN[best])best=i;
   return E.LADDER_NAMES[en.per?best:c.round%4];}
 function rivalsHTML(per,perN,nx,tap,c){var h='',i,k;for(i=0;i<E.LADDER_NAMES.length;i++){k=E.LADDER_NAMES[i];h+='<'+(tap?'button data-drill="'+k+'"'+(c&&!isOpen(k,c)?' disabled':''):'div')+' class="rv'+(per[i]*2>perN[i]?' ok':(k===nx?' nx':''))+'"><b>'+FOES[k][0]+'</b>'+(per[i]%1?per[i].toFixed(1):per[i])+' of '+perN[i]+'</'+(tap?'button':'div')+'>';}return h;}
-function stageName(c){var u=E.unitsOn(c);return c.adult?'Retired':(u<6?'Hatchling':(u<9?'Youngster':(u<12?'Nearly grown':'Grown')));}
+function stageName(c){var u=E.unitsOn(c);return c.adult?'Retired':(u<2?'Hatchling':(u<3?'Youngster':(u<4?'Nearly grown':'Grown')));}
 
 /* ---------- hatching: pick an egg, pick its element, tap to hatch, name it ---------- */
 var MID={fire:'#D85A30',water:'#378ADD',earth:'#BA7517',air:'#7F77DD'},DARK={fire:'#712B13',water:'#0C447C',earth:'#633806',air:'#3C3489'};
@@ -2008,7 +2009,7 @@ function hatchFrame(dt){
 function makeCreature(sp,el,name){
   var seed=(Math.random()*4294967296)>>>0;save.legacy=0;
   var par=save.breed!=null?save.list[save.breed]:null,bred=par&&par.sp===sp&&par.net;save.breed=null;
-  save.list.push({sp:sp,el:el,name:clean(name),seed:seed,g:2,bg:1,bu:bred?BRED_UNITS:4,rung:0,par:bred?nm(par):null,round:0,taught:0,hist:[],card:null,w:0,l:0});
+  save.list.push({sp:sp,el:el,name:clean(name),seed:seed,g:2,bg:1,bu:bred?BRED_UNITS:BRAIN_START,rung:0,par:bred?nm(par):null,round:0,taught:0,hist:[],card:null,w:0,l:0});
   save.cur=save.list.length-1;live={};var c=creature(),en=entry();
   if(bred){['w1','b1','w2','b2'].forEach(function(k){for(var q=0;q<c.net[k].length;q++)c.net[k][q]=c.net[k][q]*(1-BRED_MIX)+par.net[k][q]*BRED_MIX;});} // a faint copy of the parent's habits
   var m=E.measure(c,80);en.hist.push([m.wins,0]);progress(en,c,m);persist();
@@ -2344,7 +2345,7 @@ function coinFly(got){ // the total counts up while coins fly to it
   buzz(got>=40?60:25);}
 function rewardPanel(win,first,foe,got,lines,why){ // after a ranked bout: the result, the climb, the coins counting up, and what they buy now
   var en=entry(),c=creature(),r=en.rung||0,top=r>=CUPR.length,u=units(en),bc=brainCost(en),have=save.coins||0,nxt,h;
-  if(u<12)nxt='<b>Brain unit '+(u+1)+' costs '+bc+'</b><br><span class="small dim">'+(have>=bc?'You can buy it now.':'You need '+(bc-have)+' more coins.')+'</span>';
+  if(u<BRAIN_MAX)nxt='<b>Brain unit '+(u+1)+' costs '+bc+'</b><br><span class="small dim">'+(have>=bc?'You can buy it now.':'You need '+(bc-have)+' more coins.')+'</span>';
   else nxt='<b>Brain is full</b><br><span class="small dim">Save for a new egg in the shop.</span>';
   if(win&&first&&(r===4||r===8||r===12))nxt='<b>'+CUPS[r/4-1][0]+' is open</b><br><span class="small dim">'+nm(en)+' has beaten every '+TIERS[r/4-1]+'. Now beat all four in a row for the cup.</span>';var cupNow=win&&first&&(r===4||r===8||r===12)?r/4-1:-1;
   h='<div class="rw"><div class="rwl"><span class="rk" style="color:'+(win?'#FFD23F':'#9aa9bd')+'">'+(win?'Ranked win':'Ranked loss')+'</span><h2 style="margin:0">'+(win?nm(en)+' beat '+foe:foe+' won')+'</h2>'+
@@ -2353,7 +2354,7 @@ function rewardPanel(win,first,foe,got,lines,why){ // after a ranked bout: the r
     usedLine()+(got?'<div class="rcoin">'+coinSvg(36)+'+'+got+'</div>':'')+'<p class="small dim" style="margin:0">'+lines+' · you have '+coinSvg(14)+' <b id="paid-n">'+(have-got)+'</b></p>'+
     '<div class="rnext">'+nxt+'</div>'+
     (cupNow>=0?'<button class="btn cupbtn" data-cup="'+cupNow+'">'+cupIcon(CUPS[cupNow][1],26)+'<span><b>Enter the '+CUPS[cupNow][0]+'</b></span></button><button class="btn" data-act="home">Back to the yard</button></div></div>':
-    '<button class="btn main" data-act="home">Back to the yard</button>'+(u<12&&have>=bc?'<button class="btn" data-act="shop">Shop: brain unit '+bc+'</button>':'<button class="btn" data-act="shop">Shop</button>')+'</div></div>');
+    '<button class="btn main" data-act="home">Back to the yard</button>'+(u<BRAIN_MAX&&have>=bc?'<button class="btn" data-act="shop">Shop: brain unit '+bc+'</button>':'<button class="btn" data-act="shop">Shop</button>')+'</div></div>');
   setTimeout(function(){coinFly(got);
     var cv=document.getElementById('w-cv');if(cv){var g=fit(cv),sz=Math.min(g.w,g.h)*0.9;g.ctx.clearRect(0,0,g.w,g.h);shadow(g.ctx,g.w/2,g.h*0.96,sz);SparlingArt.draw(g.ctx,{x:g.w/2,y:g.h*0.95,size:sz,facing:1,species:en.sp,element:en.el,belt:beltCol(en),pose:win?'idle':'idle',time:0.4});}},60);
   return h;}
@@ -2362,7 +2363,7 @@ function drawShop(){ // the shop is a page of its own (Alec, 13 Dec 2026: "a wei
   var en=entry(),c=creature(),u=units(en),bc=brainCost(en),have=save.coins||0,k,h='',live=en&&!c.adult,cupWon=en&&en.cups&&(en.cups[0]||en.cups[1]||en.cups[2]);
   closeSheet();fight=null;if(en)setEl(en.el);
   $('sh-coins').innerHTML=coinSvg(22)+have;$('sh-tabs').innerHTML=tabsHTML('shop');
-  if(live){h+='<p class="lab shsec">For '+nm(en)+'</p><div class="shcard"><div class="shoprow"><span><b>'+(u>=12?'Brain is full':'Brain unit '+(u+1)+' of 12')+'</b><span class="small dim">'+(u>=12?nm(en)+' has all twelve working units.':'One more working unit in '+nm(en)+"'s brain.")+'</span></span>'+(u>=12?'':'<button class="btn'+(have>=bc?' main':'')+'" data-buy="brain"'+(have>=bc?'':' disabled')+'>'+bc+' '+coinSvg(14)+'</button>')+'</div>'+
+  if(live){h+='<p class="lab shsec">For '+nm(en)+'</p><div class="shcard"><div class="shoprow"><span><b>'+(u>=BRAIN_MAX?'Brain is full':'Brain unit '+(u+1)+' of '+BRAIN_MAX)+'</b><span class="small dim">'+(u>=BRAIN_MAX?nm(en)+' has all four working units.':'One more working unit, so '+nm(en)+' can hold more of what you teach it.')+'</span></span>'+(u>=BRAIN_MAX?'':'<button class="btn'+(have>=bc?' main':'')+'" data-buy="brain"'+(have>=bc?'':' disabled')+'>'+bc+' '+coinSvg(14)+'</button>')+'</div>'+
     '<div class="shoprow"><span><b>Brain picture</b><span class="small dim">See its '+u+' working units.</span></span><button class="btn" data-act="brain">Look</button></div></div>';}
   h+='<p class="lab shsec">Eggs</p><div class="shcard">';
   for(k in EGG_COST)h+='<div class="shoprow"><span><b>'+SP[k].n+' egg</b><span class="small dim">'+SP[k].t+'</span></span>'+(ownsEgg(k)?'<span class="small dim">Owned</span>':'<button class="btn'+(have>=EGG_COST[k]?' main':'')+'" data-buy="'+k+'"'+(have>=EGG_COST[k]?'':' disabled')+'>'+EGG_COST[k]+' '+coinSvg(14)+'</button>')+'</div>';
@@ -2371,7 +2372,7 @@ function drawShop(){ // the shop is a page of its own (Alec, 13 Dec 2026: "a wei
   h+='<p class="small dim">Coins: '+PAY.win+' for a ranked win, '+PAY.first+' more for a new rung, '+PAY.belt+' for a new belt, '+PAY.loss+' for a loss (once until it trains again), and more for cups.</p>';
   $('sh-body').innerHTML=h;show('shop');}
 function buy(k){var en=entry(),c=creature(),cost=k==='brain'?brainCost(en):EGG_COST[k];if(!cost||(save.coins||0)<cost)return;
-  if(k==='brain'){if(c.adult||units(en)>=12)return;en.bu=units(en)+1;c.bu=en.bu;}else{if(ownsEgg(k))return;save.eggs.push(k);}
+  if(k==='brain'){if(c.adult||units(en)>=BRAIN_MAX)return;en.bu=units(en)+1;c.bu=en.bu;}else{if(ownsEgg(k))return;save.eggs.push(k);}
   save.coins-=cost;store();trk('shop_buy',{item:k==='brain'?'brain'+en.bu:k,cost:cost,total:save.coins});SFX.buy();drawShop();if(k==='brain'){var bb=document.querySelector('#sh-body .shcard');if(bb)bb.classList.add('unitpop');}}
 function retire(){ // its card is measured now and never changes again
   var en=entry(),c=creature();if(!en||c.adult)return;closeSheet();c.card=E.weighIn(c);c.adult=true;en.card=c.card;en.due=0;en.grown=new Date().toISOString().slice(0,10);en.style=styleLine(en,c);en.rev=0;
@@ -2579,10 +2580,10 @@ function topBy(n,count,val){var a=[],i;for(i=0;i<n;i++)a.push(i);a.sort(function
 // Drawn like the creature itself: on its element's pale panel, in its own coat colour with its dark outline, and its gloves for the six moves.
 function paintBrain(){
   var c=creature(),en=entry();if(!c||!en)return;
-  var net=c.net,NI=E.NI,NA=E.NA,NH=net.b1.length,on=E.unitsOn(c);
-  $('b-sub').textContent='21 senses, '+(on<NH?on+' of '+NH:NH)+' hidden units, 6 moves'; // set before measuring: it can wrap and change the canvas's height
+  var net=c.net,NI=E.NI,NA=E.NA,NHR=net.b1.length,NH=Math.min(NHR,BRAIN_MAX),on=Math.min(E.unitsOn(c),NH); // the picture shows the four units a brain can have
+  $('b-sub').textContent='21 senses, '+Math.min(on,BRAIN_MAX)+' of '+BRAIN_MAX+' working units, 6 moves'; // set before measuring: it can wrap and change the canvas's height
   var g=fit($('b-cv')),ctx=g.ctx,W=g.w,H=g.h,i,j,k,sel=brain.sel,P=SparlingArt.palette(en.sp,en.el),ink=DARK[en.el]||P.line;
-  var w1=function(i,j){return j<on?net.w1[j*NI+i]:0;},w2=function(j,k){return j<on?net.w2[k*NH+j]:0;};
+  var w1=function(i,j){return j<on?net.w1[j*NI+i]:0;},w2=function(j,k){return j<on?net.w2[k*NHR+j]:0;};
   ctx.clearRect(0,0,W,H);
   ctx.beginPath();if(ctx.roundRect)ctx.roundRect(0,0,W,H,14);else ctx.rect(0,0,W,H);ctx.fillStyle=PALE[en.el]||'#EEEDFE';ctx.fill();
   var lab=Math.min(96,W*0.28),xi=lab+16,xo=W-Math.min(70,W*0.22),xh=(xi+xo)/2,top=14,bot=H-14,step=(bot-top)/(NI+(SGROUP.length-1)*0.9);
@@ -2688,8 +2689,8 @@ function how(){
     '<li><b>Compete:</b> it fights its next league rival on its own. A win climbs a rung and pays coins; a loss pays a little, once until it trains again. There are twelve rivals in three leagues: Beginner, Amateur and Pro. Belts mark league results: the first ranked win, each cup, and rungs 6 and 10. In ranked bouts, moves you showed it are called out as it uses them.</li>'+
     '<li><b>Cups:</b> beat a league\'s four rivals and its cup opens. A cup is those four in a row.</li>'+
     '<li><b>Skills and brain:</b> tap your creature on the yard to see its five skills, its weakest one, its record and a picture of its brain.</li>'+
-    '<li><b>Champions:</b> a creature that has won a cup can retire. Its card is measured and fixed, and you can raise an egg from it: a new creature of the same kind that starts with a faint copy of its habits and 6 brain units.</li>'+
-    '<li><b>Coins</b> buy brain units and new kinds of egg in the shop. An element is a look, not a power.</li>'+
+    '<li><b>Champions:</b> a creature that has won a cup can retire. Its card is measured and fixed, and you can raise an egg from it: a new creature of the same kind that starts with a faint copy of its habits and 2 brain units, not 1.</li>'+
+    '<li><b>Coins</b> buy brain units and new kinds of egg in the shop. A creature hatches with 1 brain unit and can have 4; each one lets it hold more of what you teach it. An element is a look, not a power.</li>'+
     '<li>With a keyboard: arrow keys to move, A to punch, S to kick, D to block.</li></ul>'+
     '<a class="back" href="../">← Noodle Games</a>');
 }
