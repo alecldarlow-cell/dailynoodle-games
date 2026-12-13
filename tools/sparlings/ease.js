@@ -1,0 +1,12 @@
+const pool=[...require('./pool-0.json'),...require('./pool-1.json')];
+const m=[...require('./m2-0.json'),...require('./m2-1.json')].sort((a,b)=>a.i-b.i);
+const mean=v=>v.reduce((a,b)=>a+b,0)/v.length;
+m.forEach(x=>{x.p=pool[x.i];x.mean=x.st.map(mean);x.stuck=x.st.map(v=>v.filter(z=>z<10).length);});
+const ch=require('./chosen3.json'),idx=ch.map(c=>m.find(x=>x.p.seed===c.seed&&x.p.sp===c.sp));
+const sty=p=>['rusher','kicker','blocker'].includes(p.style)?p.style:(p.care==='careful'?'sharp':'soft');
+const used=new Set(idx.slice(0,9).map(x=>x.i)),T=[46,41,36],out=idx.slice(0,9);
+const all=m,find=(mn,s3,s4,sp)=>all.find(x=>Math.round(x.mean[4])===mn&&x.stuck[3]===s3&&x.stuck[4]===s4&&x.p.sp===sp);
+const ember=idx[8];out.length=8;[find(57,5,4,'sp2'),ember,find(45,15,8,'sp3'),find(44,12,7,'sp2')].forEach(x=>out.push(x));
+const names=ch.map(c=>c.name);
+out.forEach((x,i)=>i>=7&&console.log(i+1,names[i],sty(x.p),x.p.sp,'mean 1/2/3/5/8:',x.mean.map(Math.round).join(' '),'stuck:',x.stuck.join(' ')));
+require('fs').writeFileSync('chosen4.json',JSON.stringify(out.map((x,i)=>({name:names[i],cup:Math.floor(i/4),sp:x.p.sp,el:x.p.el,seed:x.p.seed,style:sty(x.p),net:x.p.net,st:x.st}))));
