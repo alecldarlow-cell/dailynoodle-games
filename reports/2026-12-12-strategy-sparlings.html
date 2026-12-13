@@ -1012,7 +1012,7 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
     rng: rng, mix: mix, matchup: matchup, newWorld: newWorld, step: step, isBlocking: isBlocking, featuresInto: featuresInto,
     hatch: hatch, fighterOf: fighterOf, policyOf: policyOf, decide: decide, chancesAt: chancesAt, pushExample: pushExample,
     teachBegin: teachBegin, teachTick: teachTick, teachCommit: teachCommit, learn: learn, likeness: likeness, runBout: runBout, battle: battle,
-    ladder: ladder, unitsOn: unitsOn, copyNet: copyNet, practiceBegin: practiceBegin, practiceStep: practiceStep, endRound: endRound, practise: practise,
+    ladder: ladder, unitsOn: unitsOn, copyNet: copyNet, blendNet: blendNet, practiceBegin: practiceBegin, practiceStep: practiceStep, endRound: endRound, practise: practise,
     measure: measure, weighIn: weighIn, netToJSON: netToJSON, netFromJSON: netFromJSON };
 });
 /* ---------- sparlings engine: end ---------- */
@@ -1658,7 +1658,7 @@ function trk(ev,x){try{if(window.digi&&window.digi.track)window.digi.track(ev,Ob
 // Arrays are in fixed order (decisions: wait, in, out, punch, kick, block; rivals: the five; skills: punch, kick, defence, movement, counters).
 function trainLog(en,c,kept){var t=en.tr||{a:[0,0,0,0,0,0],o:[],w:0,dm:0,tk:0},b=pr.before,a=pr.res.after,sk=function(m){return E.SKILLS.map(function(k){return m.skills[k];});};
   trk('training_end',{cid:(en.seed>>>0)%100000,sp:en.sp,el:en.el,round:c.round+(kept?0:1),kept:!!kept,bouts:t.o.length,opp:t.o.join(','),won:t.w,acts:t.a,dealt:Math.round(t.dm),taken:Math.round(t.tk),
-    w0:b.wins,w1:a.wins,like:a.like,per0:b.per,per1:a.per,sk0:sk(b),sk1:sk(a),champ:pr.st.keptChampion?1:0,o0:pr.o0,o1:pr.res.o1,held:pr.res.held?1:0,units:E.unitsOn(c),belt:en.belt||0,ms:(en.ms||[]).length,dan:en.dan||0,adult:c.adult?1:0,rating:c.adult&&c.card?c.card.rating:null,fv:save.fv});
+    w0:b.wins,w1:a.wins,like:a.like,per0:b.per,per1:a.per,sk0:sk(b),sk1:sk(a),champ:pr.st.keptChampion?1:0,o0:pr.o0,o1:pr.res.o1,held:pr.res.held?1:0,part:pr.res.part||0,units:E.unitsOn(c),belt:en.belt||0,ms:(en.ms||[]).length,dan:en.dan||0,adult:c.adult?1:0,rating:c.adult&&c.card?c.card.rating:null,fv:save.fv});
   en.tr=null;}
 function rndArm(x){rnd={open:false,armed:true,t0:0,x:x};}
 function rndStart(){if(!rnd.armed||rnd.open)return;rnd.armed=false;rnd.open=true;rnd.t0=Date.now();trk('game_start',Object.assign({start:'new'},rnd.x));}
@@ -1937,7 +1937,7 @@ function drawPartners(){
     h+='<button class="pick'+(k===rec?' sel':'')+'" data-drill="'+k+'"'+(ok?'':' disabled')+'>'+lookTag('sp1','air',k)+'<span><b>'+FOES[k][0]+'</b><span>'+(ok?'Teaches '+SKILL_OF[k].map(skName).join(' and ')+'. '+FOES[k][1]+'.'+(k==='rusher'&&c.round>=SHARP_AT?' It is sharper now: it sometimes guards a kick and hits back.':'')+(n2?' '+nm(en)+' wins '+(rec2%1?rec2.toFixed(1):rec2)+' of '+n2+'.':''):'Opens after training '+OPEN_AT+'.')+'</span>'+(ok?tags:'')+'</span></button>';}
   var okS=isOpen('self',c);h+='<button class="pick '+en.el+'" data-drill="self"'+(okS?'':' disabled')+'>'+lookTag(asp(en),en.el,0)+'<span><b>Spar with '+nm(en)+'</b><span>'+(okS?'Fight your own creature and see what it has learned.':'Opens after training '+OPEN_AT+'.')+'</span></span></button></div>';
   $('pt-body').innerHTML=h;show('partner');thumbs();if(en.sk)spider($('pt-star'),null,en.sk);}
-var meFrom='home',LEASH=0.97,SHARP_AT=3,STEP=1; // a training takes in all of what practice found (balance run, 13 Dec 2026: the 30% step, Alec's earlier choice, lost a good Kicker lesson in the blend; he chose full copying)
+var meFrom='home',LEASH=0.97,SHARP_AT=3,PART=[0.5,0.25],STEP=1; // a training takes in all of what practice found (balance run, 13 Dec 2026: the 30% step, Alec's earlier choice, lost a good Kicker lesson in the blend; he chose full copying)
 function drawMe(career){ // the creature's own page: skills, brain, record, and how a champion's egg is raised (Alec: not clear how to reach the card and brain, or raise an egg)
   var en=entry(),c=creature();if(!en){drawHatch();return;}if(c.adult&&en.card){drawCard();return;}
   if(view==='home'||view==='partner'||view==='shop')meFrom=view;else if(view==='fight')meFrom='home';
@@ -2506,10 +2506,13 @@ function tickPractice(now){
   if(done&&now-pr.t0>(save.rm?1500:5000/spdOf())){$('f-spd').style.display='none';showResult();}
 }
 function showResult(){ // practice is over: measure it, keep it (or, if it made things worse on both counts, keep the habits it had), then show one result screen
-  var en=entry(),c=creature(),a=E.measure(c,80),h2=habits(c),i,best=-1,gain=0.08,o1=oddsNow(c,pr.ri),held=false;
+  var en=entry(),c=creature(),a,h2,i,best=-1,gain=0.08,o1=oddsNow(c,pr.ri),held=false,part=0,full,ob;
+  if(o1<pr.o0){full=c.net; // the whole step would lower its chance: try half of it, then a quarter, before giving the lesson up (balance run, 13 Dec 2026: trainings that change nothing fell from about 45-60% to 25-38%, with wins against the five dummies level or better)
+    for(i=0;i<PART.length&&!part;i++){c.net=E.blendNet(pr.st.champ,full,PART[i]);ob=oddsNow(c,pr.ri);if(ob>=pr.o0){o1=ob;part=PART[i];}else c.net=full;}}
+  a=E.measure(c,80);h2=habits(c);
   for(i=0;i<h2.length;i++)if(h2[i]-pr.hab[i]>gain){gain=h2[i]-pr.hab[i];best=i;}
   if(o1<pr.o0){c.net=pr.st.champ;a=pr.before;o1=pr.o0;held=true;best=-1;} // a training never lowers its chance against the next rival (Alec, 13 Dec 2026: reductions are defeating): it keeps the form it had, and the lesson stays in what it has been shown
-  pr.res={after:a,habit:best>=0?'It now '+HABITS[best][0]+' more often.':'It fights a little more like you.',o1:o1,held:held};
+  pr.res={after:a,habit:best>=0?'It now '+HABITS[best][0]+' more often.':'It fights a little more like you.',o1:o1,held:held,part:part};
   commitPractice(!held);
   if(c.adult){pr=null;fight=null;drawCard(true);return;}
   en.odds={k:'L9n'+ODDS_N+':'+c.round+':'+rungIdx(en)+':'+E.unitsOn(c)+':'+(en.seed>>>0),v:pr.ri===rungIdx(en)?o1:oddsNow(c,rungIdx(en))};store();
@@ -2526,7 +2529,7 @@ function drawResult(skip){
     '<div class="oddcard"><div class="orow"><span>Chance to beat '+o.name+'</span><span><span class="dim" style="font-size:18px">'+o0+'%</span> <span style="color:'+(up?'var(--good)':'var(--dim)')+'">→</span> <span class="ov" id="r-ov" style="color:'+(up?'var(--good)':(dn?'var(--bad)':'var(--el)'))+'">'+(up&&!skip&&!save.rm?o0:o1)+'%</span></span></div>'+
       '<div class="obar"><i id="r-ob" class="'+(up?'up':'')+'" style="width:'+o0+'%"></i>'+(up?'<i class="was" style="width:'+o0+'%"></i>':'')+'</div></div>'+
     (r.belt?'<div class="beltnew"><i style="background:'+BELTS[en.belt][1]+'"></i><span><b>New belt: '+BELTS[en.belt][0]+'</b><br><span class="small dim">+'+PAY.belt+' coins · it wears it from now on</span></span></div>':'')+
-    '<div class="oddcard"><span class="lab" style="margin:0">What changed</span><span class="small">'+(r.held?'This practice did not make '+nm(en)+' better against '+o.name+', so it kept the form it had. It still remembers what you showed it: try another bout, or a different partner.':r.habit+(dn?' It got better against the training dummies but a little worse against '+o.name+'.':''))+'</span>'+
+    '<div class="oddcard"><span class="lab" style="margin:0">What changed</span><span class="small">'+(r.held?'This practice did not make '+nm(en)+' better against '+o.name+', so it kept the form it had. It still remembers what you showed it: try another bout, or a different partner.':r.habit+(r.part?' It took this lesson in part: the whole of it at once would have made it worse against '+o.name+'.':'')+(dn?' It got better against the training dummies but a little worse against '+o.name+'.':''))+'</span>'+
       (pr.focus?'<span class="small">'+focusLine(pr,a)+'</span>':'')+'<span class="small dim">'+weakLine(a.skills)+'</span></div>';
   var skc='<div class="oddcard" style="flex-direction:row;align-items:center;gap:10px"><canvas id="r-star"></canvas><div class="col" style="gap:4px;align-items:flex-start"><span class="lab" style="margin:0">Skills</span><span class="small dim">Dotted: before. Solid: now.</span><button class="linkbtn" data-act="rdetails">All details</button><button class="linkbtn" data-act="brain">Its brain</button></div></div>',wide=innerWidth>innerHeight&&innerHeight<=540;
   $('r-sk').innerHTML=wide?skc:'';if(!wide)$('r-info').innerHTML+=skc;
@@ -2890,9 +2893,9 @@ if(window.__DGTEST===true){
       while(!s.w.over)E.teachTick(s,pol(s.w,0,r));if(!(en.taught>0))en.ex0=[c.nEx,c.exAt];E.teachCommit(s);en.taught=(en.taught||0)+1;persist();return s.taught;},
     cupShow:function(k){show('fight');$('f-pads').style.display='none';$('f-x').style.display='none';var fa=$('f-after');fa.classList.add('full');fa.style.display='flex';fa.innerHTML=cupPanel(k,true);},
     draw:drawFighter,look:botLook,coins:function(n){if(n!==undefined){save.coins=n;store();}return save.coins;},retireNow:function(){var en=entry();en.cups=en.cups||[1,0,0];en.cups[0]=1;retire();},
-    practiseNow:function(discard,stop){var c=creature();pr={st:E.practiceBegin(c),hab:habits(c),before:E.measure(c,80),res:null};while(!E.practiceStep(c,pr.st)){}
+    practiseNow:function(discard,stop,o0){var c=creature(),en=entry();pr={st:E.practiceBegin(c),hab:habits(c),before:E.measure(c,80),res:null};if(stop){pr.ri=rungIdx(en);pr.o0=o0!==undefined?o0:oddsOf(en,c);} /* o0: the chance it must not fall below (tests force a hold with 101) */ while(!E.practiceStep(c,pr.st)){}
       if(stop){showResult();return;}pr.res={after:E.measure(c,80),habit:''};if(discard)discardPractice();else keepPractice();},
-    home:function(){fight=null;drawHome();},body:function(){var c=creature();return c.body||null;},cross:function(){return save.cross||null;},chCode:function(){return chCode(entry(),creature());},chParse:function(s){var o=chParse(s);return o?{name:o.name,by:o.by,sp:o.sp,el:o.el,id:o.id,units:o.c.bu}:null;},chTake:function(s){return chTake(s);},pending:function(){return pr&&pr.res?{before:pr.before.wins,after:pr.res.after.wins}:null;},
+    home:function(){fight=null;drawHome();},body:function(){var c=creature();return c.body||null;},cross:function(){return save.cross||null;},chCode:function(){return chCode(entry(),creature());},chParse:function(s){var o=chParse(s);return o?{name:o.name,by:o.by,sp:o.sp,el:o.el,id:o.id,units:o.c.bu}:null;},chTake:function(s){return chTake(s);},pending:function(){return pr&&pr.res?{before:pr.before.wins,after:pr.res.after.wins,o0:pr.o0,o1:pr.res.o1,held:!!pr.res.held,part:pr.res.part||0}:null;},
     end:function(win){ // finish the current round through the real finish path, starting one if needed
     if(!entry())this.hatch();
       if(!fight||fight.done||(fight.kind!=='teach'&&fight.kind!=='battle')){var c=creature();if(c.adult)startWatch('dummy',true);else startTeach();}

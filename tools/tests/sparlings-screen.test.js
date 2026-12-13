@@ -59,6 +59,15 @@ test('Sparlings: hatch, train, reload, compete and step back on a phone-sized sc
     await ev('__dg.end(true)');
     assert.strictEqual(await ev('__ev.filter(e=>e==="game_end").length'), 1, 'one game_end for the ranked bout');
 
+    // a practice that cannot keep its chance is held, whole and in part: the brain it had is kept and the result says so (13 Dec 2026: the part-way step)
+    await ev('(()=>{__dg.home();__dg.teachAuto("boxer");window.__n0=JSON.stringify(__dg.E.netToJSON(__dg.creature()));__dg.practiseNow(false,true,101);})()');
+    assert.deepStrictEqual(await ev('(()=>{const p=__dg.pending();return [p.held,p.part,p.o1];})()'), [true, 0, 101], 'held at the chance it had');
+    assert.strictEqual(await ev('JSON.stringify(__dg.E.netToJSON(__dg.creature()))===window.__n0'), true, 'the brain is the one it had');
+    assert.ok(/Held its form/.test(await ev('document.querySelector("#r-info").innerText')), 'the result says it held its form');
+    // and one that can is never shown a lower chance
+    await ev('(()=>{document.querySelector("#r-btns [data-act=rhome]").click();__dg.teachAuto("boxer");__dg.practiseNow(false,true);})()');
+    assert.ok(await ev('(()=>{const p=__dg.pending();return p.o1>=p.o0&&(p.part===0||p.part===0.5||p.part===0.25);})()'), 'the chance does not fall');
+    await ev('document.querySelector("#r-btns [data-act=rhome]").click()');
     // every screen steps back to the yard
     for (const sel of ['#s-home .mechip', '#s-home .hnav [data-act=shop]', '#s-home [data-act=cups]', '#h-btns [data-act=drill]']) {
       await ev('(()=>{__dg.home();document.querySelector(' + JSON.stringify(sel) + ').click();})()');

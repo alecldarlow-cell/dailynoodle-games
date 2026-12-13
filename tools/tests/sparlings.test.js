@@ -232,6 +232,17 @@ test('GIVEN the master dummies and the cups (12 Dec 2026)', async (t) => {
   });
 });
 
+test('GIVEN the part-way step (13 Dec 2026)', async (t) => {
+  await t.test('WHEN two brains are blended THEN 0 gives the first, 1 the second and a half sits between, with the egg\'s lean kept', () => {
+    const a = E.hatch('sp1', 'fire', 3).net, b = E.hatch('sp1', 'fire', 4).net;
+    assert.deepStrictEqual(Array.from(E.blendNet(a, b, 0).w1), Array.from(a.w1));
+    const one = E.blendNet(a, b, 1); for (let i = 0; i < b.w2.length; i++) assert.ok(Math.abs(one.w2[i] - b.w2[i]) < 1e-12);
+    const h = E.blendNet(a, b, 0.5);
+    for (let i = 0; i < 20; i++) assert.ok(Math.abs(h.w1[i] - (a.w1[i] + b.w1[i]) / 2) < 1e-12);
+    assert.strictEqual(h.temper, b.temper);
+  });
+});
+
 test('GIVEN the quick loop (12 Dec 2026)', async (t) => {
   await t.test('WHEN a creature has bought brain units THEN it works with exactly that many, whatever its age, and never grows up by itself', () => {
     const c = E.hatch('sp1', 'fire', 12, { rounds: 1e9 }); c.bu = 5;

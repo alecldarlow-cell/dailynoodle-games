@@ -19,9 +19,10 @@ function odds(c, i, n) { const r = rival(i); let w = 0; for (let k = 0; k < n; k
 
 // ---------- a human teacher ----------
 // lag: ticks between what happens and the thumb (20 ticks a second); slip: chance a decision is a wrong press held a while
-const SKILL = { good: { lag: 4, slip: 0.04, hold: 6 }, ok: { lag: 6, slip: 0.1, hold: 8 }, poor: { lag: 8, slip: 0.22, hold: 10 } }[skill];
+const SKILLS = { good: { lag: 4, slip: 0.04, hold: 6 }, ok: { lag: 6, slip: 0.1, hold: 8 }, poor: { lag: 8, slip: 0.22, hold: 10 }, bad: { lag: 9, slip: 0.6, hold: 10 } };
+const SKILL0 = SKILLS[skill === 'erratic' ? 'ok' : skill];   // erratic: an average trainer who plays one bout in three badly (mashing, distracted)
 function teacher(seed) {
-  const hist = [], r = E.rng(seed); let held = E.WAIT, slipLeft = 0, slipAct = E.WAIT;
+  const hist = [], r = E.rng(seed), SKILL = skill === 'erratic' && r() < 0.34 ? SKILLS.bad : SKILL0; let held = E.WAIT, slipLeft = 0, slipAct = E.WAIT;
   return function (w) {
     const t = w.f[1]; hist.push({ x: t.x, st: t.st, k: t.k, act: t.act, guard: t.guard, ext: t.ext || 0, mx: w.f[0].x });
     if (hist.length > SKILL.lag + 1) hist.shift();
@@ -43,15 +44,16 @@ function teacher(seed) {
   };
 }
 
+function blend(a, b, t) { const n = E.copyNet(b); for (const k of ['w1', 'b1', 'w2', 'b2']) for (let q = 0; q < n[k].length; q++) n[k][q] = a[k][q] + t * (b[k][q] - a[k][q]); return n; }
 // ---------- the loop ----------
 const RANK = process.env.RANK || 'every';
-const PAY = { loss: 15, win: 50, first: 50, belt: 75 }, BRAIN_COST = [150, 300, 500], ODDS_N = V.oddsN || 100;
+const PAY = { loss: 15, win: 50, first: 50, belt: 75 }, BRAIN_COST = [150, 300, 500], ODDS_N = V.oddsN || 200;   // as the page measures it
 const NAMES = E.LADDER_NAMES;
 function raise(rep) {
   const sp = V.sp || 'sp1', el = ['fire', 'water', 'earth', 'air'][rep % 4];
   const c = E.hatch(sp, el, E.mix(rep, 4242), Object.assign({ rounds: 1e9, step: 0.3, leash: 0.97 }, V.cfg || {}));
   c.bu = V.startUnits || 1; c.grow = true;
-  let rankN = 0, rankW = 0, rung = 0, top = 0, coins = 0, belt = 0, m = E.measure(c, 80), teachWins = 0, teachN = 0;
+  let part = 0, rankN = 0, rankW = 0, rung = 0, top = 0, coins = 0, belt = 0, m = E.measure(c, 80), teachWins = 0, teachN = 0;
   const rows = [];
   for (let t = 0; t < T; t++) {
     // partner: Alec's habit, the open dummy it does worst against (the All-rounder opens after training 3)
@@ -59,20 +61,31 @@ function raise(rep) {
     let partner = open[0]; for (const n of open) if (m.per[NAMES.indexOf(n)] < m.per[NAMES.indexOf(partner)]) partner = n;
     if (t === 0) partner = 'dummy';
     const bouts = V.bouts || 2;
+    let fresh = 0; const snap = V.drop ? [c.nEx, c.exAt, c.xs.slice(), c.ys.slice()] : null;
     for (let b = 0; b < bouts; b++) {
       const seed = E.mix(rep * 1000 + t, b), s = E.teachBegin(c, el, seed, partner === 'rusher' && t >= 3 ? 'srusher' : partner), pol = teacher(E.mix(seed, 5));
       while (!s.w.over) E.teachTick(s, pol(s.w));
       teachN++; if (s.w.winner === 0) teachWins++;
-      E.teachCommit(s);
+      fresh += s.taught; E.teachCommit(s);
     }
-    const ri = Math.min(CUPR.length - 1, rung), o0 = odds(c, ri, ODDS_N), st = E.practiceBegin(c), w0 = m.wins;
-    if (V.focus) st.focus = partner;
+    const ri = Math.min(CUPR.length - 1, rung), o0 = odds(c, ri, ODDS_N), w0 = m.wins;
+    if (V.fresh) { c.fresh = Math.min(fresh, c.nEx); c.freshW = V.fresh; }   // the newest lesson is gone over V.fresh more times in each pass (needs the fresh patch)
+    if (V.focus) c.focus = partner;                       // practice is judged twice more on the partner just fought (needs the focus patch)
+    if (V.judge) c.judge = (cc, salt) => {                // practice is also judged on V.judge bouts against the next ranked rival (needs the judge patch)
+      const r = rival(ri); let sc = 0;
+      for (let k = 0; k < V.judge; k++) { const b = E.battle(r, cc, E.mix(salt, 500 + k)); sc += (b.winner === 1 ? 1 : (b.winner === -1 ? 0.5 : 0)) + 0.5 * (b.f[1].hp / b.f[1].maxHp - b.f[0].hp / b.f[0].maxHp); }
+      return sc; };
+    const st = E.practiceBegin(c);
     while (!E.practiceStep(c, st)) { /* slices */ }
     E.endRound(c);
     let a = E.measure(c, 80), o1 = odds(c, ri, ODDS_N), held = false;
+    if (V.gate === 'rival' && o1 < o0 && V.search) {       // practice lowered the chance: try part of the way before giving up
+      const full = c.net;
+      for (const f of V.search) { c.net = blend(st.champ, full, f); const o = odds(c, ri, ODDS_N); if (o >= o0) { o1 = o; a = E.measure(c, 80); part++; break; } c.net = full; }
+    }
     if (V.gate === 'rival' && o1 < o0) held = true;
     if (V.gate === 'broad' && (o1 + a.wins) < (o0 + w0) - (V.gateSlack || 0)) held = true;
-    if (held) { c.net = st.champ; a = m; o1 = o0; }
+    if (held) { c.net = st.champ; a = m; o1 = o0; if (snap) { c.nEx = snap[0]; c.exAt = snap[1]; c.xs.set(snap[2]); c.ys.set(snap[3]); } }   // V.drop: a lesson that is held is let go, so it cannot drag on later practices
     m = a;
     // ranked bouts: one a training (RANK=every, the default), or only while the chance shown is over 50% (RANK=odds50, up to 4 a training)
     let lossPaid = false, fought = 0, won = 0;
@@ -86,7 +99,7 @@ function raise(rep) {
     rankN += fought; rankW += won;
     const nb = m.beaten > belt ? m.beaten : belt; if (nb > belt) { coins += PAY.belt * (nb - belt); belt = nb; }
     while (c.bu < 4 && coins >= BRAIN_COST[c.bu - 1]) { coins -= BRAIN_COST[c.bu - 1]; c.bu++; }
-    rows.push({ t: t + 1, partner, per: m.per.slice(), wins: m.wins, sk: [m.skills.punch, m.skills.kick, m.skills.defence, m.skills.movement, m.skills.counters], o0, o1, held, rung, units: c.bu, coins, rankN, rankW });
+    rows.push({ t: t + 1, partner, per: m.per.slice(), wins: m.wins, sk: [m.skills.punch, m.skills.kick, m.skills.defence, m.skills.movement, m.skills.counters], o0, o1, held, rung, units: c.bu, coins, rankN, rankW, part });
   }
   return { rep, rows, teach: teachWins / teachN };
 }
