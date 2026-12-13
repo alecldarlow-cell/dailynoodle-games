@@ -65,8 +65,8 @@ test('Sparlings: hatch, train, reload, compete and step back on a phone-sized sc
     assert.strictEqual(await ev('JSON.stringify(__dg.E.netToJSON(__dg.creature()))===window.__n0'), true, 'the brain is the one it had');
     assert.ok(/Held its form/.test(await ev('document.querySelector("#r-info").innerText')), 'the result says it held its form');
     // and one that can is never shown a lower chance
-    await ev('(()=>{document.querySelector("#r-btns [data-act=rhome]").click();__dg.teachAuto("boxer");__dg.practiseNow(false,true);})()');
-    assert.ok(await ev('(()=>{const p=__dg.pending();return p.o1>=p.o0&&(p.part===0||p.part===0.5||p.part===0.25);})()'), 'the chance does not fall');
+    await ev('(()=>{document.querySelector("#r-btns [data-act=rhome]").click();__dg.save().list[0].odds=null;__dg.teachAuto("boxer");__dg.practiseNow(false,true);})()');
+    assert.ok(await ev('(()=>{const p=__dg.pending();return p.o0<=100&&p.o1>=p.o0&&(p.part===0||p.part===0.5||p.part===0.25);})()'), 'the chance does not fall');
     await ev('document.querySelector("#r-btns [data-act=rhome]").click()');
     // every screen steps back to the yard
     for (const sel of ['#s-home .mechip', '#s-home .hnav [data-act=shop]', '#s-home [data-act=cups]', '#h-btns [data-act=drill]']) {
