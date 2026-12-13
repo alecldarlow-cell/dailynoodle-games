@@ -1673,11 +1673,11 @@ function trophies(en){var h='',k;for(k=0;k<3;k++)if(en.cups&&en.cups[k])h+=cupIc
 function isOpen(k,c){if(E.MASTER_OF[k])return (c.ms||[]).indexOf(k)>=0;return (k!=='boxer'&&k!=='self')||c.round>=OPEN_AT;}
 
 /* review redesign (13 Dec 2026, Alec agreed: full flow; gain shown as the chance to beat the next rival; no keep or discard) */
-var ODDS_N=60,STYLE_DUMMY={rusher:'rusher',mrusher:'rusher',kicker:'kicker',mkicker:'kicker',blocker:'blocker',mblocker:'blocker',soft:'boxer',sharp:'boxer'};
+var ODDS_N=200,STYLE_DUMMY={rusher:'rusher',mrusher:'rusher',kicker:'kicker',mkicker:'kicker',blocker:'blocker',mblocker:'blocker',soft:'boxer',sharp:'boxer'};
 function rungIdx(en){return Math.min(CUPR.length-1,en.rung||0);}
 function oddsNow(c,i){ // the share of ODDS_N fixed-seed bouts the creature wins against league rival i (a draw is half), measured the same way every time
   var r=rivalCreature(i),w=0,k,b;for(k=0;k<ODDS_N;k++){b=E.battle(r,c,90001+k*7919);w+=b.winner===1?1:(b.winner===-1?0.5:0);}return Math.round(100*w/ODDS_N);}
-function oddsOf(en,c){var i=rungIdx(en),key=c.round+':'+i+':'+E.unitsOn(c)+':'+(en.seed>>>0);if(!en.odds||en.odds.k!==key){en.odds={k:key,v:oddsNow(c,i)};store();}return en.odds.v;}
+function oddsOf(en,c){var i=rungIdx(en),key='n'+ODDS_N+':'+c.round+':'+i+':'+E.unitsOn(c)+':'+(en.seed>>>0);if(!en.odds||en.odds.k!==key){en.odds={k:key,v:oddsNow(c,i)};store();}return en.odds.v;}
 function styleDummy(en,c){if(c.round<1)return null;var k=STYLE_DUMMY[CUPR[rungIdx(en)].style];return k&&isOpen(k,c)?k:null;}
 var TABS=[['home','Home','<path d="M3 11l9-7 9 7v9H3z"/>'],['cups','League','<path d="M8 4h8v5a4 4 0 01-8 0zM6 5H3v2a3 3 0 003 3M18 5h3v2a3 3 0 01-3 3M12 13v4M8 20h8"/>'],['shop','Shop','<path d="M4 8h16l-1.5 12h-13zM8 8a4 4 0 018 0"/>'],['list','Creatures','<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>']];
 function tabsHTML(on){return TABS.map(function(t){return '<button data-act="'+t[0]+'" class="'+(t[0]===on?'on':'')+'"'+(t[0]===on?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+t[2]+'</svg>'+t[1]+'</button>';}).join('');}
@@ -2005,7 +2005,8 @@ function startTeach(rival){ // the player fights as the creature, in grey. A riv
   fight.focus=focusOf(en,rival);fight.shown=0;if(rival)en.lastP=rival;
 }
 function teachLine(f,en){ // what this bout showed the creature, in terms of the skill it was teaching
-  var k=f.focus||'defence',sn=shownOf(f,k);en.focus=k;en.shownN=(en.shownN||0)+sn;store();
+  var k=f.focus||'defence',sn=shownOf(f,k),t=f.tally[0],hits=t.p+t.k;en.focus=k;en.shownN=(en.shownN||0)+sn;store();
+  if(k==='defence'&&(t.br>0||(sn>=6&&hits*3<sn)))return 'You showed '+nm(en)+' '+sn+' attacks blocked, but '+(t.br>0?'your guard broke':'you hardly hit back')+'. Blocking alone teaches it to hide: block, then hit back while the rival is stuck.';
   if(sn>=6)return '<b>Good lesson.</b> You showed '+nm(en)+' '+sn+' '+SHOWN_WORD[k]+': plenty to copy for '+skName(k)+'.';
   if(sn>=2)return 'You showed '+nm(en)+' '+sn+' '+SHOWN_WORD[k]+'. More would teach '+skName(k)+' faster.';
   return 'Only '+sn+' '+SHOWN_WORD[k]+' this bout, so '+nm(en)+' has little '+skName(k)+' to copy. '+SKL.filter(function(x){return x[0]===k;})[0][2];}
@@ -2178,7 +2179,7 @@ function showResult(){ // practice is over: measure it, keep it (or, if it made 
   pr.res={after:a,habit:best>=0?'It now '+HABITS[best][0]+' more often.':'It fights a little more like you.',o1:o1,held:held};
   commitPractice(!held);
   if(c.adult){pr=null;fight=null;drawCard(true);return;}
-  en.odds={k:c.round+':'+rungIdx(en)+':'+E.unitsOn(c)+':'+(en.seed>>>0),v:pr.ri===rungIdx(en)?o1:oddsNow(c,rungIdx(en))};store();
+  en.odds={k:'n'+ODDS_N+':'+c.round+':'+rungIdx(en)+':'+E.unitsOn(c)+':'+(en.seed>>>0),v:pr.ri===rungIdx(en)?o1:oddsNow(c,rungIdx(en))};store();
   fight=null;drawResult(false);
 }
 // The result: the creature climbs the ladder of rivals first, then the numbers appear, then the player keeps or discards.
