@@ -842,6 +842,18 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
     return BLOCK;
   });
   LADDER.mboxer = allRounder({ rushPunch: T.rushPunch, kickKick: T.kickKick, kickBack: T.kickBack, blockPoke: T.blockPoke, boxKick: 0.9, boxPunch: 0.3, boxOut: 0.1, boxSlip: 0.2, boxFar: 10, boxNear: 2, boxMidKick: 0, boxNearKick: 0, boxBlock: 1, boxPunish: 1 });
+  // A sharper Rusher, for teaching only (never in LADDER_NAMES, so nothing a creature is measured on changes): the Master Rusher's
+  // script at about half its reliability. It sometimes guards a kick and hits back, so after the first trainings a bout against it has
+  // to be earned (Alec, 13 Dec 2026: partners punish slips). Bot check, a player pressing at random: wins 60% against the plain Rusher,
+  // 40% against this one. The Kicker and Blocker already beat random pressing (5% and 3%), and sharper versions of them measured the same, so they are left alone.
+  var S = { rsee: 0.25 };
+  LADDER.srusher = script(function (gap, me, them, u) {
+    var p = punish(gap, them);
+    if (p >= 0 && u < S.rsee * 2) return p;
+    if (them.st === KICKING && gap <= R.kick.range + 3 && u < S.rsee) return BLOCK;
+    if (gap > R.punch.range - 1) return IN;
+    return u < T.rushPunch ? PUNCH : WAIT;
+  });
   var MASTER_NAMES = ['mrusher', 'mkicker', 'mblocker', 'mboxer'], MASTER_OF = { mrusher: 'rusher', mkicker: 'kicker', mblocker: 'blocker', mboxer: 'boxer' };
   // Who a creature is judged against: the five rivals, plus any masters it has opened (c.ms, set by the game when their plain versions are beaten).
   function rivalsOf(c) { return c.ms && c.ms.length ? LADDER_NAMES.concat(c.ms) : LADDER_NAMES; }
@@ -1750,10 +1762,18 @@ function beltCol(en){var b=BELTS[Math.min(5,en.belt||0)];return [b[1],b[2]];}
 function beltName(en){var d=en.dan||0,t=BELTS[Math.min(5,en.belt||0)][0]+' belt';while(d-->0)t+=' ★';return t;}
 // After a measure: the belt is the most rivals it has ever beaten at once, a master opens when its plain dummy is beaten and stays open.
 function progress(en,c,m){var i,k,b=0,was=en.belt||0;for(i=0;i<m.per.length;i++)if(m.per[i]*2>m.perN[i])b+=1;
-  en.per=m.per;en.perN=m.perN;en.sk=m.skills;en.belt=Math.max(was,b);en.ms=en.ms||[];
+  en.per=m.per;en.perN=m.perN;en.sk=m.skills;en.belt=was;en.ms=en.ms||[]; // belts are for league results now (beltUp), not for beating the practice partners
   for(i=0;i<E.MASTER_NAMES.length;i++){k=E.MASTER_NAMES[i];var bi=E.LADDER_NAMES.indexOf(E.MASTER_OF[k]);if(m.per[bi]*2>m.perN[bi]&&en.ms.indexOf(k)<0)en.ms.push(k);}
   var mm=E.measureMasters(c,64);en.mper=mm.per;en.mperN=mm.perN;b=0;for(i=0;i<4;i++)if(en.ms.indexOf(E.MASTER_NAMES[i])>=0&&mm.per[i]*2>mm.perN[i])b+=1;en.dan=Math.max(en.dan||0,b);
   c.ms=en.ms.slice();return en.belt>was;}
+function leagueBelt(en){var r=en.rung||0,cu=en.cups||[];return (r>=1?1:0)+(cu[0]?1:0)+(r>=6?1:0)+(cu[1]?1:0)+(r>=10?1:0);} // first ranked win, Beginner Cup, rung 6, Amateur Cup, rung 10; the Pro Cup adds a star
+function beltUp(en){var b=leagueBelt(en),was=en.belt||0,up=false;if(b>was){en.belt=b;up=true;}if(en.cups&&en.cups[2]&&!(en.dan>0)){en.dan=1;up=true;}return up;}
+function lessons(en){ // what the player has shown this creature in all its teaching bouts
+  if(en.lsn)return en.lsn;var c=creature(),v=c&&c.round>0?1:0;return {punch:v,kick:v,defence:v,counters:v,movement:v};} // a creature trained before lessons were kept is taken to have seen each move
+function usedLine(){var u=fight&&fight.yours?fight.used:null,p=[],n;if(!u)return '';n=u.punch+u.kick+u.defence+u.counters;if(!n)return '';
+  if(u.counters)p.push(u.counters+' counter'+(u.counters>1?'s':''));if(u.kick)p.push(u.kick+' kick'+(u.kick>1?'s':''));if(u.defence)p.push(u.defence+' block'+(u.defence>1?'s':''));if(u.punch)p.push(u.punch+' punch'+(u.punch>1?'es':''));
+  return '<p class="small" style="margin:0"><b>It used what you taught '+n+' time'+(n>1?'s':'')+':</b> '+p.join(', ')+'.</p>';}
+function rushLine(n){var tot=0,i;for(i=0;i<6;i++)tot+=n[i];return tot>=12&&(n[E.IN]+n[E.PUNCH])/tot>=0.75&&n[E.BLOCK]/tot<0.08;} // mostly walking in and punching: the style that does worst up the league (27% v 62-77% for the others in bot runs)
 function rivalCreature(i){if(!cupLive[i]){var o=CUPR[i],c=E.hatch(o.sp,o.el,o.seed);E.netFromJSON(c,o.net);c.adult=true;cupLive[i]=c;}return cupLive[i];}
 function cupIcon(col,sz){sz=sz||22;return '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" aria-hidden="true" style="flex:none;vertical-align:middle"><path d="M7 3h10v5a5 5 0 0 1-10 0z" fill="'+col+'" stroke="#0a0f18" stroke-width="1.6" stroke-linejoin="round"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4" fill="none" stroke="'+col+'" stroke-width="1.8"/><path d="M12 13v4M8 20h8" stroke="'+col+'" stroke-width="2.2" stroke-linecap="round"/></svg>';}
 function trophies(en){var h='',k;for(k=0;k<3;k++)if(en.cups&&en.cups[k])h+=cupIcon(CUPS[k][1],18);return h;}
@@ -1798,10 +1818,10 @@ function drawPartners(){
   for(i=0;i<all.length;i++){k=all[i];var ok=isOpen(k,c),li=E.LADDER_NAMES.indexOf(k),mi=E.MASTER_NAMES.indexOf(k),rec2=(li>=0?(en.per&&en.per[li]):(en.mper&&en.mper[mi])),n2=(li>=0?(en.perN&&en.perN[li]):(en.mperN&&en.mperN[mi]));
     if(!ok&&mi>=0)continue;
     var tags=(k===rec?'<span class="tagw">Best for '+skName(wk)+'</span>':(SKILL_OF[k].indexOf(wk)>=0?'<span class="tagw">Works on '+skName(wk)+'</span>':''))+(k===sd?'<span class="tagw tagr">Fights like '+o.name+'</span>':'');
-    h+='<button class="pick'+(k===rec?' sel':'')+'" data-drill="'+k+'"'+(ok?'':' disabled')+'>'+lookTag('sp1','air',k)+'<span><b>'+FOES[k][0]+'</b><span>'+(ok?'Teaches '+SKILL_OF[k].map(skName).join(' and ')+'. '+FOES[k][1]+'.'+(n2?' '+nm(en)+' wins '+(rec2%1?rec2.toFixed(1):rec2)+' of '+n2+'.':''):'Opens after training '+OPEN_AT+'.')+'</span>'+(ok?tags:'')+'</span></button>';}
+    h+='<button class="pick'+(k===rec?' sel':'')+'" data-drill="'+k+'"'+(ok?'':' disabled')+'>'+lookTag('sp1','air',k)+'<span><b>'+FOES[k][0]+'</b><span>'+(ok?'Teaches '+SKILL_OF[k].map(skName).join(' and ')+'. '+FOES[k][1]+'.'+(k==='rusher'&&c.round>=SHARP_AT?' It is sharper now: it sometimes guards a kick and hits back.':'')+(n2?' '+nm(en)+' wins '+(rec2%1?rec2.toFixed(1):rec2)+' of '+n2+'.':''):'Opens after training '+OPEN_AT+'.')+'</span>'+(ok?tags:'')+'</span></button>';}
   var okS=isOpen('self',c);h+='<button class="pick '+en.el+'" data-drill="self"'+(okS?'':' disabled')+'>'+lookTag(en.sp,en.el,0)+'<span><b>Spar with '+nm(en)+'</b><span>'+(okS?'Fight your own creature and see what it has learned.':'Opens after training '+OPEN_AT+'.')+'</span></span></button></div>';
   $('pt-body').innerHTML=h;show('partner');thumbs();if(en.sk)spider($('pt-star'),null,en.sk);}
-var meFrom='home',LEASH=0.97,STEP=0.3; // each training moves the brain 30% of the way to what practice found (Alec, 13 Dec 2026: more consistent progress, even if shallower)
+var meFrom='home',LEASH=0.97,SHARP_AT=3,STEP=0.3; // each training moves the brain 30% of the way to what practice found (Alec, 13 Dec 2026: more consistent progress, even if shallower)
 function drawMe(career){ // the creature's own page: skills, brain, record, and how a champion's egg is raised (Alec: not clear how to reach the card and brain, or raise an egg)
   var en=entry(),c=creature();if(!en){drawHatch();return;}if(c.adult&&en.card){drawCard();return;}
   if(view==='home'||view==='partner'||view==='shop')meFrom=view;else if(view==='fight')meFrom='home';
@@ -1812,7 +1832,7 @@ function drawMe(career){ // the creature's own page: skills, brain, record, and 
       (cupWon?'<p class="small dim" style="margin:0">Retiring cannot be undone.</p><button class="btn main" data-act="retire">Retire '+nm(en)+' and raise its egg</button>':'')+'<button class="btn" data-act="mex">'+(cupWon?'Not yet':'Back')+'</button>';}
   else{h='<div class="shcard"><div class="merow">'+lookTag(en.sp,en.el,'',96)+'<canvas id="m-star"></canvas><span class="small" style="flex:1 1 150px"><b>'+rankName(Math.min(ri,CUPR.length-1))+'</b> · rung '+(Math.min(ri,CUPR.length-1)+1)+' of 12<br>Won '+(en.w||0)+' · Lost '+(en.l||0)+'<br>Trained '+c.round+' time'+(c.round===1?'':'s')+'</span></div></div><div class="skstrip">';
     for(i=0;i<SKL.length;i++)h+='<div class="'+(SKL[i][0]===wk?'weak':'')+'"><b>'+(sk[SKL[i][0]]||0)+'</b>'+SKL[i][1]+'</div>';
-    h+='</div><p class="small" style="margin:0"><b>To raise '+skName(wk)+':</b> '+SKL[weakest(sk)][2]+'</p>'+
+    h+='</div><p class="small" style="margin:0"><b>To raise '+skName(wk)+':</b> '+SKL[weakest(sk)][2]+'</p>'+(en.tr&&rushLine(en.tr.a)?'<p class="small" style="margin:0"><b>Coach:</b> so far it has mostly seen you walk in and punch. That style struggles higher up the league. Show it blocks and kicks too.</p>':'')+
       '<div class="shcard"><div class="shoprow"><span><b>Brain: '+u+' of 12 units</b><span class="small dim">Bought with coins in the shop.</span></span><button class="btn" data-act="brain">Look</button></div>'+
       (u<12?'<div class="shoprow"><span><b>Brain unit '+(u+1)+'</b><span class="small dim">'+bc+' coins in the shop. You have '+(save.coins||0)+'.</span></span><button class="btn" data-act="shop">Shop</button></div>':'')+'</div>'+
       '<div class="shcard"><div class="shoprow"><span><b>Raise an egg from '+nm(en)+'</b><span class="small dim">'+(cupWon?'It has won a cup: retire it a champion and its egg starts with its habits.':'Once it wins a cup it can retire, and its egg starts with its habits.')+'</span></span><button class="btn'+(cupWon?' main':'')+'" data-act="career">'+(cupWon?'Raise':'How')+'</button></div></div>';}
@@ -1961,6 +1981,7 @@ function layoutFight(){ // button places from the screens spec: centre x, centre
 function openFight(f){
   fight=f;f.acc=0;f.fx=[];f.flash=[0,0];f.prev=[f.w.f[0].x,f.w.f[1].x];f.time=0;f.done=false;f.paused=false;
   f.mirror=f.kind!=='teach';f.tally=[{k:0,p:0,c:0,br:0},{k:0,p:0,c:0,br:0}];
+  f.yours=f.kind==='battle'&&(f.rank||f.cup)&&entry()?lessons(entry()):null;f.used={punch:0,kick:0,defence:0,counters:0}; // call-outs: in ranked and cup bouts, moves the player showed it are named as the creature uses them
   f.sparks=[];f.dmg=[];f.shake=0;f.stop=0;f.trail=[1,1];f.trailT=[0,0];f.hp0=[f.w.f[0].hp,f.w.f[1].hp];f.intro=f.kind==='practice'?0:0.75; // the engine has the creature on the right; on screen the player's creature is on the left
   inp={l:false,r:false,b:false,pb:0,kb:0};
   $('f-pads').style.display=f.kind==='teach'?'':'none';
@@ -1996,10 +2017,11 @@ function tickFight(){
   if(w.over&&w.ko&&!f.koS&&f.kind!=='practice'){f.koS=1;SFX.ko();}
   for(i=0;i<w.ev.length;i++){e=w.ev[i];
     if(e.t==='hit'){f.flash[e.s]=1;f.tally[e.s][e.kick?'k':'p']+=1;if(e.counter)f.tally[e.s].c+=1;
+      if(f.yours&&e.s===0){var yk=e.counter?'counters':(e.kick?'kick':'punch');if(f.yours[yk]>0){f.used[yk]+=1;if(yk!=='punch')f.fx.push({t:e.counter?'Your counter!':'Your kick!',s:1,a:1.5});}}
       f.sparks.push({x:w.f[e.s].x+(e.s===0?4:-4),h:e.kick?0.34:0.5,t:0,big:e.kick||e.counter});f.trailT[e.s]=0.35;
       if(slow){f.dmg.push({s:e.s,v:Math.round(f.hp0[e.s]-w.f[e.s].hp),a:1});f.stop=e.kick||e.counter?0.09:0.06;f.shake=Math.max(f.shake,e.kick?0.2:0.14);
-        tone(e.kick?120:170,.13,'square',.07);if(f.kind==='teach'&&e.s===0)buzz(30);if(e.counter)f.fx.push({t:'Counter!',s:e.s,a:1});}}
-    else if(e.t==='block'){f.sparks.push({x:w.f[e.s].x+(e.s===0?5:-5),h:0.5,t:0,blk:true});f.tally[1-e.s][e.kick?'kb':'pb']=(f.tally[1-e.s][e.kick?'kb':'pb']||0)+1;if(slow){tone(520,.06,'triangle',.04);if(e.kick)f.fx.push({t:'Kick blocked!',s:1-e.s,a:1});}}
+        tone(e.kick?120:170,.13,'square',.07);if(f.kind==='teach'&&e.s===0)buzz(30);if(e.counter&&!(f.yours&&e.s===0&&f.yours.counters>0))f.fx.push({t:'Counter!',s:e.s,a:1});}}
+    else if(e.t==='block'){if(f.yours&&e.s===1&&f.yours.defence>0){f.used.defence+=1;if(e.kick)f.fx.push({t:'Your block!',s:1,a:1.5});}f.sparks.push({x:w.f[e.s].x+(e.s===0?5:-5),h:0.5,t:0,blk:true});f.tally[1-e.s][e.kick?'kb':'pb']=(f.tally[1-e.s][e.kick?'kb':'pb']||0)+1;if(slow){tone(520,.06,'triangle',.04);if(e.kick)f.fx.push({t:'Kick blocked!',s:1-e.s,a:1});}}
     else if(e.t==='break'){f.tally[e.s].br+=1;f.fx.push({t:'Guard broken!',s:e.s,a:1.3});if(slow){f.shake=0.3;f.stop=0.1;tone(90,.3,'sawtooth',.07);buzz(60);}}}
   f.hp0[0]=w.f[0].hp;f.hp0[1]=w.f[1].hp;
 }
@@ -2135,14 +2157,14 @@ function frame(now){
 /* teaching: the player is on the left */
 function startTeach(rival){ // the player fights as the creature, in grey. A rival's key: against that dummy. null: sparring the creature itself. Nothing: whoever is up next.
   if(rival===undefined)rival=nextTeach(entry(),creature());
-  var en=entry(),c=creature(),seed=(Math.random()*4294967296)>>>0,s=E.teachBegin(c,en.el,seed,rival||null);
+  var en=entry(),c=creature(),seed=(Math.random()*4294967296)>>>0,s=E.teachBegin(c,en.el,seed,rival==='rusher'&&c.round>=SHARP_AT?'srusher':(rival||null));
   rndArm({mode:'teach',level:c.round+1,partner:rival||'self'});
   openFight({kind:'teach',s:s,w:s.w,speed:1,rival:rival||null,label:'Training '+(c.round+1)+(rival?'':' · sparring its copy'),
     names:[nm(en),rival?FOES[rival][0]:nm(en)+'’s copy'],looks:[lookOf(en),rival?botLook(rival):botLook('you',en.sp)]});
   fight.focus=focusOf(en,rival);fight.shown=0;if(rival)en.lastP=rival;
 }
 function teachLine(f,en){ // what this bout showed the creature, in terms of the skill it was teaching
-  var k=f.focus||'defence',sn=shownOf(f,k),t=f.tally[0],hits=f.tally[1].p+f.tally[1].k;en.focus=k;en.shownN=(en.shownN||0)+sn;store();
+  var k=f.focus||'defence',sn=shownOf(f,k),t=f.tally[0],hits=f.tally[1].p+f.tally[1].k;en.focus=k;en.shownN=(en.shownN||0)+sn;var L=lessons(en),lk;for(lk in L)L[lk]+=shownOf(f,lk);en.lsn=L;store();
   if(k==='defence'&&(t.br>0||(sn>=6&&hits*3<sn)))return 'You showed '+nm(en)+' '+sn+' attacks blocked, but '+(t.br>0?'your guard broke':'you hardly hit back')+'. Blocking alone teaches it to hide: block, then hit back while the rival is stuck.';
   if(sn>=6)return '<b>Good lesson.</b> You showed '+nm(en)+' '+sn+' '+SHOWN_WORD[k]+': plenty to copy for '+skName(k)+'.';
   if(sn>=2)return 'You showed '+nm(en)+' '+sn+' '+SHOWN_WORD[k]+'. More would teach '+skName(k)+' faster.';
@@ -2155,7 +2177,7 @@ function finishFight(forced){
     if(forced===undefined){var tr=en.tr=en.tr||{a:[0,0,0,0,0,0],o:[],w:0,dm:0,tk:0},ti;for(ti=0;ti<6;ti++)tr.a[ti]+=n[ti];tr.o.push(f.rival||'self');if(won)tr.w+=1;tr.dm+=w.f[0].dealt;tr.tk+=w.f[0].taken;store();}
     rndEnd(won,{p:n[E.PUNCH],k:n[E.KICK],b:n[E.BLOCK],i:n[E.IN],o:n[E.OUT],w:n[E.WAIT],dealt:Math.round(w.f[0].dealt),taken:Math.round(w.f[0].taken),kb:f.tally[0].kb||0,ko:w.ko?1:0});
     if(won)SFX.win();else SFX.lose();
-    h='<div class="panel col"><h2>'+(forced===undefined&&w.winner===-1?'A draw':(won?'You won':(f.rival?FOES[f.rival][0]:nm(en))+' won'))+'</h2><p class="small" style="margin:0">'+teachLine(f,en)+'</p><p class="dim small" style="margin:0">It watched '+f.s.taught+' of your decisions: '+n[E.PUNCH]+' punches, '+n[E.KICK]+' kicks, '+n[E.BLOCK]+' blocks.</p></div>'+
+    h='<div class="panel col"><h2>'+(forced===undefined&&w.winner===-1?'A draw':(won?'You won':(f.rival?FOES[f.rival][0]:nm(en))+' won'))+'</h2><p class="small" style="margin:0">'+teachLine(f,en)+(rushLine(n)?'<br><b>Coach:</b> you mostly walked in and punched. A creature taught only that gets picked off by kickers and blockers higher up. Show it blocks and kicks too: the Kicker is the partner for that.':'')+'</p><p class="dim small" style="margin:0">It watched '+f.s.taught+' of your decisions: '+n[E.PUNCH]+' punches, '+n[E.KICK]+' kicks, '+n[E.BLOCK]+' blocks.</p></div>'+
       '<button class="btn main" data-act="practise">Let it practise</button>'+((en.taught||0)<MAXTAUGHT?'<div class="row"><button class="btn" data-act="teach">Fight the '+FOES[en.lastP&&isOpen(en.lastP,c)?en.lastP:nextTeach(en,c)][0]+' again</button><button class="btn" data-act="drill">Change partner</button></div>':'')+'<button class="btn" data-act="home">Back</button>';
   }else if(f.kind==='battle'){
     var bw=forced===undefined?w.winner===1:forced,draw=forced===undefined&&w.winner===-1;
@@ -2163,15 +2185,15 @@ function finishFight(forced){
     rndEnd(bw,{score:Math.round(Math.max(0,w.f[1].hp))});if(bw)SFX.win();else SFX.lose();
     if(f.rank&&forced===undefined){var got=0,first=false;
       if(draw)h='<div class="panel col"><h2>A draw</h2><p class="dim small">Level on health when time ran out. The bout is fought again.</p></div><button class="btn main" data-act="rank">Fight it again</button>';
-      else{en.due=0;if(bw){first=!f.rank.top;got=PAY.win+(first?PAY.first:0);if(first)en.rung=(en.rung||0)+1;}else if(!en.lossPaid){got=PAY.loss;en.lossPaid=1;}if(got)pay(got,bw?(first?'rank_first':'rank_win'):'rank_loss');else store();
-        h=rewardPanel(bw,first,f.names[0],got,bw?(PAY.win+' for the win'+(first?' · '+PAY.first+' for a new rung':'')):(got?PAY.loss+' for turning up':'No coins: it has not trained since its last loss'),bw?'':reason(f,en,c));$('f-after').classList.add('full');}
+      else{en.due=0;if(bw){first=!f.rank.top;got=PAY.win+(first?PAY.first:0);if(first)en.rung=(en.rung||0)+1;}else if(!en.lossPaid){got=PAY.loss;en.lossPaid=1;}var nb=bw&&!c.adult&&beltUp(en);if(nb)got+=PAY.belt;if(got)pay(got,bw?(first?'rank_first':'rank_win'):'rank_loss');else store();
+        h=rewardPanel(bw,first,f.names[0],got,bw?(PAY.win+' for the win'+(first?' · '+PAY.first+' for a new rung':'')+(nb?' · '+PAY.belt+' for its '+BELTS[Math.min(5,en.belt)][0]+' belt':'')):(got?PAY.loss+' for turning up':'No coins: it has not trained since its last loss'),bw?'':reason(f,en,c));$('f-after').classList.add('full');}
     }else
     if(f.cup&&forced===undefined){var ck=f.cup.cup,cn=CUPS[ck][0];
       if(draw)h='<div class="panel col"><h2>A draw</h2><p class="dim small">Level on health when time ran out. The bout is fought again.</p></div><button class="btn main" data-act="cupnext">Fight it again</button><button class="btn" data-act="home">Leave the cup</button>';
       else if(!bw){cupRun=null;h='<div class="panel col"><h2>Out of the '+cn+'</h2><p class="dim small">'+f.names[0]+' won bout '+(f.cup.i+1)+' of 4. '+reason(f,en,c)+'</p></div><button class="btn main" data-cup="'+ck+'">Enter again</button><button class="btn" data-act="home">Back</button>';}
       else if(f.cup.i<3){cupRun={cup:ck,i:f.cup.i+1};h='<div class="panel col"><h2>'+nm(en)+' wins</h2><p class="dim small">Bout '+(f.cup.i+1)+' of 4 in the '+cn+'. Next: '+CUPR[ck*4+cupRun.i].name+'.</p></div><button class="btn main" data-act="cupnext">Next bout</button><button class="btn" data-act="home">Leave the cup</button>';}
-      else{cupRun=null;en.cups=en.cups||[0,0,0];var first=!en.cups[ck];en.cups[ck]=1;save.cups=save.cups||[0,0,0];save.cups[ck]+=1;if(first&&!c.adult)pay(PAY.cup[ck],'cup'+(ck+1));store();setTimeout(SFX.cup,500);
-        h=cupPanel(ck,first&&!c.adult);$('f-after').classList.add('full');}
+      else{cupRun=null;en.cups=en.cups||[0,0,0];var first=!en.cups[ck];en.cups[ck]=1;save.cups=save.cups||[0,0,0];save.cups[ck]+=1;var cb=!c.adult&&beltUp(en);if(first&&!c.adult)pay(PAY.cup[ck]+(cb?PAY.belt:0),'cup'+(ck+1));else if(cb)pay(PAY.belt,'belt');store();setTimeout(SFX.cup,500);
+        h=cupPanel(ck,first&&!c.adult,cb);$('f-after').classList.add('full');}
     }else
     h='<div class="panel col"><h2>'+(draw?'A draw':(bw?nm(en)+' wins':f.names[0]+' wins'))+'</h2><p class="dim small">'+(bw?(w.ko?'By knockout.':'On health when time ran out.'):reason(f,en,c))+'</p></div><button class="btn main" data-act="foes">Fight again</button><button class="btn" data-act="home">Back</button>';
   }else{
@@ -2215,11 +2237,11 @@ function paidPanel(title,sub,got,lines){ // the coin moment: the total counts up
     for(var q=0;q<Math.min(6,Math.ceil(got/10));q++)setTimeout(function(q){return function(){tone(660+q*70,.07,'triangle',.05);};}(q),q*90);buzz(got>=40?60:25);},60);
   return '<div class="panel col" style="align-items:center;text-align:center"><h2>'+title+'</h2><p class="dim small">'+sub+'</p><div style="font:800 30px var(--display);color:#FFD23F">'+coinSvg(26)+' +'+got+'</div><p class="dim small">'+lines+'</p><p class="small">You have '+coinSvg(14)+' <b id="paid-n">'+from+'</b></p></div>';}
 
-function cupPanel(ck,paid){ // a cup is won: the trophy, the creature jumping under it, the prize counting up
-  var en=entry(),got=paid?PAY.cup[ck]:0,have=save.coins||0,h;
+function cupPanel(ck,paid,belt){ // a cup is won: the trophy, the creature jumping under it, the prize counting up
+  var en=entry(),got=(paid?PAY.cup[ck]:0)+(belt?PAY.belt:0),have=save.coins||0,h;
   h='<div class="rw"><div class="rwl"><span class="rk">Cup won</span><h2 style="margin:0">'+nm(en)+' wins the '+CUPS[ck][0]+'</h2><div class="cupglow">'+cupIcon(CUPS[ck][1],92)+'</div><canvas id="w-cv"></canvas></div><div class="rwr">'+
     (got?'<div class="rcoin">'+coinSvg(36)+'+'+got+'</div><p class="small dim" style="margin:0">Prize money · you have '+coinSvg(14)+' <b id="paid-n">'+(have-got)+'</b></p>':'<p class="small dim" style="margin:0">It has won this cup before.</p>')+
-    '<div class="rnext"><b>The trophy goes on its card</b><br><span class="small dim">'+(ck<2?'Next: the '+CUPS[ck+1][0]+', at rung '+(4*(ck+2))+'. ':'That is every cup. ')+'A cup winner can retire a champion, and you raise its egg.</span></div>'+
+    '<div class="rnext"><b>'+(belt?'New belt: '+beltName(en)+' · the trophy goes on its card':'The trophy goes on its card')+'</b><br><span class="small dim">'+(ck<2?'Next: the '+CUPS[ck+1][0]+', at rung '+(4*(ck+2))+'. ':'That is every cup. ')+'A cup winner can retire a champion, and you raise its egg.</span></div>'+
     '<button class="btn main" data-act="home">Keep fighting</button><button class="btn" data-act="career">Raise its egg</button></div></div>';
   setTimeout(function(){coinFly(got);var t0=performance.now();(function fr(now){var cv=document.getElementById('w-cv');if(!cv||view!=='fight')return;var t=(now-t0)/1000,g=fit(cv),sz=Math.min(g.w,g.h)*0.8,j=save.rm?0:Math.abs(Math.sin(t*4))*sz*0.16;g.ctx.clearRect(0,0,g.w,g.h);shadow(g.ctx,g.w/2,g.h*0.96,sz);SparlingArt.draw(g.ctx,{x:g.w/2,y:g.h*0.95-j,size:sz,facing:1,species:en.sp,element:en.el,belt:beltCol(en),pose:'idle',time:t});if(t<4)requestAnimationFrame(fr);})(t0);},60);
   return h;}
@@ -2237,7 +2259,7 @@ function rewardPanel(win,first,foe,got,lines,why){ // after a ranked bout: the r
   h='<div class="rw"><div class="rwl"><span class="rk" style="color:'+(win?'#FFD23F':'#9aa9bd')+'">'+(win?'Ranked win':'Ranked loss')+'</span><h2 style="margin:0">'+(win?nm(en)+' beat '+foe:foe+' won')+'</h2>'+
     '<canvas id="w-cv"></canvas></div><div class="rwr">'+
     (win?'<div class="rclimb">'+(first?'<span style="display:flex;flex-direction:column;align-items:center;gap:2px"><span style="font:800 22px var(--display)">'+(top?'Pro champion!':'Promoted to '+rankName(r))+'</span><span class="small dim">'+rankName(r-1)+' <span style="color:#FFD23F">→</span> '+(top?'top of the league':'rung '+(r+1)+' of 12')+'</span></span>':'<span>Still top of the league</span>')+'</div>':'<p class="small dim" style="margin:0">'+why+'</p>')+
-    (got?'<div class="rcoin">'+coinSvg(36)+'+'+got+'</div>':'')+'<p class="small dim" style="margin:0">'+lines+' · you have '+coinSvg(14)+' <b id="paid-n">'+(have-got)+'</b></p>'+
+    usedLine()+(got?'<div class="rcoin">'+coinSvg(36)+'+'+got+'</div>':'')+'<p class="small dim" style="margin:0">'+lines+' · you have '+coinSvg(14)+' <b id="paid-n">'+(have-got)+'</b></p>'+
     '<div class="rnext">'+nxt+'</div>'+
     (cupNow>=0?'<button class="btn cupbtn" data-cup="'+cupNow+'">'+cupIcon(CUPS[cupNow][1],26)+'<span><b>Enter the '+CUPS[cupNow][0]+'</b></span></button><button class="btn" data-act="home">Back to the yard</button></div></div>':
     '<button class="btn main" data-act="home">Back to the yard</button>'+(u<12&&have>=bc?'<button class="btn" data-act="shop">Shop: brain unit '+bc+'</button>':'<button class="btn" data-act="shop">Shop</button>')+'</div></div>');
@@ -2572,7 +2594,7 @@ function how(){
     '<li>Step in with <b>In</b> and away with <b>Back</b>; keep your thumb down to keep walking. <b>Punch</b> is quick and short. <b>Kick</b> reaches further and hits harder, but if it is blocked or misses you are stuck for a moment and can be hit back. Hold <b>Block</b> to stop both, but your guard wears down.</li>'+
     '<li>A blocked punch is safe, so punches are how you break a guard. Kicks keep out someone who only walks in. Blocking, then hitting back, beats someone who only kicks. A hit that catches the other fighter in the middle of a move does extra damage.</li>'+
     '<li><b>Practice:</b> after one to three bouts, let it practise. It goes over what you showed it and tries small changes in fast bouts on its own. Each training moves it part of the way, so progress builds over several trainings. A training never lowers its chance against the next rival: if practice went badly it keeps the form it had.</li>'+
-    '<li><b>Compete:</b> it fights its next league rival on its own. A win climbs a rung and pays coins; a loss pays a little, once until it trains again. There are twelve rivals in three leagues: Beginner, Amateur and Pro.</li>'+
+    '<li><b>Compete:</b> it fights its next league rival on its own. A win climbs a rung and pays coins; a loss pays a little, once until it trains again. There are twelve rivals in three leagues: Beginner, Amateur and Pro. Belts mark league results: the first ranked win, each cup, and rungs 6 and 10. In ranked bouts, moves you showed it are called out as it uses them.</li>'+
     '<li><b>Cups:</b> beat a league\'s four rivals and its cup opens. A cup is those four in a row.</li>'+
     '<li><b>Skills and brain:</b> tap your creature on the yard to see its five skills, its weakest one, its record and a picture of its brain.</li>'+
     '<li><b>Champions:</b> a creature that has won a cup can retire. Its card is measured and fixed, and you can raise an egg from it: a new creature of the same kind that starts with a faint copy of its habits and 6 brain units.</li>'+
