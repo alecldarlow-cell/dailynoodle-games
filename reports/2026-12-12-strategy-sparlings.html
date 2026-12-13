@@ -418,6 +418,7 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
 
   var NI = 21, NH = 12;
   var DEFAULTS = {
+    step: 1,                 // how far one practice moves the brain towards its result (the game page passes 0.3)
     lr: 0.06, passes: 80, maxExamples: 2400,   // it studies each lesson much longer (13 Dec 2026; was lr 0.03, 6 passes), so it really copies what it was shown
     temper: 0.25,      // the lasting lean an egg is born with
     floor: 0.004,
@@ -881,6 +882,7 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
     for (i = 0; i < n.b2.length; i++) if (r() < 0.25) n.b2[i] += (r() + r() + r() - 1.5) * s;
     return n;
   }
+  function blendNet(a, b, t) { var n = copyNet(b), k = ['w1', 'b1', 'w2', 'b2'], i, q; for (i = 0; i < 4; i++) for (q = 0; q < n[k[i]].length; q++) n[k[i]][q] = a[k[i]][q] + t * (b[k[i]][q] - a[k[i]][q]); return n; }
   function practiceBegin(c) {
     var champ = c.net;
     c.net = copyNet(champ);
@@ -919,7 +921,7 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
     if (st.i >= cfg.evoPop) {
       if (st.next !== st.best) st.changes += 1;
       st.best = st.next; st.gen += 1; st.i = 0;
-      if (st.gen >= cfg.evoGens) st.stage = 3;
+      if (st.gen >= cfg.evoGens) { st.stage = 3; if (cfg.step < 1) st.best = blendNet(st.champ, st.best, cfg.step); } // a training moves the brain only part of the way to what practice found, so progress is spread over more trainings
     }
     c.net = st.best;
     return st.stage === 3;
@@ -1554,7 +1556,7 @@ function decEx(c,str,n){var s=atob(str),W=E.NI+1,i,k;if(n*W>s.length)n=Math.floo
   c.nEx=n;c.exAt=n%c.cfg.maxExamples;}
 function creature(i){
   if(i===undefined)i=save.cur;var en=save.list[i];if(!en)return null;
-  if(!live[i]){var c=E.hatch(en.sp,en.el,en.seed,en.card?null:{rounds:1e9}); /* a creature in the loop never grows up by itself: it is retired */ if(!en.card)c.bu=units(en);
+  if(!live[i]){var c=E.hatch(en.sp,en.el,en.seed,en.card?null:{rounds:1e9,step:STEP}); /* a creature in the loop never grows up by itself: it is retired */ if(!en.card)c.bu=units(en);
     try{if(en.net)E.netFromJSON(c,en.net);if(en.ex)decEx(c,en.ex,en.exN||0);}catch(e){}
     c.round=en.round||0;c.learnCount=en.lc||0;c.grow=!!en.bg; /* creatures hatched before the brain grew keep all twelve units */ if(en.card){c.adult=true;c.card=en.card;}c.ms=(en.ms||[]).slice();live[i]=c;}
   return live[i];
@@ -1799,7 +1801,7 @@ function drawPartners(){
     h+='<button class="pick'+(k===rec?' sel':'')+'" data-drill="'+k+'"'+(ok?'':' disabled')+'>'+lookTag('sp1','air',k)+'<span><b>'+FOES[k][0]+'</b><span>'+(ok?'Teaches '+SKILL_OF[k].map(skName).join(' and ')+'. '+FOES[k][1]+'.'+(n2?' '+nm(en)+' wins '+(rec2%1?rec2.toFixed(1):rec2)+' of '+n2+'.':''):'Opens after training '+OPEN_AT+'.')+'</span>'+(ok?tags:'')+'</span></button>';}
   var okS=isOpen('self',c);h+='<button class="pick '+en.el+'" data-drill="self"'+(okS?'':' disabled')+'>'+lookTag(en.sp,en.el,0)+'<span><b>Spar with '+nm(en)+'</b><span>'+(okS?'Fight your own creature and see what it has learned.':'Opens after training '+OPEN_AT+'.')+'</span></span></button></div>';
   $('pt-body').innerHTML=h;show('partner');thumbs();if(en.sk)spider($('pt-star'),null,en.sk);}
-var meFrom='home';
+var meFrom='home',STEP=0.3; // each training moves the brain 30% of the way to what practice found (Alec, 13 Dec 2026: more consistent progress, even if shallower)
 function drawMe(career){ // the creature's own page: skills, brain, record, and how a champion's egg is raised (Alec: not clear how to reach the card and brain, or raise an egg)
   var en=entry(),c=creature();if(!en){drawHatch();return;}if(c.adult&&en.card){drawCard();return;}
   if(view==='home'||view==='partner'||view==='shop')meFrom=view;else if(view==='fight')meFrom='home';
