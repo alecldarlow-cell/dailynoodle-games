@@ -192,6 +192,9 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
 .skstrip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
 .skstrip div{background:var(--panel);border-radius:10px;padding:6px 2px;text-align:center;font-size:11px;color:var(--dim)}
 .skstrip b{display:block;font:800 18px var(--display);color:#edf2f8}
+.skstrip b small{font:700 10px var(--body);color:var(--dim);margin-left:1px}
+.skbar{display:block;height:5px;border-radius:3px;background:#33435c;margin:4px 8px 4px;overflow:hidden} .skbar i{display:block;height:100%;border-radius:3px}
+.skstrip em{display:block;font-style:normal;font-weight:800;font-size:10px;letter-spacing:.04em;text-transform:uppercase;margin-top:1px}
 .skstrip .weak{background:color-mix(in srgb,#f0b43c 28%,#121926);color:#ffe08a;outline:2px solid #f0b43c}
 .tagw{display:inline-block;font-size:11px;font-weight:800;border-radius:99px;padding:2px 8px;margin:3px 4px 0 0;background:#3a2f12;color:#ffd23f}
 .tagr{background:#13304d;color:#9cc8f5}
@@ -1871,7 +1874,7 @@ function drawPartners(){
   var sk=en.sk||{},wk=weakKey(en),rec=c.round<3?recPartner(en,c):null, // a suggestion only while learning (Alec: suggested at the start as a tutorial, then their choice)
     sd=styleDummy(en,c),o=CUPR[rungIdx(en)],i,k,h='';
   h+='<button class="mecard" data-act="me"><canvas id="pt-star"></canvas><span class="small">'+nm(en)+' learns from what you show it. These are its skills now; its weakest is marked below.</span><span class="go">Skills &amp; brain ›</span></button><div class="skstrip">';
-  for(i=0;i<SKL.length;i++)h+='<div class="'+(SKL[i][0]===wk?'weak':'')+'"><b>'+(sk[SKL[i][0]]||0)+'</b>'+SKL[i][1]+'</div>';
+  for(i=0;i<SKL.length;i++)h+=skTile(sk[SKL[i][0]]||0,SKL[i][1],SKL[i][0]===wk);
   h+='</div><p class="small" style="margin:0"><b>To raise '+skName(wk)+':</b> '+SKL[weakest(sk)][2]+(rec?' The marked partner is a good start; after a few trainings it is up to you.':' Each partner works on the skills it names.')+'</p><div class="picks" style="grid-template-columns:1fr">';
   var all=E.LADDER_NAMES.concat(E.MASTER_NAMES);
   for(i=0;i<all.length;i++){k=all[i];var ok=isOpen(k,c),li=E.LADDER_NAMES.indexOf(k),mi=E.MASTER_NAMES.indexOf(k),rec2=(li>=0?(en.per&&en.per[li]):(en.mper&&en.mper[mi])),n2=(li>=0?(en.perN&&en.perN[li]):(en.mperN&&en.mperN[mi]));
@@ -1890,7 +1893,7 @@ function drawMe(career){ // the creature's own page: skills, brain, record, and 
   if(career){h='<div class="shcard"><div class="merow">'+lookTag(en.sp,en.el,'',96)+'<span class="small" style="flex:1 1 180px">'+(cupWon?nm(en)+' has won a cup, so it can retire a champion.':nm(en)+' can retire once it has won a cup. The first is the '+CUPS[0][0]+', at rung 4.')+'</span></div>'+steps+'</div>'+
       (cupWon?'<p class="small dim" style="margin:0">Retiring cannot be undone.</p><button class="btn main" data-act="retire">Retire '+nm(en)+' and raise its egg</button>':'')+'<button class="btn" data-act="mex">'+(cupWon?'Not yet':'Back')+'</button>';}
   else{h='<div class="shcard"><div class="merow">'+lookTag(en.sp,en.el,'',96)+'<canvas id="m-star"></canvas><span class="small" style="flex:1 1 150px"><b>'+rankName(Math.min(ri,CUPR.length-1))+'</b> · rung '+(Math.min(ri,CUPR.length-1)+1)+' of 12<br>Won '+(en.w||0)+' · Lost '+(en.l||0)+'<br>Trained '+c.round+' time'+(c.round===1?'':'s')+'</span></div></div><div class="skstrip">';
-    for(i=0;i<SKL.length;i++)h+='<div class="'+(SKL[i][0]===wk?'weak':'')+'"><b>'+(sk[SKL[i][0]]||0)+'</b>'+SKL[i][1]+'</div>';
+    for(i=0;i<SKL.length;i++)h+=skTile(sk[SKL[i][0]]||0,SKL[i][1],SKL[i][0]===wk);
     h+='</div><p class="small" style="margin:0"><b>To raise '+skName(wk)+':</b> '+SKL[weakest(sk)][2]+'</p>'+(en.tr&&rushLine(en.tr.a)?'<p class="small" style="margin:0"><b>Coach:</b> so far it has mostly seen you walk in and punch. That style struggles higher up the league. Show it blocks and kicks too.</p>':'')+
       '<div class="shcard"><div class="shoprow"><span><b>Brain: '+Math.min(u,BRAIN_MAX)+' of '+BRAIN_MAX+' units</b><span class="small dim">Each unit lets it hold more of what you teach it.</span></span><button class="btn" data-act="brain">Look</button></div>'+
       (u<BRAIN_MAX?'<div class="shoprow"><span><b>Brain unit '+(u+1)+'</b><span class="small dim">'+bc+' coins in the shop. You have '+(save.coins||0)+'.</span></span><button class="btn" data-act="shop">Shop</button></div>':'')+'</div>'+
@@ -2484,16 +2487,29 @@ function paintPic(t){var en=entry(),cv=$('r-pic');if(!en||!cv)return;var g=fit(c
       for(i=0;i<10;i++){var a=i*0.628+t,rd=sz*(0.5+0.25*((t-2.8)%0.8));ctx.globalAlpha=Math.max(0,1-((t-2.8)%0.8)/0.8);ctx.fillStyle=i%2?'#FFD23F':MID[en.el];ctx.beginPath();ctx.arc(W/2+Math.cos(a)*rd,H*0.97-sz*0.5+Math.sin(a)*rd*0.7,sz*0.022,0,6.2832);ctx.fill();}ctx.globalAlpha=1;}}
   shadow(ctx,W/2,H*0.97,sz*(1-j/sz*0.6));o.y-=j;SparlingArt.draw(ctx,o);}
 function paintStar(){if($('r-star'))spider($('r-star'),pr.before.skills,pr.res.after.skills);}
-function spider(cv,s0,s1){ // five skills: before (dotted, if given) and now (in its coat colour)
-  var en=entry(),g=fit(cv),ctx=g.ctx,W=g.w,H=g.h,P=SparlingArt.palette(en.sp,en.el),ink=DARK[en.el],cx=W/2,cy=H/2+5,R=Math.min(W,H)*0.29,i,k,STAT=SKL;
+// How good a skill is (Alec, 13 Dec 2026: the numbers gave no sign of good or bad and no maximum). Skills run 0 to 100.
+var SKBAND=[[35,'Weak','#ff6b6b'],[65,'Fair','#f0b43c'],[101,'Strong','#7ddc8a']];
+function skBand(v){for(var i=0;i<SKBAND.length;i++)if(v<SKBAND[i][0])return SKBAND[i];return SKBAND[2];}
+function skTile(v,name,weak){var b=skBand(v);return '<div class="'+(weak?'weak':'')+'"><b>'+v+'<small>/100</small></b><i class="skbar"><i style="width:'+Math.max(3,Math.min(100,v))+'%;background:'+b[2]+'"></i></i>'+name+'<em style="color:'+b[2]+'">'+b[1]+'</em></div>';}
+function spider(cv,s0,s1){ // five skills on the app's dark panel: rings for weak, fair and strong; before dotted (if given), now in the element's colour
+  var en=entry(),g=fit(cv),ctx=g.ctx,W=g.w,H=g.h,ac=ELC[en.el]||'#4A9BE8',dimc='#9aa9bd',cx=W/2,cy=H/2+5,R=Math.min(W,H)*0.29,i,k,STAT=SKL;
   var pt=function(i,v){var an=-1.5708+i*1.2566;return [cx+Math.cos(an)*R*v,cy+Math.sin(an)*R*v];},poly=function(f){ctx.beginPath();for(i=0;i<5;i++){var q=pt(i,f(i));if(i)ctx.lineTo(q[0],q[1]);else ctx.moveTo(q[0],q[1]);}ctx.closePath();};
-  ctx.clearRect(0,0,W,H);ctx.beginPath();if(ctx.roundRect)ctx.roundRect(0,0,W,H,12);else ctx.rect(0,0,W,H);ctx.fillStyle=PALE[en.el];ctx.fill();
-  ctx.strokeStyle=ink;ctx.lineWidth=1;ctx.globalAlpha=0.3;poly(function(){return 1;});ctx.stroke();poly(function(){return 0.5;});ctx.stroke();
-  for(i=0;i<5;i++){var e=pt(i,1);ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(e[0],e[1]);ctx.stroke();}ctx.globalAlpha=1;
-  if(s0){ctx.setLineDash([1,5]);ctx.lineCap='round';ctx.lineWidth=2.2;poly(function(i){return Math.max(0.04,s0[STAT[i][0]]/100);});ctx.stroke();ctx.setLineDash([]);}
-  poly(function(i){return Math.max(0.04,s1[STAT[i][0]]/100);});ctx.fillStyle=P.body;ctx.globalAlpha=0.45;ctx.fill();ctx.globalAlpha=1;ctx.lineJoin='round';ctx.lineWidth=5;ctx.strokeStyle=P.line;ctx.stroke();ctx.lineWidth=2.4;ctx.strokeStyle=P.body;ctx.stroke();
-  ctx.fillStyle=ink;ctx.font='700 11px system-ui,sans-serif';ctx.textBaseline='middle';
-  for(i=0;i<5;i++){var q=pt(i,1.2);ctx.textAlign=i===0?'center':(i<3?'left':'right');ctx.fillText(STAT[i][1],i===0?q[0]:(i<3?Math.min(q[0]-4,W-6-ctx.measureText(STAT[i][1]).width):Math.max(q[0]+4,6+ctx.measureText(STAT[i][1]).width)),q[1]+(i===0?1:(i===2||i===3?6:0)));}
+  ctx.clearRect(0,0,W,H);ctx.beginPath();if(ctx.roundRect)ctx.roundRect(1,1,W-2,H-2,12);else ctx.rect(1,1,W-2,H-2);ctx.fillStyle='#161f2e';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#33435c';ctx.stroke();
+  // the bands, outside in: strong (65 to 100), fair (35 to 65), weak (under 35)
+  poly(function(){return 1;});ctx.fillStyle='rgba(125,220,138,.10)';ctx.fill();
+  poly(function(){return 0.65;});ctx.fillStyle='#161f2e';ctx.fill();ctx.fillStyle='rgba(240,180,60,.10)';ctx.fill();
+  poly(function(){return 0.35;});ctx.fillStyle='#161f2e';ctx.fill();ctx.fillStyle='rgba(255,107,107,.12)';ctx.fill();
+  ctx.strokeStyle='#33435c';ctx.lineWidth=1;poly(function(){return 1;});ctx.stroke();poly(function(){return 0.65;});ctx.stroke();poly(function(){return 0.35;});ctx.stroke();
+  for(i=0;i<5;i++){var e=pt(i,1);ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(e[0],e[1]);ctx.stroke();}
+  ctx.lineCap='round';ctx.lineJoin='round';
+  if(s0){ctx.setLineDash([1,5]);ctx.lineWidth=2.2;ctx.strokeStyle=dimc;poly(function(i){return Math.max(0.04,s0[STAT[i][0]]/100);});ctx.stroke();ctx.setLineDash([]);}
+  poly(function(i){return Math.max(0.04,s1[STAT[i][0]]/100);});ctx.fillStyle=ac;ctx.globalAlpha=0.22;ctx.fill();ctx.globalAlpha=0.25;ctx.lineWidth=8;ctx.strokeStyle=ac;ctx.stroke();ctx.globalAlpha=1;ctx.lineWidth=2.6;ctx.stroke();
+  for(i=0;i<5;i++){var v=s1[STAT[i][0]]||0,d=pt(i,Math.max(0.04,v/100));ctx.beginPath();ctx.arc(d[0],d[1],3.6,0,6.2832);ctx.fillStyle=skBand(v)[2];ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#131a26';ctx.stroke();}
+  ctx.font='700 11px system-ui,sans-serif';ctx.textBaseline='middle';
+  for(i=0;i<5;i++){var q=pt(i,1.2),v2=s1[STAT[i][0]]||0,t=STAT[i][1]+' '+v2,tw=ctx.measureText(t).width;ctx.textAlign=i===0?'center':(i<3?'left':'right');
+    var tx=i===0?q[0]:(i<3?Math.min(q[0]-4,W-6-tw):Math.max(q[0]+4,6+tw)),ty=q[1]+(i===0?1:(i===2||i===3?6:0));
+    ctx.fillStyle=dimc;ctx.fillText(STAT[i][1]+' ',i===0?tx-ctx.measureText(String(v2)).width/2:(i<3?tx:tx-ctx.measureText(String(v2)).width),ty);
+    ctx.textAlign=i===0?'left':(i<3?'left':'right');ctx.fillStyle=skBand(v2)[2];ctx.fillText(String(v2),i===0?tx+tw/2-ctx.measureText(String(v2)).width:(i<3?tx+ctx.measureText(STAT[i][1]+' ').width:tx),ty);}
   ctx.textBaseline='alphabetic';
 }
 function commitPractice(kept){ // the practice is kept: a training ends (en.due is still set but nothing waits for it now)
@@ -2575,21 +2591,23 @@ function drawList(){var h='';
 /* ---------- the brain: a picture of the creature's own network ---------- */
 var SENSE=['How far apart','My punch reaches','My kick reaches','My health','Their health','My health lead','My guard','Their guard','Room behind me','Room behind them','They wait','They step forward','They step back','They punch','Their punch is ending','They kick','Their kick is ending','They block','They are stunned','How far into their move','Time left'];
 var SGROUP=[['Distance',0,2],['Health',3,5],['Guard',6,7],['Room',8,9],['Their move',10,19],['Clock',20,20]];
+var SSHORT=['Gap','Punch reaches','Kick reaches','Mine','Theirs','My lead','Mine','Theirs','Behind me','Behind them','Waiting','Stepping in','Stepping back','Punching','Punch ending','Kicking','Kick ending','Blocking','Stunned','How far into it','Time left']; // each sense named beside its dot (Alec, 13 Dec 2026)
+var ELC={fire:'#EF7B52',water:'#4A9BE8',earth:'#D89A3A',air:'#9F97F0'};
 var MOVES=['Wait','Forward','Back','Punch','Kick','Block'],brain={sel:null,pts:[]};
 function drawBrain(){var en=entry();if(!en){drawHatch();return;}setEl(en.el);$('b-name').textContent=nm(en)+"'s brain";$('b-face').innerHTML=lookTag(en.sp,en.el,'',46);brain.sel=null;show('brain');paintBrain();}
 function topBy(n,count,val){var a=[],i;for(i=0;i<n;i++)a.push(i);a.sort(function(x,y){return Math.abs(val(y))-Math.abs(val(x));});return a.slice(0,count);}
-// Drawn like the creature itself: on its element's pale panel, in its own coat colour with its dark outline, and its gloves for the six moves.
+// Drawn in the app's own dark panel (Alec, 13 Dec 2026: "more in keeping with the app"): links glow in the element's colour like the robots' lights, "less" links are dotted grey, and its gloves stand for the six moves.
 function paintBrain(){
   var c=creature(),en=entry();if(!c||!en)return;
   var net=c.net,NI=E.NI,NA=E.NA,NHR=net.b1.length,NH=Math.min(NHR,BRAIN_MAX),on=Math.min(E.unitsOn(c),NH); // the picture shows the four units a brain can have
   $('b-sub').textContent='21 senses, '+Math.min(on,BRAIN_MAX)+' of '+BRAIN_MAX+' working units, 6 moves'; // set before measuring: it can wrap and change the canvas's height
-  var g=fit($('b-cv')),ctx=g.ctx,W=g.w,H=g.h,i,j,k,sel=brain.sel,P=SparlingArt.palette(en.sp,en.el),ink=DARK[en.el]||P.line;
+  var g=fit($('b-cv')),ctx=g.ctx,W=g.w,H=g.h,i,j,k,sel=brain.sel,P=SparlingArt.palette(en.sp,en.el),ac=ELC[en.el]||'#4A9BE8',dimc='#9aa9bd',chalk='#eef2f7';
   var w1=function(i,j){return j<on?net.w1[j*NI+i]:0;},w2=function(j,k){return j<on?net.w2[k*NHR+j]:0;};
   ctx.clearRect(0,0,W,H);
-  ctx.beginPath();if(ctx.roundRect)ctx.roundRect(0,0,W,H,14);else ctx.rect(0,0,W,H);ctx.fillStyle=PALE[en.el]||'#EEEDFE';ctx.fill();
-  var lab=Math.min(96,W*0.28),xi=lab+16,xo=W-Math.min(70,W*0.22),xh=(xi+xo)/2,top=14,bot=H-14,step=(bot-top)/(NI+(SGROUP.length-1)*0.9);
+  ctx.beginPath();if(ctx.roundRect)ctx.roundRect(1,1,W-2,H-2,14);else ctx.rect(1,1,W-2,H-2);ctx.fillStyle='#1c2636';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#33435c';ctx.stroke();
+  var lab=Math.min(118,W*0.33),xi=lab+16,xo=W-Math.min(78,W*0.23),xh=(xi+xo)/2,top=8,bot=H-10,GAP=1.25,step=(bot-top)/(NI+SGROUP.length*GAP);
   var grp=function(i){for(var q=0;q<SGROUP.length;q++)if(i<=SGROUP[q][2])return q;return 0;};
-  var yi=function(i){return top+(i+0.5+grp(i)*0.9)*step;},yh=function(j){return top+8+(bot-top-16)*(j+0.5)/NH;},yo=function(k){return top+(bot-top)*(k+0.5)/NA;};
+  var yi=function(i){return top+(i+0.5+(grp(i)+1)*GAP)*step;},yh=function(j){return top+8+(bot-top-16)*(j+0.5)/NH;},yo=function(k){return top+(bot-top)*(k+0.5)/NA;};
   var m1=0,m2=0;for(i=0;i<NI;i++)for(j=0;j<NH;j++)m1=Math.max(m1,Math.abs(w1(i,j)));for(j=0;j<NH;j++)for(k=0;k<NA;k++)m2=Math.max(m2,Math.abs(w2(j,k)));
   ctx.lineCap='round';
   var path=function(x1,y1,x2,y2){var c1=x1+(x2-x1)*0.45,c2=x1+(x2-x1)*0.55;ctx.beginPath();ctx.moveTo(x1,y1);ctx.bezierCurveTo(c1,y1,c2,y2,x2,y2);};
@@ -2610,27 +2628,29 @@ function paintBrain(){
   for(i=0;i<e1.length;i++)if(w1(e1[i][0],e1[i][1]))all.push([xi,yi(e1[i][0]),xh,yh(e1[i][1]),w1(e1[i][0],e1[i][1])/(m1||1)]);
   for(i=0;i<e2.length;i++)if(w2(e2[i][0],e2[i][1]))all.push([xh,yh(e2[i][0]),xo,yo(e2[i][1]),w2(e2[i][0],e2[i][1])/(m2||1)]);
   // a soft plate behind each group of senses keeps them tidy
-  for(i=0;i<SGROUP.length;i++){rrect(ctx,xi-9,yi(SGROUP[i][1])-step*0.5-1,18,yi(SGROUP[i][2])-yi(SGROUP[i][1])+step+2,9);ctx.fillStyle='rgba(255,255,255,.6)';ctx.fill();}
+  for(i=0;i<SGROUP.length;i++){rrect(ctx,8,yi(SGROUP[i][1])-step*0.5,xi+10-8,yi(SGROUP[i][2])-yi(SGROUP[i][1])+step,9);ctx.fillStyle='rgba(255,255,255,.045)';ctx.fill();}
   // "less" first, as dotted ink; then "more" on top, as fine outlined strokes in the coat colour. Weak links are fainter.
-  ctx.setLineDash([1,5]);ctx.strokeStyle=ink;
+  ctx.setLineDash([1,5]);ctx.strokeStyle=dimc;
   for(i=0;i<all.length;i++)if(all[i][4]<=0){path(all[i][0],all[i][1],all[i][2],all[i][3]);ctx.globalAlpha=0.3+0.5*-all[i][4];ctx.lineWidth=1.3+1.5*-all[i][4];ctx.stroke();}
   ctx.setLineDash([]);
-  for(i=0;i<all.length;i++)if(all[i][4]>0){ctx.globalAlpha=0.5+0.5*all[i][4];path(all[i][0],all[i][1],all[i][2],all[i][3]);ctx.lineWidth=2.8+2.4*all[i][4];ctx.strokeStyle=P.line;ctx.stroke();
-    path(all[i][0],all[i][1],all[i][2],all[i][3]);ctx.lineWidth=1.2+2.4*all[i][4];ctx.strokeStyle=P.body;ctx.stroke();}
+  for(i=0;i<all.length;i++)if(all[i][4]>0){ // a soft glow, then the line itself, in the element's colour
+    path(all[i][0],all[i][1],all[i][2],all[i][3]);ctx.globalAlpha=0.16+0.2*all[i][4];ctx.lineWidth=6+5*all[i][4];ctx.strokeStyle=ac;ctx.stroke();
+    path(all[i][0],all[i][1],all[i][2],all[i][3]);ctx.globalAlpha=0.55+0.45*all[i][4];ctx.lineWidth=1.4+2.2*all[i][4];ctx.stroke();}
   ctx.globalAlpha=1;
-  var r=Math.max(2.4,Math.min(4.5,step*0.34)),is=function(t,i){return sel&&sel.t===t&&sel.i===i;},dot=function(x,y,rad,fill,lw){ctx.beginPath();ctx.arc(x,y,rad,0,6.2832);ctx.fillStyle=fill;ctx.fill();ctx.lineWidth=lw;ctx.strokeStyle=P.line;ctx.stroke();};
+  var r=Math.max(2.6,Math.min(4.5,step*0.32)),is=function(t,i){return sel&&sel.t===t&&sel.i===i;},dot=function(x,y,rad,fill,lw,st){ctx.beginPath();ctx.arc(x,y,rad,0,6.2832);ctx.fillStyle=fill;ctx.fill();ctx.lineWidth=lw;ctx.strokeStyle=st||dimc;ctx.stroke();};
   brain.pts=[];
-  for(i=0;i<NI;i++){dot(xi,yi(i),is('i',i)?r+3:r,is('i',i)?P.body:'#fff',is('i',i)?3:1.4);brain.pts.push({t:'i',i:i,x:xi,y:yi(i)});}
-  for(j=0;j<NH;j++){if(j<on)dot(xh,yh(j),is('h',j)?9:5.5,is('h',j)?'#fff':P.body,is('h',j)?3:2);
-    else{ctx.beginPath();ctx.arc(xh,yh(j),is('h',j)?8:5.5,0,6.2832);ctx.setLineDash([2,3]);ctx.lineWidth=1.6;ctx.strokeStyle=ink;ctx.globalAlpha=0.55;ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;} // not grown yet
+  for(i=0;i<NI;i++){dot(xi,yi(i),is('i',i)?r+3:r,is('i',i)?ac:'#243146',is('i',i)?2.5:1.6,is('i',i)?chalk:dimc);brain.pts.push({t:'i',i:i,x:xi,y:yi(i)});brain.pts.push({t:'i',i:i,x:xi-46,y:yi(i)});}
+  for(j=0;j<NH;j++){if(j<on){ctx.beginPath();ctx.arc(xh,yh(j),is('h',j)?16:12,0,6.2832);ctx.fillStyle=ac;ctx.globalAlpha=0.22;ctx.fill();ctx.globalAlpha=1; // a lit unit, like the robots' cores
+      dot(xh,yh(j),is('h',j)?9:7,'#131a26',2.5,is('h',j)?chalk:'#B8C2CD');dot(xh,yh(j),is('h',j)?5.5:4,ac,0,ac);}
+    else{ctx.beginPath();ctx.arc(xh,yh(j),is('h',j)?8:5.5,0,6.2832);ctx.setLineDash([2,3]);ctx.lineWidth=1.6;ctx.strokeStyle=dimc;ctx.globalAlpha=0.55;ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;} // not grown yet
     brain.pts.push({t:'h',i:j,x:xh,y:yh(j)});}
   ctx.textBaseline='middle';
   for(k=0;k<NA;k++){var gr=is('o',k)?11:8,gy=yo(k); // a little glove for each move
-    dot(xo,gy,gr,P.glove,is('o',k)?3.5:2.5);ctx.beginPath();ctx.arc(xo,gy,gr*0.55,3.6,5.2);ctx.lineWidth=2;ctx.strokeStyle=P.gloveHi;ctx.stroke();
-    ctx.fillStyle=ink;ctx.font=(is('o',k)?'800':'700')+' 13px system-ui,sans-serif';ctx.textAlign='left';ctx.fillText(MOVES[k],xo+gr+6,gy);brain.pts.push({t:'o',i:k,x:xo+18,y:gy});}
-  ctx.font='600 12px system-ui,sans-serif';ctx.textAlign='right';
-  for(i=0;i<SGROUP.length;i++){var y1=yi(SGROUP[i][1]),y2=yi(SGROUP[i][2]);ctx.fillStyle=ink;ctx.fillText(SGROUP[i][0],lab,(y1+y2)/2);
-    }
+    dot(xo,gy,gr,P.glove,is('o',k)?3:2,is('o',k)?chalk:'#131a26');ctx.beginPath();ctx.arc(xo,gy,gr*0.55,3.6,5.2);ctx.lineWidth=2;ctx.strokeStyle=P.gloveHi;ctx.stroke();
+    ctx.fillStyle=chalk;ctx.font=(is('o',k)?'800':'700')+' 13px system-ui,sans-serif';ctx.textAlign='left';ctx.fillText(MOVES[k],xo+gr+6,gy);brain.pts.push({t:'o',i:k,x:xo+18,y:gy});}
+  ctx.textAlign='right';var fs=Math.max(9,Math.min(12,step*0.56));
+  for(i=0;i<SGROUP.length;i++){ctx.font='800 '+Math.max(9,fs-1)+'px system-ui,sans-serif';ctx.fillStyle=ac;ctx.fillText(SGROUP[i][0].toUpperCase(),xi+4,yi(SGROUP[i][1])-step*0.98);} // the group's name above it
+  for(i=0;i<NI;i++){ctx.font=(is('i',i)?'800 ':'600 ')+fs+'px system-ui,sans-serif';ctx.fillStyle=is('i',i)?chalk:dimc;ctx.fillText(SSHORT[i],xi-9,yi(i));} // and each sense beside its dot
   ctx.textBaseline='alphabetic';
   // what the picture says, in words. Influence through the hidden units is added up as if they were straight lines, so it is a rough guide.
   var inf=function(i,k){var t=0;for(var j=0;j<NH;j++)t+=w1(i,j)*w2(j,k);return t;},cap,ord,q=function(n){return '\u201c'+n+'\u201d';};
@@ -2652,7 +2672,7 @@ $('b-cv').addEventListener('click',function(ev){
 
 function skillSheet(){ // the creature's five skills, measured over the same 80 ladder bouts, and what to do about the weakest
   var en=entry(),sk=en.sk,i,h='<div class="top"><h2>'+nm(en)+'’s skills</h2><button class="icon" data-act="close" aria-label="Close">✕</button></div><canvas id="sk-cv"></canvas><div class="srows" style="margin:8px 0">';
-  for(i=0;i<SKL.length;i++)h+='<span>'+SKL[i][1]+'</span><b>'+sk[SKL[i][0]]+'</b>';
+  for(i=0;i<SKL.length;i++){var bd=skBand(sk[SKL[i][0]]||0);h+='<span>'+SKL[i][1]+'</span><b>'+sk[SKL[i][0]]+'<span class="dim" style="font-weight:600"> / 100 · </span><span style="color:'+bd[2]+'">'+bd[1]+'</span></b>';}
   h+='</div><p class="small"><b>'+weakLine(sk)+'</b></p><p class="small dim">It learns from what you do, so show it that in your next bouts.</p>';
   var H=en.hist||[],last=H[H.length-1]||[0,0],c=creature();
   h+='<p class="lab" style="margin:8px 0 2px">Shelf</p><div class="shelf"><span class="beltnew" style="animation:none;padding:6px 10px"><i style="background:'+BELTS[en.belt||0][1]+'"></i><b>'+BELTS[en.belt||0][0]+' belt</b></span>'+[0,1,2].map(function(k){var won=en.cups&&en.cups[k];return '<span title="'+CUPS[k][0]+'" style="opacity:'+(won?1:.25)+'">'+cupIcon(CUPS[k][1],34)+'</span>';}).join('')+'<span class="small dim">Rung '+Math.min(12,(en.rung||0)+1)+' of 12 · '+(en.w||0)+' wins</span></div>';
