@@ -1556,7 +1556,7 @@ function decEx(c,str,n){var s=atob(str),W=E.NI+1,i,k;if(n*W>s.length)n=Math.floo
   c.nEx=n;c.exAt=n%c.cfg.maxExamples;}
 function creature(i){
   if(i===undefined)i=save.cur;var en=save.list[i];if(!en)return null;
-  if(!live[i]){var c=E.hatch(en.sp,en.el,en.seed,en.card?null:{rounds:1e9,step:STEP}); /* a creature in the loop never grows up by itself: it is retired */ if(!en.card)c.bu=units(en);
+  if(!live[i]){var c=E.hatch(en.sp,en.el,en.seed,en.card?null:{rounds:1e9,step:STEP,leash:LEASH}); /* a creature in the loop never grows up by itself: it is retired */ if(!en.card)c.bu=units(en);
     try{if(en.net)E.netFromJSON(c,en.net);if(en.ex)decEx(c,en.ex,en.exN||0);}catch(e){}
     c.round=en.round||0;c.learnCount=en.lc||0;c.grow=!!en.bg; /* creatures hatched before the brain grew keep all twelve units */ if(en.card){c.adult=true;c.card=en.card;}c.ms=(en.ms||[]).slice();live[i]=c;}
   return live[i];
@@ -1801,7 +1801,7 @@ function drawPartners(){
     h+='<button class="pick'+(k===rec?' sel':'')+'" data-drill="'+k+'"'+(ok?'':' disabled')+'>'+lookTag('sp1','air',k)+'<span><b>'+FOES[k][0]+'</b><span>'+(ok?'Teaches '+SKILL_OF[k].map(skName).join(' and ')+'. '+FOES[k][1]+'.'+(n2?' '+nm(en)+' wins '+(rec2%1?rec2.toFixed(1):rec2)+' of '+n2+'.':''):'Opens after training '+OPEN_AT+'.')+'</span>'+(ok?tags:'')+'</span></button>';}
   var okS=isOpen('self',c);h+='<button class="pick '+en.el+'" data-drill="self"'+(okS?'':' disabled')+'>'+lookTag(en.sp,en.el,0)+'<span><b>Spar with '+nm(en)+'</b><span>'+(okS?'Fight your own creature and see what it has learned.':'Opens after training '+OPEN_AT+'.')+'</span></span></button></div>';
   $('pt-body').innerHTML=h;show('partner');thumbs();if(en.sk)spider($('pt-star'),null,en.sk);}
-var meFrom='home',STEP=0.3; // each training moves the brain 30% of the way to what practice found (Alec, 13 Dec 2026: more consistent progress, even if shallower)
+var meFrom='home',LEASH=0.97,STEP=0.3; // each training moves the brain 30% of the way to what practice found (Alec, 13 Dec 2026: more consistent progress, even if shallower)
 function drawMe(career){ // the creature's own page: skills, brain, record, and how a champion's egg is raised (Alec: not clear how to reach the card and brain, or raise an egg)
   var en=entry(),c=creature();if(!en){drawHatch();return;}if(c.adult&&en.card){drawCard();return;}
   if(view==='home'||view==='partner'||view==='shop')meFrom=view;else if(view==='fight')meFrom='home';
