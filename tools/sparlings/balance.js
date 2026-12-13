@@ -1,0 +1,88 @@
+'use strict';
+// The big balance run (13 Dec 2026, Alec: "I can't get my fox to beat the kicking or blocking bot more than 3/16 with loads of training").
+// Raises creatures through the page's own training loop: a human-like teacher (it sees the screen a few tenths of a second late and
+// sometimes slips), the partner the creature does worst against, practice, the "never lower the chance" check, one ranked bout a training,
+// and coins buying brain units. Variants patch the loop so a proposed change can be measured before the page is edited.
+// node balance.js <variant> <teacher skill: good|ok|poor> <creatures> <trainings> [shard shards]
+const fs = require('fs');
+const variant = process.argv[2] || 'live', skill = process.argv[3] || 'ok', N = +(process.argv[4] || 6), T = +(process.argv[5] || 16);
+const shard = +(process.argv[6] || 0), shards = +(process.argv[7] || 1);
+const V = require('./balance-variants.js')[variant];
+if (!V) throw new Error('unknown variant ' + variant);
+const E = require(__dirname + '/engine-from-page.js').load(V.patches || []), R = E.R;
+const page = fs.readFileSync(__dirname + '/../../reports/2026-12-12-strategy-sparlings.html', 'utf8');
+const i0 = page.indexOf('CUPR=[') + 5; let d = 0, j = i0; for (; j < page.length; j++) { if (page[j] === '[') d++; else if (page[j] === ']') { d--; if (!d) break; } }
+const CUPR = JSON.parse(page.slice(i0, j + 1));
+const live = [];
+function rival(i) { if (!live[i]) { const o = CUPR[i], c = E.hatch(o.sp, o.el, o.seed); E.netFromJSON(c, o.net); c.adult = true; if (o.hp) { c.body = Object.assign({}, E.SPECIES[o.sp]); c.body.hp = Math.round(c.body.hp * o.hp); } live[i] = c; } return live[i]; }
+function odds(c, i, n) { const r = rival(i); let w = 0; for (let k = 0; k < n; k++) { const b = E.battle(r, c, 90001 + k * 7919); w += b.winner === 1 ? 1 : (b.winner === -1 ? 0.5 : 0); } return Math.round(100 * w / n); }
+
+// ---------- a human teacher ----------
+// lag: ticks between what happens and the thumb (20 ticks a second); slip: chance a decision is a wrong press held a while
+const SKILL = { good: { lag: 4, slip: 0.04, hold: 6 }, ok: { lag: 6, slip: 0.1, hold: 8 }, poor: { lag: 8, slip: 0.22, hold: 10 } }[skill];
+function teacher(seed) {
+  const hist = [], r = E.rng(seed); let held = E.WAIT, slipLeft = 0, slipAct = E.WAIT;
+  return function (w) {
+    const t = w.f[1]; hist.push({ x: t.x, st: t.st, k: t.k, act: t.act, guard: t.guard, ext: t.ext || 0, mx: w.f[0].x });
+    if (hist.length > SKILL.lag + 1) hist.shift();
+    if (w.t % 2) return held;                       // a thumb changes its mind about ten times a second
+    if (slipLeft > 0) { slipLeft -= 2; return held = slipAct; }
+    if (r() < SKILL.slip / 4) { slipLeft = SKILL.hold; slipAct = [E.IN, E.OUT, E.PUNCH, E.KICK, E.BLOCK, E.WAIT][Math.floor(r() * 6)]; return held = slipAct; }
+    const v = hist[0], gap = v.x - w.f[0].x, near = gap <= R.punch.range * 0.95, mid = gap <= R.kick.range * 0.95;
+    if (v.st === E.KICKING || v.st === E.PUNCHING) {
+      const m = v.st === E.KICKING ? R.kick : R.punch;
+      if (v.k < m.start + m.active) return held = v.st === E.PUNCHING && near ? E.PUNCH : (gap <= m.range * 1.25 ? E.BLOCK : E.WAIT);   // a kick is slow enough to see and cover; a punch at close range is too quick, so punch with it
+      return held = near ? E.PUNCH : (mid && (v.st === E.KICKING || v.ext) ? E.KICK : E.IN);      // it is stuck: hit back (a kick only into a long opening)
+    }
+    if (v.st === E.BROKEN) return held = near ? E.PUNCH : (mid ? E.KICK : E.IN);
+    if (v.st === E.HIT) return held = near ? E.PUNCH : E.IN;
+    if (v.act === E.BLOCK || v.st === E.BSTUN) return held = near ? E.PUNCH : E.IN;               // punch a guard, never kick it
+    if (!mid) return held = E.IN;
+    if (!near) return held = r() < 0.5 ? E.IN : E.BLOCK;
+    return held = r() < 0.6 ? E.PUNCH : E.BLOCK;
+  };
+}
+
+// ---------- the loop ----------
+const PAY = { loss: 15, win: 50, first: 50, belt: 75 }, BRAIN_COST = [150, 300, 500], ODDS_N = V.oddsN || 100;
+const NAMES = E.LADDER_NAMES;
+function raise(rep) {
+  const sp = V.sp || 'sp1', el = ['fire', 'water', 'earth', 'air'][rep % 4];
+  const c = E.hatch(sp, el, E.mix(rep, 4242), Object.assign({ rounds: 1e9, step: 0.3, leash: 0.97 }, V.cfg || {}));
+  c.bu = V.startUnits || 1; c.grow = true;
+  let rung = 0, top = 0, coins = 0, belt = 0, m = E.measure(c, 80), teachWins = 0, teachN = 0;
+  const rows = [];
+  for (let t = 0; t < T; t++) {
+    // partner: Alec's habit, the open dummy it does worst against (the All-rounder opens after training 3)
+    const open = NAMES.filter(n => n !== 'boxer' || t >= 3);
+    let partner = open[0]; for (const n of open) if (m.per[NAMES.indexOf(n)] < m.per[NAMES.indexOf(partner)]) partner = n;
+    if (t === 0) partner = 'dummy';
+    const bouts = V.bouts || 2;
+    for (let b = 0; b < bouts; b++) {
+      const seed = E.mix(rep * 1000 + t, b), s = E.teachBegin(c, el, seed, partner === 'rusher' && t >= 3 ? 'srusher' : partner), pol = teacher(E.mix(seed, 5));
+      while (!s.w.over) E.teachTick(s, pol(s.w));
+      teachN++; if (s.w.winner === 0) teachWins++;
+      E.teachCommit(s);
+    }
+    const ri = Math.min(CUPR.length - 1, rung), o0 = odds(c, ri, ODDS_N), st = E.practiceBegin(c), w0 = m.wins;
+    if (V.focus) st.focus = partner;
+    while (!E.practiceStep(c, st)) { /* slices */ }
+    E.endRound(c);
+    let a = E.measure(c, 80), o1 = odds(c, ri, ODDS_N), held = false;
+    if (V.gate === 'rival' && o1 < o0) held = true;
+    if (V.gate === 'broad' && (o1 + a.wins) < (o0 + w0) - (V.gateSlack || 0)) held = true;
+    if (held) { c.net = st.champ; a = m; o1 = o0; }
+    m = a;
+    // one ranked bout
+    const b = E.battle(rival(ri), c, E.mix(rep * 77 + t, 31));
+    const win = b.winner === 1;
+    if (win) { coins += PAY.win; if (rung >= top) { coins += PAY.first; top = rung + 1; } rung++; } else coins += PAY.loss;
+    const nb = m.beaten > belt ? m.beaten : belt; if (nb > belt) { coins += PAY.belt * (nb - belt); belt = nb; }
+    while (c.bu < 4 && coins >= BRAIN_COST[c.bu - 1]) { coins -= BRAIN_COST[c.bu - 1]; c.bu++; }
+    rows.push({ t: t + 1, partner, per: m.per.slice(), wins: m.wins, sk: [m.skills.punch, m.skills.kick, m.skills.defence, m.skills.movement, m.skills.counters], o0, o1, held, rung, units: c.bu, coins });
+  }
+  return { rep, rows, teach: teachWins / teachN };
+}
+const out = [];
+for (let rep = shard; rep < N; rep += shards) out.push(raise(rep));
+process.stdout.write(JSON.stringify(out));

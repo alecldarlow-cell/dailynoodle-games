@@ -65,6 +65,15 @@ test('Sparlings: hatch, train, reload, compete and step back on a phone-sized sc
       assert.notStrictEqual(await ev('__dg.view()'), 'home', sel + ' opens a screen');
       await ev('history.back()'); await until('__dg.view()==="home"', 3000, 'back from ' + sel);
     }
+    // finishing the league (a first win on the last rung) unlocks the next egg free, once (Alec, 13 Dec 2026)
+    await ev('(()=>{const s=__dg.save();s.list[0].rung=11;s.eggs=["sp1"];__dg.home();document.querySelector("#h-btns [data-act=rank]").click();})()');
+    await until('__dg.view()==="fight"', 5000, 'the last ranked bout');
+    await ev('(()=>{const w=__dg.fight().w;w.f[0].hp=-1;})()');   // the rival is knocked out on the next tick, so the bout ends through the ranked path
+    await until('__ev.filter(e=>e==="game_end").length===2', 10000, 'the last ranked bout to end');
+    assert.deepStrictEqual(await ev('__dg.save().eggs'), ['sp1', 'sp2'], 'Dorbel is unlocked for finishing the league with an Ombly');
+    assert.ok(await ev('__ev.includes("egg_free")'), 'egg_free is tracked');
+    assert.ok(await ev('document.getElementById("w-egg")!==null'), 'the reward shows the free egg');
+    await ev('__dg.home()');
     // a challenge code survives the round trip, a bad one is refused, and the challenge page opens and steps back
     const code = await ev('__dg.chCode()');
     assert.strictEqual(await ev('__dg.chParse(' + JSON.stringify(code) + ').sp'), await ev('__dg.save().list[0].sp'), 'the code carries the creature');
