@@ -13,8 +13,8 @@ const E = require(__dirname + '/engine-from-page.js').load(V.patches || []), R =
 const page = fs.readFileSync(__dirname + '/../../reports/2026-12-12-strategy-sparlings.html', 'utf8');
 const i0 = page.indexOf('CUPR=[') + 5; let d = 0, j = i0; for (; j < page.length; j++) { if (page[j] === '[') d++; else if (page[j] === ']') { d--; if (!d) break; } }
 const CUPR = JSON.parse(page.slice(i0, j + 1));
-const live = [];
-function rival(i) { if (!live[i]) { const o = CUPR[i], c = E.hatch(o.sp, o.el, o.seed); E.netFromJSON(c, o.net); c.adult = true; if (o.hp) { c.body = Object.assign({}, E.SPECIES[o.sp]); c.body.hp = Math.round(c.body.hp * o.hp); } live[i] = c; } return live[i]; }
+const live = [], RIVAL_BODY = { sp3: { hp: 90, hit: 0.96 } };   // as the page: league rivals keep the body their rung was measured with when a species is retuned
+function rival(i) { if (!live[i]) { const o = CUPR[i], c = E.hatch(o.sp, o.el, o.seed); E.netFromJSON(c, o.net); c.adult = true; if (o.hp || RIVAL_BODY[o.sp]) { c.body = Object.assign({}, E.SPECIES[o.sp], RIVAL_BODY[o.sp] || {}); if (o.hp) c.body.hp = Math.round(c.body.hp * o.hp); } live[i] = c; } return live[i]; }
 // V.tire: a rival that has just beaten this creature comes back a little worn (that share of its health for each loss on the rung, up to V.tireCap), so a weaker trainer needs more bouts, not better luck
 const tiredCache = {};
 function tired(i, losses) { const cut = V.tire ? Math.min(V.tireCap || 0.2, V.tire * losses) : 0; if (!cut) return rival(i); const k = i + ':' + cut.toFixed(3);

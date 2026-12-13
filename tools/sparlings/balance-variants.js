@@ -69,3 +69,4 @@ Object.assign(module.exports, {
   sp3b: mk({ search: [0.5, 0.25], sp: 'sp3', patches: [[KV, "sp3: { name: 'Kivit', hp: 96, hit: 1,"]] })
 });
 Object.assign(module.exports, { tire4: mk({ search: [0.5, 0.25], tire: 0.04, tireCap: 0.2 }), tire6: mk({ search: [0.5, 0.25], tire: 0.06, tireCap: 0.3 }) });
+Object.assign(module.exports, { live_k: mk({ search: [0.5, 0.25], patches: [[KV, "sp3: { name: 'Kivit', hp: 94, hit: 0.98,"]] }) });   // Ombly against a league whose three Kivit rivals have the retuned body
