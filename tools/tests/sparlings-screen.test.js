@@ -73,6 +73,18 @@ test('Sparlings: hatch, train, reload, compete and step back on a phone-sized sc
     await ev('(()=>{__dg.chTake(' + JSON.stringify(code) + ');__dg.home();document.querySelector("#h-btns [data-act=ch-open]").click();})()');
     assert.strictEqual(await ev('__dg.view()'), 'ch', 'the challenge page opens');
     await ev('history.back()'); await until('__dg.view()==="home"', 3000, 'back from the challenge page');
+    // breeding: two cup winners, pay, and the paid egg is kept if the hatch is backed out of
+    await ev('(()=>{var s=__dg.save();s.list[0].cups=[1,0,0];__dg.hatch("sp3","water","Two");s=__dg.save();s.list[1].cups=[1,0,0];__dg.coins(1000);__dg.home();})()');
+    await ev('document.querySelector("#s-home .hnav [data-act=shop]").click()');
+    await ev('document.querySelector("#sh-body [data-act=breed]").click()');
+    assert.strictEqual(await ev('__dg.view()'), 'breed');
+    await ev('document.querySelector("#br-body [data-bp=\\"0\\"]").click()'); await ev('document.querySelector("#br-body [data-bp=\\"1\\"]").click()');
+    await ev('document.querySelector("#br-body [data-act=breed-pay]").click()');
+    assert.strictEqual(await ev('__dg.cross().gen'), 2, 'the egg is second generation');
+    assert.strictEqual(await ev('__dg.coins()'), 0, 'breeding costs 1,000 coins');
+    assert.strictEqual(await ev('__dg.view()'), 'hatch');
+    await ev('history.back()'); await until('__dg.view()==="home"', 3000, 'back from hatching the bred egg');
+    assert.ok(await ev('__dg.cross()!==null'), 'the paid egg is still there');
     assert.deepStrictEqual(errors, [], 'no page errors');
   } finally {
     try { if (ws) ws.close(); } catch (e) {}
