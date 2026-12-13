@@ -1708,7 +1708,7 @@ function recPartner(en,c){ // the partner that works on the weakest skill; among
   for(i=0;i<L.length;i++){k=L[i];var li=E.LADDER_NAMES.indexOf(k),mi=E.MASTER_NAMES.indexOf(k);sc=li>=0?(en.per[li]/Math.max(1,en.perN[li])):(en.mper&&en.mperN?en.mper[mi]/Math.max(1,en.mperN[mi]):1);if(sc<bs){bs=sc;best=k;}}
   return best||L[0];}
 function focusOf(en,rival){var wk=weakKey(en),sk=SKILL_OF[rival||'self']||[];return sk.indexOf(wk)>=0||!sk.length?wk:sk[0];}
-function shownOf(f,k){var t=f.tally[0],o=f.tally[1],n=f.s?f.s.n:[0,0,0,0,0,0];return k==='punch'?t.p:k==='kick'?t.k:k==='defence'?(o.pb||0)+(o.kb||0):k==='counters'?t.c:n[E.OUT];}
+function shownOf(f,k){var t=f.tally[0],o=f.tally[1],n=f.s?f.s.n:[0,0,0,0,0,0];return k==='punch'?o.p:k==='kick'?o.k:k==='defence'?(o.pb||0)+(o.kb||0):k==='counters'?o.c:n[E.OUT];} // a hit is tallied on the fighter it lands on, so the player's own hits and counters are on the rival's tally (fixed 13 Dec 2026: it read the player's, so it counted hits taken)
 var SHOWN_ONE={punch:'punch landed',kick:'kick landed',defence:'attack blocked',counters:'counter',movement:'step back'};
 function shownTxt(n,k){return n+' '+(n===1?SHOWN_ONE[k]:SHOWN_WORD[k]);}
 var SHOWN_WORD={punch:'punches landed',kick:'kicks landed',defence:'attacks blocked',counters:'counters',movement:'steps back'};
@@ -2023,7 +2023,7 @@ function startTeach(rival){ // the player fights as the creature, in grey. A riv
   fight.focus=focusOf(en,rival);fight.shown=0;if(rival)en.lastP=rival;
 }
 function teachLine(f,en){ // what this bout showed the creature, in terms of the skill it was teaching
-  var k=f.focus||'defence',sn=shownOf(f,k),t=f.tally[0],hits=t.p+t.k;en.focus=k;en.shownN=(en.shownN||0)+sn;store();
+  var k=f.focus||'defence',sn=shownOf(f,k),t=f.tally[0],hits=f.tally[1].p+f.tally[1].k;en.focus=k;en.shownN=(en.shownN||0)+sn;store();
   if(k==='defence'&&(t.br>0||(sn>=6&&hits*3<sn)))return 'You showed '+nm(en)+' '+sn+' attacks blocked, but '+(t.br>0?'your guard broke':'you hardly hit back')+'. Blocking alone teaches it to hide: block, then hit back while the rival is stuck.';
   if(sn>=6)return '<b>Good lesson.</b> You showed '+nm(en)+' '+sn+' '+SHOWN_WORD[k]+': plenty to copy for '+skName(k)+'.';
   if(sn>=2)return 'You showed '+nm(en)+' '+sn+' '+SHOWN_WORD[k]+'. More would teach '+skName(k)+' faster.';
