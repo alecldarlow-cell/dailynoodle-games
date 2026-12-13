@@ -3,170 +3,170 @@
  "variant": "live",
  "creatures": 24,
  "trainings": 20,
- "note": "paid as the game pays",
- "last": "no cup prizes",
+ "note": "teaching bouts at two-thirds speed",
+ "last": "paid as the game pays",
  "checks": [
   {
    "id": "held_1_10",
    "label": "Trainings 1 to 10 that changed nothing, average trainer, %",
-   "was": 26,
-   "now": 28,
+   "was": 28,
+   "now": 26,
    "target": 15,
-   "gap": 13,
+   "gap": 11,
    "status": "off"
   },
   {
    "id": "held_11_20",
    "label": "Trainings 11 to 20 that changed nothing, average trainer, %",
-   "was": 41,
-   "now": 31,
+   "was": 31,
+   "now": 27,
    "target": 15,
-   "gap": 16,
+   "gap": 12,
    "status": "off"
   },
   {
    "id": "held_11_20_sloppy",
    "label": "Trainings 11 to 20 that changed nothing, sloppy trainer, %",
-   "was": 39,
-   "now": 37,
+   "was": 37,
+   "now": 32,
    "target": 15,
-   "gap": 22,
+   "gap": 17,
    "status": "off"
   },
   {
    "id": "ladder_8",
    "label": "Wins against the five bots at training 8, %",
-   "was": 72.9,
-   "now": 69.9,
+   "was": 69.9,
+   "now": 85.3,
    "target": 85,
-   "gap": -15.1,
-   "status": "close"
+   "gap": 0.3,
+   "status": "on target"
   },
   {
    "id": "ladder_20",
    "label": "Wins against the five bots at training 20, %",
-   "was": 86.5,
-   "now": 90.2,
+   "was": 90.2,
+   "now": 97.2,
    "target": 88,
-   "gap": 2.2,
+   "gap": 9.2,
    "status": "on target"
   },
   {
    "id": "kicker_6",
    "label": "Kicker wins of 16 at training 6",
-   "was": 10.5,
-   "now": 9,
+   "was": 9,
+   "now": 13.2,
    "target": 13.6,
-   "gap": -4.6,
-   "status": "close"
+   "gap": -0.4,
+   "status": "on target"
   },
   {
    "id": "blocker_6",
    "label": "Blocker wins of 16 at training 6",
-   "was": 10.7,
-   "now": 10.6,
+   "was": 10.6,
+   "now": 13.8,
    "target": 13.6,
-   "gap": -3,
-   "status": "close"
+   "gap": 0.2,
+   "status": "on target"
   },
   {
    "id": "rung_6",
    "label": "League rung at training 6",
-   "was": 3.5,
-   "now": 3.1,
+   "was": 3.1,
+   "now": 3.6,
    "target": 4,
-   "gap": -0.9,
-   "status": "close"
+   "gap": -0.4,
+   "status": "on target"
   },
   {
    "id": "rung_12",
    "label": "League rung at training 12",
-   "was": 7.7,
-   "now": 6.9,
+   "was": 6.9,
+   "now": 8.7,
    "target": 8,
-   "gap": -1.1,
-   "status": "close"
+   "gap": 0.7,
+   "status": "on target"
   },
   {
    "id": "rank_good",
    "label": "Ranked win rate, good trainer, %",
    "was": 87,
-   "now": 87,
+   "now": 89,
    "target": 72,
-   "gap": 15,
+   "gap": 17,
    "status": "close"
   },
   {
    "id": "rank_avg",
    "label": "Ranked win rate, average trainer, %",
-   "was": 69,
-   "now": 66,
+   "was": 66,
+   "now": 81,
    "target": 72,
-   "gap": -6,
-   "status": "on target"
+   "gap": 9,
+   "status": "close"
   },
   {
    "id": "rank_sloppy",
    "label": "Ranked win rate, sloppy trainer, %",
-   "was": 50,
-   "now": 46,
+   "was": 46,
+   "now": 82,
    "target": 72,
-   "gap": -26,
+   "gap": 10,
    "status": "close"
   },
   {
    "id": "cups_7",
    "label": "Cups won by training 7, of 3",
-   "was": 0,
-   "now": 0.2,
+   "was": 0.2,
+   "now": 0.5,
    "target": 1,
-   "gap": -0.8,
-   "status": "off"
-  },
-  {
-   "id": "cups_14",
-   "label": "Cups won by training 14, of 3",
-   "was": 0,
-   "now": 1.5,
-   "target": 2,
    "gap": -0.5,
    "status": "close"
   },
   {
+   "id": "cups_14",
+   "label": "Cups won by training 14, of 3",
+   "was": 1.5,
+   "now": 2.2,
+   "target": 2,
+   "gap": 0.2,
+   "status": "on target"
+  },
+  {
    "id": "coins_20",
    "label": "Coins unspent at training 20",
-   "was": 247,
-   "now": 1187,
+   "was": 1187,
+   "now": 1479,
    "target": 250,
-   "gap": 937,
+   "gap": 1229,
    "status": "off"
   },
   {
    "id": "upgrades_20",
    "label": "Upgrades bought by training 20, of 4",
-   "was": 2,
-   "now": 3.5,
+   "was": 3.5,
+   "now": 3.9,
    "target": 1,
-   "gap": 2.5,
+   "gap": 2.9,
    "status": "off"
   },
   {
    "id": "idle_avg",
    "label": "Over-50% rule: trainings with no ranked bout, average trainer, %",
-   "was": 19,
-   "now": 22,
+   "was": 22,
+   "now": 8,
    "target": 20,
-   "gap": 2,
+   "gap": -12,
    "status": "on target"
   },
   {
    "id": "idle_sloppy",
    "label": "Over-50% rule: trainings with no ranked bout, sloppy trainer, %",
-   "was": 60,
-   "now": 66,
+   "was": 66,
+   "now": 15,
    "target": 20,
-   "gap": 46,
-   "status": "off"
+   "gap": -5,
+   "status": "on target"
   },
   {
    "id": "rvr_ombly",
@@ -229,7 +229,7 @@
    "setting": "After",
    "teacher": "Good",
    "bouts": 20,
-   "win_pct": 87,
+   "win_pct": 89,
    "idle_pct": 0,
    "first_bout": 1,
    "creatures": 24
@@ -239,7 +239,7 @@
    "setting": "After",
    "teacher": "Average",
    "bouts": 20,
-   "win_pct": 66,
+   "win_pct": 81,
    "idle_pct": 0,
    "first_bout": 1,
    "creatures": 24
@@ -249,7 +249,7 @@
    "setting": "After",
    "teacher": "Sloppy",
    "bouts": 20,
-   "win_pct": 46,
+   "win_pct": 82,
    "idle_pct": 0,
    "first_bout": 1,
    "creatures": 24
@@ -258,30 +258,30 @@
    "rank_rule": "Over 50%",
    "setting": "After",
    "teacher": "Good",
-   "bouts": 61.6,
+   "bouts": 63.3,
    "win_pct": 94,
-   "idle_pct": 10,
-   "first_bout": 2.2,
+   "idle_pct": 9,
+   "first_bout": 1.9,
    "creatures": 24
   },
   {
    "rank_rule": "Over 50%",
    "setting": "After",
    "teacher": "Average",
-   "bouts": 40.7,
-   "win_pct": 82,
-   "idle_pct": 22,
-   "first_bout": 2.5,
+   "bouts": 64,
+   "win_pct": 94,
+   "idle_pct": 8,
+   "first_bout": 1.9,
    "creatures": 24
   },
   {
    "rank_rule": "Over 50%",
    "setting": "After",
    "teacher": "Sloppy",
-   "bouts": 11.2,
-   "win_pct": 68,
-   "idle_pct": 66,
-   "first_bout": 3.4,
+   "bouts": 54.6,
+   "win_pct": 90,
+   "idle_pct": 15,
+   "first_bout": 2,
    "creatures": 24
   }
  ]

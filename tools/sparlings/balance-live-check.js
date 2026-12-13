@@ -18,5 +18,6 @@ const pay = /var PAY=\{ch:\d+,loss:(\d+),win:(\d+),first:(\d+),belt:(\d+),cup:(\
 if (!pay || !hp) throw new Error('could not read PAY from the page or balance.js');
 same('pay (PAY: loss, win, first, belt, cups)', [+pay[1], +pay[2], +pay[3], +pay[4], JSON.parse(pay[5])], [+hp[1], +hp[2], +hp[3], +hp[4], JSON.parse(hp[5])]);
 for (const sp in { sp3: 1 }) { const m = /RIVAL_BODY=\{sp3:\{hp:(\d+),hit:([0-9.]+)\}\}/.exec(page), h = /RIVAL_BODY = \{ sp3: \{ hp: (\d+), hit: ([0-9.]+) \} \}/.exec(bal); if (!m || !h) throw new Error('could not read RIVAL_BODY'); same('league rivals\' Kivit body (RIVAL_BODY)', [+m[1], +m[2]], [+h[1], +h[2]]); }
+if (!/\bTEACH_SPD=[0-9.]+/.test(page)) bad.push('the page no longer sets TEACH_SPD, which the bot teacher\'s reaction is scaled by');
 if (bad.length) { console.error('The `live` settings do not match the game page:\n  ' + bad.join('\n  ') + '\nBring balance-variants.js (live) or balance.js into step, then rerun.'); process.exit(1); }
 console.log('live settings match the page');

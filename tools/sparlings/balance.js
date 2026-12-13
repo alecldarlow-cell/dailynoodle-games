@@ -23,8 +23,12 @@ function tired(i, losses) { const cut = V.tire ? Math.min(V.tireCap || 0.2, V.ti
 function odds(c, i, n, losses) { const r = tired(i, losses || 0); let w = 0; for (let k = 0; k < n; k++) { const b = E.battle(r, c, 90001 + k * 7919); w += b.winner === 1 ? 1 : (b.winner === -1 ? 0.5 : 0); } return Math.round(100 * w / n); }
 
 // ---------- a human teacher ----------
-// lag: ticks between what happens and the thumb (20 ticks a second); slip: chance a decision is a wrong press held a while
-const SKILLS = { good: { lag: 4, slip: 0.04, hold: 6 }, ok: { lag: 6, slip: 0.1, hold: 8 }, poor: { lag: 8, slip: 0.22, hold: 10 }, bad: { lag: 9, slip: 0.6, hold: 10 } };
+// A person reacts in seconds, not ticks: good, average (ok) and sloppy (poor) see the screen 0.2, 0.3 and 0.4 s late, and a slip is a wrong press held 0.3 to 0.5 s.
+// The page shows a bout the player fights at TEACH_SPD of full speed (0.67 from 19:36 on 13 Dec 2026; 20 ticks a second at full speed), so the same person is fewer ticks late.
+// At full speed: lag 4, 6, 8 ticks. At two-thirds: 3, 4, 5. V.teachSpd overrides what the page says (1 = the game before that change).
+const TEACH_SPD = V.teachSpd || +(/\bTEACH_SPD=([0-9.]+)/.exec(page) || [0, 1])[1];
+const person = (late, slip, held) => ({ lag: Math.round(late * 20 * TEACH_SPD), slip, hold: Math.max(2, 2 * Math.round(held * 10 * TEACH_SPD)) });
+const SKILLS = { good: person(0.2, 0.04, 0.3), ok: person(0.3, 0.1, 0.4), poor: person(0.4, 0.22, 0.5), bad: person(0.45, 0.6, 0.5) };
 const SKILL0 = SKILLS[skill === 'erratic' ? 'ok' : skill];   // erratic: an average trainer who plays one bout in three badly (mashing, distracted)
 function teacher(seed) {
   const hist = [], r = E.rng(seed), SKILL = skill === 'erratic' && r() < 0.34 ? SKILLS.bad : SKILL0; let held = E.WAIT, slipLeft = 0, slipAct = E.WAIT;

@@ -85,3 +85,4 @@ Object.assign(module.exports, {
 Object.assign(module.exports, {   // the same shop on the ten-round base that is live: Focus 1, fifteen rounds, Focus 2, Focus 3
   shopC: Object.assign({}, SHOP5, { cfg: { step: 1, evoGens: 10 }, shop: [['fo', 1, 400], ['gens', 15, 400], ['fo', 2, 600], ['fo', 3, 800]] })
 });
+module.exports.fullspeed = Object.assign({}, module.exports.live, { teachSpd: 1 });   // live, with the bouts you fight shown at full speed as before 19:36 on 13 Dec 2026 (the teacher is 4, 6, 8 ticks late, not 3, 4, 5)

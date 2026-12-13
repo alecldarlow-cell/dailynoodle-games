@@ -34,7 +34,7 @@ The standard set is nine lines of 24 bot creatures raised for 20 trainings each:
 
 ## What the bots do
 
-- **The teacher** plays the creature's teaching bouts like a person: it sees the screen a few ticks late and sometimes slips. Good, average (`ok`) and sloppy (`poor`) are a lag of 4, 6 and 8 ticks and a slip rate of 4, 10 and 22%. It never improves, which a real player does.
+- **The teacher** plays the creature's teaching bouts like a person: it sees the screen late and sometimes slips. Good, average (`ok`) and sloppy (`poor`) are 0.2, 0.3 and 0.4 seconds late with a slip rate of 4, 10 and 22%. The harness turns seconds into ticks with the speed the page shows a teaching bout at (`TEACH_SPD`, two-thirds since 19:36 on 13 Dec 2026: 3, 4 and 5 ticks late; at full speed 4, 6 and 8). `teachSpd` in a variant overrides it, and the `fullspeed` variant is live at the old speed. The teacher never improves, which a real player does.
 - **Each training:** two teaching bouts against the practice bot the creature does worst against (the Dummy first; the All-rounder from training 4), practice, the never-lower check with the part-way step, one ranked bout, then purchases.
 - **Coins** are paid as the page pays them: 50 a ranked win, 50 more for a new rung, 15 for the first loss after a training, 75 a belt (first ranked win, rung 6, rung 10, each cup), and the cups (375, 750, 1,500) the first time each is won. A cup opens when all four rivals of its tier are beaten and means beating the four in a row; the bot enters an open cup twice a training (`cupTries`).
 - **Spending:** brain units 3 and 4 as soon as they can be afforded (300, 500), then the `shop` list in order.
@@ -78,7 +78,7 @@ Research behind them:
 6. **Confirm and record:** `bash balance-all.sh live 24 20 --write --note "..."`, commit the two `balance-latest` files with the game, add a dated note under Sparlings in `SITE.md`, and refresh the dashboard.
 7. **Check against real play** when there is some (below). The bots only say what a steady, never-improving teacher gets.
 
-Variant knobs (`balance.js` reads them): `startUnits`, `cfg` (engine settings: `step`, `evoGens`, `leash`, `floor` and so on), `search` (part-way steps tried when a whole practice would lower the chance), `gate` (`rival` is the live never-lower check), `shop` (`['fo', level, price]` or `['gens', rounds, price]`, bought in order once the brain is full), `fo` (Focus from hatching), `bouts` (teaching bouts a training), `cupTries`, `sp` (body; or run `<variant>_sp2`, `_sp3`, `_sp4`), `oddsN`, `econ: 'bots'` (the coin model of runs before 20:00 on 13 Dec: a belt for each bot beaten, no cups), and the tried-and-left-out ones (`judge`, `focus`, `fresh`, `drop`, `tire`, `tireCap`).
+Variant knobs (`balance.js` reads them): `startUnits`, `cfg` (engine settings: `step`, `evoGens`, `leash`, `floor` and so on), `search` (part-way steps tried when a whole practice would lower the chance), `gate` (`rival` is the live never-lower check), `shop` (`['fo', level, price]` or `['gens', rounds, price]`, bought in order once the brain is full), `fo` (Focus from hatching), `bouts` (teaching bouts a training), `cupTries`, `teachSpd`, `sp` (body; or run `<variant>_sp2`, `_sp3`, `_sp4`), `oddsN`, `econ: 'bots'` (the coin model of runs before 20:00 on 13 Dec: a belt for each bot beaten, no cups), and the tried-and-left-out ones (`judge`, `focus`, `fresh`, `drop`, `tire`, `tireCap`).
 
 ## Levers, and what each moved on 13 Dec 2026
 
@@ -89,6 +89,7 @@ Variant knobs (`balance.js` reads them): `startUnits`, `cfg` (engine settings: `
 | Rounds of practice (`GENS`, 5 to 10; 15 with long practice) | page, engine `evoGens` | Five-bot wins at training 20, average and sloppy: 84 and 62% at 5 rounds, 85 and 70 at 10, 87 and 75 at 15, 91 and 77 at 20. Ten rounds fits inside the five seconds the practice screen already shows. |
 | Focus 1 to 3 (`chancesAt`) | engine | Five-bot wins at training 20, average and sloppy: none 85 and 70%, Focus 1 89 and 68, Focus 2 92 and 75, Focus 3 95 and 83. Makes good trainers faster still. |
 | Upgrade prices and order (`FOCUS_COST`, `PRACT_COST`) | page | Sets how soon the upgrades arrive. See the scorecard's coin and upgrade rows; cup prizes are large beside them. |
+| Speed a teaching bout is shown at (`TEACH_SPD`, 1 to 0.67) | page | Changes no rule, only how many ticks late a person is. See `balance-latest.md`: its "last" column is full speed. |
 | Pay (`PAY`) and brain unit prices (`BRAIN_COST`) | page | Sets when units 3 and 4 arrive, which moves everything after training 3. |
 | Species bodies (`SPECIES` hp and hit; `RIVAL_BODY` keeps league rivals as measured) | engine, page | Lankit 90 and 0.92, Kivit 94 and 0.98 brought all four to 85 to 87% against the bots. Dorbel is still weakest creature against creature. |
 | League rivals (`CUPR`, made by `gen-league.js`, `league-calib.js`) | page | Not retuned on 13 Dec. Sets the rung pace and the ranked win rate. Good trainers find it too easy. |

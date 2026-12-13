@@ -36,14 +36,14 @@
 <div class="sb">
   <header id="top" style="display:flex;flex-direction:column;gap:var(--cds-gap-sm)">
     <h1>Is Sparlings well balanced?</h1>
-    <p class="sb-lead" id="lead">Better than this morning, but not yet the best it could be. An average trainer's fox now beats the Kicker <span class="sb-num dash-skeleton" data-draw="kick-after" data-source="runs" data-field="kicker" data-where="rank_rule=Every training&amp;setting=After&amp;teacher=Average&amp;species=Ombly&amp;training=10">—</span> times in 16 after ten trainings, up from <span class="sb-num dash-skeleton" data-draw="kick-before" data-source="runs" data-field="kicker" data-where="rank_rule=Every training&amp;setting=Before&amp;teacher=Average&amp;species=Ombly&amp;training=10">—</span>. The dashed line on each chart is where the best player experience would put it.</p>
+    <p class="sb-lead" id="lead">Learning now meets its targets. The league and the coins have become too easy. An average trainer's fox now beats the Kicker <span class="sb-num dash-skeleton" data-draw="kick-after" data-source="runs" data-field="kicker" data-where="rank_rule=Every training&amp;setting=After&amp;teacher=Average&amp;species=Ombly&amp;training=10">—</span> times in 16 after ten trainings, up from <span class="sb-num dash-skeleton" data-draw="kick-before" data-source="runs" data-field="kicker" data-where="rank_rule=Every training&amp;setting=Before&amp;teacher=Average&amp;species=Ombly&amp;training=10">—</span>. The dashed line on each chart is where the best player experience would put it.</p>
     <p class="sb-muted">Bot creatures raised through the game's own loop: a teacher who sees the screen a little late and sometimes slips (good, average or sloppy), fighting the partner its creature does worst against, then practice, the never-lower check, ranked bouts and coins buying brain units. 24 creatures per line, 20 trainings; a training is about a minute and a half of play. "Before today" is the 30% step with 1 brain unit at hatching. Solid lines are the game as of about 19:25: the part-way step, ten rounds of practice, the Kivit retune, and Focus and long practice bought once the brain is full.</p>
-    <p class="sb-muted"><b>Corrected at about 20:00 on 13 Dec.</b> Until then the bots were paid a belt for each practice bot beaten and never entered a cup. They are now paid as the game pays: belts for league results, and the three cups (375, 750 and 1,500 coins), entering an open cup twice a training. That makes the first trainings a little slower and the later ones much richer than this page first showed. The dotted "before" and "16:05" lines still use the older pay.</p>
+    <p class="sb-muted"><b>Corrected at about 20:00 on 13 Dec.</b> Until then the bots were paid a belt for each practice bot beaten and never entered a cup. They are now paid as the game pays: belts for league results, and the three cups (375, 750 and 1,500 coins), entering an open cup twice a training. That makes the first trainings a little slower and the later ones much richer than this page first showed. <b>Rerun at about 20:55</b> on the game with teaching bouts shown at two-thirds speed (shipped 19:36): the same person is now 3, 4 or 5 ticks late, not 4, 6 or 8, so every trainer teaches better. The dotted "before" and "16:05" lines are full speed with the older pay.</p>
   </header>
 
   <section class="sb-card" id="gaps-card" data-embeddable>
     <h2>Where it falls short of the best experience</h2>
-    <p class="sb-muted">One ranked bout per training unless a row says otherwise. "Last run" is the same game measured before cup prizes were counted; "Now" counts them. Targets are for an average trainer.</p>
+    <p class="sb-muted">One ranked bout per training unless a row says otherwise. "Last run" is the same game with teaching bouts at full speed, as it was until 19:36; "Now" is with them at two-thirds speed. Both count cup prizes. Targets are for an average trainer.</p>
     <div class="sb-scroll"><table class="sb-table" id="gaps-table" data-source="gaps" data-row-key="metric">
       <thead><tr><th data-field="metric">Measure</th><th data-field="was">Last run</th><th data-field="now">Now</th><th data-field="target">Target</th><th data-field="gap">Gap</th></tr></thead>
       <tbody data-draw="gaps"></tbody>
@@ -55,11 +55,10 @@
     <p><b>Shipped since 16:05.</b> A part-way step: when a whole practice would lower the chance against the next rival, the creature takes half of it, or a quarter, before giving the lesson up. Ten rounds of practice in place of five. A held practice now says why. Kivit a little stronger. And upgrades for good, once a creature's brain is full: Focus 1 to 3 (it picks its best move more often) and long practice (15 rounds).</p>
     <p class="sb-muted">Tested and left out, each flat or worse: weighting the newest lesson, a shorter memory, judging practice on the partner just fought or on the next rival, letting a held lesson go, and a rival that tires after beating you. Alec turned down a rematch button and paying to study the next rival.</p>
     <ol>
-      <li><b>Cups pay more than the upgrades cost.</b> The three cups pay 2,625 coins and the four upgrades cost 2,200, so an average trainer has most of them by training 20 with over a thousand coins spare, and a good trainer has all four by about training 14. Either the upgrades are too cheap or coins need more to buy.</li>
-      <li><b>Weaker trainers' ranked bouts.</b> A sloppy trainer still loses more ranked bouts than the target, and earns the upgrades last. To watch in real play before adding anything.</li>
+      <li><b>The league is now too easy.</b> With teaching bouts at two-thirds speed every trainer teaches well: ranked bouts won are 89, 81 and 82% for a good, an average and a sloppy trainer, against a target of 72%, and nearly every creature is through the league in about 15 trainings, two sessions. A sloppy trainer now finishes as soon as an average one, so skill shows less than it did. The league rivals were measured for the old speed.</li>
+      <li><b>Cups pay more than the upgrades cost.</b> The three cups pay 2,625 coins and the four upgrades cost 2,200, so every trainer has nearly all four by training 20 with about 1,500 coins spare. Either the upgrades are too cheap or coins need more to buy.</li>
       <li><b>A kit shop of looks</b> is mocked and not decided.</li>
-      <li><b>Good trainers need more league.</b> They win ranked bouts more easily than the target, are through the league in about two sessions, and Focus makes them quicker still.</li>
-      <li><b>Held trainings.</b> Down by about a third, still above the target. What is left is mostly real: a bot teacher never improves, so past a point practice has nothing new to find.</li>
+      <li><b>Held trainings.</b> About a quarter to a third of trainings still change nothing, against a target of 15%. What is left is mostly real: a bot teacher never improves, so past a point practice has nothing new to find.</li>
       <li><b>Dorbel, creature against creature.</b> Level with the others against the bots, but the weakest of the four when raised creatures fight each other.</li>
     </ol>
   </section>
@@ -79,25 +78,25 @@
     </div>
     <div class="sb-card" id="ladder-card" data-embeddable>
       <h2>Wins against all five bots, %</h2>
-      <p class="sb-muted">Better trainers raise better creatures. Average and sloppy trainers level off too early.</p>
+      <p class="sb-muted">Better trainers still raise better creatures, but by less than at full speed: all three end above 94%.</p>
       <div class="sb-legend"><span class="sb-key" data-key="0"><span class="sb-sw"></span>Good</span><span class="sb-key" data-key="1"><span class="sb-sw"></span>Average</span><span class="sb-key" data-key="2"><span class="sb-sw"></span>Sloppy</span><span class="sb-key sb-tk"><span class="sb-sw tgt"></span>Best experience (target)</span></div>
       <div class="sb-chart dash-skeleton" id="ladder-chart" data-draw="lines" data-y="ladder_pct" data-max="100" data-rule="Every training" data-source="runs targets"></div>
     </div>
     <div class="sb-card" id="rung-card" data-embeddable>
       <h2>League rung reached, of 12</h2>
-      <p class="sb-muted">One ranked bout per training. The pace for an average trainer is close to the target; good trainers run ahead of it.</p>
+      <p class="sb-muted">One ranked bout per training. Every trainer now runs ahead of the target from about training 8.</p>
       <div class="sb-legend"><span class="sb-key" data-key="0"><span class="sb-sw"></span>Good</span><span class="sb-key" data-key="1"><span class="sb-sw"></span>Average</span><span class="sb-key" data-key="2"><span class="sb-sw"></span>Sloppy</span><span class="sb-key sb-tk"><span class="sb-sw tgt"></span>Best experience (target)</span></div>
       <div class="sb-chart dash-skeleton" id="rung-chart" data-draw="lines" data-y="rung" data-max="12" data-rule="Every training" data-source="runs targets"></div>
     </div>
     <div class="sb-card" id="o50-card" data-embeddable>
       <h2>League rung, ranked bouts only when over 50%</h2>
-      <p class="sb-muted">A bout whenever the chance shown is over 50%, up to four a training. Good trainers race through; sloppy ones stall.</p>
+      <p class="sb-muted">A bout whenever the chance shown is over 50%, up to four a training. With the slower clock everyone races through.</p>
       <div class="sb-legend"><span class="sb-key" data-key="0"><span class="sb-sw"></span>Good</span><span class="sb-key" data-key="1"><span class="sb-sw"></span>Average</span><span class="sb-key" data-key="2"><span class="sb-sw"></span>Sloppy</span><span class="sb-key"><span class="sb-sw dash"></span>Before today</span><span class="sb-key sb-tk"><span class="sb-sw tgt"></span>Best experience (target)</span></div>
       <div class="sb-chart dash-skeleton" id="o50-chart" data-draw="lines" data-y="rung" data-max="12" data-was="Before" data-rule="Over 50%" data-source="runs targets"></div>
     </div>
     <div class="sb-card" id="winrate-card" data-embeddable>
       <h2>Ranked bouts won, %</h2>
-      <p class="sb-muted">Shipped settings, over 20 trainings. The over-50% rule lifts everyone, but win rate still follows skill.</p>
+      <p class="sb-muted">The live game, over 20 trainings. Above the target at every skill since the slower clock.</p>
       <div class="sb-legend"><span class="sb-key" data-key="0"><span class="sb-sw"></span>One bout every training</span><span class="sb-key" data-key="1"><span class="sb-sw"></span>Only when over 50%</span><span class="sb-key sb-tk"><span class="sb-sw tgt"></span>Best experience (target)</span></div>
       <div class="sb-chart dash-skeleton" id="winrate-chart" data-draw="bars" data-y="win_pct" data-source="ranked targets"></div>
     </div>
@@ -133,7 +132,7 @@
     </div>
     <div class="sb-card" id="coins-card" data-embeddable>
       <h2>Coins unspent</h2>
-      <p class="sb-muted">After the fourth unit coins go on Focus (400, 600, 800) and long practice (400). Cup prizes outrun them: coins pile up from about training 12.</p>
+      <p class="sb-muted">After the fourth unit coins go on Focus (400, 600, 800) and long practice (400). Cup prizes outrun them: coins pile up from about training 11.</p>
       <div class="sb-legend"><span class="sb-key" data-key="0"><span class="sb-sw"></span>Good</span><span class="sb-key" data-key="1"><span class="sb-sw"></span>Average</span><span class="sb-key" data-key="2"><span class="sb-sw"></span>Sloppy</span><span class="sb-key sb-tk"><span class="sb-sw tgt"></span>Best experience (target)</span></div>
       <div class="sb-chart dash-skeleton" id="coins-chart" data-draw="lines" data-y="coins" data-max="2000" data-rule="Every training" data-source="runs targets"></div>
     </div>
