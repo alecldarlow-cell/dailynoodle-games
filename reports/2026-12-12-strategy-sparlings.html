@@ -143,6 +143,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .pb.ac{border-color:var(--el);background:color-mix(in srgb,var(--el) 22%,rgba(20,28,42,.42))}
 .pb.dn{background:var(--el);border-color:var(--el);color:#10151f}
 .pb.mv.dn{background:var(--chalk);border-color:var(--chalk)}
+#f-spd{position:absolute;width:44px;height:44px;font:800 14px var(--display);background:rgba(28,38,54,.5);border-color:rgba(238,242,247,.3);display:none}
 #f-x{position:absolute;width:44px;height:44px;font-size:16px;background:rgba(28,38,54,.5);border-color:rgba(238,242,247,.3)}
 #f-after{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92%,380px);display:none;flex-direction:column;gap:8px}
 #f-wrap.over::after{content:"";position:absolute;inset:0;background:rgba(10,14,22,.62);pointer-events:none}#f-after{z-index:5}#f-after .btn{background-color:#1c2636}#f-after .btn.main{background-color:var(--el)}#f-after .panel{background:#121a26}
@@ -287,7 +288,7 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
   <div class="fwrap" id="f-wrap">
     <canvas id="f-cv"></canvas>
     <div id="f-pads"><button class="pb mv" data-pad="l">Back</button><button class="pb mv" data-pad="r">In</button><button class="pb ac" data-pad="b">Block</button><button class="pb ac" data-pad="k">Kick</button><button class="pb ac" data-pad="p">Punch</button></div>
-    <button class="icon" data-act="quit" id="f-x" aria-label="Leave the bout">✕</button>
+    <button class="icon" data-act="quit" id="f-x" aria-label="Leave the bout">✕</button><button class="icon" data-act="spd" id="f-spd" aria-label="Speed"></button>
     <div id="f-prog"><div class="small" id="f-ptext"></div><div class="bar"><i id="f-pbar"></i></div></div>
     <div id="f-tip"></div>
     <div id="f-after"></div>
@@ -1866,7 +1867,7 @@ var PADS={land:{l:[8,86,19],r:[20.5,86,19],p:[90,83,23],b:[78,88,18],k:[91.5,57,
 function layoutFight(){ // button places from the screens spec: centre x, centre y, size, as percentages
   var r=$('f-wrap').getBoundingClientRect(),W=r.width,H=r.height,up=H>W,ref=up?Math.min(W,H*0.5):Math.min(H,W/2.1),P=up?PADS.up:PADS.land,b=document.querySelectorAll('[data-pad]'),i,q,d,x=$('f-x');
   for(i=0;i<b.length;i++){q=P[b[i].dataset.pad];d=Math.max(48,q[2]*ref/100);b[i].style.cssText='left:'+(q[0]*W/100-d/2)+'px;top:'+(q[1]*H/100-d/2)+'px;width:'+d+'px;height:'+d+'px;font-size:'+Math.max(12,Math.round(d*0.2))+'px';}
-  x.style.left=((up?91:95.5)*W/100-22)+'px';x.style.top=((up?14:27)*H/100-22)+'px';
+  x.style.left=((up?91:95.5)*W/100-22)+'px';x.style.top=((up?14:27)*H/100-22)+'px';var sb=$('f-spd');sb.style.left=x.style.left;sb.style.top=(parseFloat(x.style.top)+52)+'px';
 }
 function openFight(f){
   fight=f;f.acc=0;f.fx=[];f.flash=[0,0];f.prev=[f.w.f[0].x,f.w.f[1].x];f.time=0;f.done=false;f.paused=false;
@@ -1874,12 +1875,13 @@ function openFight(f){
   f.sparks=[];f.dmg=[];f.shake=0;f.stop=0;f.trail=[1,1];f.trailT=[0,0];f.hp0=[f.w.f[0].hp,f.w.f[1].hp];f.intro=f.kind==='practice'?0:0.75; // the engine has the creature on the right; on screen the player's creature is on the left
   inp={l:false,r:false,b:false,pb:0,kb:0};
   $('f-pads').style.display=f.kind==='teach'?'':'none';
-  $('f-x').style.display=f.kind==='practice'?'none':'';
+  $('f-x').style.display=f.kind==='practice'?'none':'';$('f-spd').style.display=f.kind==='teach'?'none':'block';$('f-spd').textContent=spdOf()+'×';
   $('f-tip').style.display='none';if(f.kind==='teach'){var tip=coachTip(f);if(tip){$('f-tip').innerHTML=tip;$('f-tip').style.display='block';f.tipT=7;}}
   $('f-after').style.display='none';$('f-after').classList.remove('full');$('f-wrap').classList.remove('over');$('f-prog').style.display=f.kind==='practice'?'flex':'none';
   show('fight');layoutFight();
 }
 
+function spdOf(){return [1,2,4][save.spd||0]||1;} // watched bouts and practice: 1×, 2× or 4×, remembered (Alec, 13 Dec 2026)
 function coachTip(f){ // the very first bout teaches the controls; after that, each bout names the skill it is teaching and how
   var en=entry(),c=creature();if(!en)return '';
   if(!(save.list.length===1&&c.round===0)){var fk=focusOf(en,f.rival),si;for(si=0;si<SKL.length;si++)if(SKL[si][0]===fk)return '<b>Teach '+SKL[si][1]+':</b> '+SKL[si][2]+' Each one counts.';}
@@ -1900,7 +1902,7 @@ function playerAction(){var f=fight.w.f[0],a=E.WAIT;
   else if(inp.b)a=E.BLOCK;else if(inp.r&&!inp.l)a=E.IN;else if(inp.l&&!inp.r)a=E.OUT;
   if(inp.kb>0)inp.kb--;if(inp.pb>0)inp.pb--;return a;}
 function tickFight(){
-  var f=fight,w=f.w,i,e,slow=f.speed<=1;if(f.kind!=='practice'){if(w.t===1)SFX.bell();var left=E.R.ticks-w.t;if(left>0&&left<=100&&left%20===0)SFX.clock();}f.prev[0]=w.f[0].x;f.prev[1]=w.f[1].x;
+  var f=fight,w=f.w,i,e,slow=f.speed*(f.kind==='teach'?1:spdOf())<=1;if(f.kind!=='practice'){if(w.t===1)SFX.bell();var left=E.R.ticks-w.t;if(left>0&&left<=100&&left%20===0)SFX.clock();}f.prev[0]=w.f[0].x;f.prev[1]=w.f[1].x;
   if(f.kind==='teach')E.teachTick(f.s,playerAction());else E.step(w,f.pol0(w,0,f.rand),f.pol1(w,1,f.rand),f.rand);
   if(w.over&&w.ko&&!f.koS&&f.kind!=='practice'){f.koS=1;SFX.ko();}
   for(i=0;i<w.ev.length;i++){e=w.ev[i];
@@ -1937,6 +1939,30 @@ function drawYard(ctx,W,H,ground,size,bunt){
   ctx.fillStyle='rgba(0,0,0,.16)';for(i=1;i<8;i++)ctx.fillRect(W*i/8+(i-4)*8,ground+4,2,H-ground);
   ctx.fillStyle='rgba(255,255,255,.045)';ctx.beginPath();ctx.ellipse(W/2,ground+Math.min(40,(H-ground)*0.2),W*0.32,Math.max(8,Math.min(20,(H-ground)*0.14)),0,0,6.2832);ctx.fill();
 }
+function drawPlace(ctx,W,H,ground,size,f){ // drawn over the plain yard
+  var i,x,t=f.time,arena=f.kind==='battle'||f.kind==='watch';
+  if(arena){ // crowd, two spotlights, ropes
+    ctx.fillStyle='rgba(6,9,16,.55)';ctx.fillRect(-20,-20,W+40,ground+20);
+    ctx.fillStyle='#0d1422';for(i=0;i<Math.ceil(W/26)+1;i++){x=i*26+((i*37)%9);var hy=ground-size*(0.95+((i*53)%7)*0.035)-(save.rm?0:Math.max(0,Math.sin(t*3+i))*3);ctx.beginPath();ctx.arc(x,hy,11,0,6.2832);ctx.fill();ctx.fillRect(x-13,hy+8,26,ground-hy-8);}
+    ctx.fillStyle='rgba(6,9,16,.35)';ctx.fillRect(-20,ground-size*0.62,W+40,size*0.62);
+    for(i=0;i<2;i++){var gx=W*(i?0.78:0.22),gr=ctx.createLinearGradient(gx,0,W/2,ground);gr.addColorStop(0,'rgba(255,236,170,.20)');gr.addColorStop(1,'rgba(255,236,170,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(gx-8,-10);ctx.lineTo(gx+8,-10);ctx.lineTo(W/2+(i?-1:1)*W*0.34,ground);ctx.lineTo(W/2+(i?1:-1)*W*0.1,ground);ctx.closePath();ctx.fill();}
+    ctx.strokeStyle='rgba(255,210,63,.55)';ctx.lineWidth=2;for(i=0;i<2;i++){ctx.beginPath();ctx.moveTo(-10,ground-size*(0.22+i*0.2));ctx.lineTo(W+10,ground-size*(0.22+i*0.2));ctx.stroke();}
+    ctx.fillStyle='#5a4a1c';ctx.fillRect(-20,ground,W+40,4);
+  }else{ // gym: a hanging bag and wall bars at the back
+    ctx.strokeStyle='rgba(255,255,255,.07)';ctx.lineWidth=3;for(i=0;i<5;i++){x=W*0.06+i*10;ctx.beginPath();ctx.moveTo(x,ground-size*1.0);ctx.lineTo(x,ground-size*0.25);ctx.stroke();}
+    for(i=0;i<4;i++){ctx.beginPath();ctx.moveTo(W*0.06-4,ground-size*(0.35+i*0.2));ctx.lineTo(W*0.06+44,ground-size*(0.35+i*0.2));ctx.stroke();}
+    var bx=W*0.9,sw=save.rm?0:Math.sin(t*1.3)*4;ctx.strokeStyle='rgba(255,255,255,.10)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(bx,-10);ctx.lineTo(bx+sw,ground-size*0.95);ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.07)';rrect(ctx,bx+sw-size*0.09,ground-size*0.95,size*0.18,size*0.5,size*0.07);ctx.fill();
+    if(f.kind==='practice'&&!save.rm){ctx.fillStyle='rgba(255,255,255,.06)';for(i=0;i<7;i++){x=((t*520+i*W/5)%(W+160))-80;ctx.fillRect(x,ground-size*(0.2+((i*29)%10)*0.09),70,2);}} // fast-forward streaks
+  }}
+function headBadge(ctx,x,y,you,col){ // who is driving: "You" with a hand, or "On its own" with a little brain
+  var txt=you?'You':'On its own',w0,h=20;ctx.font='800 12px system-ui,sans-serif';w0=ctx.measureText(txt).width+34;
+  rrect(ctx,x-w0/2,y-h,w0,h,10);ctx.fillStyle=you?col:'#eef2f7';ctx.fill();ctx.beginPath();ctx.moveTo(x-5,y-1);ctx.lineTo(x+5,y-1);ctx.lineTo(x,y+6);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#10151f';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(txt,x-w0/2+24,y-h/2+0.5);ctx.textBaseline='alphabetic';
+  var ix=x-w0/2+13,iy=y-h/2;ctx.strokeStyle='#10151f';ctx.fillStyle='#10151f';ctx.lineWidth=1.6;
+  if(you){ctx.beginPath();ctx.arc(ix,iy+1,4,0,6.2832);ctx.fill();ctx.fillRect(ix-4,iy-6,2,6);ctx.fillRect(ix-1.2,iy-7.5,2,7);ctx.fillRect(ix+1.6,iy-6.5,2,6);} // a small hand
+  else{ctx.beginPath();ctx.moveTo(ix-4,iy+3);ctx.lineTo(ix,iy-4);ctx.lineTo(ix+4,iy+3);ctx.closePath();ctx.stroke();[[ix-4,iy+3],[ix,iy-4],[ix+4,iy+3]].forEach(function(p){ctx.beginPath();ctx.arc(p[0],p[1],2,0,6.2832);ctx.fill();});} // three linked units
+}
 function drawArena(){
   var f=fight,g=fit($('f-cv')),ctx=g.ctx,W=g.w,H=g.h,w=f.w,up=H>W,mar=W*(up?0.065:0.045),ground=H*(up?0.64:0.88),pxu=(W-2*mar)/100;
   var size=up?Math.min(Math.max(pxu*26,H*0.14),pxu*32):Math.min(pxu*25,ground-H*0.2),i,d,s,ff,fr,x,e;
@@ -1946,17 +1972,18 @@ function drawArena(){
   var amp=save.rm?0:Math.min(6,f.shake*30),ox=Math.sin(f.time*90)*amp,oy=Math.cos(f.time*70)*amp*0.6;
   // the scene (it shakes on a hit; the bars do not)
   ctx.save();ctx.translate(ox,oy);
-  drawYard(ctx,W,H,ground,size,ht);
+  drawYard(ctx,W,H,ground,size,ht);drawPlace(ctx,W,H,ground,size,f);
   var a=Math.min(1,f.acc);if(f.speed>1||w.over||f.stop>0)a=1;
   var at=function(v){return up?W/2+((f.mirror?100-v:v)-cam)*spx:mar+(f.mirror?100-v:v)*pxu;};
   for(d=0;d<2;d++){s=f.mirror?1-d:d;ff=w.f[s];var ps=poseOf(ff,w.over,w.over&&w.winner===1-s,f.time,f.overT),L=f.looks[s],cx=at(f.prev[s]+(ff.x-f.prev[s])*a);
     shadow(ctx,cx,ground+2,size);
     // the glove or toe lands on the engine's hit distance, less a little so it meets the other fighter's front
     drawFighter(ctx,{x:cx,y:ground,size:size,facing:d===0?1:-1,pose:ps.pose,phase:ps.phase,p:ps.p,time:f.time+s*1.7,flash:f.flash[s],reach:ps.m?Math.max(size*0.4,ps.m.range*ff.body.reach*(up?spx:pxu)-size*0.1):undefined},L);}
+  if(!w.over){var mine=f.kind==='teach'?0:1,mf=w.f[mine],en0=entry();headBadge(ctx,Math.max(52,Math.min(W-52,at(f.prev[mine]+(mf.x-f.prev[mine])*a))),Math.max(gt+gh+46,ground-size*1.16),f.kind==='teach',en0?MID[en0.el]:'#4A9BE8');}
   for(i=0;i<f.sparks.length;i++){e=f.sparks[i];var r=size*(e.blk?0.13:(e.big?0.27:0.19))*(0.55+0.7*e.t);ctx.globalAlpha=1-e.t;
     star8(ctx,at(e.x),ground-size*e.h,r,e.t*1.2);ctx.fillStyle=e.blk?'#dff1ff':'#fff';ctx.fill();ctx.lineWidth=3;ctx.lineJoin='round';ctx.strokeStyle=e.blk?'#45a8ff':'#FFD23F';ctx.stroke();ctx.globalAlpha=1;}
   for(i=0;i<f.dmg.length;i++){e=f.dmg[i];ctx.globalAlpha=Math.min(1,e.a*1.5);bigText(ctx,'-'+e.v,at(w.f[e.s].x),ground-size*0.98-(1-e.a)*26,up?15:18,'#ff9a9a');ctx.globalAlpha=1;}
-  for(i=0;i<f.fx.length;i++){e=f.fx[i];ctx.globalAlpha=Math.min(1,e.a);bigText(ctx,e.t,Math.max(70,Math.min(W-70,at(w.f[e.s].x))),ground-size*1.12-(1-Math.min(1,e.a))*22,up?17:20,'#FFE08A');ctx.globalAlpha=1;}
+  for(i=0;i<f.fx.length;i++){e=f.fx[i];ctx.globalAlpha=Math.min(1,e.a);bigText(ctx,e.t,Math.max(70,Math.min(W-70,at(w.f[e.s].x))),Math.max(gt+gh+34,ground-size*1.16-30)-(1-Math.min(1,e.a))*18,up?17:20,'#FFE08A');ctx.globalAlpha=1;}
   ctx.restore();
   // health (what is left sits next to the timer) with a heart, guard (anchored to the outer edge) with a shield and its name
   for(d=0;d<2;d++){s=f.mirror?1-d:d;ff=w.f[s];
@@ -2002,7 +2029,7 @@ function frame(now){
     f.time+=dt;var guard=0;if(f.tipT>0&&f.w.t>0){f.tipT-=dt;if(f.tipT<=0)$('f-tip').style.display='none';}
     if(f.intro>0)f.intro-=dt;                      // "Ready ... Fight!"
     else if(f.stop>0)f.stop-=dt;                   // a hit holds the picture for a moment
-    else{f.acc+=dt*E.TPS*f.speed;while(f.acc>=1&&!f.w.over&&guard++<64){tickFight();f.acc-=1;if(f.stop>0)break;}}
+    else{f.acc+=dt*E.TPS*f.speed*(f.kind==='teach'?1:spdOf());while(f.acc>=1&&!f.w.over&&guard++<64){tickFight();f.acc-=1;if(f.stop>0)break;}}
     for(i=0;i<2;i++){if(f.flash[i]>0)f.flash[i]=Math.max(0,f.flash[i]-dt*6);
       var hf=Math.max(0,f.w.f[i].hp)/f.w.f[i].maxHp;if(f.trail[i]<hf)f.trail[i]=hf;else if(f.trailT[i]>0)f.trailT[i]-=dt;else f.trail[i]=Math.max(hf,f.trail[i]-dt*0.7);}
     for(i=f.fx.length-1;i>=0;i--){f.fx[i].a-=dt*1.4;if(f.fx[i].a<=0)f.fx.splice(i,1);}
@@ -2021,8 +2048,8 @@ function startTeach(rival){ // the player fights as the creature, in grey. A riv
   if(rival===undefined)rival=nextTeach(entry(),creature());
   var en=entry(),c=creature(),seed=(Math.random()*4294967296)>>>0,s=E.teachBegin(c,en.el,seed,rival||null);
   rndArm({mode:'teach',level:c.round+1,partner:rival||'self'});
-  openFight({kind:'teach',s:s,w:s.w,speed:1,rival:rival||null,label:'Training '+(c.round+1)+' · you are '+nm(en)+(rival?'':', sparring'),
-    names:['You',rival?FOES[rival][0]:nm(en)],looks:[botLook('you',en.sp),rival?botLook(rival):lookOf(en)]});
+  openFight({kind:'teach',s:s,w:s.w,speed:1,rival:rival||null,label:'Training '+(c.round+1)+(rival?'':' · sparring its copy'),
+    names:[nm(en),rival?FOES[rival][0]:nm(en)+'’s copy'],looks:[lookOf(en),rival?botLook(rival):botLook('you',en.sp)]});
   fight.focus=focusOf(en,rival);fight.shown=0;if(rival)en.lastP=rival;
 }
 function teachLine(f,en){ // what this bout showed the creature, in terms of the skill it was teaching
@@ -2032,7 +2059,7 @@ function teachLine(f,en){ // what this bout showed the creature, in terms of the
   if(sn>=2)return 'You showed '+nm(en)+' '+sn+' '+SHOWN_WORD[k]+'. More would teach '+skName(k)+' faster.';
   return 'Only '+sn+' '+SHOWN_WORD[k]+' this bout, so '+nm(en)+' has little '+skName(k)+' to copy. '+SKL.filter(function(x){return x[0]===k;})[0][2];}
 function finishFight(forced){
-  var f=fight,en=entry(),c=creature(),w=f.w,h='';if(f.done)return;f.done=true;$('f-x').style.display='none';$('f-tip').style.display='none';$('f-pads').style.display='none';$('f-wrap').classList.add('over');
+  var f=fight,en=entry(),c=creature(),w=f.w,h='';if(f.done)return;f.done=true;$('f-spd').style.display='none';$('f-x').style.display='none';$('f-tip').style.display='none';$('f-pads').style.display='none';$('f-wrap').classList.add('over');
   if(f.kind==='teach'){
     var won=forced===undefined?w.winner===0:forced,n=f.s.n;
     if(forced===undefined){if(!(en.taught>0))en.ex0=[c.nEx,c.exAt];E.teachCommit(f.s);en.taught=(en.taught||0)+1;persist();}
@@ -2204,7 +2231,7 @@ function tickPractice(now){
     var g1=Math.min(cfg.evoGens,st.gen+1),stage=g1<=1?'Copying what you showed it':(g1<cfg.evoGens?'Trying small changes, keeping what wins':'Keeping the best version');
     $('f-ptext').textContent=done?'Practice done':stage+' · round '+g1+' of '+cfg.evoGens+' · wins '+pr.wins+'%';
   }
-  if(done&&now-pr.t0>(save.rm?1500:5000))showResult();
+  if(done&&now-pr.t0>(save.rm?1500:5000/spdOf())){$('f-spd').style.display='none';showResult();}
 }
 function showResult(){ // practice is over: measure it, keep it (or, if it made things worse on both counts, keep the habits it had), then show one result screen
   var en=entry(),c=creature(),a=E.measure(c,80),h2=habits(c),i,best=-1,gain=0.08,o1=oddsNow(c,pr.ri),held=false;
@@ -2475,6 +2502,7 @@ function act(a){
   else if(a==='egg-back'){hs.beat=1;drawHatch();}
   else if(a==='el-ok'){if(!hs.el)$('x-intro').textContent='Pick its element first.';else{goFS();hs.beat=3;hs.taps=0;hs.tapT=-9;drawHatch();}}
   else if(a==='crack'){if(hs.beat===3&&hs.taps<3){hs.taps+=1;hs.tapT=hs.t;buzz([20,45,90][hs.taps-1]);tone(300+hs.taps*120,.12,'square',.05);if(hs.taps===3)tone(780,.35);}}
+  else if(a==='spd'){save.spd=((save.spd||0)+1)%3;store();$('f-spd').textContent=spdOf()+'×';}
   else if(a==='name-roll'){$('x-name').value=pickName();tone(520,.06);}
   else if(a==='name-ok'){var nv=clean($('x-name').value);if(!nv){$('x-err').textContent='Give it a name first';return;}
     makeCreature(hs.sp,hs.el,nv);resetHatch();goFS();startTeach();}
