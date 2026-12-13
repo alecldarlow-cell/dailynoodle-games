@@ -390,7 +390,7 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
     rounds: 6,         // teach-then-practise rounds before it is an adult
     units: [4, 6, 8, 10, 12, 12],          // hidden units switched on in each training: the brain grows
     sigma: 0.08, leash: 0.94,              // the size of a practice change, and how close to the trainer it must stay
-    evoGens: 20, evoPop: 8, evoBouts: 25,  // practice: generations; the parent plus its changed copies; bouts each is judged on
+    evoGens: 5, evoPop: 8, evoBouts: 25,   // practice: generations (5 since 13 Dec 2026, was 20: so how well you fight shows more); the parent plus its changed copies; bouts each is judged on
     champBouts: 50, champLike: 0.9         // last training's champion starts the round if it beats the fresh copy and is still this like the trainer
   };
 
@@ -2167,7 +2167,7 @@ function tickPractice(now){
       for(i=0;i<m.per.length;i++)if(m.per[i]*2>m.perN[i]&&!(pr.per[i]*2>m.perN[i])){f.fx.push({t:'Now beats '+FOES[E.LADDER_NAMES[i]][0],s:1,a:1.8});tone(880,.2);}
       pr.per=m.per.slice();}
     $('f-pbar').style.width=(15+85*Math.min(1,(st.gen+st.i/cfg.evoPop)/cfg.evoGens))+'%';
-    var g1=Math.min(cfg.evoGens,st.gen+1),stage=g1<=3?'Copying what you showed it':(g1<=cfg.evoGens*0.7?'Trying small changes, keeping what wins':'Keeping the best version');
+    var g1=Math.min(cfg.evoGens,st.gen+1),stage=g1<=1?'Copying what you showed it':(g1<cfg.evoGens?'Trying small changes, keeping what wins':'Keeping the best version');
     $('f-ptext').textContent=done?'Practice done':stage+' · round '+g1+' of '+cfg.evoGens+' · wins '+pr.wins+'%';
   }
   if(done&&now-pr.t0>(save.rm?1500:5000))showResult();
@@ -2192,7 +2192,7 @@ function drawResult(skip){
   $('r-info').innerHTML='<div><span class="lab">Practice done · training '+c.round+'</span><h2 style="margin:2px 0 0">'+(r.held?'No better this time':(up?nm(en)+' got better':(dn?'A mixed practice':'Held steady')))+'</h2></div>'+
     '<div class="oddcard"><div class="orow"><span>Chance to beat '+o.name+'</span><span><span class="dim" style="font-size:18px">'+o0+'%</span> <span style="color:'+(up?'var(--good)':'var(--dim)')+'">→</span> <span class="ov" style="color:'+(up?'var(--good)':(dn?'var(--bad)':'var(--el)'))+'">'+o1+'%</span></span></div>'+
       '<div class="obar"><i id="r-ob" class="'+(up?'up':'')+'" style="width:'+o0+'%"></i>'+(up?'<i class="was" style="width:'+o0+'%"></i>':'')+'</div></div>'+
-    '<div class="oddcard"><span class="lab" style="margin:0">What changed</span><span class="small">'+(r.held?'Practice made it worse, so '+nm(en)+' kept the habits it had. What you showed it still counts next cycle.':r.habit+(dn?' It got better against the training dummies but a little worse against '+o.name+'.':''))+(r.belt?' <b>New belt: '+BELTS[en.belt][0]+'.</b>':'')+'</span>'+
+    '<div class="oddcard"><span class="lab" style="margin:0">What changed</span><span class="small">'+(r.held?'Practice made it worse, so '+nm(en)+' kept the habits it had. What you showed it still counts next time.':r.habit+(dn?' It got better against the training dummies but a little worse against '+o.name+'.':''))+(r.belt?' <b>New belt: '+BELTS[en.belt][0]+'.</b>':'')+'</span>'+
       (pr.focus?'<span class="small">'+focusLine(pr,a)+'</span>':'')+'<span class="small dim">'+weakLine(a.skills)+'</span><button class="linkbtn" data-act="rdetails" style="align-self:flex-start">Details: skills, rivals, brain</button></div>';
   $('r-btns').innerHTML='<div class="row choices"><button class="btn choice" data-act="rhome"><b>Back to the yard</b><span>Train more first</span></button><button class="btn choice main" data-act="rgo"><b>Compete</b><span>v '+o.name+' · '+o1+'% chance</span></button></div>';
   $('r-right').classList.add('shown');res={t:0,from:0,to:0,done:true,at:0};

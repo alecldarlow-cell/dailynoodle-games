@@ -1,7 +1,7 @@
 // Does how well you fight show in the creature? Careful v careless trainers, same eggs, under practice variants.
 // node skill-exp.js <variant> → mean ladder wins after 1 and 5 trainings, by care
 const sim=require(__dirname+'/sim.js'),E=sim.E;
-const V={default:{},copyonly:{sigma:0,evoGens:1,champLike:2},leash99:{leash:0.99},gens5:{evoGens:5},nopractice:null};
+const V={default:{},copyonly:{sigma:0,evoGens:1,champLike:2},leash99:{leash:0.99},gens5:{evoGens:5},nopractice:null,combo:{leash:0.99,evoGens:5}};
 const v=process.argv[2],cfg=Object.assign({rounds:1e9},V[v]||{});
 const res={careful:[[],[]],careless:[[],[]],trainerWin:{careful:0,careless:0,n:0}};
 let id=0;
