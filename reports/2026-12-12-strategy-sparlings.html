@@ -319,7 +319,7 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
 </section>
 
 <section class="screen" id="s-brain">
-  <div class="top"><div style="display:flex;gap:10px;align-items:center"><span id="b-face"></span><div><h2 id="b-name"></h2><span class="small dim" id="b-sub"></span></div></div><button class="icon" data-act="home" aria-label="Back">✕</button></div>
+  <div class="top"><div style="display:flex;gap:10px;align-items:center"><span id="b-face"></span><div><h2 id="b-name"></h2><span class="small dim" id="b-sub"></span></div></div><button class="icon" data-act="brainx" aria-label="Back">✕</button></div>
   <div class="grow" style="position:relative"><canvas id="b-cv" style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>
   <p class="small" id="b-cap" style="height:4.3em;overflow:hidden"></p>
 </section>
@@ -1963,7 +1963,7 @@ function drawArena(){
   if(f.label&&f.kind!=='practice'&&!f.done){ctx.fillStyle='#9aa9bd';ctx.font='600 11px system-ui,sans-serif';ctx.textAlign='center';ctx.fillText(f.label,W/2,up?gt+gh+16:ht+hh/2+Math.max(22,hh+10)/2+13);}
   if(f.paused){ctx.fillStyle='rgba(12,17,26,.7)';ctx.fillRect(0,0,W,H);bigText(ctx,'Paused. Tap to carry on.',W/2,H/2,20,'#eef2f7');}
 }
-var lastT=0,homeT=0,CAMZ=1.45;
+var brainFrom='',lastT=0,homeT=0,CAMZ=1.45;
 function yardVs(g,en,c){ // the yard: the creature on the left, the next ranked rival on the right
   var ctx=g.ctx,W=g.w,H=g.h,o=CUPR[rungIdx(en)],sz=Math.min(H*0.86,W*0.5),gy=H*0.95;
   ctx.beginPath();ctx.ellipse(W/2,gy-sz*0.45,Math.min(W*0.45,sz*1.1),sz*0.62,0,0,6.2832);ctx.fillStyle=MID[en.el];ctx.globalAlpha=0.16;ctx.fill();ctx.globalAlpha=1;
@@ -2469,7 +2469,8 @@ function act(a){
   else if(a==='foes'){if(rv.on)endReveal();goFS();fight=null;drawFoes();}
   else if(a==='card')drawCard();
   else if(a==='skipreveal'){if(rv.on)endReveal();}
-  else if(a==='brain'){if(rv.on)endReveal();closeSheet();drawBrain();}
+  else if(a==='brain'){if(rv.on)endReveal();closeSheet();brainFrom=view;drawBrain();}
+  else if(a==='brainx'){if(pr&&pr.res){var bc=res.cheer;drawResult(true);res.cheer=false;}else if(brainFrom==='shop')drawShop();else{fight=null;drawHome();}} // the brain closes back to where it was opened from
   else if(a==='list'){closeSheet();if(pr||(fight&&!fight.done))return;fight=null;drawList();}
   else if(a==='new'){resetHatch();drawHatch();}
 }
