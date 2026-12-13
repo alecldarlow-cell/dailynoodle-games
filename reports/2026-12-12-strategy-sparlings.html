@@ -149,6 +149,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .pb.ac{border-color:var(--el);background:color-mix(in srgb,var(--el) 22%,rgba(20,28,42,.42))}
 .pb.dn{background:var(--el);border-color:var(--el);color:#10151f}
 .pb.mv.dn{background:var(--chalk);border-color:var(--chalk)}
+.pb.mv{font-size:24px;line-height:1}
 #f-spd{position:absolute;width:44px;height:44px;font:800 14px var(--display);background:rgba(28,38,54,.5);border-color:rgba(238,242,247,.3);display:none}
 #f-x{position:absolute;width:44px;height:44px;font-size:16px;background:rgba(28,38,54,.5);border-color:rgba(238,242,247,.3)}
 #f-after{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92%,380px);display:none;flex-direction:column;gap:8px}
@@ -304,7 +305,7 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
 <section class="screen" id="s-fight">
   <div class="fwrap" id="f-wrap">
     <canvas id="f-cv"></canvas>
-    <div id="f-pads"><button class="pb mv" data-pad="l">Back</button><button class="pb mv" data-pad="r">In</button><button class="pb ac" data-pad="b">Block</button><button class="pb ac" data-pad="k">Kick</button><button class="pb ac" data-pad="p">Punch</button></div>
+    <div id="f-pads"><button class="pb mv" data-pad="l" aria-label="Step back">◀</button><button class="pb mv" data-pad="r" aria-label="Step forward">▶</button><button class="pb ac" data-pad="b">Block</button><button class="pb ac" data-pad="k">Kick</button><button class="pb ac" data-pad="p">Punch</button></div>
     <button class="icon" data-act="quit" id="f-x" aria-label="Leave the bout">✕</button><button class="icon" data-act="spd" id="f-spd" aria-label="Speed"></button>
     <div id="f-prog"><div class="small" id="f-ptext"></div><div class="bar"><i id="f-pbar"></i></div></div>
     <div id="f-tip"></div>
@@ -1800,7 +1801,7 @@ var view='';
 function show(v){view=v;document.body.classList.toggle('bleed',v==='fight');var s=document.querySelectorAll('.screen');for(var i=0;i<s.length;i++)s[i].classList.toggle('on',s[i].id==='s-'+v);thumbs();}
 function setEl(el){$('app').className=el||'water';}
 function nextRival(en,c){var p=en.per,n=en.perN,i;if(p&&n)for(i=0;i<p.length;i++)if(p[i]*2<=n[i])return E.LADDER_NAMES[i];return E.LADDER_NAMES[(c?c.round:0)%E.LADDER_NAMES.length];}
-var SKL=[['punch','Punch','Punch from close, and keep punching a blocker.'],['kick','Kick','Kick when the rival walks in. Never kick a blocker.'],['defence','Defence','Hold Block when the rival attacks.'],['movement','Movement','Step back out of reach, then step in to hit.'],['counters','Counters','Block or dodge, then hit while the rival is stuck.']];
+var SKL=[['punch','Punch','Punch from close, and keep punching a blocker.'],['kick','Kick','Kick when the rival walks in. Never kick a blocker.'],['defence','Defence','Hold Block when the rival attacks.'],['movement','Movement','Step back out of reach, then step forward to hit.'],['counters','Counters','Block or dodge, then hit while the rival is stuck.']];
 function weakest(sk){var i,low=0;for(i=1;i<SKL.length;i++)if(sk[SKL[i][0]]<sk[SKL[low][0]])low=i;return low;}
 function weakLine(sk){var i=weakest(sk);return 'Weakest skill: '+SKL[i][1]+' '+sk[SKL[i][0]]+'. '+SKL[i][2];}
 var OPEN_AT=3;
@@ -2572,9 +2573,9 @@ function drawList(){var h='';
   $('pk-list').innerHTML=h||'<p class="dim">No creatures yet.</p>';setEl(entry()?entry().el:'water');show('list');}
 
 /* ---------- the brain: a picture of the creature's own network ---------- */
-var SENSE=['How far apart','My punch reaches','My kick reaches','My health','Their health','My health lead','My guard','Their guard','Room behind me','Room behind them','They wait','They step in','They step back','They punch','Their punch is ending','They kick','Their kick is ending','They block','They are stunned','How far into their move','Time left'];
+var SENSE=['How far apart','My punch reaches','My kick reaches','My health','Their health','My health lead','My guard','Their guard','Room behind me','Room behind them','They wait','They step forward','They step back','They punch','Their punch is ending','They kick','Their kick is ending','They block','They are stunned','How far into their move','Time left'];
 var SGROUP=[['Distance',0,2],['Health',3,5],['Guard',6,7],['Room',8,9],['Their move',10,19],['Clock',20,20]];
-var MOVES=['Wait','In','Back','Punch','Kick','Block'],brain={sel:null,pts:[]};
+var MOVES=['Wait','Forward','Back','Punch','Kick','Block'],brain={sel:null,pts:[]};
 function drawBrain(){var en=entry();if(!en){drawHatch();return;}setEl(en.el);$('b-name').textContent=nm(en)+"'s brain";$('b-face').innerHTML=lookTag(en.sp,en.el,'',46);brain.sel=null;show('brain');paintBrain();}
 function topBy(n,count,val){var a=[],i;for(i=0;i<n;i++)a.push(i);a.sort(function(x,y){return Math.abs(val(y))-Math.abs(val(x));});return a.slice(0,count);}
 // Drawn like the creature itself: on its element's pale panel, in its own coat colour with its dark outline, and its gloves for the six moves.
@@ -2683,7 +2684,7 @@ function how(){
   sheet('<div class="top"><h2>How to play</h2><button class="icon" data-act="close" aria-label="Close">✕</button></div><ul class="how">'+
     '<li><b>Train or compete, your choice.</b> Train to make your creature better; compete when you think it is ready. The number on the yard is its chance against its next league rival.</li>'+
     '<li><b>Train:</b> pick a sparring partner and fight as your creature (the one marked You). It watches and copies what you do, slips included, so fight the way you want it to fight. Each partner works on the skills it names.</li>'+
-    '<li>Step in with <b>In</b> and away with <b>Back</b>; keep your thumb down to keep walking. <b>Punch</b> is quick and short. <b>Kick</b> reaches further and hits harder, but if it is blocked or misses you are stuck for a moment and can be hit back. Hold <b>Block</b> to stop both, but your guard wears down.</li>'+
+    '<li>Step <b>forward</b> and <b>back</b> with the two arrows; keep your thumb down to keep walking. <b>Punch</b> is quick and short. <b>Kick</b> reaches further and hits harder, but if it is blocked or misses you are stuck for a moment and can be hit back. Hold <b>Block</b> to stop both, but your guard wears down.</li>'+
     '<li>A blocked punch is safe, so punches are how you break a guard. Kicks keep out someone who only walks in. Blocking, then hitting back, beats someone who only kicks. A hit that catches the other fighter in the middle of a move does extra damage.</li>'+
     '<li><b>Practice:</b> after one to three bouts, let it practise. It goes over what you showed it and tries small changes in fast bouts on its own. Each training moves it part of the way, so progress builds over several trainings. A training never lowers its chance against the next rival: if practice went badly it keeps the form it had.</li>'+
     '<li><b>Compete:</b> it fights its next league rival on its own. A win climbs a rung and pays coins; a loss pays a little, once until it trains again. There are twelve rivals in three leagues: Beginner, Amateur and Pro. Belts mark league results: the first ranked win, each cup, and rungs 6 and 10. In ranked bouts, moves you showed it are called out as it uses them.</li>'+
