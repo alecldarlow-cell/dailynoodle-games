@@ -1813,7 +1813,7 @@ function drawMe(career){ // the creature's own page: skills, brain, record, and 
   else{h='<div class="shcard"><div class="merow">'+lookTag(en.sp,en.el,'',96)+'<canvas id="m-star"></canvas><span class="small" style="flex:1 1 150px"><b>'+rankName(Math.min(ri,CUPR.length-1))+'</b> · rung '+(Math.min(ri,CUPR.length-1)+1)+' of 12<br>Won '+(en.w||0)+' · Lost '+(en.l||0)+'<br>Trained '+c.round+' time'+(c.round===1?'':'s')+'</span></div></div><div class="skstrip">';
     for(i=0;i<SKL.length;i++)h+='<div class="'+(SKL[i][0]===wk?'weak':'')+'"><b>'+(sk[SKL[i][0]]||0)+'</b>'+SKL[i][1]+'</div>';
     h+='</div><p class="small" style="margin:0"><b>To raise '+skName(wk)+':</b> '+SKL[weakest(sk)][2]+'</p>'+
-      '<div class="shcard"><div class="shoprow"><span><b>Brain: '+u+' of 12 units</b><span class="small dim">More units let it learn more from each training.</span></span><button class="btn" data-act="brain">Look</button></div>'+
+      '<div class="shcard"><div class="shoprow"><span><b>Brain: '+u+' of 12 units</b><span class="small dim">Bought with coins in the shop.</span></span><button class="btn" data-act="brain">Look</button></div>'+
       (u<12?'<div class="shoprow"><span><b>Brain unit '+(u+1)+'</b><span class="small dim">'+bc+' coins in the shop. You have '+(save.coins||0)+'.</span></span><button class="btn" data-act="shop">Shop</button></div>':'')+'</div>'+
       '<div class="shcard"><div class="shoprow"><span><b>Raise an egg from '+nm(en)+'</b><span class="small dim">'+(cupWon?'It has won a cup: retire it a champion and its egg starts with its habits.':'Once it wins a cup it can retire, and its egg starts with its habits.')+'</span></span><button class="btn'+(cupWon?' main':'')+'" data-act="career">'+(cupWon?'Raise':'How')+'</button></div></div>';}
   $('m-body').innerHTML=h;show('me');$('m-body').scrollTop=0;if(!career&&en.sk)spider($('m-star'),null,en.sk);}
@@ -1866,7 +1866,7 @@ function drawHatch(){
     $('x-body').innerHTML='<div class="eggs'+(hs.sp?' has':'')+'">'+h+'</div>';
     $('x-foot').innerHTML='<button class="btn main" data-act="egg-ok">Choose this egg</button>';
   }else if(hs.beat===2){
-    var hp=save.breed!=null&&save.list[save.breed]&&save.list[save.breed].sp===hs.sp?save.list[save.breed]:null;$('x-intro').textContent=first?'Hatch it, then teach it to fight by fighting as it. Pick its element first: try each one, it is for life.':(hp?'This is '+nm(hp)+"'s egg. It starts with a faint copy of "+nm(hp)+"'s habits and "+BRED_UNITS+' brain units. Pick its element: this is for life.':'Try each one. This is for life.');
+    var hp=save.breed!=null&&save.list[save.breed]&&save.list[save.breed].sp===hs.sp?save.list[save.breed]:null;$('x-intro').textContent=first?'Hatch it, then teach it to fight by fighting as it. Pick its element first. It is its look, not a power, and it is for life.':(hp?'This is '+nm(hp)+"'s egg. It starts with a faint copy of "+nm(hp)+"'s habits and "+BRED_UNITS+' brain units. Pick its element: it is its look, for life.':'Its element is its look, not a power. This is for life.');
     for(i=0;i<4;i++)h+='<button class="badge b'+i+' '+ks[i]+(hs.el===ks[i]?' sel':'')+'" data-el="'+ks[i]+'">'+icon(ks[i])+EL[ks[i]]+'</button>';
     $('x-body').innerHTML='<div class="elpick"><canvas id="x-cv"></canvas>'+h+'</div>';
     $('x-foot').innerHTML=first?'<button class="btn main" data-act="el-ok">Hatch it</button>':'<div class="row"><button class="btn" data-act="egg-back">Another egg</button><button class="btn main" data-act="el-ok">Hatch it</button></div>';
@@ -2231,7 +2231,7 @@ function coinFly(got){ // the total counts up while coins fly to it
   buzz(got>=40?60:25);}
 function rewardPanel(win,first,foe,got,lines,why){ // after a ranked bout: the result, the climb, the coins counting up, and what they buy now
   var en=entry(),c=creature(),r=en.rung||0,top=r>=CUPR.length,u=units(en),bc=brainCost(en),have=save.coins||0,nxt,h;
-  if(u<12)nxt='<b>Brain unit '+(u+1)+' costs '+bc+'</b><br><span class="small dim">'+(have>=bc?'You can buy it now: '+nm(en)+' can learn more.':'You need '+(bc-have)+' more coins.')+'</span>';
+  if(u<12)nxt='<b>Brain unit '+(u+1)+' costs '+bc+'</b><br><span class="small dim">'+(have>=bc?'You can buy it now.':'You need '+(bc-have)+' more coins.')+'</span>';
   else nxt='<b>Brain is full</b><br><span class="small dim">Save for a new egg in the shop.</span>';
   if(win&&first&&(r===4||r===8||r===12))nxt='<b>'+CUPS[r/4-1][0]+' is open</b><br><span class="small dim">'+nm(en)+' has beaten every '+TIERS[r/4-1]+'. Now beat all four in a row for the cup.</span>';var cupNow=win&&first&&(r===4||r===8||r===12)?r/4-1:-1;
   h='<div class="rw"><div class="rwl"><span class="rk" style="color:'+(win?'#FFD23F':'#9aa9bd')+'">'+(win?'Ranked win':'Ranked loss')+'</span><h2 style="margin:0">'+(win?nm(en)+' beat '+foe:foe+' won')+'</h2>'+
@@ -2249,7 +2249,7 @@ function drawShop(){ // the shop is a page of its own (Alec, 13 Dec 2026: "a wei
   var en=entry(),c=creature(),u=units(en),bc=brainCost(en),have=save.coins||0,k,h='',live=en&&!c.adult,cupWon=en&&en.cups&&(en.cups[0]||en.cups[1]||en.cups[2]);
   closeSheet();fight=null;if(en)setEl(en.el);
   $('sh-coins').innerHTML=coinSvg(22)+have;$('sh-tabs').innerHTML=tabsHTML('shop');
-  if(live){h+='<p class="lab shsec">For '+nm(en)+'</p><div class="shcard"><div class="shoprow"><span><b>'+(u>=12?'Brain is full':'Brain unit '+(u+1)+' of 12')+'</b><span class="small dim">'+(u>=12?nm(en)+' has all twelve working units.':'One more working unit, so '+nm(en)+' can learn more from each training.')+'</span></span>'+(u>=12?'':'<button class="btn'+(have>=bc?' main':'')+'" data-buy="brain"'+(have>=bc?'':' disabled')+'>'+bc+' '+coinSvg(14)+'</button>')+'</div>'+
+  if(live){h+='<p class="lab shsec">For '+nm(en)+'</p><div class="shcard"><div class="shoprow"><span><b>'+(u>=12?'Brain is full':'Brain unit '+(u+1)+' of 12')+'</b><span class="small dim">'+(u>=12?nm(en)+' has all twelve working units.':'One more working unit in '+nm(en)+"'s brain.")+'</span></span>'+(u>=12?'':'<button class="btn'+(have>=bc?' main':'')+'" data-buy="brain"'+(have>=bc?'':' disabled')+'>'+bc+' '+coinSvg(14)+'</button>')+'</div>'+
     '<div class="shoprow"><span><b>Brain picture</b><span class="small dim">See its '+u+' working units.</span></span><button class="btn" data-act="brain">Look</button></div></div>';}
   h+='<p class="lab shsec">Eggs</p><div class="shcard">';
   for(k in EGG_COST)h+='<div class="shoprow"><span><b>'+SP[k].n+' egg</b><span class="small dim">'+SP[k].t+'</span></span>'+(ownsEgg(k)?'<span class="small dim">Owned</span>':'<button class="btn'+(have>=EGG_COST[k]?' main':'')+'" data-buy="'+k+'"'+(have>=EGG_COST[k]?'':' disabled')+'>'+EGG_COST[k]+' '+coinSvg(14)+'</button>')+'</div>';
@@ -2296,7 +2296,7 @@ function leagueView(en){ // a creature in the loop: the league's twelve rungs, t
       '<span class="pw"><i><u style="width:'+Math.round(100*Math.max(0.06,((o.pw||0)-15)/(pmax-15)))+'%"></u></i>'+(o.pw||'')+'</span>'+(i<r?'<span class="t">Beaten</span>':(i===r?'<span class="t">Next · '+od+'%</span>':'<span class="t"></span>'))+'</div>';}
   h+='</div><p class="lab" style="margin:10px 0 0">Friendly bouts</p>';
   for(k in FOES)if(!E.MASTER_OF[k])h+='<button class="pick" data-foe="'+k+'">'+lookTag('sp1','air',k)+'<span><b>'+FOES[k][0]+'</b><span>'+FOES[k][1]+'.</span></span></button>';
-  $('pk-foe').innerHTML=h;setEl(en.el);show('foes');}
+  $('pk-foe').innerHTML=h;setEl(en.el);show('foes');var nw=document.querySelector('#pk-foe .rung.now');if(nw&&nw.scrollIntoView)nw.scrollIntoView({block:'center'});} // open at the player's own rung, not at the Pro Cup
 
 /* practising: it goes over the player's moves, then breeds better versions of itself in fast bouts. The player keeps or discards the result. */
 var pr=null;
@@ -2338,7 +2338,7 @@ function showResult(){ // practice is over: measure it, keep it (or, if it made 
 // The result: the creature climbs the ladder of rivals first, then the numbers appear, then the player keeps or discards.
 var res={t:0,from:0,to:0,done:true,at:0};
 function focusLine(pr,a){var k=pr.focus,b0=pr.before.skills[k],b1=a.skills[k];
-  return 'You showed it '+shownTxt(pr.shownN||0,k)+'. '+skName(k)+' '+b0+' → <b>'+b1+'</b>'+(b1>b0?'.':(b1<b0?': it did not stick this time.':': no change yet.'));}
+  return 'You showed it '+shownTxt(pr.shownN||0,k)+'. '+skName(k)+' '+b0+' → <b>'+b1+'</b>'+(b1>b0?'.':(b1<b0?(pr.res&&pr.res.o1>pr.o0?': that slipped this time, though it got better overall.':': that slipped this time.'):': no change yet.'));}
 function drawResult(skip){
   var en=entry(),c=creature(),r=pr.res,o=CUPR[pr.ri],o0=pr.o0,o1=r.o1,up=o1>o0,dn=o1<o0,a=r.after;
   setEl(en.el);
@@ -2350,7 +2350,7 @@ function drawResult(skip){
       (pr.focus?'<span class="small">'+focusLine(pr,a)+'</span>':'')+'<span class="small dim">'+weakLine(a.skills)+'</span></div>';
   var skc='<div class="oddcard" style="flex-direction:row;align-items:center;gap:10px"><canvas id="r-star"></canvas><div class="col" style="gap:4px;align-items:flex-start"><span class="lab" style="margin:0">Skills</span><span class="small dim">Dotted: before. Solid: now.</span><button class="linkbtn" data-act="rdetails">All details</button><button class="linkbtn" data-act="brain">Its brain</button></div></div>',wide=innerWidth>innerHeight&&innerHeight<=540;
   $('r-sk').innerHTML=wide?skc:'';if(!wide)$('r-info').innerHTML+=skc;
-  $('r-btns').innerHTML='<div class="row choices"><button class="btn choice" data-act="rhome"><b>Back to the yard</b><span>Train more first</span></button><button class="btn choice main" data-act="rgo"><b>Compete</b><span>v '+o.name+' · '+o1+'% chance</span></button></div>';
+  $('r-btns').innerHTML='<div class="row choices"><button class="btn choice'+(o1>=50?'':' main')+'" data-act="rhome"><b>Back to the yard</b><span>Train more first</span></button><button class="btn choice'+(o1>=50?' main':'')+'" data-act="rgo"><b>Compete</b><span>v '+o.name+' · '+o1+'% chance</span></button></div>';
   $('r-right').classList.add('shown');res={t:0,from:0,to:0,done:true,at:0};
   if(r.belt&&!skip)setTimeout(SFX.belt,up&&!save.rm?3700:400);
   res.cheer=up&&!r.held&&!skip&&!save.rm;show('result');paintPic(0);paintStar();
@@ -2567,18 +2567,16 @@ function menu(){
 }
 function how(){
   sheet('<div class="top"><h2>How to play</h2><button class="icon" data-act="close" aria-label="Close">✕</button></div><ul class="how">'+
-    '<li><b>Train or compete, your choice:</b> train by fighting a bout or more as your creature, then it practises. Compete when you think it is ready: it fights its next league rival on its own. A win climbs a rung and pays coins; a loss pays a little, once until it trains again. Coins buy brain units and new eggs in the shop.</li>'+
-    '<li>A creature keeps going for as long as you like. Once it has won a cup you can retire it: its card is measured and fixed, and from your fourth creature on, a retired one passes a head start to its egg.</li>'+
-    '<li>Hatch a creature and fight as it. You control its body, drawn in grey, on the left, against a training dummy. It watches and learns your answers.</li>'+
-    '<li>Step in with <b>In</b> and away with <b>Back</b>. <b>Punch</b> is quick and short. <b>Kick</b> reaches further and hits harder, but if it is blocked or misses you are stuck for a moment and can be hit back. Hold <b>Block</b> to stop both, but your guard wears down.</li>'+
-    '<li>A blocked punch is safe, so punches are how you break a guard. Kicks keep out someone who only walks in. Blocking, then hitting back, beats someone who only kicks.</li>'+
-    '<li>A hit that catches the other fighter in the middle of a move does extra damage.</li>'+
-    '<li>Your creature learns from what you do. After a bout or two, let it practise: it goes over your moves, then breeds better versions of itself over twenty generations of fast bouts.</li>'+
-    '<li>After practice you see before and after. <b>Keep it</b>, or <b>Discard</b> to undo the practice and teach that training again.</li>'+
-    '<li><b>Drill a rival</b> (or tap a rival on the yard): you fight that rival while your creature watches, so it learns your answers to it.</li>'+
-    '<li>Watch two numbers: how often it beats the ladder of four set fighters, and how closely it fights like you.</li>'+
-    '<li><b>Brain</b> on the yard draws its network: what it senses, its hidden units and its six moves. A hatchling has four hidden units working and grows two more with each training.</li>'+
-    '<li>After six trainings it is an adult. It gets a card, stops learning, and fights on its own.</li>'+
+    '<li><b>Train or compete, your choice.</b> Train to make your creature better; compete when you think it is ready. The number on the yard is its chance against its next league rival.</li>'+
+    '<li><b>Train:</b> pick a sparring partner and fight as your creature (the one marked You). It watches and copies what you do, slips included, so fight the way you want it to fight. Each partner works on the skills it names.</li>'+
+    '<li>Step in with <b>In</b> and away with <b>Back</b>; keep your thumb down to keep walking. <b>Punch</b> is quick and short. <b>Kick</b> reaches further and hits harder, but if it is blocked or misses you are stuck for a moment and can be hit back. Hold <b>Block</b> to stop both, but your guard wears down.</li>'+
+    '<li>A blocked punch is safe, so punches are how you break a guard. Kicks keep out someone who only walks in. Blocking, then hitting back, beats someone who only kicks. A hit that catches the other fighter in the middle of a move does extra damage.</li>'+
+    '<li><b>Practice:</b> after one to three bouts, let it practise. It goes over what you showed it and tries small changes in fast bouts on its own. Each training moves it part of the way, so progress builds over several trainings. A training never lowers its chance against the next rival: if practice went badly it keeps the form it had.</li>'+
+    '<li><b>Compete:</b> it fights its next league rival on its own. A win climbs a rung and pays coins; a loss pays a little, once until it trains again. There are twelve rivals in three leagues: Beginner, Amateur and Pro.</li>'+
+    '<li><b>Cups:</b> beat a league\'s four rivals and its cup opens. A cup is those four in a row.</li>'+
+    '<li><b>Skills and brain:</b> tap your creature on the yard to see its five skills, its weakest one, its record and a picture of its brain.</li>'+
+    '<li><b>Champions:</b> a creature that has won a cup can retire. Its card is measured and fixed, and you can raise an egg from it: a new creature of the same kind that starts with a faint copy of its habits and 6 brain units.</li>'+
+    '<li><b>Coins</b> buy brain units and new kinds of egg in the shop. An element is a look, not a power.</li>'+
     '<li>With a keyboard: arrow keys to move, A to punch, S to kick, D to block.</li></ul>'+
     '<a class="back" href="../">← Noodle Games</a>');
 }
