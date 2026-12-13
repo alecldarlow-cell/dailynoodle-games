@@ -1,0 +1,73 @@
+'use strict';
+// Sparlings on a real screen: hatch, teach, practise, reload, compete, step back. Runs the page in headless Chrome over the
+// DevTools protocol with nothing installed (Node 22 has WebSocket built in). Skipped where no Chrome is found.
+const test = require('node:test'), assert = require('node:assert'), http = require('node:http'), fs = require('node:fs'),
+  path = require('node:path'), os = require('node:os'), { spawn } = require('node:child_process');
+const ROOT = path.resolve(__dirname, '../..'), PAGE = '/reports/2026-12-12-strategy-sparlings.html';
+const CHROME = [process.env.CHROME, '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium-browser', '/usr/bin/chromium'].filter(Boolean).find(p => fs.existsSync(p));
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml' };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+test('Sparlings: hatch, train, reload, compete and step back on a phone-sized screen', { skip: !CHROME || typeof WebSocket === 'undefined', timeout: 180000 }, async () => {
+  const server = http.createServer((req, res) => {
+    const f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
+    if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
+    res.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
+  });
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sparlings-'));
+  const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + dir, '--no-sandbox', '--disable-gpu', '--no-first-run', '--mute-audio', '--window-size=390,844', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  let ws;
+  try {
+    const port = await new Promise((res, rej) => { let buf = ''; const t = setTimeout(() => rej(new Error('Chrome did not start')), 30000);
+      chrome.stderr.on('data', d => { buf += d; const m = buf.match(/DevTools listening on ws:\/\/127\.0\.0\.1:(\d+)\//); if (m) { clearTimeout(t); res(+m[1]); } }); });
+    let target; for (let i = 0; i < 50 && !target; i++) { target = (await (await fetch('http://127.0.0.1:' + port + '/json/list')).json()).find(t => t.type === 'page'); if (!target) await sleep(100); }
+    ws = new WebSocket(target.webSocketDebuggerUrl); await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
+    let id = 0; const waiting = new Map(), errors = [];
+    ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id && waiting.has(m.id)) { waiting.get(m.id)(m); waiting.delete(m.id); } else if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception ? m.params.exceptionDetails.exception.description : m.params.exceptionDetails.text); };
+    const send = (method, params) => new Promise(res => { const k = ++id; waiting.set(k, res); ws.send(JSON.stringify({ id: k, method, params: params || {} })); });
+    const ev = async expr => { const r = await send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true }); if (r.result.exceptionDetails) throw new Error(expr + ' -> ' + (r.result.exceptionDetails.exception ? r.result.exceptionDetails.exception.description : r.result.exceptionDetails.text)); return r.result.result.value; };
+    const until = async (expr, ms, what) => { const t0 = Date.now(); for (;;) { let v = false; try { v = await ev(expr); } catch (e) {} if (v) return v; if (Date.now() - t0 > ms) throw new Error('timed out waiting for ' + (what || expr)); await sleep(200); } };
+    const open = async () => { await until('typeof window.__dg === "object"', 20000, 'the game to load');
+      await ev('(()=>{window.digi=window.digi||{};const o=digi.track;digi.track=function(e,p){__ev.push(e);if(o)return o.apply(this,arguments)};})()'); };
+    await send('Page.enable'); await send('Runtime.enable');
+    await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+    await send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.__DGTEST=true;window.__ev=[];' });
+    await send('Page.navigate', { url: 'http://127.0.0.1:' + server.address().port + PAGE }); await open();
+
+    // a teaching bout through the real finish path sends exactly one game_end
+    await ev('__dg.end(true)');
+    assert.strictEqual(await ev('__ev.filter(e=>e==="game_end").length'), 1, 'one game_end for one bout');
+    assert.strictEqual(await ev('__dg.save().list.length'), 1, 'a creature was hatched');
+    assert.strictEqual(await ev('__dg.save().list[0].bu'), 1, 'it hatches with one brain unit');
+
+    // teach, practise, and land on the result screen
+    await ev('(()=>{__dg.teachAuto("boxer");__dg.home();})()');
+    await ev('document.querySelector("#h-btns [data-act=practise]").click()');
+    await until('__dg.view()==="result"', 90000, 'practice to finish');
+    assert.ok(await ev('document.querySelector("#r-btns [data-act=rgo]")!==null'), 'the result screen offers Compete');
+
+    // reload: the creature and its training are kept
+    await send('Page.reload'); await sleep(300); await open();
+    assert.strictEqual(await ev('__dg.view()'), 'home');
+    assert.strictEqual(await ev('__dg.save().list.length'), 1);
+    assert.ok(/Train/.test(await ev('document.querySelector("#h-btns").innerText')), 'Home offers Train');
+
+    // compete: a ranked bout starts, ends through the real finish path, and sends one game_end
+    await ev('document.querySelector("#h-btns [data-act=rank]").click()');
+    await until('__dg.view()==="fight"', 5000, 'the ranked bout');
+    await ev('__dg.end(true)');
+    assert.strictEqual(await ev('__ev.filter(e=>e==="game_end").length'), 1, 'one game_end for the ranked bout');
+
+    // every screen steps back to the yard
+    for (const sel of ['#s-home .mechip', '#s-home .hnav [data-act=shop]', '#s-home [data-act=cups]', '#h-btns [data-act=drill]']) {
+      await ev('(()=>{__dg.home();document.querySelector(' + JSON.stringify(sel) + ').click();})()');
+      assert.notStrictEqual(await ev('__dg.view()'), 'home', sel + ' opens a screen');
+      await ev('history.back()'); await until('__dg.view()==="home"', 3000, 'back from ' + sel);
+    }
+    assert.deepStrictEqual(errors, [], 'no page errors');
+  } finally {
+    try { if (ws) ws.close(); } catch (e) {}
+    chrome.kill('SIGKILL'); server.close(); await sleep(200); try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {}
+  }
+});
