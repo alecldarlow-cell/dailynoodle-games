@@ -1002,7 +1002,7 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
 /* ---------- sparlings engine: end ---------- */
 </script>
 <script>
-/* ---------- sparlings art: start (claude/creature/art.js from the art chat, unchanged but for two lines marked "build:") ---------- */
+/* ---------- sparlings art: start (claude/creature/art.js from the art chat, unchanged but for two lines marked "build:" and the robot look marked "robot:") ---------- */
 /* Sparlings creature art. Hand-over from the art chat to the build chat.
  * SparlingArt.draw(ctx, o) draws one creature on a canvas 2D context.
  * Shapes and flat fills only: no images, filters or requests.
@@ -1016,7 +1016,8 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
   var GX = 200, GY = 392;    // design-space point that sits on (o.x, o.y)
   var LW = 5;                // outline width in design units
 
-  var FIXED = { cream: '#FFF2DF', pink: '#FF8FA3', white: '#FFFFFF', eye: '#1E1B4B' };
+  var FIXED = { cream: '#FFF2DF', pink: '#FF8FA3', white: '#FFFFFF', eye: '#1E1B4B',
+    steel: '#B8C2CD', steelD: '#8D99A7', steelHi: '#EEF2F6', slot: '#16110F', grille: '#D6DDE4', led: '#C9D3DE' }; /* robot: metal parts */
   /* A species owns its coat; an element owns the trim, the eyes and the head and tail feature. */
   var COAT = {
     sp1: { line: '#4A1B0C', body: '#F58A4B', shade: '#D9652E', hi: '#FFB78A', deep: '#7A2A14' },
@@ -1025,10 +1026,10 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
     sp4: { line: '#0F3A3A', body: '#4FC3B5', shade: '#2F9E92', hi: '#A8EBE2', deep: '#1F7A70' }
   };
   var TRIM = {
-    fire:  { acc: '#FFD23F', acc2: '#F2B705', glove: '#E8364A', glove2: '#B8203A', gloveHi: '#FF8A93', iris: '#E8612A', featA: '#FF6A2B', featB: '#FFD23F' },
-    water: { acc: '#7FE3F0', acc2: '#3FC3D6', glove: '#1E9BF0', glove2: '#1273BD', gloveHi: '#9AD8FF', iris: '#1E9BF0', featA: '#3DB4F2', featB: '#D4F1FF' },
-    earth: { acc: '#C98A4B', acc2: '#9A6230', glove: '#5DB02E', glove2: '#3F8A1C', gloveHi: '#B6E08A', iris: '#3F8A1C', featA: '#6CC23A', featB: '#3F8A1C' },
-    air:   { acc: '#9FE8DC', acc2: '#5FCDBD', glove: '#F4F7FF', glove2: '#C9D3EC', gloveHi: '#FFFFFF', iris: '#3FBFAE', featA: '#FFFFFF', featB: '#9FE8DC' }
+    fire:  { led: '#FFB347', acc: '#FFD23F', acc2: '#F2B705', glove: '#E8364A', glove2: '#B8203A', gloveHi: '#FF8A93', iris: '#E8612A', featA: '#FF6A2B', featB: '#FFD23F' },
+    water: { led: '#7FE8FF', acc: '#7FE3F0', acc2: '#3FC3D6', glove: '#1E9BF0', glove2: '#1273BD', gloveHi: '#9AD8FF', iris: '#1E9BF0', featA: '#3DB4F2', featB: '#D4F1FF' },
+    earth: { led: '#B6F08A', acc: '#C98A4B', acc2: '#9A6230', glove: '#5DB02E', glove2: '#3F8A1C', gloveHi: '#B6E08A', iris: '#3F8A1C', featA: '#6CC23A', featB: '#3F8A1C' },
+    air:   { led: '#B8FFF0', acc: '#9FE8DC', acc2: '#5FCDBD', glove: '#F4F7FF', glove2: '#C9D3EC', gloveHi: '#FFFFFF', iris: '#3FBFAE', featA: '#FFFFFF', featB: '#9FE8DC' }
   };
   var pals = {};
   function palFor(species, element) {
@@ -1083,6 +1084,10 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
     c.beginPath(); c.moveTo(ax, ay); c.quadraticCurveTo(cx, cy, bx, by);
     c.lineWidth = w + LW * 2; c.strokeStyle = col(K, 'line'); c.stroke();
     c.lineWidth = w; c.strokeStyle = col(K, fill); c.stroke();
+    /* robot: a highlight down the metal, a bolt at the joint halfway and one where it joins the body */
+    c.lineWidth = Math.max(2, w * 0.16); c.strokeStyle = col(K, 'steelHi'); c.stroke();
+    bolt(K, (ax + 2 * cx + bx) / 4, (ay + 2 * cy + by) / 4, Math.max(6, w * 0.36));
+    bolt(K, ax, ay, Math.max(7, w * 0.42));
     return Math.atan2(by - cy, bx - cx);
   }
   var GLOVE_CUFF = 'M-36 -14a7 7 0 0 1 7 -7h4a7 7 0 0 1 7 7v28a7 7 0 0 1 -7 7h-4a7 7 0 0 1 -7 -7Z';
@@ -1092,7 +1097,8 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
   function glove(K, x, y, rot, s, far) {
     var c = K.ctx;
     c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s);
-    F(K, GLOVE_CUFF, 'cream', LW / s);
+    F(K, GLOVE_CUFF, far ? 'steelD' : 'steel', LW / s); /* robot: steel cuff */
+    rivet(K, -27, -9); rivet(K, -27, 9);
     F(K, GLOVE_MITT, far ? 'glove2' : 'glove', LW / s);
     F(K, GLOVE_THUMB, far ? 'glove2' : 'glove', LW / s);
     if (!far) S(K, GLOVE_SHINE, 5, 'gloveHi');
@@ -1117,11 +1123,49 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
     c.lineWidth = 3; c.strokeStyle = col(K, 'line'); c.stroke();
   }
 
+  /* robot: a bolt, a rivet, a grille panel with a glowing core */
+  function bolt(K, x, y, r) {
+    var c = K.ctx;
+    E(K, x, y, r, r, 0, 'steel', true);
+    E(K, x, y, r * 0.42, r * 0.42, 0, 'steelD');
+    c.beginPath(); c.moveTo(x - r * 0.3, y); c.lineTo(x + r * 0.3, y); c.lineWidth = Math.max(1.5, r * 0.18); c.strokeStyle = col(K, 'steelHi'); c.stroke();
+  }
+  function rivet(K, x, y) {
+    var c = K.ctx; c.beginPath(); c.arc(x, y, 3.4, 0, TAU);
+    c.fillStyle = col(K, 'steelHi'); c.fill(); c.lineWidth = 1.8; c.strokeStyle = col(K, 'line'); c.stroke();
+  }
+  function rivets(K, a) { for (var i = 0; i < a.length; i++) rivet(K, a[i][0], a[i][1]); }
+  var dots = null;
+  function dotPattern(c) {
+    if (dots !== null) return dots;
+    dots = false;
+    try {
+      var d = document.createElement('canvas'), g; d.width = d.height = 9; g = d.getContext('2d');
+      g.fillStyle = '#D6DDE4'; g.fillRect(0, 0, 9, 9); g.fillStyle = '#5E6A78'; g.beginPath(); g.arc(4.5, 4.5, 2.2, 0, TAU); g.fill();
+      dots = c.createPattern(d, 'repeat');
+    } catch (e) { dots = false; }
+    return dots;
+  }
+  /* fill a belly shape (a path, or an ellipse given as [cx, cy, rx, ry]) with a dotted grille, outline it, and light a core at (cx, cy) */
+  function grille(K, shape, cx, cy, r) {
+    var c = K.ctx, pat = K.flash ? false : dotPattern(c);
+    c.save();
+    c.beginPath();
+    if (typeof shape === 'string') { c.fillStyle = pat || col(K, 'grille'); c.fill(P(shape)); c.lineWidth = 3; c.strokeStyle = col(K, 'line'); c.stroke(P(shape)); }
+    else { c.ellipse(shape[0], shape[1], shape[2], shape[3], 0, 0, TAU); c.fillStyle = pat || col(K, 'grille'); c.fill(); c.lineWidth = 3; c.strokeStyle = col(K, 'line'); c.stroke(); }
+    c.restore();
+    E(K, cx, cy, r, r, 0, 'slot', true);
+    E(K, cx, cy, r * 0.62, r * 0.62, 0, 'led');
+    E(K, cx - r * 0.2, cy - r * 0.22, r * 0.2, r * 0.2, 0, 'white');
+  }
+  function nozzle(K) { F(K, 'M-15 -3h30v12a3 3 0 0 1 -3 3h-24a3 3 0 0 1 -3 -3Z', 'steel', 4); S(K, 'M-10 2h20', 2, 'steelHi'); }
+
   /* The element feature: a flame, a wave fin, a leaf sprout or a wind curl. Its base sits on (x, y) and it points up. */
   function feat(K, x, y, s, rot) {
     var c = K.ctx, el = K.el;
     if (el === 'none') return; /* build: no feature on a plain look */
     c.save(); c.translate(x, y); c.rotate(rot || 0); c.scale(s, s);
+    nozzle(K); /* robot: the feature jets from a nozzle */
     if (el === 'water') {
       F(K, 'M-15 5C-20 -12 -9 -31 9 -42C5 -31 9 -25 17 -23C11 -18 13 -10 17 -4C10 3 -4 7 -15 5Z', 'featA', LW / s);
       S(K, 'M-7 -5C-9 -14 -5 -22 1 -28', 4 / s, 'featB');
@@ -1161,19 +1205,19 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
         c.lineWidth = 3.5; c.strokeStyle = col(K, 'line'); c.stroke();
         continue;
       }
-      E(K, cx, cy, rx, ry, 0, 'eye');
-      E(K, cx, cy + ry * 0.45, rx * 0.64, ry * 0.45, 0, 'iris');
-      E(K, cx - rx * 0.36, cy - ry * 0.4, rx * 0.43, rx * 0.43, 0, 'white');
-      E(K, cx + rx * 0.43, cy + ry * 0.55, rx * 0.19, rx * 0.19, 0, 'white');
+      /* robot: a camera lens with an iris ring, under a straight brow */
+      var lr = Math.max(rx, ry) * 1.08;
+      E(K, cx, cy, lr, lr, 0, 'steel', true);
+      E(K, cx, cy, lr * 0.74, lr * 0.74, 0, 'slot');
+      c.beginPath(); c.arc(cx, cy, lr * 0.48, 0, TAU); c.fillStyle = col(K, 'iris'); c.fill();
+      c.lineWidth = 2.2; c.strokeStyle = col(K, 'led'); c.stroke();
+      E(K, cx, cy, lr * 0.2, lr * 0.2, 0, 'slot');
+      E(K, cx - lr * 0.3, cy - lr * 0.3, lr * 0.16, lr * 0.16, 0, 'white');
       if (mode === 'wide') {
-        c.beginPath(); c.moveTo(cx - sx * 20 * a, cy - 30 * b); c.lineTo(cx + sx * 14 * a, cy - 34 * b);
+        c.beginPath(); c.moveTo(cx - sx * 20 * a, cy - 32 * b); c.lineTo(cx + sx * 14 * a, cy - 36 * b);
         c.lineWidth = f.brow || 6; c.strokeStyle = col(K, 'line'); c.stroke();
       } else {
-        c.beginPath();
-        c.moveTo(cx - sx * 22 * a, cy - 20 * b); c.lineTo(cx + sx * 22 * a, cy - 6 * b);
-        c.lineTo(cx + sx * 22 * a, cy - 23 * b); c.lineTo(cx - sx * 22 * a, cy - 33 * b); c.closePath();
-        c.fillStyle = col(K, f.lid); c.fill();
-        c.beginPath(); c.moveTo(cx - sx * 20 * a, cy - 19 * b); c.lineTo(cx + sx * 21 * a, cy - 6 * b);
+        c.beginPath(); c.moveTo(cx - sx * 22 * a, cy - 27 * b); c.lineTo(cx + sx * 20 * a, cy - 14 * b);
         c.lineWidth = f.brow || 6; c.strokeStyle = col(K, 'line'); c.stroke();
       }
     }
@@ -1182,27 +1226,27 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
     var c = K.ctx, s = f.ms || 1;
     c.save(); c.translate(f.nose[0], f.nose[1]); c.scale(s, s);
     F(K, 'M-8 -1Q0 -6 8 -1Q6 7 0 8Q-6 7 -8 -1Z', 'line', 2 / s);
-    if (mode === 'open') {
-      E(K, 0, 21, 10, 12, 0, 'line');
-      E(K, 0, 26, 6, 6, 0, 'pink');
+    if (mode === 'open') { /* robot: the jaw drops */
+      F(K, 'M-16 11h32v18a5 5 0 0 1 -5 5h-22a5 5 0 0 1 -5 -5Z', 'slot', 3 / s);
+      E(K, 0, 26, 7, 4, 0, 'led');
     } else if (mode === 'o') {
       E(K, 0, 20, 6, 7, 0, 'line');
-    } else if (mode === 'grit') {
-      F(K, 'M-13 13Q0 9 13 13L12 24Q0 28 -12 24Z', 'white', 3 / s);
-      S(K, 'M-12 18.5Q0 15 12 18.5M-4 11.5L-4 26M4 11.5L4 26', 2 / s);
-    } else if (mode === 'tooth') {
-      S(K, 'M-13 12Q0 24 15 10', 3.5 / s);
-      F(K, 'M-5 16h11v8a2 2 0 0 1 -2 2h-7a2 2 0 0 1 -2 -2Z', 'white', 2.5 / s);
-    } else if (mode === 'flat') {
-      S(K, 'M0 8L0 13M-10 19Q0 13 12 17', 3.5 / s);
-    } else {
-      S(K, 'M0 8L0 14M-10 21Q0 12 10 21', 3.5 / s);
+    } else if (mode === 'grit') { /* robot: teeth clamped together */
+      F(K, 'M-18 12h36v14h-36Z', 'slot', 3 / s);
+      F(K, 'M-16 12l4 6l4 -6l4 6l4 -6l4 6l4 -6l4 6l4 -6Z', 'steelHi', 1.4 / s);
+      F(K, 'M-16 26l4 -6l4 6l4 -6l4 6l4 -6l4 6l4 -6l4 6Z', 'steelHi', 1.4 / s);
+    } else if (mode === 'tooth') { /* robot: a slot with two steel buck teeth */
+      F(K, 'M-15 12h30v10h-30Z', 'slot', 3 / s);
+      F(K, 'M-8 12h7v13h-7Z', 'steelHi', 2 / s); F(K, 'M1 12h7v13h-7Z', 'steelHi', 2 / s);
+    } else { /* robot: a jaw slot with a row of teeth */
+      F(K, 'M-17 12h34v11h-34Z', 'slot', 3 / s);
+      F(K, 'M-15 12l3.75 6l3.75 -6l3.75 6l3.75 -6l3.75 6l3.75 -6l3.75 6l3.75 -6Z', 'steelHi', 1.3 / s);
     }
     c.restore();
   }
   function face(K, f, ex, t) {
     var i, b;
-    for (i = 0; i < f.blush.length; i++) { b = f.blush[i]; E(K, b[0], b[1], b[2], b[3], 0, 'pink'); }
+    for (i = 0; i < f.blush.length; i++) { b = f.blush[i]; bolt(K, b[0], b[1], Math.max(6, b[3] * 1.15)); } /* robot: jaw-hinge bolts in place of blush */
     eyePair(K, f, ex.eyes, t);
     mouth(K, f, ex.mouth === 'default' ? f.mouth : ex.mouth);
   }
@@ -1225,21 +1269,24 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
     },
     body: function (K) {
       SH(K, 'M150 300C140 252 160 224 200 224C240 224 262 252 256 304C252 344 232 364 204 364C172 364 154 342 150 300Z', 8, -6, 'body', 'shade', function () {
-        N(K, 'M180 304C178 268 192 252 208 252C230 252 240 274 238 306C236 336 224 352 208 352C192 352 182 334 180 304Z', 'cream');
         E(K, 205, 232, 52, 16, 0, 'shade');
       });
+      grille(K, 'M180 304C178 268 192 252 208 252C230 252 240 274 238 306C236 336 224 352 208 352C192 352 182 334 180 304Z', 209, 300, 13); /* robot */
+      rivets(K, [[164, 266], [246, 270], [160, 330], [248, 330]]);
     },
     head: function (K) {
-      F(K, 'M124 108C110 64 116 30 136 26C160 36 178 58 184 80Z', 'body');
-      F(K, 'M286 108C300 64 294 30 274 26C250 36 232 58 226 80Z', 'body');
-      N(K, 'M134 92C126 66 128 46 138 42C152 50 162 64 166 78Z', 'deep');
-      N(K, 'M276 92C284 66 282 46 272 42C258 50 248 64 244 78Z', 'deep');
+      F(K, 'M124 108C110 64 116 30 136 26C160 36 178 58 184 80Z', 'steel'); /* robot: steel ears with vents */
+      F(K, 'M286 108C300 64 294 30 274 26C250 36 232 58 226 80Z', 'steel');
+      N(K, 'M134 92C126 66 128 46 138 42C152 50 162 64 166 78Z', 'slot');
+      N(K, 'M276 92C284 66 282 46 272 42C258 50 248 64 244 78Z', 'slot');
+      S(K, 'M134 60L150 58M136 70L156 68M138 80L160 78M276 60L260 58M274 70L254 68M272 80L250 78', 2.5, 'steelHi');
       F(K, 'M116 132C94 116 70 118 50 132L66 146C82 137 98 139 116 146Z', 'acc');
       F(K, 'M116 140C98 152 86 168 80 190L97 188C100 174 108 162 120 153Z', 'acc2');
       SH(K, 'M112 150C108 92 150 62 205 62C260 62 302 92 298 150C297 162 304 170 314 176C301 180 293 185 289 191C293 197 298 203 303 210C286 211 271 214 258 223C240 235 222 239 205 239C188 239 170 235 152 223C139 214 124 211 107 210C112 203 117 197 121 191C117 185 109 180 96 176C106 170 113 162 112 150Z', 9, -9, 'body', 'shade', function () {
         N(K, 'M146 184C154 164 184 170 205 182C226 170 256 164 264 184C274 208 250 236 205 240C160 236 136 208 146 184Z', 'cream');
         E(K, 150, 96, 20, 10, -0.61, 'hi');
       });
+      S(K, 'M140 102Q205 86 270 102', 3); rivets(K, [[140, 160], [270, 160], [172, 82], [238, 82]]); /* robot: a seam and rivets */
       feat(K, 205, 70, 1.5, 0);
       F(K, 'M111 128C150 100 260 100 299 128L298 147C258 121 152 121 112 147Z', 'acc');
       N(K, 'M112 141C152 115 258 115 298 141L298 147C258 121 152 121 112 147Z', 'acc2');
@@ -1258,20 +1305,23 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
     tail: function (K) { feat(K, 60, 322, 1.15, -0.9); E(K, 70, 330, 18, 18, 0, 'deep', true); },
     body: function (K) {
       SH(K, 'M70 300C62 230 110 194 200 194C290 194 338 230 330 300C324 362 276 386 200 386C124 386 76 362 70 300Z', 10, -8, 'body', 'shade', function () {
-        N(K, 'M126 306C124 262 160 240 206 240C252 240 288 262 286 306C284 350 250 376 206 376C160 376 128 350 126 306Z', 'cream');
         F(K, 'M50 322C150 352 256 352 350 322L352 346C258 376 146 376 50 346Z', 'acc');
       });
+      grille(K, 'M136 300C136 266 166 250 206 250C246 250 276 266 276 300L276 318C252 330 160 330 136 318Z', 206, 284, 16); /* robot */
+      rivets(K, [[100, 260], [312, 260], [96, 300], [316, 300]]);
       F(K, 'M226 358L216 384L236 382Z', 'acc2');
       E(K, 226, 356, 13, 13, 0, 'acc', true);
     },
     head: function (K) {
-      E(K, 130, 88, 28, 28, 0, 'deep', true); E(K, 278, 88, 28, 28, 0, 'deep', true);
-      E(K, 132, 92, 12, 12, 0, 'pink'); E(K, 276, 92, 12, 12, 0, 'pink');
+      E(K, 130, 88, 28, 28, 0, 'steel', true); E(K, 278, 88, 28, 28, 0, 'steel', true); /* robot: steel ears */
+      E(K, 132, 92, 13, 13, 0, 'slot'); E(K, 276, 92, 13, 13, 0, 'slot');
+      rivet(K, 130, 66); rivet(K, 278, 66);
       SH(K, 'M110 152C106 100 150 70 204 70C258 70 302 100 298 152C296 200 256 230 204 230C152 230 112 200 110 152Z', 9, -9, 'body', 'shade', function () {
         E(K, 168, 150, 25, 30, 0.35, 'deep'); E(K, 242, 150, 25, 30, -0.35, 'deep');
         E(K, 205, 190, 42, 30, 0, 'cream');
         E(K, 146, 100, 22, 10, -0.7, 'hi');
       });
+      S(K, 'M140 112Q204 94 268 112', 3); rivets(K, [[204, 92], [152, 210], [256, 210]]); /* robot */
       feat(K, 204, 74, 1.5, 0);
     }
   };
@@ -1286,19 +1336,23 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
     tail: function (K) { feat(K, 154, 342, 1.0, -0.9); E(K, 164, 350, 18, 18, 0, 'cream', true); },
     body: function (K) {
       SH(K, 'M168 336C160 300 178 280 210 280C246 280 262 304 258 340C256 366 238 380 214 380C186 380 172 364 168 336Z', 7, -5, 'body', 'shade', function () {
-        E(K, 218, 340, 26, 30, 0, 'cream');
       });
+      grille(K, [218, 340, 24, 28], 218, 336, 10); /* robot */
+      rivets(K, [[184, 312], [250, 314]]);
     },
     head: function (K) {
       F(K, 'M206 204C186 142 158 104 124 98C118 144 144 190 182 216Z', 'shade');
-      N(K, 'M194 200C178 156 158 126 138 114C136 146 154 180 182 204Z', 'pink');
+      N(K, 'M194 200C178 156 158 126 138 114C136 146 154 180 182 204Z', 'steelD'); /* robot: vented ears */
+      S(K, 'M146 130L160 128M152 146L170 142M160 162L178 158M168 178L186 174', 2.5, 'slot');
       F(K, 'M176 220C140 160 104 130 70 136C74 180 112 220 160 240Z', 'body');
-      N(K, 'M160 222C134 184 110 160 88 154C96 184 122 210 152 228Z', 'pink');
+      N(K, 'M160 222C134 184 110 160 88 154C96 184 122 210 152 228Z', 'steel');
+      S(K, 'M98 166L112 162M108 180L124 174M120 194L138 186M134 208L150 200', 2.5, 'slot');
       F(K, 'M170 316C140 306 114 310 92 326L106 342C126 330 148 328 172 334Z', 'acc');
       SH(K, 'M138 268C134 220 170 196 216 196C262 196 298 220 294 268C293 278 299 284 307 288C297 292 291 296 288 301C272 322 244 330 216 330C188 330 160 322 144 301C141 296 135 292 125 288C133 284 139 278 138 268Z', 8, -8, 'body', 'shade', function () {
         N(K, 'M170 296C176 280 198 284 220 294C242 284 262 280 268 296C276 314 252 330 220 332C188 330 162 314 170 296Z', 'cream');
         E(K, 170, 222, 16, 8, -0.61, 'hi');
       });
+      S(K, 'M160 236Q216 220 274 238', 3); rivets(K, [[156, 258], [278, 258], [216, 214]]); /* robot */
       feat(K, 222, 202, 1.3, 0.1);
       F(K, 'M166 314C196 334 240 334 268 314L270 330C240 350 194 350 164 330Z', 'acc');
       E(K, 172, 328, 9, 9, 0, 'acc2', true);
@@ -1316,21 +1370,24 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
       var c = K.ctx, T = P('M190 284C118 308 58 270 68 212C73 182 98 170 114 184');
       c.lineWidth = 24; c.strokeStyle = col(K, 'line'); c.stroke(T);
       c.lineWidth = 14; c.strokeStyle = col(K, 'body'); c.stroke(T);
+      rivets(K, [[160, 292], [118, 294], [84, 272], [70, 236], [86, 196]]); /* robot: a jointed tail */
       feat(K, 118, 186, 1.15, 0.75);
     },
     body: function (K) {
       SH(K, 'M172 258C160 214 176 184 204 184C234 184 250 214 240 260C236 288 222 302 206 302C188 302 176 288 172 258Z', 6, -5, 'body', 'shade', function () {
-        E(K, 210, 250, 20, 36, 0, 'cream');
       });
+      grille(K, [210, 244, 18, 30], 210, 236, 9); /* robot */
       F(K, 'M172 268C192 280 222 280 242 268L242 286C222 298 192 298 173 286Z', 'acc');
     },
     head: function (K) {
-      E(K, 126, 112, 25, 27, 0, 'body', true); E(K, 286, 112, 25, 27, 0, 'body', true);
+      E(K, 126, 112, 25, 27, 0, 'steel', true); E(K, 286, 112, 25, 27, 0, 'steel', true); /* robot: steel ears */
       E(K, 128, 114, 13, 15, 0, 'pink'); E(K, 284, 114, 13, 15, 0, 'pink');
+      S(K, 'M119 108h18M119 114h18M119 120h18M275 108h18M275 114h18M275 120h18', 2, 'deep');
       SH(K, 'M130 110C126 64 162 40 206 40C250 40 286 64 282 110C280 150 246 172 206 172C166 172 132 150 130 110Z', 8, -8, 'body', 'shade', function () {
         N(K, 'M207 80C190 62 152 70 152 106C152 122 160 132 168 138C160 156 180 176 207 176C234 176 254 156 246 138C254 132 262 122 262 106C262 70 224 62 207 80Z', 'cream');
         E(K, 158, 62, 15, 7, -0.61, 'hi');
       });
+      rivets(K, [[206, 54], [146, 128], [266, 128]]); /* robot */
       feat(K, 206, 44, 1.3, 0);
     }
   };
@@ -1462,13 +1519,13 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
 
     // back leg
     f = toLocal(st, st.bF[0], st.bF[1]);
-    limb(K, sp.hipB[0], sp.hipB[1], f[0], f[1] - 8 * sp.footS, sp.kneeB || 0, sp.legW, sp.legC || 'shade');
-    foot(K, f[0], f[1], st.bF[2] - st.lean, sp.footS, sp.legC || 'shade', false);
+    limb(K, sp.hipB[0], sp.hipB[1], f[0], f[1] - 8 * sp.footS, sp.kneeB || 0, sp.legW, 'steelD'); /* robot: steel legs and feet */
+    foot(K, f[0], f[1], st.bF[2] - st.lean, sp.footS, 'steelD', false);
 
     // far arm (behind the body unless blocking)
     function farArm() {
       h = st.fH;
-      limb(K, sp.shF[0], sp.shF[1], h[0] - Math.cos(h[2]) * 26 * sp.gF[3], h[1] - Math.sin(h[2]) * 26 * sp.gF[3], sp.bendF, sp.armW * 0.9, sp.armC || 'shade');
+      limb(K, sp.shF[0], sp.shF[1], h[0] - Math.cos(h[2]) * 26 * sp.gF[3], h[1] - Math.sin(h[2]) * 26 * sp.gF[3], sp.bendF, sp.armW * 0.9, 'steelD'); /* robot */
       glove(K, h[0], h[1], h[2], sp.gF[3], true);
     }
     if (!ex.farFront) farArm();
@@ -1478,8 +1535,8 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
     // front leg
     f = toLocal(st, st.fF[0], st.fF[1]);
     a = st.fF[2] - st.lean;
-    limb(K, sp.hipF[0], sp.hipF[1], f[0] - Math.cos(a + Math.PI / 2) * -8 * sp.footS, f[1] - 8 * sp.footS * Math.cos(a), sp.kneeF || 0, sp.legW, sp.legC || 'body');
-    foot(K, f[0], f[1], a, sp.footS, sp.legC || 'body', true);
+    limb(K, sp.hipF[0], sp.hipF[1], f[0] - Math.cos(a + Math.PI / 2) * -8 * sp.footS, f[1] - 8 * sp.footS * Math.cos(a), sp.kneeF || 0, sp.legW, 'steel'); /* robot */
+    foot(K, f[0], f[1], a, sp.footS, 'steel', true);
 
     // head
     c.save();
@@ -1499,7 +1556,7 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
 
     // near arm
     h = st.nH;
-    limb(K, sp.shN[0], sp.shN[1], h[0] - Math.cos(h[2]) * 26 * sp.gN[3], h[1] - Math.sin(h[2]) * 26 * sp.gN[3], sp.bendN, sp.armW, sp.armC || 'body');
+    limb(K, sp.shN[0], sp.shN[1], h[0] - Math.cos(h[2]) * 26 * sp.gN[3], h[1] - Math.sin(h[2]) * 26 * sp.gN[3], sp.bendN, sp.armW, 'steel'); /* robot */
     glove(K, h[0], h[1], h[2], sp.gN[3], false);
 
     c.restore();
@@ -1856,21 +1913,54 @@ function icon(el){return '<svg viewBox="-36 -52 72 62" aria-hidden="true"><g fil
 function clean(v){return String(v||'').replace(/[<>&"]/g,'').replace(/\s+/g,' ').trim().slice(0,12);}
 function nm(en){return clean(en.name)||SP[en.sp].n;} // the name the player gave it, or its species for creatures hatched before naming
 function eggPath(ctx,W,H){ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(W*1.12,0,W*1.05,-H*0.62,0,-H);ctx.bezierCurveTo(-W*1.05,-H*0.62,-W*1.12,0,0,0);ctx.closePath();}
-// An egg drawn like the creatures: dark outline, one flat shade, a highlight. half 1 is the top of a cracked shell, 2 the bottom.
+// A robot egg (Alec, 13 Dec 2026): a bolted shell in the body's egg shape, bare steel until it has an element, then plated in its colours,
+// with a seam where the cap lifts, rivets, a round port with the element's light and a status light on top. half 1 is the cap, 2 the bottom.
+// cracks (0-3) light the seam brighter as the nanobots work on it.
+var LEDC={fire:'#FFB347',water:'#7FE8FF',earth:'#B6F08A',air:'#B8FFF0'};
 function egg(ctx,cx,by,size,sp,el,cracks,rot,half,alpha){
-  var g=EGG[sp]||EGG.sp1,H=size*g.h,W=size*g.w/2,ink=el?DARK[el]:'#4A3410',base=el?PALE[el]:'#FFF2DF',spot=el?MID[el]:'#D6AA4A',lw=Math.max(2.5,size*0.035),i,f,x;
+  var g=EGG[sp]||EGG.sp1,H=size*g.h,W=size*g.w/2,ink=el?DARK[el]:'#2E3440',lw=Math.max(2.5,size*0.035),i,gr,r,y1=-H*0.5,y2=-H*0.17,py=-H*0.335,led=el?LEDC[el]:'#9FE8FF';
   ctx.save();ctx.translate(cx,by);ctx.rotate(rot||0);ctx.globalAlpha=alpha===undefined?1:alpha;
   if(half){ctx.beginPath();if(half===1)ctx.rect(-W*2,-H*1.3,W*4,H*0.8);else ctx.rect(-W*2,-H*0.5,W*4,H*0.8);ctx.clip();}
-  eggPath(ctx,W,H);ctx.fillStyle=base;ctx.fill();
+  gr=ctx.createLinearGradient(-W,-H,W*0.9,0);
+  if(el){gr.addColorStop(0,PALE[el]);gr.addColorStop(0.5,MID[el]);gr.addColorStop(1,DARK[el]);}else{gr.addColorStop(0,'#F4F7FA');gr.addColorStop(0.5,'#BCC6D1');gr.addColorStop(1,'#78869A');}
+  eggPath(ctx,W,H);ctx.fillStyle=gr;ctx.fill();
   ctx.save();eggPath(ctx,W,H);ctx.clip();
-  ctx.fillStyle=spot;ctx.globalAlpha*=0.38;ctx.fillRect(-W*2,-H*1.2,W*4,H*1.4);ctx.globalAlpha/=0.38;
-  ctx.translate(W*0.16,-H*0.08);eggPath(ctx,W,H);ctx.fillStyle=base;ctx.fill();ctx.translate(-W*0.16,H*0.08);
-  ctx.fillStyle=spot;var S=[[-0.42,-0.3,0.13],[0.3,-0.5,0.1],[-0.1,-0.68,0.08],[0.42,-0.2,0.09],[-0.25,-0.14,0.07]];
-  for(i=0;i<S.length;i++){ctx.beginPath();ctx.ellipse(S[i][0]*W,S[i][1]*H,S[i][2]*W*1.5,S[i][2]*H,0.3,0,6.2832);ctx.fill();}
-  ctx.fillStyle='rgba(255,255,255,.75)';ctx.beginPath();ctx.ellipse(-W*0.36,-H*0.72,W*0.16,H*0.07,-0.7,0,6.2832);ctx.fill();
-  if(cracks){f=[0,0.36,0.7,1.1][cracks];ctx.beginPath();for(i=0;i<=8;i++){x=(-f+2*f*i/8)*W;if(i)ctx.lineTo(x,-H*0.5+(i%2?-1:1)*H*0.07);else ctx.moveTo(x,-H*0.5);}ctx.lineWidth=lw*0.8;ctx.lineJoin='round';ctx.strokeStyle=ink;ctx.stroke();}
+  ctx.lineCap='round';ctx.strokeStyle=ink;
+  ctx.beginPath();ctx.moveTo(-W*1.2,y1);ctx.quadraticCurveTo(0,y1+H*0.07,W*1.2,y1);ctx.lineWidth=lw*0.75;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-W*1.2,y2);ctx.quadraticCurveTo(0,y2+H*0.06,W*1.2,y2);ctx.lineWidth=lw*0.6;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-W*0.52,y1+H*0.02);ctx.lineTo(-W*0.48,y2+H*0.02);ctx.moveTo(W*0.52,y1+H*0.02);ctx.lineTo(W*0.48,y2+H*0.02);ctx.lineWidth=lw*0.45;ctx.globalAlpha*=0.7;ctx.stroke();ctx.globalAlpha/=0.7;
+  if(cracks){ctx.save();ctx.shadowColor=led;ctx.shadowBlur=size*0.06*cracks;ctx.beginPath();ctx.moveTo(-W*1.2,y1);ctx.quadraticCurveTo(0,y1+H*0.07,W*1.2,y1);ctx.lineWidth=lw*(0.25+cracks*0.3);ctx.strokeStyle=cracks>2?'#FFFFFF':led;ctx.stroke();ctx.restore();}
+  ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.ellipse(-W*0.42,-H*0.74,W*0.14,H*0.08,-0.7,0,6.2832);ctx.fill();
   ctx.restore();
+  r=Math.max(1.6,size*0.022);
+  [[-0.78,y1+H*0.012],[-0.34,y1+H*0.05],[0.34,y1+H*0.05],[0.78,y1+H*0.012],[-0.72,y2+H*0.012],[-0.3,y2+H*0.045],[0.3,y2+H*0.045],[0.72,y2+H*0.012]].forEach(function(p){ctx.beginPath();ctx.arc(p[0]*W,p[1],r,0,6.2832);ctx.fillStyle='#EEF2F6';ctx.fill();ctx.lineWidth=Math.max(1,lw*0.3);ctx.strokeStyle=ink;ctx.stroke();});
+  r=Math.min(W*0.4,H*0.12);
+  ctx.beginPath();ctx.arc(0,py,r,0,6.2832);ctx.fillStyle='#C9D2DC';ctx.fill();ctx.lineWidth=lw*0.7;ctx.strokeStyle=ink;ctx.stroke();
+  ctx.beginPath();ctx.arc(0,py,r*0.74,0,6.2832);ctx.fillStyle='#16110F';ctx.fill();
+  if(el){ctx.save();ctx.shadowColor=led;ctx.shadowBlur=size*0.05;ctx.beginPath();ctx.arc(0,py,r*0.42,0,6.2832);ctx.fillStyle=led;ctx.fill();ctx.restore();ctx.beginPath();ctx.arc(-r*0.14,py-r*0.16,r*0.14,0,6.2832);ctx.fillStyle='#FFFFFF';ctx.fill();}
+  else{['#EF7B52','#4A9BE8','#D89A3A','#9F97F0'].forEach(function(c,k){ctx.beginPath();ctx.arc((k%2?1:-1)*r*0.3,py+(k<2?-1:1)*r*0.3,r*0.2,0,6.2832);ctx.fillStyle=c;ctx.fill();});}
   eggPath(ctx,W,H);ctx.lineWidth=lw;ctx.lineJoin='round';ctx.strokeStyle=ink;ctx.stroke();
+  if(half!==2){ctx.beginPath();ctx.rect(-W*0.2,-H-size*0.035,W*0.4,size*0.06);ctx.fillStyle='#C9D2DC';ctx.fill();ctx.lineWidth=lw*0.6;ctx.strokeStyle=ink;ctx.stroke();
+    ctx.save();ctx.shadowColor=led;ctx.shadowBlur=el?size*0.05:0;ctx.beginPath();ctx.arc(0,-H-size*0.055,size*0.03,0,6.2832);ctx.fillStyle=el?led:'#5E6A78';ctx.fill();ctx.restore();
+    ctx.beginPath();ctx.arc(0,-H-size*0.055,size*0.03,0,6.2832);ctx.lineWidth=Math.max(1,lw*0.5);ctx.strokeStyle=ink;ctx.stroke();}
+  ctx.restore();
+}
+// Nanobots: n tiny six-legged bots crawling up and down the shell; spread 0-1 throws them clear of it as it opens.
+function nanobots(ctx,cx,by,size,sp,el,n,t,spread){
+  var g=EGG[sp]||EGG.sp1,H=size*g.h,W=size*g.w/2,b=Math.max(2.2,size*0.028),led=el?LEDC[el]:'#9FE8FF',i,a,v,dir,hw,x,y,ang,k,q;
+  ctx.save();ctx.translate(cx,by);ctx.lineCap='round';
+  for(i=0;i<n;i++){
+    a=((i*0.6180339)%1)*2-1;dir=i%2?1:-1;v=(((i*0.3771+0.13)+t*(0.05+0.03*(i%3))*dir)%1+1)%1;v=0.1+0.8*v;
+    hw=W*Math.sqrt(Math.max(0,1-Math.pow((v-0.4)/0.62,2)));x=a*hw*0.82;y=-H*v;ang=(dir>0?-1.5708:1.5708)+Math.sin(t*6+i)*0.4;
+    if(spread){k=spread;q=Math.atan2(y+H*0.45,x)||i;x+=Math.cos(q)*size*0.9*k;y+=Math.sin(q)*size*0.5*k+size*0.3*k*k;ctx.globalAlpha=1-k;}
+    ctx.save();ctx.translate(x,y);ctx.rotate(ang);
+    ctx.strokeStyle='#16110F';ctx.lineWidth=Math.max(1,b*0.28);ctx.beginPath();
+    for(q=-1;q<=1;q++){ctx.moveTo(q*b*0.6,-b*0.4);ctx.lineTo(q*b*0.8+Math.sin(t*20+i+q)*b*0.15,-b*1.25);ctx.moveTo(q*b*0.6,b*0.4);ctx.lineTo(q*b*0.8-Math.sin(t*20+i+q)*b*0.15,b*1.25);}
+    ctx.stroke();
+    ctx.beginPath();ctx.ellipse(0,0,b*1.1,b*0.8,0,0,6.2832);ctx.fillStyle='#2B313C';ctx.fill();ctx.lineWidth=Math.max(1,b*0.25);ctx.stroke();
+    ctx.beginPath();ctx.arc(b*0.75,0,b*0.32,0,6.2832);ctx.fillStyle=led;ctx.fill();
+    ctx.restore();
+  }
   ctx.restore();
 }
 var hs;function resetHatch(){hs={beat:1,sp:null,el:null,taps:0,tapT:-9,t:0};}resetHatch();
@@ -1891,7 +1981,7 @@ function drawHatch(){
     $('x-body').innerHTML='<div class="elpick"><canvas id="x-cv"></canvas>'+h+'</div>';
     $('x-foot').innerHTML=first?'<button class="btn main" data-act="el-ok">Hatch it</button>':'<div class="row"><button class="btn" data-act="egg-back">Another egg</button><button class="btn main" data-act="el-ok">Hatch it</button></div>';
   }else if(hs.beat===3){
-    $('x-intro').textContent='';
+    $('x-intro').textContent='Its nanobots are building it. Tap to help them.';
     $('x-body').innerHTML='<div class="elpick" data-act="crack"><canvas id="x-cv"></canvas></div>';$('x-foot').innerHTML='';
   }else{
     $('x-intro').textContent=SP[hs.sp].n+' · '+EL[hs.el];
@@ -1906,11 +1996,12 @@ function hatchFrame(dt){
   var g=fit(cv),ctx=g.ctx,W=g.w,H=g.h,cx=W/2,by=H*0.92,size,t,e,cs;hs.t+=dt;ctx.clearRect(0,0,W,H);
   if(hs.beat===2){size=Math.min(H*0.62,W*0.42);by=Math.min(by,H*0.5+size*0.5);shadow(ctx,cx,by,size*1.1);egg(ctx,cx,by,size,hs.sp,hs.el,0,save.rm?0:Math.sin(hs.t*2.4)*0.05);}
   else if(hs.beat===3){size=Math.min(H*0.66,W*0.56);by=Math.min(by,H*0.52+size*0.5);shadow(ctx,cx,by,size*1.1);
-    if(hs.taps<3){t=hs.t-hs.tapT;egg(ctx,cx,by,size,hs.sp,hs.el,hs.taps,t<0.6&&!save.rm?Math.sin(t*26)*0.16*(1-t/0.6)*(0.5+hs.taps*0.25):0);
+    if(hs.taps<3){t=hs.t-hs.tapT;var wob=t<0.6&&!save.rm?Math.sin(t*26)*0.16*(1-t/0.6)*(0.5+hs.taps*0.25):0;egg(ctx,cx,by,size,hs.sp,hs.el,hs.taps,wob);
+      ctx.save();ctx.translate(cx,by);ctx.rotate(wob);ctx.translate(-cx,-by);nanobots(ctx,cx,by,size,hs.sp,hs.el,[6,14,24][hs.taps],save.rm?0:hs.t,0);ctx.restore(); // the nanobots build it out
       ctx.fillStyle='#9aa9bd';ctx.font='700 15px system-ui,sans-serif';ctx.textAlign='center';ctx.fillText(['Tap the egg','Again','Once more'][hs.taps],cx,18);}
     else{t=Math.min(1,(hs.t-hs.tapT)/0.9);e=1-(1-t)*(1-t);cs=size*(0.4+0.6*e)*(1+0.12*Math.sin(t*3.1416));
       SparlingArt.draw(ctx,{x:cx+cs*0.06,y:by,size:cs,facing:1,species:hs.sp,element:hs.el,pose:'idle',time:save.rm?0:hs.t});
-      if(t<1){egg(ctx,cx-size*0.34*e,by-size*0.4*e,size,hs.sp,hs.el,3,-0.7*e,1,1-e);egg(ctx,cx+size*0.22*e,by,size,hs.sp,hs.el,3,0.25*e,2,1-e);}
+      if(t<1){egg(ctx,cx-size*0.34*e,by-size*0.4*e,size,hs.sp,hs.el,3,-0.7*e,1,1-e);egg(ctx,cx+size*0.22*e,by,size,hs.sp,hs.el,3,0.25*e,2,1-e);if(!save.rm)nanobots(ctx,cx,by,size,hs.sp,hs.el,24,hs.t,e);}
       if(hs.t-hs.tapT>1.5){hs.beat=4;drawHatch();}}}
   else if(hs.beat===4){size=Math.min(H*0.8,W*0.5);shadow(ctx,cx,by,size);SparlingArt.draw(ctx,{x:cx+size*0.06,y:by,size:size,facing:1,species:hs.sp,element:hs.el,pose:'idle',time:save.rm?0:hs.t});}
 }
