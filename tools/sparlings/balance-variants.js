@@ -1,7 +1,8 @@
 'use strict';
 // Variants for balance.js. patches are text swaps on the page's engine; cfg goes to hatch; gate is the page's check after practice.
 module.exports = {
-  live: { gate: 'rival', startUnits: 2, cfg: { step: 1 }, search: [0.5, 0.25] },   // as shipped 13 Dec 2026, about 17:00: full copying, 2 units, and a part-way step when the whole one would lower the chance
+  live: { gate: 'rival', startUnits: 2, cfg: { step: 1, evoGens: 10 }, search: [0.5, 0.25] },   // as shipped 13 Dec 2026, about 18:20: full copying, 2 units, a part-way step when the whole one would lower the chance, ten rounds of practice
+  v1705: { gate: 'rival', startUnits: 2, cfg: { step: 1 }, search: [0.5, 0.25] },   // as shipped about 17:05: the same with five rounds
   v1605: { gate: 'rival', startUnits: 2, cfg: { step: 1 } },   // as shipped at 16:05, without the part-way step
   before: { gate: 'rival' },   // 30% step, 1 unit at hatching (until 13 Dec 2026, 16:05)
   nogate: { gate: 'none' },
@@ -30,9 +31,9 @@ Object.assign(module.exports, {
   sp4b: { gate: 'broad', startUnits: 2, cfg: { step: 1 }, sp: 'sp4', patches: [[LK, "sp4: { name: 'Lankit', hp: 90, hit: 0.92,"]] }
 });
 Object.assign(module.exports, {
-  live_sp2: { gate: 'rival', startUnits: 2, cfg: { step: 1 }, search: [0.5, 0.25], sp: 'sp2' },
-  live_sp3: { gate: 'rival', startUnits: 2, cfg: { step: 1 }, search: [0.5, 0.25], sp: 'sp3' },
-  live_sp4: { gate: 'rival', startUnits: 2, cfg: { step: 1 }, search: [0.5, 0.25], sp: 'sp4' }
+  live_sp2: { gate: 'rival', startUnits: 2, cfg: { step: 1, evoGens: 10 }, search: [0.5, 0.25], sp: 'sp2' },
+  live_sp3: { gate: 'rival', startUnits: 2, cfg: { step: 1, evoGens: 10 }, search: [0.5, 0.25], sp: 'sp3' },
+  live_sp4: { gate: 'rival', startUnits: 2, cfg: { step: 1, evoGens: 10 }, search: [0.5, 0.25], sp: 'sp4' }
 });
 
 // ---- round two (13 Dec 2026, about 16:35): candidates against the targets ----

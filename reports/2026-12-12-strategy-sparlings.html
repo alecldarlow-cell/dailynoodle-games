@@ -1643,7 +1643,7 @@ function decEx(c,str,n){var s=atob(str),W=E.NI+1,i,k;if(n*W>s.length)n=Math.floo
   c.nEx=n;c.exAt=n%c.cfg.maxExamples;}
 function creature(i){
   if(i===undefined)i=save.cur;var en=save.list[i];if(!en)return null;
-  if(!live[i]){var c=E.hatch(en.sp,en.el,en.seed,en.card?null:{rounds:1e9,step:STEP,leash:LEASH}); /* a creature in the loop never grows up by itself: it is retired */ if(!en.card)c.bu=units(en);var bd=bodyOf(en);if(bd)c.body=bd;
+  if(!live[i]){var c=E.hatch(en.sp,en.el,en.seed,en.card?null:{rounds:1e9,step:STEP,leash:LEASH,evoGens:GENS}); /* a creature in the loop never grows up by itself: it is retired */ if(!en.card)c.bu=units(en);var bd=bodyOf(en);if(bd)c.body=bd;
     try{if(en.net)E.netFromJSON(c,en.net);if(en.ex)decEx(c,en.ex,en.exN||0);}catch(e){}
     c.round=en.round||0;c.learnCount=en.lc||0;c.grow=!!en.bg; /* creatures hatched before the brain grew keep all twelve units */ if(en.card){c.adult=true;c.card=en.card;}c.ms=(en.ms||[]).slice();live[i]=c;}
   return live[i];
@@ -1938,7 +1938,7 @@ function drawPartners(){
     h+='<button class="pick'+(k===rec?' sel':'')+'" data-drill="'+k+'"'+(ok?'':' disabled')+'>'+lookTag('sp1','air',k)+'<span><b>'+FOES[k][0]+'</b><span>'+(ok?'Teaches '+SKILL_OF[k].map(skName).join(' and ')+'. '+FOES[k][1]+'.'+(k==='rusher'&&c.round>=SHARP_AT?' It is sharper now: it sometimes guards a kick and hits back.':'')+(n2?' '+nm(en)+' wins '+(rec2%1?rec2.toFixed(1):rec2)+' of '+n2+'.':''):'Opens after training '+OPEN_AT+'.')+'</span>'+(ok?tags:'')+'</span></button>';}
   var okS=isOpen('self',c);h+='<button class="pick '+en.el+'" data-drill="self"'+(okS?'':' disabled')+'>'+lookTag(asp(en),en.el,0)+'<span><b>Spar with '+nm(en)+'</b><span>'+(okS?'Fight your own creature and see what it has learned.':'Opens after training '+OPEN_AT+'.')+'</span></span></button></div>';
   $('pt-body').innerHTML=h;show('partner');thumbs();if(en.sk)spider($('pt-star'),null,en.sk);}
-var meFrom='home',LEASH=0.97,SHARP_AT=3,PART=[0.5,0.25],STEP=1; // a training takes in all of what practice found (balance run, 13 Dec 2026: the 30% step, Alec's earlier choice, lost a good Kicker lesson in the blend; he chose full copying)
+var meFrom='home',LEASH=0.97,SHARP_AT=3,PART=[0.5,0.25],GENS=10,STEP=1; // GENS: ten rounds of practice (Alec, 13 Dec 2026, from the bot run: ranked wins 87/70/50% for good/average/sloppy teachers against 87/63/44% at five, and no longer a wait than the five seconds the screen already shows; this reverses his cut to five that morning) // a training takes in all of what practice found (balance run, 13 Dec 2026: the 30% step, Alec's earlier choice, lost a good Kicker lesson in the blend; he chose full copying)
 function drawMe(career){ // the creature's own page: skills, brain, record, and how a champion's egg is raised (Alec: not clear how to reach the card and brain, or raise an egg)
   var en=entry(),c=creature();if(!en){drawHatch();return;}if(c.adult&&en.card){drawCard();return;}
   if(view==='home'||view==='partner'||view==='shop')meFrom=view;else if(view==='fight')meFrom='home';
