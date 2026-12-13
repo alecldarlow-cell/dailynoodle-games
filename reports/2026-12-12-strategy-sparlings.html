@@ -1701,13 +1701,26 @@ var DummyArt=(function(){
     else{ctx.fill();cross(ctx,x,y,0.022);return;}
     ctx.fill();ctx.stroke();}
   /* ---------- league monsters (13 Dec 2026): twelve rivals that look nothing like the player's creatures; their kit shows their grade ---------- */
+  /* robot (Alec, 13 Dec 2026, agreed on the canvas "League rivals as robots"): lens eyes lit in each rival's own colour, a jaw slot with teeth,
+     bolted steel limbs (dark chrome for the Pro league) with steel feet and cuffs, rivets, rust on the Beginner league. Shapes and moves are unchanged. */
+  var MLED=['#7FE8FF','#FFE38A','#FFB347','#9CFFD6','#7FE8FF','#FF7A8A','#8CFFC4','#FFD23F','#FF8A3D','#C9B8FF','#FF6FA8','#FFD23F'],mled='#7FE8FF',mtier=0;
   var MON=[{n:'Mopsy',c:'#E9C46A',s:'#C9A04A',k:'#4A9BE8'},{n:'Tuck',c:'#7FB069',s:'#5F8F4C',k:'#F2C94C'},{n:'Bramble',c:'#4F9D69',s:'#3A7C50',k:'#E8743B'},{n:'Scrap',c:'#C9A27A',s:'#A88259',k:'#5FD0A0'},
     {n:'Pepper',c:'#D9482B',s:'#B23420',k:'#4A9BE8'},{n:'Jinx',c:'#DCE9F5',s:'#B4C6DA',k:'#B23A48'},{n:'Clove',c:'#8E6BD6',s:'#6D4DB3',k:'#2E9E6B'},{n:'Rook',c:'#8A93A6',s:'#6B7488',k:'#1F4E79'},
     {n:'Ember',c:'#3B3F4C',s:'#2A2D38',k:'#7A1F2B'},{n:'Onyx',c:'#3A2F5B',s:'#2A2145',k:'#1F4E79'},{n:'Vesper',c:'#2D2547',s:'#1F1934',k:'#7A1F2B'},{n:'Titan',c:'#B23A48',s:'#8A2634',k:'#5B2A86'}];
   function P(ctx,pts,col,close){ctx.beginPath();ctx.moveTo(pts[0],pts[1]);for(var i=2;i<pts.length;i+=2)ctx.lineTo(pts[i],pts[i+1]);if(close!==false)ctx.closePath();if(col){ctx.fillStyle=mixc(col);ctx.fill();}ctx.strokeStyle=INK;ctx.lineWidth=0.022;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();}
-  function eye(ctx,x,y,r,pc,wc){ctx.beginPath();ctx.arc(x,y,r,0,6.2832);ctx.fillStyle=wc||'#fff';ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=0.014;ctx.stroke();ctx.beginPath();ctx.arc(x+r*0.25,y+r*0.1,r*0.45,0,6.2832);ctx.fillStyle=pc||INK;ctx.fill();}
+  function eye(ctx,x,y,r,pc,wc){ /* robot: a lens with a glow in the rival's colour */
+    ctx.beginPath();ctx.arc(x,y,r*1.9,0,6.2832);ctx.fillStyle=mixc(mled);ctx.globalAlpha=0.18;ctx.fill();ctx.globalAlpha=1;
+    ctx.beginPath();ctx.arc(x,y,r*1.08,0,6.2832);ctx.fillStyle=mixc(mtier===2?'#FFD23F':'#C9D2DC');ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=0.014;ctx.stroke();
+    ctx.beginPath();ctx.arc(x,y,r*0.78,0,6.2832);ctx.fillStyle='#120D0B';ctx.fill();
+    ctx.beginPath();ctx.arc(x,y,r*0.48,0,6.2832);ctx.fillStyle=mixc(mled);ctx.fill();
+    ctx.beginPath();ctx.arc(x-r*0.28,y-r*0.28,r*0.17,0,6.2832);ctx.fillStyle='#fff';ctx.fill();}
   function brow(ctx,x0,y0,x1,y1,col){ctx.strokeStyle=col||INK;ctx.lineWidth=0.024;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();}
-  function mouth(ctx,x,y,w,hurt,teeth,col){if(hurt){ctx.beginPath();ctx.ellipse(x,y,0.03,0.04,0,0,6.2832);ctx.fillStyle=INK;ctx.fill();return;}
+  function mouth(ctx,x,y,w,hurt,teeth,col){if(hurt){ctx.beginPath();ctx.ellipse(x,y,0.034,0.042,0,0,6.2832);ctx.fillStyle='#120D0B';ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=0.01;ctx.stroke();return;}
+    if(true){ /* robot: a jaw slot with a row of teeth, or two fangs */
+      ctx.beginPath();ctx.roundRect(x-w,y-0.022,w*2,0.044,0.012);ctx.fillStyle='#120D0B';ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=0.01;ctx.stroke();ctx.fillStyle=mixc('#EEF2F6');ctx.lineWidth=0.005;
+      if(teeth){for(var f=-1;f<=1;f+=2){ctx.beginPath();ctx.moveTo(x+f*w*0.55-0.016,y-0.022);ctx.lineTo(x+f*w*0.55,y+0.02);ctx.lineTo(x+f*w*0.55+0.016,y-0.022);ctx.closePath();ctx.fill();ctx.stroke();}}
+      else{var n=Math.max(3,Math.round(w*2/0.034)),tw=w*2/n;for(var q=0;q<n;q++){ctx.beginPath();ctx.moveTo(x-w+q*tw,y-0.022);ctx.lineTo(x-w+(q+0.5)*tw,y+0.004);ctx.lineTo(x-w+(q+1)*tw,y-0.022);ctx.closePath();ctx.fill();ctx.stroke();}}
+      return;}
     ctx.strokeStyle=col||INK;ctx.lineWidth=0.02;ctx.lineCap='round';ctx.beginPath();if(teeth){ctx.moveTo(x-w,y);ctx.lineTo(x+w,y);ctx.stroke();ctx.fillStyle='#fff';ctx.strokeStyle=INK;ctx.lineWidth=0.012;for(var i=-1;i<=1;i+=2){ctx.beginPath();ctx.moveTo(x+i*w*0.5-0.018,y);ctx.lineTo(x+i*w*0.5,y+teeth*0.05);ctx.lineTo(x+i*w*0.5+0.018,y);ctx.closePath();ctx.fill();ctx.stroke();}}
     else{ctx.moveTo(x-w,y+0.012);ctx.quadraticCurveTo(x,y-0.02,x+w,y+0.012);ctx.stroke();}}
   function face(ctx,x,y,hurt,o){o=o||{};var ex=o.gap||0.075,r=o.r||0.034;if(hurt){cross(ctx,x-ex,y,0.024);cross(ctx,x+ex,y,0.024);}else{eye(ctx,x-ex,y,r,o.pc,o.wc);eye(ctx,x+ex,y,r,o.pc,o.wc);brow(ctx,x-ex-0.045,y-0.065,x-ex+0.04,y-0.04,o.bc);brow(ctx,x+ex+0.045,y-0.065,x+ex-0.04,y-0.04,o.bc);}
@@ -1731,19 +1744,27 @@ var DummyArt=(function(){
     function(c,m,h){P(c,[-0.19,-0.16,-0.3,-0.36,-0.12,-0.25],'#F2E9D0');P(c,[0.19,-0.16,0.3,-0.36,0.12,-0.25],'#F2E9D0');c.beginPath();c.moveTo(-0.24,0.26);c.bezierCurveTo(-0.3,-0.4,0.3,-0.4,0.24,0.26);c.closePath();c.fillStyle=mixc(m.c);c.fill();c.strokeStyle=INK;c.lineWidth=0.026;c.stroke();P(c,[-0.11,-0.27,-0.08,-0.36,-0.04,-0.3,0,-0.38,0.04,-0.3,0.08,-0.36,0.11,-0.27],'#FFD23F');face(c,0.03,-0.06,h,{teeth:1,mw:0.09,r:0.038});}];
   function mglove(ctx,x,y,tier,m){var g=tier===0?{glove:'#EFE6D0',glove2:'#D6CBB0',gloveHi:'#FFFFFF'}:(tier===1?{glove:m.k,glove2:m.k,gloveHi:'#FFFFFF'}:{glove:'#FFD23F',glove2:'#E0A800',gloveHi:'#FFF3B0'});glove(ctx,x,y,g);
     if(tier===0){ctx.strokeStyle='#B9AE93';ctx.lineWidth=0.012;ctx.beginPath();ctx.moveTo(x-0.06,y-0.02);ctx.lineTo(x+0.06,y+0.03);ctx.moveTo(x-0.05,y+0.04);ctx.lineTo(x+0.05,y-0.04);ctx.stroke();}
-    else{ctx.fillStyle='#fff';ctx.strokeStyle=INK;ctx.lineWidth=0.01;ctx.fillRect(x-0.075,y+0.035,0.05,0.035);ctx.strokeRect(x-0.075,y+0.035,0.05,0.035);}}
-  function drawMon(ctx,o,v){var i=o.mon,m=MON[i],tier=Math.floor(i/4),hurt=v.pose==='hit'||v.pose==='ko'||v.pose==='broken',S=1.35,cx=v.bx*1.3,cy=-0.5+v.crouch*0.5,sw=Math.sin(v.t*2.2)*0.02;
+    ctx.beginPath();ctx.roundRect(x-0.07,y+0.045,0.14,0.035,0.01);ctx.fillStyle=mixc(tier===2?'#3A3F4E':'#B8C2CD');ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=0.01;ctx.stroke(); /* robot: a steel cuff */
+    ctx.fillStyle=mixc(tier===2?'#FFD23F':'#EEF2F6');for(var q=-1;q<=1;q+=2){ctx.beginPath();ctx.arc(x+q*0.04,y+0.0625,0.008,0,6.2832);ctx.fill();}}
+  function mbolt(ctx,x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,6.2832);ctx.fillStyle=mixc(mtier===2?'#FFD23F':'#C9D2DC');ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=0.01;ctx.stroke();ctx.beginPath();ctx.arc(x,y,r*0.4,0,6.2832);ctx.fillStyle=mixc('#6F7C8A');ctx.fill();}
+  function mlimb(ctx,x0,y0,x1,y1,w,far,foot){var col=mtier===2?(far?'#2A2D38':'#3A3F4E'):(far?'#8D99A7':'#B8C2CD');limb(ctx,x0,y0,x1,y1,w,col);
+    ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.strokeStyle=mixc(mtier===2?'#6B7286':'#EEF2F6');ctx.globalAlpha=0.6;ctx.lineWidth=w*0.18;ctx.stroke();ctx.globalAlpha=1;
+    mbolt(ctx,(x0+x1)/2,(y0+y1)/2,w*0.36);
+    if(foot){ctx.beginPath();ctx.ellipse(x1+0.03,y1+0.035,0.075,0.03,0,0,6.2832);ctx.fillStyle=mixc(mtier===2?'#FFD23F':col);ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=0.014;ctx.stroke();}}
+  function drawMon(ctx,o,v){var i=o.mon,m=MON[i],tier=Math.floor(i/4);mled=MLED[i]||'#7FE8FF';mtier=tier;var hurt=v.pose==='hit'||v.pose==='ko'||v.pose==='broken',S=1.35,cx=v.bx*1.3,cy=-0.5+v.crouch*0.5,sw=Math.sin(v.t*2.2)*0.02;
     var up=v.pose==='punch'||v.pose==='block',ox=up?0:0.11,oy=up?0:0.2,gN=[v.gN[0]+ox,v.gN[1]+oy],gF=[v.gF[0]+ox,v.gF[1]+oy],hip=-0.2+v.crouch; // hands rest low so the face shows; short legs under a big body
     if(tier===2){if(i===10)P(ctx,[cx-0.12,cy-0.14,cx-0.6,cy-0.42+sw,cx-0.52,cy-0.06,cx-0.6,cy+0.08,cx-0.44,cy+0.14,cx-0.46,cy+0.4,cx-0.12,cy+0.22],m.k);else P(ctx,[cx-0.18,cy-0.2,cx-0.4-sw,-0.02,cx+0.22,-0.02,cx+0.14,cy-0.2],m.k);}
-    limb(ctx,v.bx-0.08,hip,v.fF[0],v.fF[1]-0.04+v.bob-v.crouch,0.1,m.s);limb(ctx,cx-0.02,cy+0.02,gF[0],gF[1],0.07,m.s);mglove(ctx,gF[0],gF[1],tier,m);
-    limb(ctx,v.bx+0.08,hip,v.fN[0],v.fN[1]-0.04+(v.fN[1]<-0.05?0:v.bob-v.crouch),0.105,m.c);
+    mlimb(ctx,v.bx-0.08,hip,v.fF[0],v.fF[1]-0.04+v.bob-v.crouch,0.09,true,true);mlimb(ctx,cx-0.02,cy+0.02,gF[0],gF[1],0.065,true);mglove(ctx,gF[0],gF[1],tier,m);
+    mlimb(ctx,v.bx+0.08,hip,v.fN[0],v.fN[1]-0.04+(v.fN[1]<-0.05?0:v.bob-v.crouch),0.095,false,true);
     ctx.save();ctx.translate(cx,cy);ctx.rotate(v.lean*0.5);ctx.scale(S,S);SKIN[i](ctx,m,hurt,v.t);
+    if(tier===0){ctx.fillStyle=mixc('#A0522D');ctx.globalAlpha=0.38;[[-0.09,0.13,0.045,0.024],[0.11,-0.06,0.03,0.018],[0.06,0.17,0.02,0.012]].forEach(function(r){ctx.beginPath();ctx.ellipse(r[0],r[1],r[2],r[3],0.3,0,6.2832);ctx.fill();});ctx.globalAlpha=1;} // robot: rust on the scrap-yard league
+    [[-0.15,0.06],[0.17,0.06]].forEach(function(r){ctx.beginPath();ctx.arc(r[0],r[1],0.014,0,6.2832);ctx.fillStyle=mixc(tier===0?'#C77B3B':(tier===2?'#FFD23F':'#EEF2F6'));ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=0.007;ctx.stroke();}); // and rivets
     if(tier===1&&i!==6&&i!==7){ctx.strokeStyle=INK;ctx.lineWidth=0.075;ctx.lineCap='butt';ctx.beginPath();ctx.arc(0,-0.02,0.205,3.5,5.92);ctx.stroke();ctx.strokeStyle=mixc(m.k);ctx.lineWidth=0.05;ctx.beginPath();ctx.arc(0,-0.02,0.205,3.53,5.89);ctx.stroke();}
     if(tier===1&&i===7){ctx.fillStyle=mixc(m.k);ctx.fillRect(-0.19,-0.2,0.38,0.05);ctx.strokeStyle=INK;ctx.lineWidth=0.012;ctx.strokeRect(-0.19,-0.2,0.38,0.05);}
     if(tier===2){var bw=i===11?0.24:0.19;ctx.fillStyle=mixc('#FFD23F');ctx.strokeStyle=INK;ctx.lineWidth=0.016;ctx.beginPath();ctx.roundRect(-bw,0.14,bw*2,0.07,0.02);ctx.fill();ctx.stroke();ctx.beginPath();ctx.arc(0.02,0.175,i===11?0.065:0.05,0,6.2832);ctx.fill();ctx.stroke();
       if(i===11){ctx.fillStyle=mixc('#B23A48');ctx.beginPath();for(var q=0;q<10;q++){var an=-1.5708+q*0.6283,rr=q%2?0.017:0.04;ctx.lineTo(0.02+Math.cos(an)*rr,0.175+Math.sin(an)*rr);}ctx.closePath();ctx.fill();}}
     ctx.restore();
-    limb(ctx,cx+0.17,cy+0.12,gN[0],gN[1],0.075,m.c);mglove(ctx,gN[0],gN[1],tier,m);}
+    mlimb(ctx,cx+0.17,cy+0.12,gN[0],gN[1],0.07,false);mglove(ctx,gN[0],gN[1],tier,m);mbolt(ctx,cx+0.17,cy+0.12,0.03);}
   function draw(ctx,o){
     var pose=o.pose||'idle',ph=o.phase|0,p=o.p==null?0:o.p,t=o.time||0,kind=o.kind||'dummy',g=o.g||{glove:'#F4F1EA',glove2:'#CFC8BA',gloveHi:'#FFFFFF'};
     var lean=0,dx=0,bob=Math.sin(t*3)*0.008,crouch=0,fall=0,e,s2;
