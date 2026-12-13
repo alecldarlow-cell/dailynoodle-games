@@ -44,13 +44,14 @@ function teacher(seed) {
 }
 
 // ---------- the loop ----------
+const RANK = process.env.RANK || 'every';
 const PAY = { loss: 15, win: 50, first: 50, belt: 75 }, BRAIN_COST = [150, 300, 500], ODDS_N = V.oddsN || 100;
 const NAMES = E.LADDER_NAMES;
 function raise(rep) {
   const sp = V.sp || 'sp1', el = ['fire', 'water', 'earth', 'air'][rep % 4];
   const c = E.hatch(sp, el, E.mix(rep, 4242), Object.assign({ rounds: 1e9, step: 0.3, leash: 0.97 }, V.cfg || {}));
   c.bu = V.startUnits || 1; c.grow = true;
-  let rung = 0, top = 0, coins = 0, belt = 0, m = E.measure(c, 80), teachWins = 0, teachN = 0;
+  let rankN = 0, rankW = 0, rung = 0, top = 0, coins = 0, belt = 0, m = E.measure(c, 80), teachWins = 0, teachN = 0;
   const rows = [];
   for (let t = 0; t < T; t++) {
     // partner: Alec's habit, the open dummy it does worst against (the All-rounder opens after training 3)
@@ -73,13 +74,19 @@ function raise(rep) {
     if (V.gate === 'broad' && (o1 + a.wins) < (o0 + w0) - (V.gateSlack || 0)) held = true;
     if (held) { c.net = st.champ; a = m; o1 = o0; }
     m = a;
-    // one ranked bout
-    const b = E.battle(rival(ri), c, E.mix(rep * 77 + t, 31));
-    const win = b.winner === 1;
-    if (win) { coins += PAY.win; if (rung >= top) { coins += PAY.first; top = rung + 1; } rung++; } else coins += PAY.loss;
+    // ranked bouts: one a training (RANK=every, the default), or only while the chance shown is over 50% (RANK=odds50, up to 4 a training)
+    let lossPaid = false, fought = 0, won = 0;
+    for (let k = 0; k < 4; k++) {
+      const rj = Math.min(CUPR.length - 1, rung), oj = k === 0 ? o1 : odds(c, rj, ODDS_N);
+      if (RANK === 'every' ? k > 0 : oj <= 50) break;
+      const b = E.battle(rival(rj), c, E.mix(rep * 77 + t * 5 + k, 31)), win = b.winner === 1;
+      fought++; if (win) won++;
+      if (win) { coins += PAY.win; if (rung >= top) { coins += PAY.first; top = rung + 1; } rung++; } else { if (!lossPaid) coins += PAY.loss; lossPaid = true; if (RANK !== 'every') break; }
+    }
+    rankN += fought; rankW += won;
     const nb = m.beaten > belt ? m.beaten : belt; if (nb > belt) { coins += PAY.belt * (nb - belt); belt = nb; }
     while (c.bu < 4 && coins >= BRAIN_COST[c.bu - 1]) { coins -= BRAIN_COST[c.bu - 1]; c.bu++; }
-    rows.push({ t: t + 1, partner, per: m.per.slice(), wins: m.wins, sk: [m.skills.punch, m.skills.kick, m.skills.defence, m.skills.movement, m.skills.counters], o0, o1, held, rung, units: c.bu, coins });
+    rows.push({ t: t + 1, partner, per: m.per.slice(), wins: m.wins, sk: [m.skills.punch, m.skills.kick, m.skills.defence, m.skills.movement, m.skills.counters], o0, o1, held, rung, units: c.bu, coins, rankN, rankW });
   }
   return { rep, rows, teach: teachWins / teachN };
 }

@@ -28,3 +28,8 @@ Object.assign(module.exports, {
   sp4a: { gate: 'broad', startUnits: 2, cfg: { step: 1 }, sp: 'sp4', patches: [[LK, "sp4: { name: 'Lankit', hp: 92, hit: 0.88,"]] },
   sp4b: { gate: 'broad', startUnits: 2, cfg: { step: 1 }, sp: 'sp4', patches: [[LK, "sp4: { name: 'Lankit', hp: 90, hit: 0.92,"]] }
 });
+Object.assign(module.exports, {
+  live_sp2: { gate: 'rival', startUnits: 2, cfg: { step: 1 }, sp: 'sp2' },
+  live_sp3: { gate: 'rival', startUnits: 2, cfg: { step: 1 }, sp: 'sp3' },
+  live_sp4: { gate: 'rival', startUnits: 2, cfg: { step: 1 }, sp: 'sp4' }
+});
