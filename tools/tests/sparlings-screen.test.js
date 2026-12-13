@@ -28,7 +28,7 @@ test('Sparlings: hatch, train, reload, compete and step back on a phone-sized sc
     const send = (method, params) => new Promise(res => { const k = ++id; waiting.set(k, res); ws.send(JSON.stringify({ id: k, method, params: params || {} })); });
     const ev = async expr => { const r = await send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true }); if (r.result.exceptionDetails) throw new Error(expr + ' -> ' + (r.result.exceptionDetails.exception ? r.result.exceptionDetails.exception.description : r.result.exceptionDetails.text)); return r.result.result.value; };
     const until = async (expr, ms, what) => { const t0 = Date.now(); for (;;) { let v = false; try { v = await ev(expr); } catch (e) {} if (v) return v; if (Date.now() - t0 > ms) throw new Error('timed out waiting for ' + (what || expr)); await sleep(200); } };
-    const open = async () => { await until('typeof window.__dg === "object"', 20000, 'the game to load');
+    const open = async () => { await until('typeof window.__dg === "object" && document.readyState === "complete"', 20000, 'the game to load');   // complete: the tracker script has run, so it cannot replace digi.track after the test has wrapped it
       await ev('(()=>{window.digi=window.digi||{};const o=digi.track;digi.track=function(e,p){__ev.push(e);if(o)return o.apply(this,arguments)};})()'); };
     await send('Page.enable'); await send('Runtime.enable');
     await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
@@ -69,6 +69,16 @@ test('Sparlings: hatch, train, reload, compete and step back on a phone-sized sc
     await ev('(()=>{document.querySelector("#r-btns [data-act=rhome]").click();__dg.save().list[0].odds=null;__dg.teachAuto("boxer");__dg.practiseNow(false,true);})()');
     assert.ok(await ev('(()=>{const p=__dg.pending();return p.o0<=100&&p.o1>=p.o0&&(p.part===0||p.part===0.5||p.part===0.25);})()'), 'the chance does not fall');
     await ev('document.querySelector("#r-btns [data-act=rhome]").click()');
+    // upgrades for good (13 Dec 2026): locked until the brain is full, then Focus and long practice are bought in the shop and stay with the creature
+    await ev('(()=>{const s=__dg.save();s.coins=5000;__dg.home();document.querySelector("#s-home .hnav [data-act=shop]").click();})()');
+    assert.strictEqual(await ev('document.querySelector("#sh-body [data-buy=focus]").disabled'), true, 'Focus waits for a full brain');
+    for (let k = 0; k < 2; k++) await ev('document.querySelector("#sh-body [data-buy=brain]").click()');
+    await ev('document.querySelector("#sh-body [data-buy=focus]").click()');
+    await ev('document.querySelector("#sh-body [data-buy=practice]").click()');
+    assert.deepStrictEqual(await ev('(()=>{const e=__dg.save().list[0],c=__dg.creature();return [e.bu,e.fo,e.pr,c.fo,c.cfg.evoGens,__dg.save().coins];})()'), [4, 1, 15, 1, 15, 5000 - 300 - 500 - 400 - 400], 'bought, applied and paid for');
+    assert.strictEqual(await ev('__dg.chParse(__dg.chCode()).focus'), 1, 'a challenge code carries Focus');
+    await send('Page.reload'); await sleep(300); await open();
+    assert.deepStrictEqual(await ev('(()=>{const c=__dg.creature();return [c.fo,c.cfg.evoGens];})()'), [1, 15], 'kept after a reload');
     // every screen steps back to the yard
     for (const sel of ['#s-home .mechip', '#s-home .hnav [data-act=shop]', '#s-home [data-act=cups]', '#h-btns [data-act=drill]']) {
       await ev('(()=>{__dg.home();document.querySelector(' + JSON.stringify(sel) + ').click();})()');
@@ -77,9 +87,10 @@ test('Sparlings: hatch, train, reload, compete and step back on a phone-sized sc
     }
     // finishing the league (a first win on the last rung) unlocks the next egg free, once (Alec, 13 Dec 2026)
     await ev('(()=>{const s=__dg.save();s.list[0].rung=11;s.eggs=["sp1"];__dg.home();document.querySelector("#h-btns [data-act=rank]").click();})()');
+    await ev('window.__ge0=__ev.filter(e=>e==="game_end").length');   // counted from here: a reload earlier in the test starts the list again
     await until('__dg.view()==="fight"', 5000, 'the last ranked bout');
-    await ev('(()=>{const w=__dg.fight().w;w.f[0].hp=-1;})()');   // the rival is knocked out on the next tick, so the bout ends through the ranked path
-    await until('__ev.filter(e=>e==="game_end").length===2', 10000, 'the last ranked bout to end');
+    // the rival is knocked out on the next tick, so the bout ends through the ranked path (poked until it ends: one poke could land before the bout's world was live, and the test then waited on a whole bout)
+    await until('(()=>{const f=__dg.fight();if(f&&f.w&&!f.w.over)f.w.f[0].hp=-1;return __ev.filter(e=>e==="game_end").length===window.__ge0+1;})()', 20000, 'the last ranked bout to end');
     assert.deepStrictEqual(await ev('__dg.save().eggs'), ['sp1', 'sp2'], 'Dorbel is unlocked for finishing the league with an Ombly');
     assert.ok(await ev('__ev.includes("egg_free")'), 'egg_free is tracked');
     assert.ok(await ev('document.getElementById("w-egg")!==null'), 'the reward shows the free egg');

@@ -654,7 +654,10 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
   // The chance it gives each action, from features already written at xs[at].
   function chancesAt(c, xs, at, out) {
     var o = forward(c, xs, at), k, q, total = 0;
-    for (k = 0; k < NA; k++) { q = o[k] > 0 ? o[k] : 0; out[k] = q * c.net.temper[k] + c.cfg.floor; total += out[k]; }
+    // Focus (c.fo, 1 to 3; bought with coins): each move's share is also multiplied by its score over the best score, so the favourite is chosen
+    // more of the time. 1: half-way to squared, 2: squared, 3: cubed. Nothing is learned or lost; only add, multiply and divide, so it stays repeatable.
+    var fm = 0, fr; if (c.fo) for (k = 0; k < NA; k++) if (o[k] > fm) fm = o[k];
+    for (k = 0; k < NA; k++) { q = o[k] > 0 ? o[k] : 0; if (c.fo && fm > 0) { fr = q / fm; q = c.fo === 1 ? q * (0.5 + 0.5 * fr) : (c.fo === 2 ? q * fr : q * fr * fr); } out[k] = q * c.net.temper[k] + c.cfg.floor; total += out[k]; }
     for (k = 0; k < NA; k++) out[k] /= total;
     return out;
   }
@@ -1643,7 +1646,7 @@ function decEx(c,str,n){var s=atob(str),W=E.NI+1,i,k;if(n*W>s.length)n=Math.floo
   c.nEx=n;c.exAt=n%c.cfg.maxExamples;}
 function creature(i){
   if(i===undefined)i=save.cur;var en=save.list[i];if(!en)return null;
-  if(!live[i]){var c=E.hatch(en.sp,en.el,en.seed,en.card?null:{rounds:1e9,step:STEP,leash:LEASH,evoGens:GENS}); /* a creature in the loop never grows up by itself: it is retired */ if(!en.card)c.bu=units(en);var bd=bodyOf(en);if(bd)c.body=bd;
+  if(!live[i]){var c=E.hatch(en.sp,en.el,en.seed,en.card?null:{rounds:1e9,step:STEP,leash:LEASH,evoGens:GENS}); /* a creature in the loop never grows up by itself: it is retired */ if(!en.card)c.bu=units(en);if(en.fo)c.fo=en.fo;if(en.pr&&!en.card)c.cfg.evoGens=en.pr;var bd=bodyOf(en);if(bd)c.body=bd;
     try{if(en.net)E.netFromJSON(c,en.net);if(en.ex)decEx(c,en.ex,en.exN||0);}catch(e){}
     c.round=en.round||0;c.learnCount=en.lc||0;c.grow=!!en.bg; /* creatures hatched before the brain grew keep all twelve units */ if(en.card){c.adult=true;c.card=en.card;}c.ms=(en.ms||[]).slice();live[i]=c;}
   return live[i];
@@ -1867,9 +1870,14 @@ function pay(n,why){save.coins=(save.coins||0)+n;store();trk('coins',{n:n,why:wh
 function units(en){return en.bu||4;}
 function brainCost(en){var u=units(en);return u>=BRAIN_MAX?0:BRAIN_COST[u-1];} // a creature hatches with 2 units (since 13 Dec 2026; was 1); units 3 and 4 are bought and each really helps (bot runs: 45-60, 72-77, 81-85, 78-87% ladder wins); more than 4 adds nothing
 function ownsEgg(k){return (save.eggs||['sp1']).indexOf(k)>=0;}
+// Permanent upgrades for one creature, once its brain is full (Alec, 13 Dec 2026, from the bot run): Focus 1 to 3 (it picks its best move more often) and long practice (15 rounds, not 10).
+var FOCUS_COST=[400,600,800],FOCUS_MAX=3,PRACT=15,PRACT_COST=400;
+function upCost(en,k){if(units(en)<BRAIN_MAX)return 0;if(k==='focus')return (en.fo||0)>=FOCUS_MAX?0:FOCUS_COST[en.fo||0];if(k==='practice')return en.pr?0:PRACT_COST;return 0;}
+function nextBuy(en){var u=units(en),f=upCost(en,'focus'),q=upCost(en,'practice'); // the cheapest thing coins buy next for this creature
+  if(u<BRAIN_MAX)return {n:'Brain unit '+(u+1),c:brainCost(en)};if(f&&(!q||f<=q))return {n:'Focus '+((en.fo||0)+1),c:f};if(q)return {n:'Long practice',c:q};return null;}
 var EGG_ORDER=['sp1','sp2','sp3','sp4'];
 function freeEggFor(sp){var i=EGG_ORDER.indexOf(sp),k;for(k=i+1;k<EGG_ORDER.length;k++)if(!ownsEgg(EGG_ORDER[k]))return EGG_ORDER[k];return null;} // Alec, 13 Dec 2026: finishing the league unlocks the next egg free (Ombly, Dorbel, Kivit, Lankit); eggs can still be bought sooner
-function eggPrev(k){return SP[EGG_ORDER[EGG_ORDER.indexOf(k)-1]].n;}
+function eggPrev(k){var n=SP[EGG_ORDER[EGG_ORDER.indexOf(k)-1]].n;return (/^[AEIOU]/.test(n)?'an ':'a ')+n;}
 function canBreed(){return save.list.length>=BREED_AT;}
 function rungName(en){var r=en.rung||0;return r>=CUPR.length?'top of the league':'rung '+(r+1)+' of '+CUPR.length;}
 var BELTS=[['White','#F4F1EA','#CFC8BA'],['Yellow','#FFD23F','#F2B705'],['Green','#6CC23A','#3F8A1C'],['Blue','#45A8FF','#1273BD'],['Brown','#A9713F','#7A4A22'],['Black','#2B2F38','#11141A']];
@@ -1950,7 +1958,7 @@ function drawMe(career){ // the creature's own page: skills, brain, record, and 
   else{h='<div class="shcard"><div class="merow">'+lookTag(asp(en),en.el,'',96)+'<canvas id="m-star"></canvas><span class="small" style="flex:1 1 150px"><b>'+rankName(Math.min(ri,CUPR.length-1))+'</b> · rung '+(Math.min(ri,CUPR.length-1)+1)+' of 12<br>Won '+(en.w||0)+' · Lost '+(en.l||0)+'<br>Trained '+c.round+' time'+(c.round===1?'':'s')+'</span></div>'+(en.mix?'<p class="small dim" style="margin:6px 0 0">Bred from '+en.par+' · '+GEN[Math.min(6,genOf(en))].toLowerCase()+' generation<br>'+bodyLine(en)+'</p>':'')+'</div><div class="skstrip">';
     for(i=0;i<SKL.length;i++)h+=skTile(sk[SKL[i][0]]||0,SKL[i][1],SKL[i][0]===wk);
     h+='</div><p class="small" style="margin:0"><b>To raise '+skName(wk)+':</b> '+SKL[weakest(sk)][2]+'</p>'+(en.tr&&rushLine(en.tr.a)?'<p class="small" style="margin:0"><b>Coach:</b> so far it has mostly seen you walk in and punch. That style struggles higher up the league. Show it blocks and kicks too.</p>':'')+
-      '<div class="shcard"><div class="shoprow"><span><b>Brain: '+Math.min(u,BRAIN_MAX)+' of '+BRAIN_MAX+' units</b><span class="small dim">Each unit lets it hold more of what you teach it.</span></span><button class="btn" data-act="brain">Look</button></div>'+
+      '<div class="shcard"><div class="shoprow"><span><b>Brain: '+Math.min(u,BRAIN_MAX)+' of '+BRAIN_MAX+' units'+(en.fo?' · Focus '+en.fo:'')+(en.pr?' · long practice':'')+'</b><span class="small dim">Each unit lets it hold more of what you teach it.</span></span><button class="btn" data-act="brain">Look</button></div>'+
       (u<BRAIN_MAX?'<div class="shoprow"><span><b>Brain unit '+(u+1)+'</b><span class="small dim">'+bc+' coins in the shop. You have '+(save.coins||0)+'.</span></span><button class="btn" data-act="shop">Shop</button></div>':'')+'</div>'+
       '<div class="shcard"><div class="shoprow"><span><b>Raise an egg from '+nm(en)+'</b><span class="small dim">'+(cupWon?'It has won a cup: retire it a champion and its egg starts with its habits.':'Once it wins a cup it can retire, and its egg starts with its habits.')+'</span></span><button class="btn'+(cupWon?' main':'')+'" data-act="career">'+(cupWon?'Raise':'How')+'</button></div></div>';}
   $('m-body').innerHTML=h;show('me');$('m-body').scrollTop=0;if(!career&&en.sk)spider($('m-star'),null,en.sk);}
@@ -2033,7 +2041,7 @@ function drawHatch(){
   $('x-title').textContent=first&&hs.beat===2?'This egg is yours':['','Pick an egg','Pick its element','Tap to hatch','Name it'][hs.beat];
   if(hs.beat===1){
     $('x-intro').textContent=save.legacy?'The fights have changed, so the creatures from the first demo were released. Pick an egg to start again.':'Each egg holds a different body. You teach it to fight by fighting it.';
-    for(k in SP)if(SP[k].t)h+='<button class="egg'+(hs.sp===k?' sel':'')+'" data-egg="'+k+'"'+(ownsEgg(k)?'':' disabled style="opacity:.45"')+'><canvas data-eggcv="'+k+'"></canvas><b>'+SP[k].n+'</b><span>'+(ownsEgg(k)?SP[k].t:EGG_COST[k]+' coins in the shop, or free when a '+eggPrev(k)+' finishes the league')+'</span></button>';
+    for(k in SP)if(SP[k].t)h+='<button class="egg'+(hs.sp===k?' sel':'')+'" data-egg="'+k+'"'+(ownsEgg(k)?'':' disabled style="opacity:.45"')+'><canvas data-eggcv="'+k+'"></canvas><b>'+SP[k].n+'</b><span>'+(ownsEgg(k)?SP[k].t:EGG_COST[k]+' coins in the shop, or free when '+eggPrev(k)+' finishes the league')+'</span></button>';
     $('x-body').innerHTML='<div class="eggs'+(hs.sp?' has':'')+'">'+h+'</div>';
     $('x-foot').innerHTML='<button class="btn main" data-act="egg-ok">Choose this egg</button>';
   }else if(hs.beat===2){
@@ -2409,8 +2417,9 @@ function coinFly(got){ // the total counts up while coins fly to it
   buzz(got>=40?60:25);}
 function rewardPanel(win,first,foe,got,fegg,lines,why){ // after a ranked bout: the result, the climb, the coins counting up, and what they buy now
   var en=entry(),c=creature(),r=en.rung||0,top=r>=CUPR.length,u=units(en),bc=brainCost(en),have=save.coins||0,nxt,h;
-  if(u<BRAIN_MAX)nxt='<b>Brain unit '+(u+1)+' costs '+bc+'</b><br><span class="small dim">'+(have>=bc?'You can buy it now.':'You need '+(bc-have)+' more coins.')+'</span>';
-  else nxt='<b>Brain is full</b><br><span class="small dim">Save for a new egg in the shop.</span>';
+  var nb=nextBuy(en);
+  if(nb)nxt='<b>'+nb.n+' costs '+nb.c+'</b><br><span class="small dim">'+(have>=nb.c?'You can buy it now.':'You need '+(nb.c-have)+' more coins.')+'</span>';
+  else nxt='<b>'+nm(en)+' has every upgrade</b><br><span class="small dim">Save for a new egg in the shop.</span>';
   if(win&&first&&(r===4||r===8||r===12))nxt='<b>'+CUPS[r/4-1][0]+' is open</b><br><span class="small dim">'+nm(en)+' has beaten every '+TIERS[r/4-1]+'. Now beat all four in a row for the cup.</span>';var cupNow=win&&first&&(r===4||r===8||r===12)?r/4-1:-1;
   if(fegg)nxt='<div style="display:flex;align-items:center;gap:10px"><canvas id="w-egg" style="width:54px;height:64px;flex:none"></canvas><span><b style="color:#FFD23F">Free egg: '+SP[fegg].n+'</b><br><span class="small dim">For finishing the league. Hatch it from Creatures when you like.</span>'+(cupNow>=0?'<br><span class="small dim">'+CUPS[cupNow][0]+' is open too.</span>':'')+'</span></div>';
   h='<div class="rw"><div class="rwl"><span class="rk" style="color:'+(win?'#FFD23F':'#9aa9bd')+'">'+(win?'Ranked win':'Ranked loss')+'</span><h2 style="margin:0">'+(win?nm(en)+' beat '+foe:foe+' won')+'</h2>'+
@@ -2419,28 +2428,34 @@ function rewardPanel(win,first,foe,got,fegg,lines,why){ // after a ranked bout: 
     usedLine()+(got?'<div class="rcoin">'+coinSvg(36)+'+'+got+'</div>':'')+'<p class="small dim" style="margin:0">'+lines+' · you have '+coinSvg(14)+' <b id="paid-n">'+(have-got)+'</b></p>'+
     '<div class="rnext">'+nxt+'</div>'+
     (cupNow>=0?'<button class="btn cupbtn" data-cup="'+cupNow+'">'+cupIcon(CUPS[cupNow][1],26)+'<span><b>Enter the '+CUPS[cupNow][0]+'</b></span></button><button class="btn" data-act="home">Back to the yard</button></div></div>':
-    '<button class="btn main" data-act="home">Back to the yard</button>'+(u<BRAIN_MAX&&have>=bc?'<button class="btn" data-act="shop">Shop: brain unit '+bc+'</button>':'<button class="btn" data-act="shop">Shop</button>')+'</div></div>');
+    '<button class="btn main" data-act="home">Back to the yard</button>'+(nb&&have>=nb.c?'<button class="btn" data-act="shop">Shop: '+nb.n+' · '+nb.c+'</button>':'<button class="btn" data-act="shop">Shop</button>')+'</div></div>');
   setTimeout(function(){coinFly(got);
     var ec=document.getElementById('w-egg');if(ec&&fegg){var eg=fit(ec);eg.ctx.clearRect(0,0,eg.w,eg.h);egg(eg.ctx,eg.w/2,eg.h*0.95,eg.h*0.8,fegg,null,0,0);}
     var cv=document.getElementById('w-cv');if(cv){var g=fit(cv),sz=Math.min(g.w,g.h)*0.9;g.ctx.clearRect(0,0,g.w,g.h);shadow(g.ctx,g.w/2,g.h*0.96,sz);SparlingArt.draw(g.ctx,{x:g.w/2,y:g.h*0.95,size:sz,facing:1,species:asp(en),element:en.el,belt:beltCol(en),pose:win?'idle':'idle',time:0.4});}},60);
   return h;}
 function shopSheet(){drawShop();}
+function upRows(en,u,have){var fo=en.fo||0,fc=upCost(en,'focus'),pc=upCost(en,'practice'),lock=u<BRAIN_MAX,wait=lock?' Opens when the brain is full.':'',
+  b=function(k,cost,price){return '<button class="btn'+(cost&&have>=cost?' main':'')+'" data-buy="'+k+'"'+(cost&&have>=cost?'':' disabled')+'>'+price+' '+coinSvg(14)+'</button>';};
+  return '<div class="shoprow"><span><b>'+(fo>=FOCUS_MAX?'Focus is full':'Focus '+(fo+1)+' of '+FOCUS_MAX)+'</b><span class="small dim">'+(fo>=FOCUS_MAX?nm(en)+' leans on its best move as hard as it can.':'For good. '+nm(en)+' picks its best move more often, so it fights more like your lessons.'+wait)+'</span></span>'+(fo>=FOCUS_MAX?'<span class="small dim">Owned</span>':b('focus',fc,FOCUS_COST[fo]))+'</div>'+
+    '<div class="shoprow"><span><b>Long practice</b><span class="small dim">'+(en.pr?nm(en)+' practises for '+PRACT+' rounds after every training.':'For good. '+PRACT+' rounds of practice after every training, not '+GENS+'.'+wait)+'</span></span>'+(en.pr?'<span class="small dim">Owned</span>':b('practice',pc,PRACT_COST))+'</div>';}
 function drawShop(){ // the shop is a page of its own (Alec, 13 Dec 2026: "a weird pop up, not a page")
   var en=entry(),c=creature(),u=units(en),bc=brainCost(en),have=save.coins||0,k,h='',live=en&&!c.adult,cupWon=en&&en.cups&&(en.cups[0]||en.cups[1]||en.cups[2]);
   closeSheet();fight=null;if(en)setEl(en.el);
   $('sh-coins').innerHTML=coinSvg(22)+have;$('sh-tabs').innerHTML=tabsHTML('shop');
   if(live){h+='<p class="lab shsec">For '+nm(en)+'</p><div class="shcard"><div class="shoprow"><span><b>'+(u>=BRAIN_MAX?'Brain is full':'Brain unit '+(u+1)+' of '+BRAIN_MAX)+'</b><span class="small dim">'+(u>=BRAIN_MAX?nm(en)+' has all four working units.':'One more working unit, so '+nm(en)+' can hold more of what you teach it.')+'</span></span>'+(u>=BRAIN_MAX?'':'<button class="btn'+(have>=bc?' main':'')+'" data-buy="brain"'+(have>=bc?'':' disabled')+'>'+bc+' '+coinSvg(14)+'</button>')+'</div>'+
-    '<div class="shoprow"><span><b>Brain picture</b><span class="small dim">See its '+u+' working units.</span></span><button class="btn" data-act="brain">Look</button></div></div>';}
+    '<div class="shoprow"><span><b>Brain picture</b><span class="small dim">See its '+u+' working units.</span></span><button class="btn" data-act="brain">Look</button></div>'+upRows(en,u,have)+'</div>';}
   h+='<p class="lab shsec">Eggs</p><div class="shcard">';
-  for(k in EGG_COST)h+='<div class="shoprow"><span><b>'+SP[k].n+' egg</b><span class="small dim">'+SP[k].t+(ownsEgg(k)?'':' · free when a '+eggPrev(k)+' finishes the league')+'</span></span>'+(ownsEgg(k)?'<span class="small dim">Owned</span>':'<button class="btn'+(have>=EGG_COST[k]?' main':'')+'" data-buy="'+k+'"'+(have>=EGG_COST[k]?'':' disabled')+'>'+EGG_COST[k]+' '+coinSvg(14)+'</button>')+'</div>';
+  for(k in EGG_COST)h+='<div class="shoprow"><span><b>'+SP[k].n+' egg</b><span class="small dim">'+SP[k].t+(ownsEgg(k)?'':' · free when '+eggPrev(k)+' finishes the league')+'</span></span>'+(ownsEgg(k)?'<span class="small dim">Owned</span>':'<button class="btn'+(have>=EGG_COST[k]?' main':'')+'" data-buy="'+k+'"'+(have>=EGG_COST[k]?'':' disabled')+'>'+EGG_COST[k]+' '+coinSvg(14)+'</button>')+'</div>';
   h+='<div class="shoprow"><span><b>Hatch a new creature</b><span class="small dim">From any egg you own.</span></span><button class="btn" data-act="newegg">Hatch</button></div></div>';
   if(live)h+='<p class="lab shsec">Champions</p><div class="shcard"><div class="shoprow"><span><b>Raise an egg from '+nm(en)+'</b><span class="small dim">'+(cupWon?'It has won a cup: retire it and its egg starts with its habits.':'Once it wins a cup it can retire, and you raise its egg.')+'</span></span><button class="btn" data-act="career">How</button></div></div>';
   h+='<p class="lab shsec">Breeding</p><div class="shcard"><div class="shoprow"><span><b>'+(save.cross?'Your bred egg is waiting':'Breed an egg')+'</b><span class="small dim">'+(save.cross?'From '+save.cross.par+'.':'From two of your cup winners. '+BREED_COST+' coins; both carry on.')+'</span></span><button class="btn'+(save.cross?' main':'')+'" data-act="breed">'+(save.cross?'Hatch':'Open')+'</button></div></div>';
   h+='<p class="small dim">Coins: '+PAY.win+' for a ranked win, '+PAY.first+' more for a new rung, '+PAY.belt+' for a new belt, '+PAY.loss+' for a loss (once until it trains again), and more for cups.</p>';
   $('sh-body').innerHTML=h;show('shop');}
-function buy(k){var en=entry(),c=creature(),cost=k==='brain'?brainCost(en):EGG_COST[k];if(!cost||(save.coins||0)<cost)return;
-  if(k==='brain'){if(c.adult||units(en)>=BRAIN_MAX)return;en.bu=units(en)+1;c.bu=en.bu;}else{if(ownsEgg(k))return;save.eggs.push(k);}
-  save.coins-=cost;store();trk('shop_buy',{item:k==='brain'?'brain'+en.bu:k,cost:cost,total:save.coins});SFX.buy();drawShop();if(k==='brain'){var bb=document.querySelector('#sh-body .shcard');if(bb)bb.classList.add('unitpop');}}
+function buy(k){var en=entry(),c=creature(),up=k==='focus'||k==='practice',cost=k==='brain'?brainCost(en):(up?upCost(en,k):EGG_COST[k]);if(!cost||(save.coins||0)<cost)return;
+  if(k==='brain'){if(c.adult||units(en)>=BRAIN_MAX)return;en.bu=units(en)+1;c.bu=en.bu;}
+  else if(up){if(c.adult)return;if(k==='focus'){en.fo=(en.fo||0)+1;c.fo=en.fo;en.odds=null;en.per=null;} /* its chance and its record against the dummies are measured again */ else{en.pr=PRACT;c.cfg.evoGens=PRACT;}}
+  else{if(ownsEgg(k))return;save.eggs.push(k);}
+  save.coins-=cost;store();trk('shop_buy',{item:k==='brain'?'brain'+en.bu:(k==='focus'?'focus'+en.fo:k),cost:cost,total:save.coins});SFX.buy();drawShop();if(k==='brain'||up){var bb=document.querySelector('#sh-body .shcard');if(bb)bb.classList.add('unitpop');}}
 function retire(){ // its card is measured now and never changes again
   var en=entry(),c=creature();if(!en||c.adult)return;closeSheet();c.card=E.weighIn(c);var rk=E.measure(c,80).skills,rq;en.csk={};for(rq in rk)en.csk[rq]=rk[rq];c.adult=true;en.card=c.card;en.due=0;en.grown=new Date().toISOString().slice(0,10);en.style=styleLine(en,c);en.rev=0;
   trk('retire',{cid:(en.seed>>>0)%100000,sp:en.sp,cycles:c.round,units:E.unitsOn(c),rating:c.card.rating,rung:en.rung||0,belt:en.belt||0});persist();if(canBreed())save.breed=save.cur;store();drawCard(true);}
@@ -2787,7 +2802,7 @@ function how(){
     '<li><b>Champions:</b> a creature that has won a cup can retire. Its card is measured and fixed, and you can raise an egg from it: a new creature of the same kind that starts with a faint copy of its habits and 2 brain units, not 1.</li>'+
     '<li><b>Challenges:</b> the card of a retired creature has Challenge a friend. It makes a link that carries the creature; their creature fights it best of three and they can send the result back. To take one up, open the link, or use Enter a challenge in the menu.</li>'+
     '<li><b>Breeding:</b> two of your creatures that have each won a cup can leave an egg, for coins, in the shop. It lands between its parents, with a small roll on each of health, hit, speed, reach and guard, takes its shape from one and its colours from the other, and starts with a faint mix of what both know. Both parents carry on.</li>'+
-    '<li><b>Coins</b> buy brain units and new kinds of egg in the shop. A creature hatches with 2 brain units and can have 4; each one lets it hold more of what you teach it. Finishing the league unlocks the next kind of egg free. An element is a look, not a power.</li>'+
+    '<li><b>Coins</b> buy brain units, upgrades and new kinds of egg in the shop. A creature hatches with 2 brain units and can have 4; each one lets it hold more of what you teach it. With a full brain it can buy Focus (it picks its best move more often) and long practice, both for good. Finishing the league unlocks the next kind of egg free. An element is a look, not a power.</li>'+
     '<li>With a keyboard: arrow keys to move, A to punch, S to kick, D to block.</li></ul>'+
     '<a class="back" href="../">← Noodle Games</a>');
 }
@@ -2903,7 +2918,7 @@ if(window.__DGTEST===true){
     draw:drawFighter,look:botLook,coins:function(n){if(n!==undefined){save.coins=n;store();}return save.coins;},retireNow:function(){var en=entry();en.cups=en.cups||[1,0,0];en.cups[0]=1;retire();},
     practiseNow:function(discard,stop,o0){var c=creature(),en=entry();pr={st:E.practiceBegin(c),hab:habits(c),before:E.measure(c,80),res:null};if(stop){pr.ri=rungIdx(en);pr.o0=o0!==undefined?o0:oddsOf(en,c);} /* o0: the chance it must not fall below (tests force a hold with 101) */ while(!E.practiceStep(c,pr.st)){}
       if(stop){showResult();return;}pr.res={after:E.measure(c,80),habit:''};if(discard)discardPractice();else keepPractice();},
-    home:function(){fight=null;drawHome();},body:function(){var c=creature();return c.body||null;},cross:function(){return save.cross||null;},chCode:function(){return chCode(entry(),creature());},chParse:function(s){var o=chParse(s);return o?{name:o.name,by:o.by,sp:o.sp,el:o.el,id:o.id,units:o.c.bu}:null;},chTake:function(s){return chTake(s);},pending:function(){return pr&&pr.res?{before:pr.before.wins,after:pr.res.after.wins,o0:pr.o0,o1:pr.res.o1,held:!!pr.res.held,part:pr.res.part||0,why:pr.res.why||null}:null;},
+    home:function(){fight=null;drawHome();},body:function(){var c=creature();return c.body||null;},cross:function(){return save.cross||null;},chCode:function(){return chCode(entry(),creature());},chParse:function(s){var o=chParse(s);return o?{name:o.name,by:o.by,sp:o.sp,el:o.el,id:o.id,units:o.c.bu,focus:o.c.fo||0}:null;},chTake:function(s){return chTake(s);},pending:function(){return pr&&pr.res?{before:pr.before.wins,after:pr.res.after.wins,o0:pr.o0,o1:pr.res.o1,held:!!pr.res.held,part:pr.res.part||0,why:pr.res.why||null}:null;},
     end:function(win){ // finish the current round through the real finish path, starting one if needed
     if(!entry())this.hatch();
       if(!fight||fight.done||(fight.kind!=='teach'&&fight.kind!=='battle')){var c=creature();if(c.adult)startWatch('dummy',true);else startTeach();}
@@ -2967,7 +2982,7 @@ function chCode(en,c){ // the creature as a code: a small header, then the weigh
   for(j=0;j<u;j++)for(i=0;i<NI;i++)v.push(net.w1[j*NI+i]);for(j=0;j<u;j++)v.push(net.b1[j]);
   for(k=0;k<NA;k++)for(j=0;j<u;j++)v.push(net.w2[k*NH+j]);for(k=0;k<NA;k++)v.push(net.b2[k]);for(k=0;k<NA;k++)v.push(net.temper[k]);
   var b=new Uint8Array(v.length*2);for(i=0;i<v.length;i++){q=Math.max(-32767,Math.min(32767,Math.round(v[i]*1000)));if(q<0)q+=65536;b[i*2]=q>>8;b[i*2+1]=q&255;}
-  return b64u(new TextEncoder().encode(JSON.stringify(en.mix?{v:CH_V,n:nm(en),by:clean(save.me),sp:en.sp,el:en.el,b:en.belt||0,u:u,id:chId(en),ps:en.psp||'',bd:STATS.map(function(x){return Math.round(statOf(en,x)*1000)/1000;})}:{v:CH_V,n:nm(en),by:clean(save.me),sp:en.sp,el:en.el,b:en.belt||0,u:u,id:chId(en)})))+'.'+b64u(b);}
+  return b64u(new TextEncoder().encode(JSON.stringify(en.mix?{v:CH_V,n:nm(en),by:clean(save.me),sp:en.sp,el:en.el,b:en.belt||0,u:u,f:en.fo||0,id:chId(en),ps:en.psp||'',bd:STATS.map(function(x){return Math.round(statOf(en,x)*1000)/1000;})}:{v:CH_V,n:nm(en),by:clean(save.me),sp:en.sp,el:en.el,b:en.belt||0,u:u,f:en.fo||0,id:chId(en)})))+'.'+b64u(b);}
 function chParse(str){ // a code or a whole link, from anyone: everything in it is checked before it is used
   try{str=String(str||'').trim();var m=str.match(/[#&?]c=([A-Za-z0-9_.\-]+)/);if(m)str=m[1];var p=str.split('.');if(p.length!==2||str.length>4000)return null;
     var h=JSON.parse(new TextDecoder().decode(ub64(p[0]))),b=ub64(p[1]),NI=E.NI,NA=E.NA,u=h.u|0,need=u*NI+u+NA*u+NA+NA,i,j,k,q,v=[],at=0;
@@ -2977,7 +2992,7 @@ function chParse(str){ // a code or a whole link, from anyone: everything in it 
     for(i=0;i<net.w1.length;i++)net.w1[i]=0;for(i=0;i<net.w2.length;i++)net.w2[i]=0;for(i=0;i<NH;i++)net.b1[i]=0;
     for(j=0;j<u;j++)for(i=0;i<NI;i++)net.w1[j*NI+i]=v[at++];for(j=0;j<u;j++)net.b1[j]=v[at++];
     for(k=0;k<NA;k++)for(j=0;j<u;j++)net.w2[k*NH+j]=v[at++];for(k=0;k<NA;k++)net.b2[k]=v[at++];for(k=0;k<NA;k++)net.temper[k]=Math.max(0.5,Math.min(1.5,v[at++]));
-    c.bu=u;c.adult=true;var look=h.sp;
+    c.bu=u;c.adult=true;var look=h.sp;if((h.f|0)>0)c.fo=Math.min(FOCUS_MAX,h.f|0);
     if(Array.isArray(h.bd)&&h.bd.length===5){var body={name:E.SPECIES[h.sp].name},LO2=[80,0.8,0.9,0.88,0.95],HI2=[132,1.16,1.26,1.14,1.16];for(i=0;i<5;i++){q=+h.bd[i];if(!isFinite(q))return null;body[STATS[i]]=Math.max(LO2[i],Math.min(HI2[i],q));}body.hp=Math.round(body.hp);c.body=body; // a bred body, held inside what breeding can make
       if(typeof h.ps==='string'&&Object.prototype.hasOwnProperty.call(E.SPECIES,h.ps)&&h.ps!==h.sp)look=h.sp+'+'+h.ps;}
     return {code:str,c:c,look:look,name:clean(h.n)||'Rival',by:clean(h.by),sp:h.sp,el:h.el,belt:Math.max(0,Math.min(5,h.b|0)),id:(h.id|0)>>>0};

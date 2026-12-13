@@ -1,7 +1,8 @@
 'use strict';
 // Variants for balance.js. patches are text swaps on the page's engine; cfg goes to hatch; gate is the page's check after practice.
 module.exports = {
-  live: { gate: 'rival', startUnits: 2, cfg: { step: 1, evoGens: 10 }, search: [0.5, 0.25] },   // as shipped 13 Dec 2026, about 18:20: full copying, 2 units, a part-way step when the whole one would lower the chance, ten rounds of practice
+  live: { gate: 'rival', startUnits: 2, cfg: { step: 1, evoGens: 10 }, search: [0.5, 0.25], shop: [['fo', 1, 400], ['gens', 15, 400], ['fo', 2, 600], ['fo', 3, 800]] },   // as shipped 13 Dec 2026, about 19:20: full copying, 2 units, the part-way step, ten rounds of practice, and Focus 1 to 3 and long practice bought in that order once the brain is full
+  v1820: { gate: 'rival', startUnits: 2, cfg: { step: 1, evoGens: 10 }, search: [0.5, 0.25] },   // as shipped about 18:20: the same without the upgrades
   v1705: { gate: 'rival', startUnits: 2, cfg: { step: 1 }, search: [0.5, 0.25] },   // as shipped about 17:05: the same with five rounds
   v1605: { gate: 'rival', startUnits: 2, cfg: { step: 1 } },   // as shipped at 16:05, without the part-way step
   before: { gate: 'rival' },   // 30% step, 1 unit at hatching (until 13 Dec 2026, 16:05)
@@ -31,9 +32,9 @@ Object.assign(module.exports, {
   sp4b: { gate: 'broad', startUnits: 2, cfg: { step: 1 }, sp: 'sp4', patches: [[LK, "sp4: { name: 'Lankit', hp: 90, hit: 0.92,"]] }
 });
 Object.assign(module.exports, {
-  live_sp2: { gate: 'rival', startUnits: 2, cfg: { step: 1, evoGens: 10 }, search: [0.5, 0.25], sp: 'sp2' },
-  live_sp3: { gate: 'rival', startUnits: 2, cfg: { step: 1, evoGens: 10 }, search: [0.5, 0.25], sp: 'sp3' },
-  live_sp4: { gate: 'rival', startUnits: 2, cfg: { step: 1, evoGens: 10 }, search: [0.5, 0.25], sp: 'sp4' }
+  live_sp2: { gate: 'rival', startUnits: 2, cfg: { step: 1, evoGens: 10 }, search: [0.5, 0.25], shop: [['fo', 1, 400], ['gens', 15, 400], ['fo', 2, 600], ['fo', 3, 800]], sp: 'sp2' },
+  live_sp3: { gate: 'rival', startUnits: 2, cfg: { step: 1, evoGens: 10 }, search: [0.5, 0.25], shop: [['fo', 1, 400], ['gens', 15, 400], ['fo', 2, 600], ['fo', 3, 800]], sp: 'sp3' },
+  live_sp4: { gate: 'rival', startUnits: 2, cfg: { step: 1, evoGens: 10 }, search: [0.5, 0.25], shop: [['fo', 1, 400], ['gens', 15, 400], ['fo', 2, 600], ['fo', 3, 800]], sp: 'sp4' }
 });
 
 // ---- round two (13 Dec 2026, about 16:35): candidates against the targets ----
@@ -74,8 +75,7 @@ Object.assign(module.exports, { live_k: mk({ search: [0.5, 0.25], patches: [[KV,
 
 // ---- round four (about 18:40): permanent upgrades Alec asked about: more practice rounds, and Focus ----
 // Focus: the chance of each move is its score times a share of (score / best score), so the favourite takes more of the choices. 1: half-way to squared, 2: squared, 3: cubed.
-const FOCUSP = [["for (k = 0; k < NA; k++) { q = o[k] > 0 ? o[k] : 0; out[k] = q * c.net.temper[k] + c.cfg.floor; total += out[k]; }",
-  "var fm = 0, fr; if (c.fo) for (k = 0; k < NA; k++) if (o[k] > fm) fm = o[k];\n    for (k = 0; k < NA; k++) { q = o[k] > 0 ? o[k] : 0; if (c.fo && fm > 0) { fr = q / fm; q = c.fo === 1 ? q * (0.5 + 0.5 * fr) : (c.fo === 2 ? q * fr : q * fr * fr); } out[k] = q * c.net.temper[k] + c.cfg.floor; total += out[k]; }"]];
+const FOCUSP = [];   // Focus is in the page's engine since about 19:20 (c.fo), so no patch is needed
 const L10 = { gate: 'rival', startUnits: 2, cfg: { step: 1, evoGens: 10 }, search: [0.5, 0.25] }, mk10 = (o) => Object.assign({}, L10, o, { cfg: Object.assign({}, L10.cfg, o.cfg || {}) });
 Object.assign(module.exports, {
   gens15: mk10({ cfg: { evoGens: 15 } }), gens20: mk10({ cfg: { evoGens: 20 } }),

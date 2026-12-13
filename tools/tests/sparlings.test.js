@@ -243,6 +243,18 @@ test('GIVEN the part-way step (13 Dec 2026)', async (t) => {
   });
 });
 
+test('GIVEN Focus, a bought upgrade (13 Dec 2026)', async (t) => {
+  await t.test('WHEN a creature has Focus THEN its favourite move takes more of the choices at each level, the chances still add up to one, and a creature without it is unchanged', () => {
+    const c = E.hatch('sp1', 'fire', 21, { rounds: 1e9 }); c.bu = 4;
+    for (let k = 0; k < 3; k++) { const s = E.teachBegin(c, 'fire', k, 'kicker'), pol = E.LADDER.boxer(), r = E.rng(k + 1); while (!s.w.over) E.teachTick(s, pol(s.w, 0, r)); E.teachCommit(s); }
+    E.learn(c, 40);
+    const x = c.xs.slice(0, E.NI), top = [], base = Array.from(E.chancesAt(c, x, 0, new Float64Array(E.NA)));
+    for (const fo of [0, 1, 2, 3]) { c.fo = fo; const p = Array.from(E.chancesAt(c, x, 0, new Float64Array(E.NA))); assert.ok(Math.abs(p.reduce((a, b) => a + b, 0) - 1) < 1e-9); top.push(Math.max(...p)); if (!fo) assert.deepStrictEqual(p, base); }
+    assert.ok(top[1] > top[0] && top[2] > top[1] && top[3] > top[2], 'the favourite grows: ' + top.map((v) => v.toFixed(3)).join(' '));
+    delete c.fo; assert.deepStrictEqual(Array.from(E.chancesAt(c, x, 0, new Float64Array(E.NA))), base);
+  });
+});
+
 test('GIVEN the quick loop (12 Dec 2026)', async (t) => {
   await t.test('WHEN a creature has bought brain units THEN it works with exactly that many, whatever its age, and never grows up by itself', () => {
     const c = E.hatch('sp1', 'fire', 12, { rounds: 1e9 }); c.bu = 5;
