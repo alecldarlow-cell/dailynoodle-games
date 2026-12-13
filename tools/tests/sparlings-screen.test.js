@@ -39,7 +39,7 @@ test('Sparlings: hatch, train, reload, compete and step back on a phone-sized sc
     await ev('__dg.end(true)');
     assert.strictEqual(await ev('__ev.filter(e=>e==="game_end").length'), 1, 'one game_end for one bout');
     assert.strictEqual(await ev('__dg.save().list.length'), 1, 'a creature was hatched');
-    assert.strictEqual(await ev('__dg.save().list[0].bu'), 1, 'it hatches with one brain unit');
+    assert.strictEqual(await ev('__dg.save().list[0].bu'), 2, 'it hatches with two brain units');
 
     // teach, practise, and land on the result screen
     await ev('(()=>{__dg.teachAuto("boxer");__dg.home();})()');

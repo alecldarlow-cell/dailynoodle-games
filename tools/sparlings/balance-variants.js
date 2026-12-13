@@ -1,7 +1,8 @@
 'use strict';
 // Variants for balance.js. patches are text swaps on the page's engine; cfg goes to hatch; gate is the page's check after practice.
 module.exports = {
-  live: { gate: 'rival' },
+  live: { gate: 'rival', startUnits: 2, cfg: { step: 1 } },   // as shipped 13 Dec 2026, 16:05
+  before: { gate: 'rival' },   // 30% step, 1 unit at hatching (until 13 Dec 2026, 16:05)
   nogate: { gate: 'none' },
   broad: { gate: 'broad' },
   step1: { gate: 'rival', cfg: { step: 1 } },

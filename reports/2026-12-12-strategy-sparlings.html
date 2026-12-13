@@ -428,7 +428,7 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
     sp1: { name: 'Ombly', hp: 96, hit: 1, speed: 1, reach: 1, guard: 1 },         // 3 3 3 3 3
     sp2: { name: 'Dorbel', hp: 125, hit: 1.1, speed: 0.95, reach: 0.92, guard: 1.1 }, // 5 1 2 3 4
     sp3: { name: 'Kivit', hp: 90, hit: 0.96, speed: 1.2, reach: 1, guard: 1 },      // 2 5 3 2 3
-    sp4: { name: 'Lankit', hp: 85, hit: 0.85, speed: 1, reach: 1.08, guard: 1 }      // 2 3 5 2 3
+    sp4: { name: 'Lankit', hp: 90, hit: 0.92, speed: 1, reach: 1.08, guard: 1 }      // 2 3 5 2 3
   };
   var PLAIN = { name: 'Plain', hp: 100, hit: 1, speed: 1, reach: 1, guard: 1 };
 
@@ -1627,7 +1627,8 @@ function load(){try{var s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(
   var keep=save.list.filter(function(e){return e&&e.g===2});if(keep.length!==save.list.length){save.legacy=save.list.length-keep.length;save.list=keep;save.cur=keep.length?0:-1;}
   save.list.forEach(function(e){if(e.per&&e.per.length!==E.LADDER_NAMES.length){e.per=null;e.perN=null;}});
   save.coins=save.coins||0;if(!s.cx)save.coins=Math.round(save.coins*2.5);save.cx=2; // coins were scaled by 2.5 on 13 Dec 2026: balances earned before then are scaled once
-  if(!s.bx){var OLDB=[260,350,440,575,700,875,1100,1300];save.list.forEach(function(e){var u=e.bu||4,j;if(u>4&&!e.card){for(j=Math.max(4,e.par?6:4);j<u;j++)save.coins+=OLDB[j-4];e.bu=4;e.odds=null;}});save.bx=1;} // the brain is 4 units since 13 Dec 2026 (units 5 to 12 measured no gain): those bought are refunded at what they cost
+  if(!s.bx){var OLDB=[260,350,440,575,700,875,1100,1300];save.list.forEach(function(e){var u=e.bu||4,j;if(u>4&&!e.card){for(j=Math.max(4,e.par?6:4);j<u;j++)save.coins+=OLDB[j-4];e.bu=4;e.odds=null;}});save.bx=1;}
+  if(!s.b2){save.list.forEach(function(e){if(!e.card&&e.bu===1){e.bu=2;e.odds=null;}});save.b2=1;} // creatures hatch with 2 units since 13 Dec 2026 (balance run: one unit cannot hold block-then-hit-back): 1-unit creatures get the second free // the brain is 4 units since 13 Dec 2026 (units 5 to 12 measured no gain): those bought are refunded at what they cost
   if(!save.eggs){save.eggs=['sp1'];save.list.forEach(function(e){if(save.eggs.indexOf(e.sp)<0)save.eggs.push(e.sp);});}
   save.list.forEach(function(e){if(!e.card&&!e.bu)e.bu=E.DEFAULTS.units[Math.min(e.round||0,E.DEFAULTS.units.length-1)];});
   save.fv=4;}}catch(e){}}
@@ -1859,12 +1860,12 @@ function weakest(sk){var i,low=0;for(i=1;i<SKL.length;i++)if(sk[SKL[i][0]]<sk[SK
 function weakLine(sk){var i=weakest(sk);return 'Weakest skill: '+SKL[i][1]+' '+sk[SKL[i][0]]+'. '+SKL[i][2];}
 var OPEN_AT=3;
 /* ---------- the quick loop (12 Dec 2026): fight, practise, one ranked bout, paid in coins ---------- */
-var PAY={ch:50,loss:15,win:50,first:50,belt:75,cup:[375,750,1500]},BRAIN_COST=[150,300,500],BRAIN_MAX=4,BRAIN_START=1,EGG_COST={sp2:1500,sp3:2500,sp4:4000},BREED_AT=1,BRED_UNITS=2,BRED_MIX=0.35,SPAN=12;
+var PAY={ch:50,loss:15,win:50,first:50,belt:75,cup:[375,750,1500]},BRAIN_COST=[150,300,500],BRAIN_MAX=4,BRAIN_START=2,EGG_COST={sp2:1500,sp3:2500,sp4:4000},BREED_AT=1,BRED_UNITS=3,BRED_MIX=0.35,SPAN=12;
 function coinTag(n){return '<span class="coin">'+coinSvg(16)+' '+n+'</span>';}
 function coinSvg(sz){return '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-3px"><circle cx="12" cy="12" r="9.5" fill="#FFD23F" stroke="#0a0f18" stroke-width="1.6"/><circle cx="12" cy="12" r="5.6" fill="none" stroke="#B98300" stroke-width="1.6"/></svg>';}
 function pay(n,why){save.coins=(save.coins||0)+n;store();trk('coins',{n:n,why:why,total:save.coins});}
 function units(en){return en.bu||4;}
-function brainCost(en){var u=units(en);return u>=BRAIN_MAX?0:BRAIN_COST[u-1];} // a creature hatches with 1 unit; units 2, 3 and 4 are bought and each really helps (bot runs: 45-60, 72-77, 81-85, 78-87% ladder wins); more than 4 adds nothing
+function brainCost(en){var u=units(en);return u>=BRAIN_MAX?0:BRAIN_COST[u-1];} // a creature hatches with 2 units (since 13 Dec 2026; was 1); units 3 and 4 are bought and each really helps (bot runs: 45-60, 72-77, 81-85, 78-87% ladder wins); more than 4 adds nothing
 function ownsEgg(k){return (save.eggs||['sp1']).indexOf(k)>=0;}
 var EGG_ORDER=['sp1','sp2','sp3','sp4'];
 function freeEggFor(sp){var i=EGG_ORDER.indexOf(sp),k;for(k=i+1;k<EGG_ORDER.length;k++)if(!ownsEgg(EGG_ORDER[k]))return EGG_ORDER[k];return null;} // Alec, 13 Dec 2026: finishing the league unlocks the next egg free (Ombly, Dorbel, Kivit, Lankit); eggs can still be bought sooner
@@ -1936,7 +1937,7 @@ function drawPartners(){
     h+='<button class="pick'+(k===rec?' sel':'')+'" data-drill="'+k+'"'+(ok?'':' disabled')+'>'+lookTag('sp1','air',k)+'<span><b>'+FOES[k][0]+'</b><span>'+(ok?'Teaches '+SKILL_OF[k].map(skName).join(' and ')+'. '+FOES[k][1]+'.'+(k==='rusher'&&c.round>=SHARP_AT?' It is sharper now: it sometimes guards a kick and hits back.':'')+(n2?' '+nm(en)+' wins '+(rec2%1?rec2.toFixed(1):rec2)+' of '+n2+'.':''):'Opens after training '+OPEN_AT+'.')+'</span>'+(ok?tags:'')+'</span></button>';}
   var okS=isOpen('self',c);h+='<button class="pick '+en.el+'" data-drill="self"'+(okS?'':' disabled')+'>'+lookTag(asp(en),en.el,0)+'<span><b>Spar with '+nm(en)+'</b><span>'+(okS?'Fight your own creature and see what it has learned.':'Opens after training '+OPEN_AT+'.')+'</span></span></button></div>';
   $('pt-body').innerHTML=h;show('partner');thumbs();if(en.sk)spider($('pt-star'),null,en.sk);}
-var meFrom='home',LEASH=0.97,SHARP_AT=3,STEP=0.3; // each training moves the brain 30% of the way to what practice found (Alec, 13 Dec 2026: more consistent progress, even if shallower)
+var meFrom='home',LEASH=0.97,SHARP_AT=3,STEP=1; // a training takes in all of what practice found (balance run, 13 Dec 2026: the 30% step, Alec's earlier choice, lost a good Kicker lesson in the blend; he chose full copying)
 function drawMe(career){ // the creature's own page: skills, brain, record, and how a champion's egg is raised (Alec: not clear how to reach the card and brain, or raise an egg)
   var en=entry(),c=creature();if(!en){drawHatch();return;}if(c.adult&&en.card){drawCard();return;}
   if(view==='home'||view==='partner'||view==='shop')meFrom=view;else if(view==='fight')meFrom='home';
@@ -2775,7 +2776,7 @@ function how(){
     '<li><b>Champions:</b> a creature that has won a cup can retire. Its card is measured and fixed, and you can raise an egg from it: a new creature of the same kind that starts with a faint copy of its habits and 2 brain units, not 1.</li>'+
     '<li><b>Challenges:</b> the card of a retired creature has Challenge a friend. It makes a link that carries the creature; their creature fights it best of three and they can send the result back. To take one up, open the link, or use Enter a challenge in the menu.</li>'+
     '<li><b>Breeding:</b> two of your creatures that have each won a cup can leave an egg, for coins, in the shop. It lands between its parents, with a small roll on each of health, hit, speed, reach and guard, takes its shape from one and its colours from the other, and starts with a faint mix of what both know. Both parents carry on.</li>'+
-    '<li><b>Coins</b> buy brain units and new kinds of egg in the shop. A creature hatches with 1 brain unit and can have 4; each one lets it hold more of what you teach it. An element is a look, not a power.</li>'+
+    '<li><b>Coins</b> buy brain units and new kinds of egg in the shop. A creature hatches with 2 brain units and can have 4; each one lets it hold more of what you teach it. Finishing the league unlocks the next kind of egg free. An element is a look, not a power.</li>'+
     '<li>With a keyboard: arrow keys to move, A to punch, S to kick, D to block.</li></ul>'+
     '<a class="back" href="../">← Noodle Games</a>');
 }
