@@ -2506,13 +2506,13 @@ function tickPractice(now){
   if(done&&now-pr.t0>(save.rm?1500:5000/spdOf())){$('f-spd').style.display='none';showResult();}
 }
 function showResult(){ // practice is over: measure it, keep it (or, if it made things worse on both counts, keep the habits it had), then show one result screen
-  var en=entry(),c=creature(),a,h2,i,best=-1,gain=0.08,o1=oddsNow(c,pr.ri),held=false,part=0,full,ob;
-  if(o1<pr.o0){full=c.net; // the whole step would lower its chance: try half of it, then a quarter, before giving the lesson up (balance run, 13 Dec 2026: trainings that change nothing fell from about 45-60% to 25-38%, with wins against the five dummies level or better)
+  var en=entry(),c=creature(),a,h2,i,best=-1,gain=0.08,o1=oddsNow(c,pr.ri),held=false,part=0,full,ob,why=null,tr=en.tr;
+  if(o1<pr.o0){full=c.net;why={like:Math.round(100*E.likeness(c)),lost:!!(tr&&tr.o.length&&!tr.w),foe:tr&&tr.o.length?tr.o[tr.o.length-1]:''}; // the whole step would lower its chance: try half of it, then a quarter, before giving the lesson up (balance run, 13 Dec 2026: trainings that change nothing fell from about 45-60% to 25-38%, with wins against the five dummies level or better)
     for(i=0;i<PART.length&&!part;i++){c.net=E.blendNet(pr.st.champ,full,PART[i]);ob=oddsNow(c,pr.ri);if(ob>=pr.o0){o1=ob;part=PART[i];}else c.net=full;}}
   a=E.measure(c,80);h2=habits(c);
   for(i=0;i<h2.length;i++)if(h2[i]-pr.hab[i]>gain){gain=h2[i]-pr.hab[i];best=i;}
   if(o1<pr.o0){c.net=pr.st.champ;a=pr.before;o1=pr.o0;held=true;best=-1;} // a training never lowers its chance against the next rival (Alec, 13 Dec 2026: reductions are defeating): it keeps the form it had, and the lesson stays in what it has been shown
-  pr.res={after:a,habit:best>=0?'It now '+HABITS[best][0]+' more often.':'It fights a little more like you.',o1:o1,held:held,part:part};
+  pr.res={after:a,habit:best>=0?'It now '+HABITS[best][0]+' more often.':'It fights a little more like you.',o1:o1,held:held,part:part,why:why};
   commitPractice(!held);
   if(c.adult){pr=null;fight=null;drawCard(true);return;}
   en.odds={k:'L9n'+ODDS_N+':'+c.round+':'+rungIdx(en)+':'+E.unitsOn(c)+':'+(en.seed>>>0),v:pr.ri===rungIdx(en)?o1:oddsNow(c,rungIdx(en))};store();
@@ -2520,6 +2520,13 @@ function showResult(){ // practice is over: measure it, keep it (or, if it made 
 }
 // The result: the creature climbs the ladder of rivals first, then the numbers appear, then the player keeps or discards.
 var res={t:0,from:0,to:0,done:true,at:0};
+var LIKE_LOW=60; // bot teachers (13 Dec 2026): a steady one is followed 64-81% of the time, a sloppy or erratic one 48-61%
+function heldWhy(w,en){ // why a practice was held, from what the game can measure: a lost lesson, lessons that pull apart, or nothing new to copy
+  if(!w)return 'It still remembers what you showed it: try another bout, or a different partner.';
+  var foe=w.foe&&FOES[w.foe]?'the '+FOES[w.foe][0]:(w.foe==='self'?'its copy':'your partner');
+  if(w.lost)return '<b>Why:</b> you lost to '+foe+' this time, and it copies how you fight. Win the bout and it has something better to copy.';
+  if(w.like<LIKE_LOW)return '<b>Why:</b> what you have shown it pulls in different directions: it can follow only '+w.like+'% of your decisions. Answer the same situation the same way each time.';
+  return '<b>Why:</b> it already fights much as you do (it follows '+w.like+'% of your decisions), so more of the same adds little. Show it something new: a partner it still loses to, or its weakest skill.';}
 function focusLine(pr,a){var k=pr.focus,b0=pr.before.skills[k],b1=a.skills[k];
   return 'You showed it '+shownTxt(pr.shownN||0,k)+'. '+skName(k)+' '+b0+' → <b>'+b1+'</b>'+(b1>b0?'.':(b1<b0?(pr.res&&pr.res.o1>pr.o0?': that slipped this time, though it got better overall.':': that slipped this time.'):': no change yet.'));}
 function drawResult(skip){
@@ -2529,7 +2536,7 @@ function drawResult(skip){
     '<div class="oddcard"><div class="orow"><span>Chance to beat '+o.name+'</span><span><span class="dim" style="font-size:18px">'+o0+'%</span> <span style="color:'+(up?'var(--good)':'var(--dim)')+'">→</span> <span class="ov" id="r-ov" style="color:'+(up?'var(--good)':(dn?'var(--bad)':'var(--el)'))+'">'+(up&&!skip&&!save.rm?o0:o1)+'%</span></span></div>'+
       '<div class="obar"><i id="r-ob" class="'+(up?'up':'')+'" style="width:'+o0+'%"></i>'+(up?'<i class="was" style="width:'+o0+'%"></i>':'')+'</div></div>'+
     (r.belt?'<div class="beltnew"><i style="background:'+BELTS[en.belt][1]+'"></i><span><b>New belt: '+BELTS[en.belt][0]+'</b><br><span class="small dim">+'+PAY.belt+' coins · it wears it from now on</span></span></div>':'')+
-    '<div class="oddcard"><span class="lab" style="margin:0">What changed</span><span class="small">'+(r.held?'This practice did not make '+nm(en)+' better against '+o.name+', so it kept the form it had. It still remembers what you showed it: try another bout, or a different partner.':r.habit+(r.part?' It took this lesson in part: the whole of it at once would have made it worse against '+o.name+'.':'')+(dn?' It got better against the training dummies but a little worse against '+o.name+'.':''))+'</span>'+
+    '<div class="oddcard"><span class="lab" style="margin:0">What changed</span><span class="small">'+(r.held?'This practice did not make '+nm(en)+' better against '+o.name+', so it kept the form it had. '+heldWhy(r.why,en):r.habit+(r.part?' It took this lesson in part: the whole of it at once would have made it worse against '+o.name+'.':'')+(dn?' It got better against the training dummies but a little worse against '+o.name+'.':''))+'</span>'+
       (pr.focus?'<span class="small">'+focusLine(pr,a)+'</span>':'')+'<span class="small dim">'+weakLine(a.skills)+'</span></div>';
   var skc='<div class="oddcard" style="flex-direction:row;align-items:center;gap:10px"><canvas id="r-star"></canvas><div class="col" style="gap:4px;align-items:flex-start"><span class="lab" style="margin:0">Skills</span><span class="small dim">Dotted: before. Solid: now.</span><button class="linkbtn" data-act="rdetails">All details</button><button class="linkbtn" data-act="brain">Its brain</button></div></div>',wide=innerWidth>innerHeight&&innerHeight<=540;
   $('r-sk').innerHTML=wide?skc:'';if(!wide)$('r-info').innerHTML+=skc;
@@ -2895,7 +2902,7 @@ if(window.__DGTEST===true){
     draw:drawFighter,look:botLook,coins:function(n){if(n!==undefined){save.coins=n;store();}return save.coins;},retireNow:function(){var en=entry();en.cups=en.cups||[1,0,0];en.cups[0]=1;retire();},
     practiseNow:function(discard,stop,o0){var c=creature(),en=entry();pr={st:E.practiceBegin(c),hab:habits(c),before:E.measure(c,80),res:null};if(stop){pr.ri=rungIdx(en);pr.o0=o0!==undefined?o0:oddsOf(en,c);} /* o0: the chance it must not fall below (tests force a hold with 101) */ while(!E.practiceStep(c,pr.st)){}
       if(stop){showResult();return;}pr.res={after:E.measure(c,80),habit:''};if(discard)discardPractice();else keepPractice();},
-    home:function(){fight=null;drawHome();},body:function(){var c=creature();return c.body||null;},cross:function(){return save.cross||null;},chCode:function(){return chCode(entry(),creature());},chParse:function(s){var o=chParse(s);return o?{name:o.name,by:o.by,sp:o.sp,el:o.el,id:o.id,units:o.c.bu}:null;},chTake:function(s){return chTake(s);},pending:function(){return pr&&pr.res?{before:pr.before.wins,after:pr.res.after.wins,o0:pr.o0,o1:pr.res.o1,held:!!pr.res.held,part:pr.res.part||0}:null;},
+    home:function(){fight=null;drawHome();},body:function(){var c=creature();return c.body||null;},cross:function(){return save.cross||null;},chCode:function(){return chCode(entry(),creature());},chParse:function(s){var o=chParse(s);return o?{name:o.name,by:o.by,sp:o.sp,el:o.el,id:o.id,units:o.c.bu}:null;},chTake:function(s){return chTake(s);},pending:function(){return pr&&pr.res?{before:pr.before.wins,after:pr.res.after.wins,o0:pr.o0,o1:pr.res.o1,held:!!pr.res.held,part:pr.res.part||0,why:pr.res.why||null}:null;},
     end:function(win){ // finish the current round through the real finish path, starting one if needed
     if(!entry())this.hatch();
       if(!fight||fight.done||(fight.kind!=='teach'&&fight.kind!=='battle')){var c=creature();if(c.adult)startWatch('dummy',true);else startTeach();}

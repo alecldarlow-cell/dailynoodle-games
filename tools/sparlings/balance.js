@@ -15,7 +15,11 @@ const i0 = page.indexOf('CUPR=[') + 5; let d = 0, j = i0; for (; j < page.length
 const CUPR = JSON.parse(page.slice(i0, j + 1));
 const live = [];
 function rival(i) { if (!live[i]) { const o = CUPR[i], c = E.hatch(o.sp, o.el, o.seed); E.netFromJSON(c, o.net); c.adult = true; if (o.hp) { c.body = Object.assign({}, E.SPECIES[o.sp]); c.body.hp = Math.round(c.body.hp * o.hp); } live[i] = c; } return live[i]; }
-function odds(c, i, n) { const r = rival(i); let w = 0; for (let k = 0; k < n; k++) { const b = E.battle(r, c, 90001 + k * 7919); w += b.winner === 1 ? 1 : (b.winner === -1 ? 0.5 : 0); } return Math.round(100 * w / n); }
+// V.tire: a rival that has just beaten this creature comes back a little worn (that share of its health for each loss on the rung, up to V.tireCap), so a weaker trainer needs more bouts, not better luck
+const tiredCache = {};
+function tired(i, losses) { const cut = V.tire ? Math.min(V.tireCap || 0.2, V.tire * losses) : 0; if (!cut) return rival(i); const k = i + ':' + cut.toFixed(3);
+  if (!tiredCache[k]) { const b = rival(i), c = Object.create(b); c.body = Object.assign({}, E.fighterOf(b).body); c.body.hp = Math.round(c.body.hp * (1 - cut)); tiredCache[k] = c; } return tiredCache[k]; }
+function odds(c, i, n, losses) { const r = tired(i, losses || 0); let w = 0; for (let k = 0; k < n; k++) { const b = E.battle(r, c, 90001 + k * 7919); w += b.winner === 1 ? 1 : (b.winner === -1 ? 0.5 : 0); } return Math.round(100 * w / n); }
 
 // ---------- a human teacher ----------
 // lag: ticks between what happens and the thumb (20 ticks a second); slip: chance a decision is a wrong press held a while
@@ -53,7 +57,7 @@ function raise(rep) {
   const sp = V.sp || 'sp1', el = ['fire', 'water', 'earth', 'air'][rep % 4];
   const c = E.hatch(sp, el, E.mix(rep, 4242), Object.assign({ rounds: 1e9, step: 0.3, leash: 0.97 }, V.cfg || {}));
   c.bu = V.startUnits || 1; c.grow = true;
-  let part = 0, rankN = 0, rankW = 0, rung = 0, top = 0, coins = 0, belt = 0, m = E.measure(c, 80), teachWins = 0, teachN = 0;
+  let lost = 0, part = 0, rankN = 0, rankW = 0, rung = 0, top = 0, coins = 0, belt = 0, m = E.measure(c, 80), teachWins = 0, teachN = 0;
   const rows = [];
   for (let t = 0; t < T; t++) {
     // partner: Alec's habit, the open dummy it does worst against (the All-rounder opens after training 3)
@@ -68,7 +72,7 @@ function raise(rep) {
       teachN++; if (s.w.winner === 0) teachWins++;
       fresh += s.taught; E.teachCommit(s);
     }
-    const ri = Math.min(CUPR.length - 1, rung), o0 = odds(c, ri, ODDS_N), w0 = m.wins;
+    const ri = Math.min(CUPR.length - 1, rung), o0 = odds(c, ri, ODDS_N, lost), w0 = m.wins;
     if (V.fresh) { c.fresh = Math.min(fresh, c.nEx); c.freshW = V.fresh; }   // the newest lesson is gone over V.fresh more times in each pass (needs the fresh patch)
     if (V.focus) c.focus = partner;                       // practice is judged twice more on the partner just fought (needs the focus patch)
     if (V.judge) c.judge = (cc, salt) => {                // practice is also judged on V.judge bouts against the next ranked rival (needs the judge patch)
@@ -78,10 +82,11 @@ function raise(rep) {
     const st = E.practiceBegin(c);
     while (!E.practiceStep(c, st)) { /* slices */ }
     E.endRound(c);
-    let a = E.measure(c, 80), o1 = odds(c, ri, ODDS_N), held = false;
+    let a = E.measure(c, 80), o1 = odds(c, ri, ODDS_N, lost), held = false;
+    const likeNew = a.like, tw0 = teachWins;   // how closely the practised brain matches everything it has been shown
     if (V.gate === 'rival' && o1 < o0 && V.search) {       // practice lowered the chance: try part of the way before giving up
       const full = c.net;
-      for (const f of V.search) { c.net = blend(st.champ, full, f); const o = odds(c, ri, ODDS_N); if (o >= o0) { o1 = o; a = E.measure(c, 80); part++; break; } c.net = full; }
+      for (const f of V.search) { c.net = blend(st.champ, full, f); const o = odds(c, ri, ODDS_N, lost); if (o >= o0) { o1 = o; a = E.measure(c, 80); part++; break; } c.net = full; }
     }
     if (V.gate === 'rival' && o1 < o0) held = true;
     if (V.gate === 'broad' && (o1 + a.wins) < (o0 + w0) - (V.gateSlack || 0)) held = true;
@@ -90,16 +95,16 @@ function raise(rep) {
     // ranked bouts: one a training (RANK=every, the default), or only while the chance shown is over 50% (RANK=odds50, up to 4 a training)
     let lossPaid = false, fought = 0, won = 0;
     for (let k = 0; k < 4; k++) {
-      const rj = Math.min(CUPR.length - 1, rung), oj = k === 0 ? o1 : odds(c, rj, ODDS_N);
+      const rj = Math.min(CUPR.length - 1, rung), oj = k === 0 ? o1 : odds(c, rj, ODDS_N, lost);
       if (RANK === 'every' ? k > 0 : oj <= 50) break;
-      const b = E.battle(rival(rj), c, E.mix(rep * 77 + t * 5 + k, 31)), win = b.winner === 1;
+      const b = E.battle(tired(rj, lost), c, E.mix(rep * 77 + t * 5 + k, 31)), win = b.winner === 1;
       fought++; if (win) won++;
-      if (win) { coins += PAY.win; if (rung >= top) { coins += PAY.first; top = rung + 1; } rung++; } else { if (!lossPaid) coins += PAY.loss; lossPaid = true; if (RANK !== 'every') break; }
+      if (win) { coins += PAY.win; if (rung >= top) { coins += PAY.first; top = rung + 1; } rung++; lost = 0; } else { if (b.winner === 0) lost++; if (!lossPaid) coins += PAY.loss; lossPaid = true; if (RANK !== 'every') break; }
     }
     rankN += fought; rankW += won;
     const nb = m.beaten > belt ? m.beaten : belt; if (nb > belt) { coins += PAY.belt * (nb - belt); belt = nb; }
     while (c.bu < 4 && coins >= BRAIN_COST[c.bu - 1]) { coins -= BRAIN_COST[c.bu - 1]; c.bu++; }
-    rows.push({ t: t + 1, partner, per: m.per.slice(), wins: m.wins, sk: [m.skills.punch, m.skills.kick, m.skills.defence, m.skills.movement, m.skills.counters], o0, o1, held, rung, units: c.bu, coins, rankN, rankW, part });
+    rows.push({ t: t + 1, partner, per: m.per.slice(), wins: m.wins, sk: [m.skills.punch, m.skills.kick, m.skills.defence, m.skills.movement, m.skills.counters], o0, o1, held, rung, units: c.bu, coins, rankN, rankW, part, like: likeNew });
   }
   return { rep, rows, teach: teachWins / teachN };
 }

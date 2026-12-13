@@ -62,3 +62,10 @@ Object.assign(module.exports, {
 Object.assign(module.exports, { gens10search: mk({ search: [0.5, 0.25], cfg: { evoGens: 10 } }) });
 
 Object.assign(module.exports, { drop: mk({ search: [0.5, 0.25], drop: 1 }), dropnosearch: mk({ drop: 1 }) });
+// ---- round three (about 17:35): Kivit's body, and ten rounds of practice across skills ----
+const KV = "sp3: { name: 'Kivit', hp: 90, hit: 0.96,";
+Object.assign(module.exports, {
+  sp3a: mk({ search: [0.5, 0.25], sp: 'sp3', patches: [[KV, "sp3: { name: 'Kivit', hp: 94, hit: 0.98,"]] }),
+  sp3b: mk({ search: [0.5, 0.25], sp: 'sp3', patches: [[KV, "sp3: { name: 'Kivit', hp: 96, hit: 1,"]] })
+});
+Object.assign(module.exports, { tire4: mk({ search: [0.5, 0.25], tire: 0.04, tireCap: 0.2 }), tire6: mk({ search: [0.5, 0.25], tire: 0.06, tireCap: 0.3 }) });
