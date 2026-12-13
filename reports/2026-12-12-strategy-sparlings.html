@@ -2659,7 +2659,7 @@ function cardFrame(dt){
 }
 function drawList(){var h='';
   for(var i=0;i<save.list.length;i++){var o=save.list[i];
-    h+='<button class="pick '+o.el+(i===save.cur?' sel':'')+'" data-cur="'+i+'">'+lookTag(asp(o),o.el,0)+'<span><b>'+nm(o)+' '+trophies(o)+'</b><span>'+SP[o.sp].n+' · '+EL[o.el]+' · '+beltName(o)+'. '+(o.card?'Adult. Won '+(o.w||0)+', lost '+(o.l||0):'Training '+((o.round||0)+1)+' of '+E.DEFAULTS.rounds)+'.</span></span></button>';}
+    h+='<button class="pick '+o.el+(i===save.cur?' sel':'')+'" data-cur="'+i+'">'+lookTag(asp(o),o.el,0)+'<span><b>'+nm(o)+' '+trophies(o)+'</b><span>'+SP[o.sp].n+' · '+EL[o.el]+' · '+beltName(o)+'. '+(o.card?'Adult. Won '+(o.w||0)+', lost '+(o.l||0):((o.round||0)===1?'Trained once':'Trained '+(o.round||0)+' times')+' · '+rungName(o))+'.</span></span></button>';}
   $('pk-list').innerHTML=h||'<p class="dim">No creatures yet.</p>';setEl(entry()?entry().el:'water');show('list');}
 
 /* ---------- the brain: a picture of the creature's own network ---------- */
