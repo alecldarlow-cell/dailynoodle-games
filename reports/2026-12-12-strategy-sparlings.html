@@ -335,6 +335,11 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
   <div class="grow scroll col" id="m-body"></div>
 </section>
 
+<section class="screen" id="s-ch">
+  <div class="top"><h2 id="ch-title"></h2><button class="icon" data-act="home" aria-label="Back">✕</button></div>
+  <div class="grow scroll col" id="ch-body"></div>
+</section>
+
 <section class="screen" id="s-shop">
   <div class="top"><h2>Shop</h2><div class="hnav"><span id="sh-coins" class="shbal"></span><button class="icon" data-act="home" aria-label="Back">✕</button></div></div>
   <div class="grow scroll col" id="sh-body"></div>
@@ -1836,7 +1841,7 @@ function goBack(){
   if(view==='me'){act('mex');return true;}
   if(view==='result'){act('rhome');return true;}
   if(view==='fight'){if(fight&&fight.kind==='practice'&&!fight.done)return true;quitFight();return true;} // practice takes a few seconds and cannot be left half done
-  if(view==='partner'||view==='shop'||view==='foes'||view==='list'||(view==='hatch'&&save.list.length)){pr=null;fight=null;drawHome();return true;}
+  if(view==='partner'||view==='shop'||view==='foes'||view==='list'||view==='ch'||(view==='hatch'&&save.list.length)){pr=null;fight=null;drawHome();return true;}
   return false;}
 function navSync(){if((!atRoot()||sheetOn())&&!navPushed){try{history.pushState({dn:1},'');navPushed=true;}catch(e){}}} // the spare entry is never popped by the game itself: doing that raced with the next screen's push
 addEventListener('popstate',function(){navPushed=false;if(goBack())navSync();else{try{history.back();}catch(e){}}}); // back on the yard with a spare entry left over: go on out, as the player meant
@@ -1848,7 +1853,7 @@ function weakest(sk){var i,low=0;for(i=1;i<SKL.length;i++)if(sk[SKL[i][0]]<sk[SK
 function weakLine(sk){var i=weakest(sk);return 'Weakest skill: '+SKL[i][1]+' '+sk[SKL[i][0]]+'. '+SKL[i][2];}
 var OPEN_AT=3;
 /* ---------- the quick loop (12 Dec 2026): fight, practise, one ranked bout, paid in coins ---------- */
-var PAY={loss:15,win:50,first:50,belt:75,cup:[375,750,1500]},BRAIN_COST=[150,300,500],BRAIN_MAX=4,BRAIN_START=1,EGG_COST={sp2:1500,sp3:2500,sp4:4000},BREED_AT=1,BRED_UNITS=2,BRED_MIX=0.35,SPAN=12;
+var PAY={ch:50,loss:15,win:50,first:50,belt:75,cup:[375,750,1500]},BRAIN_COST=[150,300,500],BRAIN_MAX=4,BRAIN_START=1,EGG_COST={sp2:1500,sp3:2500,sp4:4000},BREED_AT=1,BRED_UNITS=2,BRED_MIX=0.35,SPAN=12;
 function coinTag(n){return '<span class="coin">'+coinSvg(16)+' '+n+'</span>';}
 function coinSvg(sz){return '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-3px"><circle cx="12" cy="12" r="9.5" fill="#FFD23F" stroke="#0a0f18" stroke-width="1.6"/><circle cx="12" cy="12" r="5.6" fill="none" stroke="#B98300" stroke-width="1.6"/></svg>';}
 function pay(n,why){save.coins=(save.coins||0)+n;store();trk('coins',{n:n,why:why,total:save.coins});}
@@ -2021,7 +2026,7 @@ function drawHatch(){
     $('x-body').innerHTML='<div class="eggs'+(hs.sp?' has':'')+'">'+h+'</div>';
     $('x-foot').innerHTML='<button class="btn main" data-act="egg-ok">Choose this egg</button>';
   }else if(hs.beat===2){
-    var hp=save.breed!=null&&save.list[save.breed]&&save.list[save.breed].sp===hs.sp?save.list[save.breed]:null;$('x-intro').textContent=first?'Hatch it, then teach it to fight by fighting as it. Pick its element first. It is its look, not a power, and it is for life.':(hp?'This is '+nm(hp)+"'s egg. It starts with a faint copy of "+nm(hp)+"'s habits and "+BRED_UNITS+' brain units. Pick its element: it is its look, for life.':'Its element is its look, not a power. This is for life.');
+    var hp=save.breed!=null&&save.list[save.breed]&&save.list[save.breed].sp===hs.sp?save.list[save.breed]:null;$('x-intro').textContent=first?(save.pend?'A challenge is waiting. Hatch a creature and teach it first, then take it on from the yard. ':'Hatch it, then teach it to fight by fighting as it. ')+'Pick its element first. It is its look, not a power, and it is for life.':(hp?'This is '+nm(hp)+"'s egg. It starts with a faint copy of "+nm(hp)+"'s habits and "+BRED_UNITS+' brain units. Pick its element: it is its look, for life.':'Its element is its look, not a power. This is for life.');
     for(i=0;i<4;i++)h+='<button class="badge b'+i+' '+ks[i]+(hs.el===ks[i]?' sel':'')+'" data-el="'+ks[i]+'">'+icon(ks[i])+EL[ks[i]]+'</button>';
     $('x-body').innerHTML='<div class="elpick"><canvas id="x-cv"></canvas>'+h+'</div>';
     $('x-foot').innerHTML=first?'<button class="btn main" data-act="el-ok">Hatch it</button>':'<div class="row"><button class="btn" data-act="egg-back">Another egg</button><button class="btn main" data-act="el-ok">Hatch it</button></div>';
@@ -2088,6 +2093,7 @@ function drawHome(){
   else line=(en.shownN?'So far you showed it '+shownTxt(en.shownN,en.focus)+'. ':'')+(more?'Show it more, or let it practise what it saw.':'It has watched three bouts: let it practise.');
   line+=paidLoss?'':'<br><span class="small">A loss pays no coins until it has trained again.</span>';
   var ok=openCup(en,c);if(ok>=0){btn='<button class="btn cupbtn" data-cup="'+ok+'">'+cupIcon(CUPS[ok][1],26)+'<span><b>Enter the '+CUPS[ok][0]+'</b><span>Open now · beat all four '+TIERS[ok]+'s in a row</span></span></button>'+btn;line=paidLoss?'':'<span class="small">A loss pays no coins until it has trained again.</span>';}
+  var po=chPending();if(po)btn='<button class="btn cupbtn" data-act="ch-open">'+cupIcon('#FFD23F',26)+'<span><b>Challenge: beat '+po.name+'</b><span>'+(po.by?'From '+po.by+' · ':'')+'best of three</span></span></button>'+btn;
   $('h-btns').innerHTML=btn;$('h-line').innerHTML=line;
   show('home');
 }
@@ -2117,7 +2123,7 @@ function layoutFight(){ // button places from the screens spec: centre x, centre
 function openFight(f){
   fight=f;f.acc=0;f.fx=[];f.flash=[0,0];f.prev=[f.w.f[0].x,f.w.f[1].x];f.time=0;f.done=false;f.paused=false;
   f.mirror=f.kind!=='teach';f.tally=[{k:0,p:0,c:0,br:0},{k:0,p:0,c:0,br:0}];
-  f.yours=f.kind==='battle'&&(f.rank||f.cup)&&entry()?lessons(entry()):null;f.used={punch:0,kick:0,defence:0,counters:0}; // call-outs: in ranked and cup bouts, moves the player showed it are named as the creature uses them
+  f.yours=f.kind==='battle'&&(f.rank||f.cup||f.ch)&&entry()?lessons(entry()):null;f.used={punch:0,kick:0,defence:0,counters:0}; // call-outs: in ranked and cup bouts, moves the player showed it are named as the creature uses them
   f.sparks=[];f.dmg=[];f.shake=0;f.stop=0;f.trail=[1,1];f.trailT=[0,0];f.hp0=[f.w.f[0].hp,f.w.f[1].hp];f.intro=f.kind==='practice'?0:0.75; // the engine has the creature on the right; on screen the player's creature is on the left
   inp={l:false,r:false,b:false,pb:0,kb:0};
   $('f-pads').style.display=f.kind==='teach'?'':'none';
@@ -2319,6 +2325,7 @@ function finishFight(forced){
     var bw=forced===undefined?w.winner===1:forced,draw=forced===undefined&&w.winner===-1;
     if(forced===undefined){if(bw)en.w=(en.w||0)+1;else if(!draw)en.l=(en.l||0)+1;store();}
     rndEnd(bw,{score:Math.round(Math.max(0,w.f[1].hp))});if(bw)SFX.win();else SFX.lose();
+    if(f.ch&&forced===undefined){h=chAfter(bw,draw);}else
     if(f.rank&&forced===undefined){var got=0,first=false;
       if(draw)h='<div class="panel col"><h2>A draw</h2><p class="dim small">Level on health when time ran out. The bout is fought again.</p></div><button class="btn main" data-act="rank">Fight it again</button><button class="btn" data-act="home">Back to the yard</button>';
       else{en.due=0;if(bw){first=!f.rank.top;got=PAY.win+(first?PAY.first:0);if(first)en.rung=(en.rung||0)+1;}else if(!en.lossPaid){got=PAY.loss;en.lossPaid=1;}var nb=bw&&!c.adult&&beltUp(en);if(nb)got+=PAY.belt;if(got)pay(got,bw?(first?'rank_first':'rank_win'):'rank_loss');else store();
@@ -2594,8 +2601,8 @@ function drawCard(reveal){
   h+='<div class="tc-rec" id="c-wl">Won '+(en.w||0)+' · Lost '+(en.l||0)+'</div><div class="tc-foot"><span>Raised by '+(clean(save.me)||'you')+(d?' · '+d:'')+'</span><span>No. '+cardNo(en)+' of 48</span></div>';
   var card=$('c-card');card.innerHTML=h;card.style.setProperty('--ink',DARK[en.el]);card.style.setProperty('--pale',PALE[en.el]);card.style.setProperty('--mid',MID[en.el]);card.style.setProperty('--tint',TINT[en.el]);
   $('c-rec').textContent=rv.on?'Meet your adult':'Its card';$('c-sub').innerHTML=rv.on?'Measuring it in standard bouts':'Adult · '+beltName(en)+' '+trophies(en);
-  $('c-note').textContent=(en.csk?'Its five skills were measured when it retired, in standard bouts against the same five partners every creature meets.':'Its stats were measured in standard bouts against the same five rivals every creature meets.')+' The card never changes; only its win record does.';
-  $('c-btns').innerHTML='<button class="btn main" data-act="heir">Raise an egg from '+nm(en)+'</button><button class="btn" data-act="foes">Enter a cup</button><div class="row"><button class="btn" data-act="brain">Brain</button><button class="btn" data-act="list">Creatures</button></div>';
+  $('c-note').textContent=(en.csk?'Its five skills were measured when it retired, in standard bouts against the same five partners every creature meets.':'Its stats were measured in standard bouts against the same five rivals every creature meets.')+' The card never changes; only its win record does.'+(en.chw||en.chl?' Challenges won '+(en.chw||0)+' · lost '+(en.chl||0)+'.':'');
+  var cpo=chPending();$('c-btns').innerHTML=(cpo?'<button class="btn cupbtn" data-act="ch-open">'+cupIcon('#FFD23F',26)+'<span><b>Challenge: beat '+cpo.name+'</b><span>'+(cpo.by?'From '+cpo.by+' · ':'')+'best of three</span></span></button>':'')+'<button class="btn main" data-act="ch-make">Challenge a friend</button><div class="row"><button class="btn" data-act="heir">Raise an egg</button><button class="btn" data-act="foes">Enter a cup</button></div><div class="row"><button class="btn" data-act="brain">Brain</button><button class="btn" data-act="list">Creatures</button></div>';
   show('card');sizeCard();
 }
 function sizeCard(){var b=$('c-left').getBoundingClientRect(),w=Math.max(150,Math.min(b.width,b.height*5/7,380)),card=$('c-card');card.style.width=w+'px';card.style.height=(w*1.4)+'px';card.style.setProperty('--u',(w/100)+'px');}
@@ -2737,7 +2744,7 @@ function menu(){
   sheet('<div class="top"><h2>Sparlings</h2><button class="icon" data-act="close" aria-label="Close">✕</button></div>'+
     '<p class="small dim">In development. Creatures raised now may not carry over.</p>'+
     '<div class="sw"><span>Your name</span><input id="m-me" maxlength="14" placeholder="for Raised by" autocomplete="off" value="'+clean(save.me)+'" style="width:150px;min-height:36px;border-radius:10px;border:2px solid var(--line);background:var(--ink);color:var(--chalk);font:inherit;padding:2px 10px;user-select:text;-webkit-user-select:text"></div>'+sw('snd','Sound')+sw('vib','Vibration')+(fsOK?sw('fs','Full screen'):'')+sw('rm','Reduce motion')+
-    (save.list.length?'<button class="btn" data-act="list">Your creatures</button>':'')+'<button class="btn" data-act="how">How to play</button>'+
+    (save.list.length?'<button class="btn" data-act="list">Your creatures</button>':'')+(save.list.length?'<button class="btn" data-act="ch-ask">Enter a challenge</button>':'')+'<button class="btn" data-act="how">How to play</button>'+
     (save.list.length?'<button class="btn" data-act="wipe">Release every creature</button>':'')+
     '<a class="back" href="../">← Noodle Games</a>');
 }
@@ -2752,6 +2759,7 @@ function how(){
     '<li><b>Cups:</b> beat a league\'s four rivals and its cup opens. A cup is those four in a row.</li>'+
     '<li><b>Skills and brain:</b> tap your creature on the yard to see its five skills, its weakest one, its record and a picture of its brain.</li>'+
     '<li><b>Champions:</b> a creature that has won a cup can retire. Its card is measured and fixed, and you can raise an egg from it: a new creature of the same kind that starts with a faint copy of its habits and 2 brain units, not 1.</li>'+
+    '<li><b>Challenges:</b> the card of a retired creature has Challenge a friend. It makes a link that carries the creature; their creature fights it best of three and they can send the result back. To take one up, open the link, or use Enter a challenge in the menu.</li>'+
     '<li><b>Coins</b> buy brain units and new kinds of egg in the shop. A creature hatches with 1 brain unit and can have 4; each one lets it hold more of what you teach it. An element is a look, not a power.</li>'+
     '<li>With a keyboard: arrow keys to move, A to punch, S to kick, D to block.</li></ul>'+
     '<a class="back" href="../">← Noodle Games</a>');
@@ -2782,6 +2790,15 @@ function act(a){
   else if(a==='shop'){if(!entry()||pr)return;drawShop();}
   else if(a==='cups'){if(pr||!entry())return;closeSheet();fight=null;drawFoes();}
   else if(a==='retire'){retire();}
+  else if(a==='ch-make'){chMake();}
+  else if(a==='ch-share'){if(chMade){closeSheet();chShare(chMade.text,chMade.url,'challenge');}}
+  else if(a==='ch-ask'){chAsk();}
+  else if(a==='ch-enter'){var ci=$('ch-in');if(ci&&chTake(ci.value))drawCh();else chAsk('That is not a challenge link or code.');}
+  else if(a==='ch-open'){if(pr)return;drawCh();}
+  else if(a==='ch-drop'){save.pend=null;store();chLive=null;fight=null;drawHome();}
+  else if(a==='ch-go'||a==='ch-again'){if(!chLive)return;chRun={n:0,w:0,l:0};chBout();}
+  else if(a==='ch-next'){chBout();}
+  else if(a==='ch-send'){if(chRes)chShare(chRes.text,chRes.url,'result');}
   else if(a==='me'){if(pr)return;drawMe();}
   else if(a==='career'){if(pr)return;drawMe(true);}
   else if(a==='mex'){if(meFrom==='partner')drawPartners();else if(meFrom==='shop')drawShop();else drawHome();}
@@ -2854,7 +2871,7 @@ if(window.__DGTEST===true){
     draw:drawFighter,look:botLook,coins:function(n){if(n!==undefined){save.coins=n;store();}return save.coins;},retireNow:function(){var en=entry();en.cups=en.cups||[1,0,0];en.cups[0]=1;retire();},
     practiseNow:function(discard,stop){var c=creature();pr={st:E.practiceBegin(c),hab:habits(c),before:E.measure(c,80),res:null};while(!E.practiceStep(c,pr.st)){}
       if(stop){showResult();return;}pr.res={after:E.measure(c,80),habit:''};if(discard)discardPractice();else keepPractice();},
-    home:function(){fight=null;drawHome();},pending:function(){return pr&&pr.res?{before:pr.before.wins,after:pr.res.after.wins}:null;},
+    home:function(){fight=null;drawHome();},chCode:function(){return chCode(entry(),creature());},chParse:function(s){var o=chParse(s);return o?{name:o.name,by:o.by,sp:o.sp,el:o.el,id:o.id,units:o.c.bu}:null;},chTake:function(s){return chTake(s);},pending:function(){return pr&&pr.res?{before:pr.before.wins,after:pr.res.after.wins}:null;},
     end:function(win){ // finish the current round through the real finish path, starting one if needed
     if(!entry())this.hatch();
       if(!fight||fight.done||(fight.kind!=='teach'&&fight.kind!=='battle')){var c=creature();if(c.adult)startWatch('dummy',true);else startTeach();}
@@ -2862,8 +2879,90 @@ if(window.__DGTEST===true){
     }};
 }
 
+/* ---------- friend challenges: a retired creature travels as a link, the friend's creature fights it best of three, the result travels back
+   as a second link (Alec, 13 Dec 2026: links first, accounts later, so results are taken on trust). ---------- */
+var CH_V=1,chRun=null,chLive=null,chMade=null,chRes=null;
+function b64u(b){var s='',i;for(i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function ub64(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';var s=atob(t),b=new Uint8Array(s.length),i;for(i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return b;}
+function chId(en){return (en.seed>>>0)%100000;}
+function chCode(en,c){ // the creature as a code: a small header, then the weights of its working units as 16-bit numbers (thousandths)
+  var net=c.net,NI=E.NI,NA=E.NA,NH=net.b1.length,u=E.unitsOn(c),i,j,k,v=[],z,q;
+  for(;u>1;u--){z=true;for(k=0;k<NA;k++)if(net.w2[k*NH+u-1]!==0)z=false;if(!z)break;} // units that do nothing are left out
+  for(j=0;j<u;j++)for(i=0;i<NI;i++)v.push(net.w1[j*NI+i]);for(j=0;j<u;j++)v.push(net.b1[j]);
+  for(k=0;k<NA;k++)for(j=0;j<u;j++)v.push(net.w2[k*NH+j]);for(k=0;k<NA;k++)v.push(net.b2[k]);for(k=0;k<NA;k++)v.push(net.temper[k]);
+  var b=new Uint8Array(v.length*2);for(i=0;i<v.length;i++){q=Math.max(-32767,Math.min(32767,Math.round(v[i]*1000)));if(q<0)q+=65536;b[i*2]=q>>8;b[i*2+1]=q&255;}
+  return b64u(new TextEncoder().encode(JSON.stringify({v:CH_V,n:nm(en),by:clean(save.me),sp:en.sp,el:en.el,b:en.belt||0,u:u,id:chId(en)})))+'.'+b64u(b);}
+function chParse(str){ // a code or a whole link, from anyone: everything in it is checked before it is used
+  try{str=String(str||'').trim();var m=str.match(/[#&?]c=([A-Za-z0-9_.\-]+)/);if(m)str=m[1];var p=str.split('.');if(p.length!==2||str.length>4000)return null;
+    var h=JSON.parse(new TextDecoder().decode(ub64(p[0]))),b=ub64(p[1]),NI=E.NI,NA=E.NA,u=h.u|0,need=u*NI+u+NA*u+NA+NA,i,j,k,q,v=[],at=0;
+    if(h.v!==CH_V||!Object.prototype.hasOwnProperty.call(E.SPECIES,h.sp)||E.ELEMENTS.indexOf(h.el)<0||u<1||u>12||b.length!==need*2)return null;
+    for(i=0;i<need;i++){q=b[i*2]*256+b[i*2+1];if(q>32767)q-=65536;v.push(q/1000);}
+    var c=E.hatch(h.sp,h.el,((h.id|0)+7)>>>0),net=c.net,NH=net.b1.length;
+    for(i=0;i<net.w1.length;i++)net.w1[i]=0;for(i=0;i<net.w2.length;i++)net.w2[i]=0;for(i=0;i<NH;i++)net.b1[i]=0;
+    for(j=0;j<u;j++)for(i=0;i<NI;i++)net.w1[j*NI+i]=v[at++];for(j=0;j<u;j++)net.b1[j]=v[at++];
+    for(k=0;k<NA;k++)for(j=0;j<u;j++)net.w2[k*NH+j]=v[at++];for(k=0;k<NA;k++)net.b2[k]=v[at++];for(k=0;k<NA;k++)net.temper[k]=Math.max(0.5,Math.min(1.5,v[at++]));
+    c.bu=u;c.adult=true;
+    return {code:str,c:c,name:clean(h.n)||'Rival',by:clean(h.by),sp:h.sp,el:h.el,belt:Math.max(0,Math.min(5,h.b|0)),id:(h.id|0)>>>0};
+  }catch(e){return null;}}
+function chOdds(c,r){var w=0,k,b,N=100;for(k=0;k<N;k++){b=E.battle(r,c,70001+k*7919);w+=b.winner===1?1:(b.winner===-1?0.5:0);}return Math.round(100*w/N);}
+function chUrl(tag,code){return location.origin+location.pathname+'#'+tag+'='+code;}
+function chKey(o){return o.id+':'+o.name;}
+function chPending(){var o=save.pend?chParse(save.pend):null;if(save.pend&&!o){save.pend=null;store();}return o;}
+function drawCh(){ // the challenge page: your creature against the one in the link
+  var en=entry(),c=creature(),o=chPending();if(!en||!o){drawHome();return;}chLive=o;closeSheet();fight=null;setEl(en.el);
+  var od=chOdds(c,o.c),paid=(save.chd||[]).indexOf(chKey(o))>=0;
+  $('ch-title').textContent=(o.by?o.by+"'s ":'')+o.name+' challenges you';
+  $('ch-body').innerHTML='<div class="shcard"><div class="merow" style="justify-content:center">'+lookTag(en.sp,en.el,'',84)+'<b style="font:800 20px var(--display);color:#FFD23F">vs</b>'+lookTag(o.sp,o.el,'',84)+'</div>'+
+    '<p class="small" style="margin:6px 0 0;text-align:center"><b>'+nm(en)+'</b> v <b>'+o.name+'</b> · '+SP[o.sp].n+' · '+BELTS[o.belt][0]+' belt</p></div>'+
+    '<div class="oddcard"><div class="orow"><span>Chance to win a bout</span><span class="ov">'+od+'%</span></div>'+oddBar(null,od)+'</div>'+
+    '<p class="small dim" style="margin:0">Three bouts at most; first to two wins. Both creatures fight on their own. '+(paid?'You have already been paid for beating '+o.name+'.':'Win the series for '+PAY.ch+' coins.')+'</p>'+
+    '<button class="btn main" data-act="ch-go">Fight</button><button class="btn" data-act="ch-drop">Turn it down</button>';
+  show('ch');}
+function chBout(){var en=entry(),c=creature(),o=chLive;if(!en||!o||!chRun)return;var seed=(Math.random()*4294967296)>>>0;goFS();
+  rndArm({mode:'challenge',partner:o.name,bout:chRun.n+1,cid:chId(en)});rndStart();
+  openFight({kind:'battle',ch:1,w:E.newWorld(E.fighterOf(o.c),E.fighterOf(c)),rand:E.rng(E.mix(seed,3)),pol0:E.policyOf(o.c),pol1:E.policyOf(c),speed:2,
+    label:'Challenge · bout '+(chRun.n+1)+' of 3',names:[o.name,nm(en)],looks:[{sp:o.sp,el:o.el,belt:[BELTS[o.belt][1],BELTS[o.belt][2]]},lookOf(en)]});}
+function chAfter(bw,draw){ // after a challenge bout: the score, or the series result with the link that sends it back
+  var en=entry(),o=chLive,r=chRun;r.n+=1;if(!draw){if(bw)r.w+=1;else r.l+=1;} // three bouts at most: a drawn bout counts for neither, so two cautious creatures cannot draw for ever
+  if(r.w<2&&r.l<2&&r.n<3)return '<div class="panel col"><h2>'+(draw?'A draw':(bw?nm(en)+' wins the bout':o.name+' wins the bout'))+'</h2><p class="dim small">'+nm(en)+' '+r.w+' · '+o.name+' '+r.l+' after '+r.n+' of 3 bouts.</p></div>'+
+    '<button class="btn main" data-act="ch-next">Next bout</button><button class="btn" data-act="home">Leave the challenge</button>';
+  var won=r.w>r.l,tie=r.w===r.l,got=0;save.chd=save.chd||[];if(won&&save.chd.indexOf(chKey(o))<0){save.chd.push(chKey(o));got=PAY.ch;}
+  if(!tie){en.chw=(en.chw||0)+(won?1:0);en.chl=(en.chl||0)+(won?0:1);}save.pend=null;if(got)pay(got,'challenge');else store();
+  trk('challenge_end',{win:won,tie:tie,w:r.w,l:r.l,paid:got});if(won)setTimeout(SFX.cup,300);
+  chRes={url:chUrl('r',b64u(new TextEncoder().encode(JSON.stringify({v:CH_V,id:o.id,n:o.name,fn:nm(en),by:clean(save.me),w:tie?2:(won?1:0),a:r.w,b:r.l,k:Math.floor(Math.random()*1e9)})))),
+    text:tie?nm(en)+' and your '+o.name+' finished level, '+r.w+'-'+r.l+', in Sparlings':(won?nm(en)+' beat your '+o.name+' '+r.w+'-'+r.l+' in Sparlings':'Your '+o.name+' beat '+nm(en)+' '+r.l+'-'+r.w+' in Sparlings')};
+  return '<div class="panel col"><h2>'+(tie?'Honours even, '+r.w+'–'+r.l:(won?nm(en)+' won '+r.w+'–'+r.l:o.name+' won '+r.l+'–'+r.w))+'</h2>'+usedLine()+(got?'<p class="small" style="margin:0">+'+got+' coins. Paid once for each rival you beat.</p>':'')+
+    '<p class="dim small" style="margin:0">Send the result back so '+(o.by||'your friend')+' sees it.</p></div>'+
+    '<button class="btn main" data-act="ch-send">Send the result back</button><button class="btn" data-act="ch-again">Rematch</button><button class="btn" data-act="home">Back</button>';}
+function chShare(text,url,why){ // the phone's own share sheet where there is one; else the clipboard; else a box to copy from
+  trk('challenge_share',{why:why});
+  var box=function(t){sheet('<div class="top"><h2>'+t+'</h2><button class="icon" data-act="close" aria-label="Close">✕</button></div><p class="small dim">'+text+'</p><input readonly value="'+url+'" onfocus="this.select()" style="width:100%;min-height:40px;border-radius:10px;border:2px solid var(--line);background:var(--ink);color:var(--chalk);font:inherit;padding:2px 10px;user-select:text;-webkit-user-select:text">');};
+  if(navigator.share){navigator.share({text:text,url:url}).catch(function(){box('Copy this link');});return;}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text+' '+url).then(function(){box('Link copied');},function(){box('Copy this link');});return;}
+  box('Copy this link');}
+function chMake(){var en=entry(),c=creature();if(!en||!en.card)return;chMade={url:chUrl('c',chCode(en,c)),text:'Beat my '+nm(en)+' in Sparlings'};trk('challenge_made',{cid:chId(en)});
+  sheet('<div class="top"><h2>Beat my '+nm(en)+'</h2><button class="icon" data-act="close" aria-label="Close">✕</button></div><p class="small dim">The link carries '+nm(en)+' as it is now. Your friend\'s creature fights it best of three on their phone, then they can send the result back. No account needed.</p>'+
+    '<button class="btn main" data-act="ch-share">Share the link</button>');}
+function chAsk(msg){sheet('<div class="top"><h2>Enter a challenge</h2><button class="icon" data-act="close" aria-label="Close">✕</button></div><p class="small dim">Paste the link or code a friend sent you.</p>'+
+  '<input id="ch-in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Link or code" style="width:100%;min-height:40px;border-radius:10px;border:2px solid var(--line);background:var(--ink);color:var(--chalk);font:inherit;padding:2px 10px;user-select:text;-webkit-user-select:text">'+
+  (msg?'<p class="small" style="margin:0;color:var(--bad)">'+msg+'</p>':'')+'<button class="btn main" data-act="ch-enter">Open it</button>');}
+function chTake(code){var o=chParse(code);if(!o)return false;save.pend=o.code;store();trk('challenge_open',{rival:o.name});return true;}
+function chResult(str){ // a result link coming back to the creature's owner: shown, and counted once on that creature
+  try{var r=JSON.parse(new TextDecoder().decode(ub64(str))),i,en=null;if(r.v!==CH_V)return;
+    for(i=0;i<save.list.length;i++)if(chId(save.list[i])===(r.id|0)&&nm(save.list[i])===clean(r.n))en=save.list[i];
+    var fn=clean(r.fn)||'A rival',by=clean(r.by),tie=r.w===2,lost=r.w===1,a=Math.max(0,Math.min(2,r.a|0)),b=Math.max(0,Math.min(2,r.b|0)),k=(r.id|0)+':'+(r.k|0);save.chr=save.chr||[];
+    if(en&&save.chr.indexOf(k)<0){save.chr.push(k);if(save.chr.length>200)save.chr.shift();if(!tie){if(lost)en.chl=(en.chl||0)+1;else en.chw=(en.chw||0)+1;}store();}
+    sheet('<div class="top"><h2>'+(tie?clean(r.n)+' and '+fn+' finished level':(lost?fn+' beat '+clean(r.n):clean(r.n)+' held off '+fn))+'</h2><button class="icon" data-act="close" aria-label="Close">✕</button></div><p class="small">'+(by?by+"'s ":'')+fn+(tie?' drew the challenge '+a+'–'+b+'.':(lost?' won the challenge '+a+'–'+b+'.':' lost the challenge '+b+'–'+a+'.'))+'</p>'+
+      (en?'<p class="small dim">'+nm(en)+': challenges won '+(en.chw||0)+' · lost '+(en.chl||0)+'. Results are taken on trust.</p>':'<p class="small dim">That creature is not on this phone, so nothing was counted.</p>'));
+  }catch(e){}}
+function chHash(){ // a challenge or a result arriving in the address
+  var h=location.hash||'',m=h.match(/[#&]c=([A-Za-z0-9_.\-]+)/),r=h.match(/[#&]r=([A-Za-z0-9_\-]+)/);if(!m&&!r)return;
+  try{history.replaceState(history.state,'',location.pathname+location.search);}catch(e){}
+  if(m&&chTake(m[1])){if(entry()&&!pr&&!(fight&&!fight.done))drawCh();}
+  else if(r)chResult(r[1]);}
 load();document.body.classList.toggle('rm',!!save.rm);
 if(entry())drawHome();else drawHatch();
+chHash();addEventListener('hashchange',chHash);
 requestAnimationFrame(frame);
 })();
 </script>

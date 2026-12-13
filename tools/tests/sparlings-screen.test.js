@@ -65,6 +65,14 @@ test('Sparlings: hatch, train, reload, compete and step back on a phone-sized sc
       assert.notStrictEqual(await ev('__dg.view()'), 'home', sel + ' opens a screen');
       await ev('history.back()'); await until('__dg.view()==="home"', 3000, 'back from ' + sel);
     }
+    // a challenge code survives the round trip, a bad one is refused, and the challenge page opens and steps back
+    const code = await ev('__dg.chCode()');
+    assert.strictEqual(await ev('__dg.chParse(' + JSON.stringify(code) + ').sp'), await ev('__dg.save().list[0].sp'), 'the code carries the creature');
+    assert.strictEqual(await ev('__dg.chParse("not.acode")'), null, 'a bad code is refused');
+    assert.strictEqual(await ev('__dg.chParse(' + JSON.stringify(code.slice(0, -6)) + ')'), null, 'a cut-off code is refused');
+    await ev('(()=>{__dg.chTake(' + JSON.stringify(code) + ');__dg.home();document.querySelector("#h-btns [data-act=ch-open]").click();})()');
+    assert.strictEqual(await ev('__dg.view()'), 'ch', 'the challenge page opens');
+    await ev('history.back()'); await until('__dg.view()==="home"', 3000, 'back from the challenge page');
     assert.deepStrictEqual(errors, [], 'no page errors');
   } finally {
     try { if (ws) ws.close(); } catch (e) {}
