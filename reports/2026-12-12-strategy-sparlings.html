@@ -916,7 +916,7 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
     return { punch: pct(k.th[0] ? k.ld[0] / k.th[0] * use0 / SK.land : 0), kick: pct(k.th[1] ? k.ld[1] / k.th[1] * use1 / SK.land : 0),
       defence: pct(met ? k.obk / met / SK.defence : 0.5), movement: pct(k.oth ? (k.oth - met) / k.oth / SK.movement : 0.5), counters: pct(k.oth - k.old > 0 ? k.pun / (k.oth - k.old) / SK.counters : 0) };
   }
-  var SK = { punchUse: 2, kickUse: 1.5, land: 0.7, defence: 0.7, movement: 0.6, counters: 0.5 };   // what scores 100 on each
+  var SK = { punchUse: 2, kickUse: 1.5, land: 0.7, defence: 0.7, movement: 0.6, counters: 0.2 };   // what scores 100 on each
   function measure(c, bouts) { // the numbers shown while it grows up
     var r = ladder(c, bouts, WEIGH_SEED);
     var beaten = 0, k;
