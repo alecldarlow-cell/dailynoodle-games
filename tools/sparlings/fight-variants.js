@@ -34,3 +34,24 @@ Object.assign(module.exports, {
   fullK8: { patches: [kick(8, 9), punch(3, 5), ticks(900)].concat(pb(8, 8, 6, 2)) },
   fullBP: { blockPunch: true, patches: [kick(10, 9), punch(3, 5), ticks(900)].concat(pb(8, 8, 6, 2)) }
 });
+
+// ---- 16 Dec 2026: holding Punch beats the Rusher every time (better than careful play), so its lesson (kick it as it walks in) never has to be learnt ----
+// A tougher Rusher: the practice bots get a body of their own (BOT_BODY), the Rusher one that wins a punch-for-punch trade, so only keeping it out works.
+const botBody = (o) => [
+  ["var PLAIN = { name: 'Plain', hp: 100, hit: 1, speed: 1, reach: 1, guard: 1 };", "var PLAIN = { name: 'Plain', hp: 100, hit: 1, speed: 1, reach: 1, guard: 1 }; var BOT_BODY = " + JSON.stringify(o) + "; function botBody(n) { return BOT_BODY[n] || PLAIN; }"],
+  ["rival ? { body: PLAIN, element: partner }", "rival ? { body: botBody(rival), element: partner }"],
+  ["w = runBout({ body: PLAIN, element: ELEMENTS[(i >> 2) % 4] }", "w = runBout({ body: botBody(name), element: ELEMENTS[(i >> 2) % 4] }"]
+];
+const RB = (hp, hit) => ({ rusher: { name: 'Rusher', hp, hit, speed: 1, reach: 1, guard: 1 } });
+Object.assign(module.exports, {
+  botBody, RB,
+  rush130: { patches: botBody(RB(130, 1.1)) },
+  rush150: { patches: botBody(RB(150, 1.2)) },
+  rush170: { patches: botBody(RB(170, 1.3)) }
+});
+Object.assign(module.exports, { rush140: { patches: botBody(RB(140, 1.15)) }, rush140b: { patches: botBody(RB(140, 1.2)) } });
+// Teaching bouts only: the Rusher (and the sharper Rusher used from training 3) is tougher in the bouts the player fights, while the
+// practice ladder a creature is measured and evolved on keeps the plain body, so no league or ladder figure moves.
+const teachBody = (o) => botBody(o).slice(0, 2);
+const RB2 = (hp, hit) => ({ rusher: { name: 'Rusher', hp, hit, speed: 1, reach: 1, guard: 1 }, srusher: { name: 'Rusher', hp, hit, speed: 1, reach: 1, guard: 1 } });
+Object.assign(module.exports, { teachBody, RB2, trush140: { patches: teachBody(RB2(140, 1.2)) }, trush150: { patches: teachBody(RB2(150, 1.2)) } });

@@ -75,7 +75,7 @@ test('Sparlings: hatch, train, reload, compete and step back on a phone-sized sc
     for (let k = 0; k < 2; k++) await ev('document.querySelector("#sh-body [data-buy=brain]").click()');
     await ev('document.querySelector("#sh-body [data-buy=focus]").click()');
     await ev('document.querySelector("#sh-body [data-buy=practice]").click()');
-    assert.deepStrictEqual(await ev('(()=>{const e=__dg.save().list[0],c=__dg.creature();return [e.bu,e.fo,e.pr,c.fo,c.cfg.evoGens,__dg.save().coins];})()'), [4, 1, 15, 1, 15, 5000 - 300 - 500 - 400 - 400], 'bought, applied and paid for');
+    assert.deepStrictEqual(await ev('(()=>{const e=__dg.save().list[0],c=__dg.creature();return [e.bu,e.fo,e.pr,c.fo,c.cfg.evoGens,__dg.save().coins];})()'), [4, 1, 15, 1, 15, 5000 - 300 - 500 - 600 - 800], 'bought, applied and paid for');
     assert.strictEqual(await ev('__dg.chParse(__dg.chCode()).focus'), 1, 'a challenge code carries Focus');
     await send('Page.reload'); await sleep(300); await open();
     assert.deepStrictEqual(await ev('(()=>{const c=__dg.creature();return [c.fo,c.cfg.evoGens];})()'), [1, 15], 'kept after a reload');

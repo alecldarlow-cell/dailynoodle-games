@@ -5,7 +5,9 @@ const VARS = require('./fight-variants.js');
 const vname = process.argv[2] || 'live', N = +(process.argv[3] || 300);
 const V = VARS[vname]; if (!V) throw new Error('unknown variant ' + vname);
 const E = require('./engine-from-page.js').load(V.patches || []), R = E.R;
-const SK = { good: { lag: 4, slip: 0.04, hold: 6 }, ok: { lag: 6, slip: 0.1, hold: 8 }, poor: { lag: 8, slip: 0.22, hold: 10 } };
+const SPD = +(process.env.SPD || 1);   // SPD=0.67: the bout shown at two-thirds speed, as the game has since 13 Dec 2026 19:36, so the same person is fewer ticks late
+const sk = (late, slip, held) => ({ lag: Math.round(late * 20 * SPD), slip, hold: Math.max(2, 2 * Math.round(held * 10 * SPD)) });
+const SK = { good: sk(0.2, 0.04, 0.3), ok: sk(0.3, 0.1, 0.4), poor: sk(0.4, 0.22, 0.5) };
 
 // The careful player: balance.js's teacher, unchanged (blocks what it sees coming, hits back when the rival is stuck, punches a guard).
 function careful(skill, seed) {
@@ -44,8 +46,18 @@ function tapper(seed) { const hist = []; const W = (R.pb && R.pb.win) || 8, REST
     const v = hist[0], gap = v.x - w.f[0].x, busy = v.st === E.KICKING || v.st === E.PUNCHING, m = v.st === E.KICKING ? R.kick : R.punch;
     if ((busy && v.k >= m.start + m.active && v.ext) || v.st === E.BROKEN) return gap <= R.punch.range * 0.95 ? E.PUNCH : (gap <= R.kick.range * 0.95 ? E.KICK : E.IN);
     return (w.t % (W + REST)) < W ? E.BLOCK : E.WAIT; }; }
-const PLAYERS = { 'block tapper': tapper, 'careful good': s => careful('good', s), 'careful ok': s => careful('ok', s), 'careful poor': s => careful('poor', s), 'turtle': turtle, 'punch spam': puncher, 'masher': masher };
-const PARTNERS = ['dummy', 'rusher', 'kicker', 'blocker', 'boxer'];
+// A person mashing Punch whenever the rival looks close, and walking in otherwise, with an average player's reaction (not the zero-lag punch spam above)
+function lazyPunch(seed) { const lag = SK.ok.lag, hist = [];
+  return function (w) { hist.push(w.f[1].x); if (hist.length > lag + 1) hist.shift(); return (hist[0] - w.f[0].x) <= R.punch.range * 1.1 ? E.PUNCH : E.IN; }; }
+// The Rusher's lesson as a person would play it: kick when it walks into kicking range, step back if it gets close, block a punch seen coming
+function keepOut(skill) { return function (seed) { const lag = SK[skill].lag, hist = [];
+  return function (w) { const t = w.f[1]; hist.push({ x: t.x, st: t.st, k: t.k }); if (hist.length > lag + 1) hist.shift(); const v = hist[0], gap = v.x - w.f[0].x;
+    if (v.st === E.PUNCHING && v.k < R.punch.start + R.punch.active && gap <= R.punch.range * 1.2) return E.BLOCK;
+    if (gap <= R.kick.range * 0.95 && gap > R.punch.range * 0.8) return E.KICK;
+    if (gap <= R.punch.range * 0.8) return w.f[0].x > R.wall + 3 ? E.OUT : E.PUNCH;
+    return E.WAIT; }; }; }
+const PLAYERS = { 'keep-out good': keepOut('good'), 'keep-out ok': keepOut('ok'), 'keep-out poor': keepOut('poor'), 'punch masher': lazyPunch, 'block tapper': tapper, 'careful good': s => careful('good', s), 'careful ok': s => careful('ok', s), 'careful poor': s => careful('poor', s), 'turtle': turtle, 'punch spam': puncher, 'masher': masher };
+const PARTNERS = (process.env.PARTNERS || 'dummy,rusher,kicker,blocker,boxer').split(',');
 const out = {};
 for (const pn of Object.keys(PLAYERS)) {
   out[pn] = {};

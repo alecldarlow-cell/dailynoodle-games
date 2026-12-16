@@ -426,11 +426,15 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
   var SPECIES = {
     // roster scores (health, speed, reach, hit, guard; 3 is the baseline): a point is 10% of health, hit or guard and 8% of speed or reach
     sp1: { name: 'Ombly', hp: 96, hit: 1, speed: 1, reach: 1, guard: 1 },         // 3 3 3 3 3
-    sp2: { name: 'Dorbel', hp: 125, hit: 1.1, speed: 0.95, reach: 0.92, guard: 1.1 }, // 5 1 2 3 4
+    sp2: { name: 'Dorbel', hp: 120, hit: 1.1, speed: 0.95, reach: 0.94, guard: 1.1 }, // 16 Dec 2026: was hp 125, reach 0.92
     sp3: { name: 'Kivit', hp: 94, hit: 0.98, speed: 1.2, reach: 1, guard: 1 },      // 2 5 3 2 3
-    sp4: { name: 'Lankit', hp: 90, hit: 0.92, speed: 1, reach: 1.08, guard: 1 }      // 2 3 5 2 3
+    sp4: { name: 'Lankit', hp: 87, hit: 0.92, speed: 1, reach: 1.08, guard: 1 }      // 16 Dec 2026: hp was 90. Raised v raised with the tougher teaching Rusher: Ombly 45 -> 49, Dorbel 55 -> 50, Kivit 44 -> 47, Lankit 57 -> 54%
   };
   var PLAIN = { name: 'Plain', hp: 100, hit: 1, speed: 1, reach: 1, guard: 1 };
+  // In the bouts the player fights, the Rusher wins a punch-for-punch trade, so holding Punch no longer beats it and only keeping it out with
+  // kicks does (16 Dec 2026, Piers: "I was just bashing"). Bot check at two-thirds speed: holding Punch 100% -> 37%, kicking it as it walks in 100% -> 100%.
+  // The ladder a creature is measured and practises on keeps the plain body, so no ladder or league figure moves.
+  var TEACH_BODY = { rusher: { name: 'Rusher', hp: 140, hit: 1.2, speed: 1, reach: 1, guard: 1 }, srusher: { name: 'Rusher', hp: 140, hit: 1.2, speed: 1, reach: 1, guard: 1 } };
 
   var NI = 21, NH = 12;
   var DEFAULTS = {
@@ -706,7 +710,7 @@ ul.how{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;fon
   function teachBegin(c, partner, seed, rival) {
     if (c.adult) throw new Error('an adult no longer learns');
     if (rival && !LADDER[rival]) throw new Error('unknown rival ' + rival);
-    return { c: c, rival: rival || null, w: newWorld({ body: fighterOf(c).body, element: partner }, rival ? { body: PLAIN, element: partner } : fighterOf(c)), rand: rng(mix(seed >>> 0, 7)),
+    return { c: c, rival: rival || null, w: newWorld({ body: fighterOf(c).body, element: partner }, rival ? { body: TEACH_BODY[rival] || PLAIN, element: partner } : fighterOf(c)), rand: rng(mix(seed >>> 0, 7)),
       pol: rival ? LADDER[rival]() : policyOf(c), feats: new Float64Array(NI), open: false, best: WAIT, n: [0, 0, 0, 0, 0, 0], taught: 0, buf: [] };
   }
   var RANK = [0, 1, 1, 3, 4, 2]; // within one decision window, the strongest thing the player did
@@ -1618,7 +1622,7 @@ var $=function(id){return document.getElementById(id)};
 var EL={fire:'Fire',water:'Water',earth:'Earth',air:'Air'};
 var SP={sp1:{n:'Ombly',t:'Even all round'},sp2:{n:'Dorbel',t:'Tough and slow'},sp3:{n:'Kivit',t:'Quick, light hits'},sp4:{n:'Lankit',t:'Long reach, light hits'}};
 var MOVE={fire:'Flare',water:'Swell',earth:'Brace',air:'Gust'};
-var FOES={dummy:['Dummy','Wanders in and pokes'],rusher:['Rusher','Walks in and punches. Kicks keep it out'],kicker:['Kicker','Keeps its distance and kicks. Block a kick, then hit back'],blocker:['Blocker','Hides behind its guard. Punches wear it down'],boxer:['All-rounder','Does all three, each at the right time'],
+var FOES={dummy:['Dummy','Wanders in and pokes'],rusher:['Rusher','Walks in and wins a punch-up. Kick it as it comes in'],kicker:['Kicker','Keeps its distance and kicks. Block a kick, then hit back'],blocker:['Blocker','Hides behind its guard. Punches wear it down'],boxer:['All-rounder','Does all three, each at the right time'],
   mrusher:['Master Rusher','Rushes, but covers up when it sees a kick. Catch it walking in'],mkicker:['Master Kicker','Kicks, blocks your kicks and punches a guard. Block its kick, then hit back fast'],mblocker:['Master Blocker','Answers a kick or a miss, and hits out when its guard runs low. Keep punching'],mboxer:['Grand Master','The All-rounder with nothing held back']};
 var MAXTAUGHT=3;
 
@@ -1871,7 +1875,7 @@ function units(en){return en.bu||4;}
 function brainCost(en){var u=units(en);return u>=BRAIN_MAX?0:BRAIN_COST[u-1];} // a creature hatches with 2 units (since 13 Dec 2026; was 1); units 3 and 4 are bought and each really helps (bot runs: 45-60, 72-77, 81-85, 78-87% ladder wins); more than 4 adds nothing
 function ownsEgg(k){return (save.eggs||['sp1']).indexOf(k)>=0;}
 // Permanent upgrades for one creature, once its brain is full (Alec, 13 Dec 2026, from the bot run): Focus 1 to 3 (it picks its best move more often) and long practice (15 rounds, not 10).
-var FOCUS_COST=[400,600,800],FOCUS_MAX=3,PRACT=15,PRACT_COST=400;
+var FOCUS_COST=[600,1200,1800],FOCUS_MAX=3,PRACT=15,PRACT_COST=800; // 16 Dec 2026: 4,400 in all, was 2,200 (the cups pay 2,625)
 function upCost(en,k){if(units(en)<BRAIN_MAX)return 0;if(k==='focus')return (en.fo||0)>=FOCUS_MAX?0:FOCUS_COST[en.fo||0];if(k==='practice')return en.pr?0:PRACT_COST;return 0;}
 function nextBuy(en){var u=units(en),f=upCost(en,'focus'),q=upCost(en,'practice'); // the cheapest thing coins buy next for this creature
   if(u<BRAIN_MAX)return {n:'Brain unit '+(u+1),c:brainCost(en)};if(f&&(!q||f<=q))return {n:'Focus '+((en.fo||0)+1),c:f};if(q)return {n:'Long practice',c:q};return null;}
@@ -1898,8 +1902,8 @@ function usedLine(){var u=fight&&fight.yours?fight.used:null,p=[],n;if(!u)return
   if(u.counters)p.push(u.counters+' counter'+(u.counters>1?'s':''));if(u.kick)p.push(u.kick+' kick'+(u.kick>1?'s':''));if(u.defence)p.push(u.defence+' block'+(u.defence>1?'s':''));if(u.punch)p.push(u.punch+' punch'+(u.punch>1?'es':''));
   return '<p class="small" style="margin:0"><b>It used what you taught '+n+' time'+(n>1?'s':'')+':</b> '+p.join(', ')+'.</p>';}
 function rushLine(n){var tot=0,i;for(i=0;i<6;i++)tot+=n[i];return tot>=12&&(n[E.IN]+n[E.PUNCH])/tot>=0.75&&n[E.BLOCK]/tot<0.08;} // mostly walking in and punching: the style that does worst up the league (27% v 62-77% for the others in bot runs)
-function rivalCreature(i){if(!cupLive[i]){var o=CUPR[i],c=E.hatch(o.sp,o.el,o.seed),k;E.netFromJSON(c,o.net);c.adult=true;if(o.hp||RIVAL_BODY[o.sp]){c.body={};for(k in E.SPECIES[o.sp])c.body[k]=E.SPECIES[o.sp][k];for(k in RIVAL_BODY[o.sp]||{})c.body[k]=RIVAL_BODY[o.sp][k];if(o.hp)c.body.hp=Math.round(c.body.hp*o.hp);}cupLive[i]=c;}return cupLive[i];}
-var RIVAL_BODY={sp3:{hp:90,hit:0.96}}; // league rivals keep the body their rung was measured with when a species is retuned (Kivit, 13 Dec 2026), so a retune never moves the league // o.hp: an eased rival fights with that share of its kind's health (Titan 0.9)
+function rivalCreature(i){if(!cupLive[i]){var o=CUPR[i],c=E.hatch(o.sp,o.el,o.seed),k;E.netFromJSON(c,o.net);c.adult=true;c.body={};for(k in E.SPECIES[o.sp])c.body[k]=E.SPECIES[o.sp][k];for(k in RIVAL_BODY[o.sp]||{})c.body[k]=RIVAL_BODY[o.sp][k];if(o.hp)c.body.hp=Math.round(c.body.hp*o.hp);c.body.hp=Math.round(c.body.hp*RIVAL_HP);cupLive[i]=c;}return cupLive[i];}
+var RIVAL_BODY={sp3:{hp:90,hit:0.96},sp2:{hp:125,reach:0.92},sp4:{hp:90}},RIVAL_HP=1.1; // RIVAL_HP (16 Dec 2026): every league rival fights with 10% more health, since teaching at two-thirds speed made the league too easy (ranked wins 81% -> 72% for an average trainer) // league rivals keep the body their rung was measured with when a species is retuned (Kivit, 13 Dec 2026), so a retune never moves the league // o.hp: an eased rival fights with that share of its kind's health (Titan 0.9)
 function cupIcon(col,sz){sz=sz||22;return '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" aria-hidden="true" style="flex:none;vertical-align:middle"><path d="M7 3h10v5a5 5 0 0 1-10 0z" fill="'+col+'" stroke="#0a0f18" stroke-width="1.6" stroke-linejoin="round"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4" fill="none" stroke="'+col+'" stroke-width="1.8"/><path d="M12 13v4M8 20h8" stroke="'+col+'" stroke-width="2.2" stroke-linecap="round"/></svg>';}
 function trophies(en){var h='',k;for(k=0;k<3;k++)if(en.cups&&en.cups[k])h+=cupIcon(CUPS[k][1],18);return h;}
 function isOpen(k,c){if(E.MASTER_OF[k])return (c.ms||[]).indexOf(k)>=0;return (k!=='boxer'&&k!=='self')||c.round>=OPEN_AT;}
@@ -1910,7 +1914,7 @@ function rankName(r){return r>=CUPR.length?'Pro champion':TIERS[Math.floor(r/4)]
 function rungIdx(en){return Math.min(CUPR.length-1,en.rung||0);}
 function oddsNow(c,i){ // the share of ODDS_N fixed-seed bouts the creature wins against league rival i (a draw is half), measured the same way every time
   var r=rivalCreature(i),w=0,k,b;for(k=0;k<ODDS_N;k++){b=E.battle(r,c,90001+k*7919);w+=b.winner===1?1:(b.winner===-1?0.5:0);}return Math.round(100*w/ODDS_N);}
-function oddsOf(en,c){var i=rungIdx(en),key='L9n'+ODDS_N+':'+c.round+':'+i+':'+E.unitsOn(c)+':'+(en.seed>>>0);if(!en.odds||en.odds.k!==key){en.odds={k:key,v:oddsNow(c,i)};store();}return en.odds.v;}
+function oddsOf(en,c){var i=rungIdx(en),key='L10n'+ODDS_N+':'+c.round+':'+i+':'+E.unitsOn(c)+':'+(en.seed>>>0);if(!en.odds||en.odds.k!==key){en.odds={k:key,v:oddsNow(c,i)};store();}return en.odds.v;}
 function styleDummy(en,c){if(c.round<1)return null;var k=STYLE_DUMMY[CUPR[rungIdx(en)].style];return k&&isOpen(k,c)?k:null;}
 var TABS=[['home','Home','<path d="M3 11l9-7 9 7v9H3z"/>'],['cups','League','<path d="M8 4h8v5a4 4 0 01-8 0zM6 5H3v2a3 3 0 003 3M18 5h3v2a3 3 0 01-3 3M12 13v4M8 20h8"/>'],['shop','Shop','<path d="M4 8h16l-1.5 12h-13zM8 8a4 4 0 018 0"/>'],['list','Creatures','<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>']];
 function tabsHTML(on){return '';return TABS.map(function(t){return '<button data-act="'+t[0]+'" class="'+(t[0]===on?'on':'')+'"'+(t[0]===on?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+t[2]+'</svg>'+t[1]+'</button>';}).join('');}

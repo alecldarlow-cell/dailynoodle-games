@@ -1,7 +1,8 @@
 'use strict';
 // Variants for balance.js. patches are text swaps on the page's engine; cfg goes to hatch; gate is the page's check after practice.
 module.exports = {
-  live: { gate: 'rival', startUnits: 2, cfg: { step: 1, evoGens: 10 }, search: [0.5, 0.25], shop: [['fo', 1, 400], ['gens', 15, 400], ['fo', 2, 600], ['fo', 3, 800]] },   // as shipped 13 Dec 2026, about 19:20: full copying, 2 units, the part-way step, ten rounds of practice, and Focus 1 to 3 and long practice bought in that order once the brain is full
+  live: { gate: 'rival', startUnits: 2, keepOut: true, cfg: { step: 1, evoGens: 10 }, search: [0.5, 0.25], shop: [['fo', 1, 600], ['gens', 15, 800], ['fo', 2, 1200], ['fo', 3, 1800]] },   // as shipped 16 Dec 2026: tougher teaching Rusher (in the page's engine), league rivals at 110% health (RIVAL_HP), upgrades 4,400
+  live1213: { gate: 'rival', startUnits: 2, rivalHp: 1, cfg: { step: 1, evoGens: 10 }, search: [0.5, 0.25], shop: [['fo', 1, 400], ['gens', 15, 400], ['fo', 2, 600], ['fo', 3, 800]] },   // as shipped 13 Dec 2026, about 19:20 (its Rusher and Dorbel are in the page's engine, so this is not exact): full copying, 2 units, the part-way step, ten rounds of practice, and Focus 1 to 3 and long practice bought in that order once the brain is full
   v1820: { gate: 'rival', startUnits: 2, cfg: { step: 1, evoGens: 10 }, search: [0.5, 0.25] },   // as shipped about 18:20: the same without the upgrades
   v1705: { gate: 'rival', startUnits: 2, cfg: { step: 1 }, search: [0.5, 0.25] },   // as shipped about 17:05: the same with five rounds
   v1605: { gate: 'rival', startUnits: 2, cfg: { step: 1 } },   // as shipped at 16:05, without the part-way step
@@ -86,3 +87,24 @@ Object.assign(module.exports, {   // the same shop on the ten-round base that is
   shopC: Object.assign({}, SHOP5, { cfg: { step: 1, evoGens: 10 }, shop: [['fo', 1, 400], ['gens', 15, 400], ['fo', 2, 600], ['fo', 3, 800]] })
 });
 module.exports.fullspeed = Object.assign({}, module.exports.live, { teachSpd: 1 });   // live, with the bouts you fight shown at full speed as before 19:36 on 13 Dec 2026 (the teacher is 4, 6, 8 ticks late, not 3, 4, 5)
+
+// ---- 16 Dec 2026: the league for two-thirds speed, and upgrade prices against cup prizes ----
+const LIVE = module.exports.live1213, mkL = (o) => Object.assign({}, LIVE, o, { cfg: Object.assign({}, LIVE.cfg, o.cfg || {}) });
+const SHOP_UP = [['fo', 1, 600], ['gens', 15, 800], ['fo', 2, 1200], ['fo', 3, 1800]];   // 4,400 in all (live 2,200)
+Object.assign(module.exports, {
+  shopup: mkL({ shop: SHOP_UP }),
+  hp110: mkL({ rivalHp: 1.1 }), hp120: mkL({ rivalHp: 1.2 }),
+  ramp: mkL({ rivalHp: [1, 1.04, 1.08, 1.12, 1.12, 1.14, 1.16, 1.18, 1.18, 1.2, 1.22, 1.24] }),
+  hp110up: mkL({ rivalHp: 1.1, shop: SHOP_UP }), hp120up: mkL({ rivalHp: 1.2, shop: SHOP_UP }),
+  rampup: mkL({ rivalHp: [1, 1.04, 1.08, 1.12, 1.12, 1.14, 1.16, 1.18, 1.18, 1.2, 1.22, 1.24], shop: SHOP_UP })
+});
+// ---- 16 Dec 2026: fight depth (Piers: "I was just bashing"): holding Punch beat the Rusher every time. A tougher Rusher in the bouts the
+// player fights (hp 140, hit 1.2; the measured ladder keeps the plain body), and a teacher who keeps it out with kicks, as the tip says ----
+const FV = require('./fight-variants.js'), TRUSH = FV.teachBody(FV.RB2(140, 1.2));
+Object.assign(module.exports, {
+  keep: mkL({ keepOut: true }),
+  trush: mkL({ keepOut: true, patches: TRUSH }),
+  trushup: mkL({ keepOut: true, patches: TRUSH, shop: SHOP_UP }),
+  trushhp110up: mkL({ keepOut: true, patches: TRUSH, shop: SHOP_UP, rivalHp: 1.1 }),
+  trushhp120up: mkL({ keepOut: true, patches: TRUSH, shop: SHOP_UP, rivalHp: 1.2 })
+});

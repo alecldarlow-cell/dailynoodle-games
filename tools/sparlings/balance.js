@@ -14,8 +14,9 @@ const E = require(__dirname + '/engine-from-page.js').load(V.patches || []), R =
 const page = fs.readFileSync(__dirname + '/../../reports/2026-12-12-strategy-sparlings.html', 'utf8');
 const i0 = page.indexOf('CUPR=[') + 5; let d = 0, j = i0; for (; j < page.length; j++) { if (page[j] === '[') d++; else if (page[j] === ']') { d--; if (!d) break; } }
 const CUPR = JSON.parse(page.slice(i0, j + 1));
-const live = [], RIVAL_BODY = { sp3: { hp: 90, hit: 0.96 } };   // as the page: league rivals keep the body their rung was measured with when a species is retuned
-function rival(i) { if (!live[i]) { const o = CUPR[i], c = E.hatch(o.sp, o.el, o.seed); E.netFromJSON(c, o.net); c.adult = true; if (o.hp || RIVAL_BODY[o.sp]) { c.body = Object.assign({}, E.SPECIES[o.sp], RIVAL_BODY[o.sp] || {}); if (o.hp) c.body.hp = Math.round(c.body.hp * o.hp); } live[i] = c; } return live[i]; }
+const live = [], RIVAL_BODY = { sp3: { hp: 90, hit: 0.96 }, sp2: { hp: 125, reach: 0.92 }, sp4: { hp: 90 } }, RIVAL_HP = 1.1;   // as the page: league rivals keep the body their rung was measured with when a species is retuned
+function rival(i) { if (!live[i]) { const o = CUPR[i], c = E.hatch(o.sp, o.el, o.seed); E.netFromJSON(c, o.net); c.adult = true; { c.body = Object.assign({}, E.SPECIES[o.sp], RIVAL_BODY[o.sp] || {}); if (o.hp) c.body.hp = Math.round(c.body.hp * o.hp); c.body.hp = Math.round(c.body.hp * (V.rivalHp == null ? RIVAL_HP : (typeof V.rivalHp === 'number' ? V.rivalHp : V.rivalHp[i]))); } live[i] = c; } return live[i]; }
+// V.rivalHp: every league rival fights with that share of its health in place of the page's RIVAL_HP (1 = the league before 16 Dec 2026) (a number, or a list of twelve, one a rung): a proposed retune of the league
 // V.tire: a rival that has just beaten this creature comes back a little worn (that share of its health for each loss on the rung, up to V.tireCap), so a weaker trainer needs more bouts, not better luck
 const tiredCache = {};
 function tired(i, losses) { const cut = V.tire ? Math.min(V.tireCap || 0.2, V.tire * losses) : 0; if (!cut) return rival(i); const k = i + ':' + cut.toFixed(3);
@@ -30,7 +31,8 @@ const TEACH_SPD = V.teachSpd || +(/\bTEACH_SPD=([0-9.]+)/.exec(page) || [0, 1])[
 const person = (late, slip, held) => ({ lag: Math.round(late * 20 * TEACH_SPD), slip, hold: Math.max(2, 2 * Math.round(held * 10 * TEACH_SPD)) });
 const SKILLS = { good: person(0.2, 0.04, 0.3), ok: person(0.3, 0.1, 0.4), poor: person(0.4, 0.22, 0.5), bad: person(0.45, 0.6, 0.5) };
 const SKILL0 = SKILLS[skill === 'erratic' ? 'ok' : skill];   // erratic: an average trainer who plays one bout in three badly (mashing, distracted)
-function teacher(seed) {
+function teacher(seed, partner) {
+  const keep = V.keepOut && /rusher$/.test(partner || '');   // V.keepOut: against a Rusher the teacher plays its lesson (kick it as it walks in, step back when it is close), as a player who read the tip would
   const hist = [], r = E.rng(seed), SKILL = skill === 'erratic' && r() < 0.34 ? SKILLS.bad : SKILL0; let held = E.WAIT, slipLeft = 0, slipAct = E.WAIT;
   return function (w) {
     const t = w.f[1]; hist.push({ x: t.x, st: t.st, k: t.k, act: t.act, guard: t.guard, ext: t.ext || 0, mx: w.f[0].x });
@@ -39,6 +41,13 @@ function teacher(seed) {
     if (slipLeft > 0) { slipLeft -= 2; return held = slipAct; }
     if (r() < SKILL.slip / 4) { slipLeft = SKILL.hold; slipAct = [E.IN, E.OUT, E.PUNCH, E.KICK, E.BLOCK, E.WAIT][Math.floor(r() * 6)]; return held = slipAct; }
     const v = hist[0], gap = v.x - w.f[0].x, near = gap <= R.punch.range * 0.95, mid = gap <= R.kick.range * 0.95;
+    if (keep) {
+      if (v.st === E.PUNCHING && v.k < R.punch.start + R.punch.active && gap <= R.punch.range * 1.2) return held = E.BLOCK;
+      if (v.st === E.HIT || v.st === E.BROKEN) return held = gap <= R.punch.range * 0.95 ? E.PUNCH : (mid ? E.KICK : E.WAIT);
+      if (mid && gap > R.punch.range * 0.8) return held = E.KICK;
+      if (gap <= R.punch.range * 0.8) return held = w.f[0].x > R.wall + 3 ? E.OUT : E.PUNCH;
+      return held = E.WAIT;
+    }
     if (v.st === E.KICKING || v.st === E.PUNCHING) {
       const m = v.st === E.KICKING ? R.kick : R.punch;
       if (v.k < m.start + m.active) return held = v.st === E.PUNCHING && near ? E.PUNCH : (gap <= m.range * 1.25 ? E.BLOCK : E.WAIT);   // a kick is slow enough to see and cover; a punch at close range is too quick, so punch with it
@@ -73,7 +82,7 @@ function raise(rep) {
     const bouts = V.bouts || 2;
     let fresh = 0; const snap = V.drop ? [c.nEx, c.exAt, c.xs.slice(), c.ys.slice()] : null;
     for (let b = 0; b < bouts; b++) {
-      const seed = E.mix(rep * 1000 + t, b), s = E.teachBegin(c, el, seed, partner === 'rusher' && t >= 3 ? 'srusher' : partner), pol = teacher(E.mix(seed, 5));
+      const seed = E.mix(rep * 1000 + t, b), s = E.teachBegin(c, el, seed, partner === 'rusher' && t >= 3 ? 'srusher' : partner), pol = teacher(E.mix(seed, 5), partner);
       while (!s.w.over) E.teachTick(s, pol(s.w));
       teachN++; if (s.w.winner === 0) teachWins++;
       fresh += s.taught; E.teachCommit(s);

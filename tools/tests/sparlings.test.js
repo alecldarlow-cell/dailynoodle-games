@@ -181,9 +181,11 @@ test('GIVEN a drill', async (t) => {
 
 test('GIVEN the redesigned teaching (12 Dec 2026)', async (t) => {
   await t.test('WHEN the player teaches THEN they fight in the creature\'s own body, against a plain dummy or the creature itself', () => {
-    const c = E.hatch('sp2', 'water', 3), drill = E.teachBegin(c, 'water', 1, 'rusher'), spar = E.teachBegin(c, 'water', 1);
+    const c = E.hatch('sp2', 'water', 3), drill = E.teachBegin(c, 'water', 1, 'kicker'), spar = E.teachBegin(c, 'water', 1);
     assert.strictEqual(drill.w.f[0].maxHp, E.SPECIES.sp2.hp);
     assert.strictEqual(drill.w.f[1].maxHp, E.PLAIN.hp);
+    // the Rusher the player fights is tougher, so holding Punch no longer beats it (16 Dec 2026); the ladder it is measured on keeps the plain body
+    for (const r of ['rusher', 'srusher']) assert.strictEqual(E.teachBegin(c, 'water', 1, r).w.f[1].maxHp, 140, r);
     assert.strictEqual(spar.w.f[0].maxHp, E.SPECIES.sp2.hp);
     assert.strictEqual(spar.w.f[1].maxHp, E.SPECIES.sp2.hp);
   });
