@@ -65,6 +65,19 @@ test('BALLPARK-01: Ballpark plays by the daily Reckon’s rules 2 and its questi
  assert.match(s,/save\.r!==2\)\{for\(const k in save\.pk\)/,'stars earned on the old marks are kept');
  assert.match(s,/trkE\.addEventListener\('pointerdown'/,'only the track picks a value');assert.doesNotMatch(s,/slz\.addEventListener\('pointerdown'/);
 });
+test('BALLPARK-02: GIVEN Ballpark\'s "Today\'s Reckon" card WHEN London\'s date is inside or past the last Reckon batch THEN it links to that day\'s Reckon, and hides only after the batch',()=>{
+ const s=fs.readFileSync(path.join(ROOT,'reports/2026-10-15-quiz-ballpark.html'),'utf8');
+ const a=s.indexOf("const RECKON_FIRST="),b=s.indexOf('function renderBadges(');assert.ok(a>0&&b>a,'card code found');
+ const last=s.slice(a,b).match(/const RECKON_LAST='(\d{4}-\d\d-\d\d)';[^\n]*DP·RECK·(\d{4})/);assert.ok(last,'RECKON_LAST names its batch\'s last Reckon');
+ const show=day=>{const el={dailyCard:{hidden:null,href:''},dailyStatus:{textContent:''}};
+  vm.runInNewContext(s.slice(a,b)+';londonToday=()=>DAY;renderDaily();',{DAY:day,$:id=>el[id],JSON});return el.dailyCard;};
+ const n=day=>String(Math.round((Date.parse(day+'T12:00:00Z')-Date.parse('2026-10-20T12:00:00Z'))/864e5)+1).padStart(4,'0');
+ assert.equal(n(last[1]),last[2],'the comment\'s Reckon number is RECKON_LAST\'s');
+ assert.ok(last[1]>='2028-08-18','runs at least to Reckon 669 (dailynoodle, 18 Aug 2028)');
+ for(const day of ['2026-12-20','2028-01-01',last[1]]){const c=show(day);assert.equal(c.hidden,false,day);assert.equal(c.href,'https://dailynoodle.co.uk/reports/'+day+'-quiz-reckon-'+n(day)+'.html',day);}
+ const after=new Date(Date.parse(last[1]+'T12:00:00Z')+864e5).toISOString().slice(0,10);
+ assert.equal(show(after).hidden,true,'hidden the day after the batch');assert.equal(show('2026-10-19').hidden,true,'hidden before Reckon began');
+});
 test('PARTY-01: Ballpark Party is built from its source and asks Ballpark’s own questions with Ballpark’s scoring',()=>{
  const bp=require(path.join(ROOT,'toolchain/ballpark-party/build.js'));
  const out=fs.readFileSync(bp.OUT,'utf8'),solo=fs.readFileSync(path.join(ROOT,'reports/2026-10-15-quiz-ballpark.html'),'utf8');
