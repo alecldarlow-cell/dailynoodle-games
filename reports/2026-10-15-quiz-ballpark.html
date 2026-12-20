@@ -1889,7 +1889,7 @@ function renderHome(){
 /* ---------- today's Reckon: the daily ten from these packs, in Noodle Puzzles ----------
    One file per day, YYYY-MM-DD-quiz-reckon-NNNN.html, NNNN = days since 2026-10-20 (London) + 1. */
 const RECKON_FIRST='2026-10-20';
-const RECKON_LAST='2027-12-31';                     // last day of the current batch (DP·RECK·0438): bump when a new batch ships
+const RECKON_LAST='2028-08-18';                     // last day of the current batch (DP·RECK·0669): bump when a new batch ships
 function londonToday(){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}catch(e){return new Date().toISOString().slice(0,10)}}
 function renderDaily(){
   const t=londonToday(),card=$('dailyCard');if(!card)return;
