@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trax: privacy</title>
+<meta name="description" content="What the Android game Trax sends, when, why, and how to delete it.">
+<meta name="theme-color" content="#FCFCFB" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11131A" media="(prefers-color-scheme: dark)">
+<style>
+:root{color-scheme:light dark;--bg:#FCFCFB;--ink:#15171C;--soft:#5F636B;--line:#E6E6E2;--link:#6A2BC9}
+@media(prefers-color-scheme:dark){:root{--bg:#11131A;--ink:#ECEDF1;--soft:#A5AAB5;--line:#2A2E39;--link:#BFA0FF}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,'Helvetica Neue',Arial,sans-serif}
+main{max-width:660px;margin:0 auto;padding:36px 20px 64px}
+h1{font-size:34px;line-height:1.15;margin:0 0 20px}h2{font-size:21px;line-height:1.3;margin:36px 0 8px}
+p,ul{margin:0 0 14px}ul{padding-left:22px}li{margin-bottom:8px}a{color:var(--link)}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--soft);font-size:15px}
+</style>
+</head>
+<body>
+<main>
+<h1>Trax: privacy</h1>
+<p>Trax is an Android game made by one person in the United Kingdom, not a company, who also makes <a href="https://dailynoodle.co.uk/">The Daily Noodle</a> and decides how the data is used. Contact: <a href="mailto:contact@dailynoodle.co.uk">contact@dailynoodle.co.uk</a>.</p>
+<p><strong>In short:</strong> Trax works without an account and without sending anything. Nothing leaves your phone unless you say yes to one of two questions inside the game. There are no adverts, no purchases and no trackers. Trax asks Android for two things: internet, only for what is described here, and vibration.</p>
+
+<h2>What stays on your phone</h2>
+<p>Your progress, settings and best laps, the laps of guests who play on your phone, and any film of a lap you make. If Android’s own backup is switched on, Android may copy your progress to your Google account so that a new phone can pick it up. That is between you and Google.</p>
+<p>When you share a film or picture of a lap, Trax hands it to Android’s share sheet and saves it in your gallery. Where it goes from there is your choice. Trax sends it nowhere itself.</p>
+
+<h2>What is sent if you say yes</h2>
+<p><strong>1. “Share laps to improve the driving.”</strong> Asked once, after your first lap. Off unless you say yes, with a switch in Settings. It sends every lap you finish, and unfinished ones longer than 5 seconds: your thumb’s movements during the lap, the time, falls, wall hits and the medal, the track, the car and your steering settings, the app’s version, the phone’s model and Android version, screen size and refresh rate, frame rate, and a random number made by the app that keeps your laps together. If a guest drove, the lap is marked as a guest’s. It is used only to tune the car and the tracks.</p>
+<p><strong>2. “Race other players.”</strong> Off unless you say yes, with a switch in Settings. It sends your best lap on each track: the thumb’s movements and the time, the track, the car and how you steer it, a made-up name chosen by the app from its own word lists, and a second random number made for racing only. Today the daily race’s rivals are robots, and your laps are kept for the day real players join. Then other players can receive that lap, its time and the made-up name, to race against it. Players cannot write to each other.</p>
+<p><strong>Never sent:</strong> your name, email, phone number, location, contacts, photos, or any advertising or device identifier.</p>
+<p>As with any internet service, the server sees the internet address (IP) a request comes from. Trax does not store it with your laps. To stop misuse, the server counts for one day how much comes from each address. For that it keeps a scrambled form of the address, apart from your laps and with no link to them, and deletes it within two days.</p>
+
+<h2>Why this is allowed</h2>
+<p>Your consent. Nothing is sent before a yes, and you can take it back at any time in Settings. Counting requests to stop misuse rests on the legitimate interest of keeping the game working for everybody.</p>
+
+<h2 id="delete">How long it is kept, and how to delete it</h2>
+<p>Laps are kept while Trax is running as a game, because the tracks are tuned with them and other players will race them. You can delete yours at any time, in the game’s Settings:</p>
+<ul>
+<li>Switch <strong>Share laps</strong> off: laps still waiting on the phone are deleted at once, and every lap you shared is deleted from the server as soon as the phone is next online with Trax open.</li>
+<li>Switch <strong>Race other players</strong> off: your racing laps and made-up name are deleted from the server as soon as the phone is next online with Trax open.</li>
+<li><strong>Reset progress</strong> also deletes what you handed in for racing.</li>
+</ul>
+<p>Uninstalling Trax does not tell the server anything, and afterwards nothing connects you to the random number your laps were under. So switch both off before you uninstall if you want them gone. If you cannot, write to <a href="mailto:contact@dailynoodle.co.uk">contact@dailynoodle.co.uk</a> with the phone’s model and roughly when you played, and what can be found will be deleted.</p>
+<p>Nightly backups of the database are kept in case it is lost. What you delete stays in those copies until they expire, 90 days at most, and is not brought back from them while the database still exists.</p>
+
+<h2>Where it is kept</h2>
+<p>In a database run for Trax by Supabase, in London, United Kingdom. Supabase acts only on the maker’s instructions. The nightly backups are kept in a private store at GitHub, which may be outside the United Kingdom. Nobody else receives your data, apart from other players as described under “Race other players”, and it is never sold.</p>
+
+<h2>Children</h2>
+<p>Trax has no chat, no adverts and no purchases. It is not directed at children under 13. A parent who believes a child has said yes to one of the questions can switch both off in Settings, which deletes what was sent.</p>
+
+<h2>Your rights</h2>
+<p>Under UK data protection law you can ask for a copy of your data and for its correction or deletion, and you can complain to the <a href="https://ico.org.uk/">Information Commissioner’s Office</a>. Trax knows you only by a random number on your phone, so the switches above are the sure way to delete everything. Without the phone, it is hard to tell which laps are yours.</p>
+
+<footer>Last changed: 26 December 2026.</footer>
+</main>
+</body>
+</html>
