@@ -33,7 +33,7 @@ body{font-family:var(--f);font-size:16px;line-height:1.35;overflow:hidden;-webki
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
 input{font:inherit;color:inherit}
 a{color:inherit}
-.scr{position:fixed;inset:0;height:100dvh;display:none;
+.scr{position:fixed;top:0;right:0;bottom:0;left:0;height:100dvh;display:none;
   padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 .scr.on{display:block}
 .wrap{max-width:520px;height:100%;margin:0 auto;padding:12px 16px 16px;display:flex;flex-direction:column;gap:12px;min-height:0}
@@ -119,10 +119,10 @@ a{color:inherit}
 .ghd{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.ghd b{font-size:19px;font-weight:800}.ghd span{font-size:15px;font-weight:700;color:var(--ink2)}
 .gpad{flex:1;min-height:250px;position:relative;border-radius:20px;background:#9AD3A0;border:1.5px solid var(--ink);box-shadow:0 3px 0 var(--ink);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
 .gpad[hidden]{display:none}.gpad.off{background:#CFDCCF}.gpad.off #gball{opacity:.45}
-.gpad svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.gpad svg{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;pointer-events:none}
 .gtip{position:relative;margin:0 0 14px;padding:7px 13px;border-radius:12px;background:rgba(255,252,245,.93);font-size:15px;font-weight:700;text-align:center;max-width:88%;pointer-events:none}
-#adlay{position:fixed;inset:0;z-index:60;visibility:hidden;pointer-events:none;background:#2b3276}#adlay.on{visibility:visible;pointer-events:auto}
-#adf{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+#adlay{position:fixed;top:0;right:0;bottom:0;left:0;z-index:60;visibility:hidden;pointer-events:none;background:#2b3276}#adlay.on{visibility:visible;pointer-events:auto}
+#adf{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;border:0;display:block}
 .adm{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:62px;width:40px;height:40px;border-radius:12px;border:1.5px solid rgba(255,255,255,.45);background:rgba(22,24,74,.55);display:flex;align-items:center;justify-content:center;padding:0}.adm svg{width:18px;height:18px;fill:#fff}
 #menu{z-index:70}.mnote{margin:-4px 0 2px;font-size:13px;color:var(--ink2);text-align:center}
 .alead{flex:1;min-height:42vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
@@ -141,7 +141,7 @@ a{color:inherit}
 .labs{position:relative;height:40px}
 .th{position:absolute;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:var(--me);
   border:3.5px solid var(--ink);box-shadow:0 3px 0 rgba(30,36,51,.35);z-index:3;pointer-events:none}
-.th::after{content:"";position:absolute;inset:11px;border-radius:50%;background:rgba(255,255,255,.55)}
+.th::after{content:"";position:absolute;top:11px;right:11px;bottom:11px;left:11px;border-radius:50%;background:rgba(255,255,255,.55)}
 .th{transition:transform .25s,opacity .25s}.drag .th{transform:scale(1.12)}.show .th{transform:scale(.55);opacity:.85}
 .pin{position:absolute;bottom:50%;width:4px;margin-left:-2px;height:26px;background:var(--ink);z-index:2;opacity:0;transform:translateY(-14px);
   transition:opacity .3s,transform .35s cubic-bezier(.3,1.6,.5,1)}
@@ -182,7 +182,7 @@ a{color:inherit}
 .chwho{display:grid;grid-template-columns:1fr 1fr;gap:8px}.chb{min-height:56px;padding:8px 10px;border-radius:14px;border:0;background:var(--c);color:#fff;font:inherit;font-size:16px;font-weight:600;box-shadow:0 3px 0 rgba(30,36,51,.35)}.chb b{font-weight:800}.chb:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(30,36,51,.35)}
 .chwho .chb:only-child{grid-column:1/-1}.chres b{font-size:14px;font-weight:700;color:var(--ink2)}
 .iosh{margin:0;padding:10px 12px;border-radius:12px;background:#FBF1D9;border:1.5px solid #E3C06A;font-size:14px;font-weight:600;color:#5E4A12;line-height:1.35}
-.sck{position:fixed;inset:0;z-index:60;background:rgba(30,36,51,.45);display:flex;align-items:flex-end}.sck[hidden]{display:none}
+.sck{position:fixed;top:0;right:0;bottom:0;left:0;z-index:60;background:rgba(30,36,51,.45);display:flex;align-items:flex-end}.sck[hidden]{display:none}
 .sckin{width:100%;max-height:88%;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:16px 16px 28px;display:flex;flex-direction:column;gap:8px}
 .sckh{display:flex;align-items:center;justify-content:space-between}.sckh b{font-size:20px}.sckh .btn{min-height:40px;padding:6px 14px}
 .npkl{display:flex;flex-direction:column;gap:6px}.npr{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 12px 6px 8px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;text-align:left}
@@ -230,7 +230,7 @@ a{color:inherit}
 .ytile{display:flex;align-items:center;justify-content:center;border-radius:14px;background:var(--paper);border:1.5px solid var(--ink);box-shadow:0 3px 0 var(--ink);font-size:clamp(24px,7.5vw,34px);font-weight:800}
 .ytile.on{background:var(--me);color:#fff}
 .ytile.good{background:var(--z0);color:#fff}.ytile.meh{background:var(--zm)}
-.ypath{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.ypath{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .ypath polyline{fill:none;stroke:var(--ink);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;opacity:.3}
 .yboard.lead .ytile{color:transparent}
 .yboard.off{opacity:.5;pointer-events:none}
@@ -275,7 +275,7 @@ a{color:inherit}
 @keyframes spin{to{transform:rotate(360deg)}}
 .burst{position:absolute;width:8px;height:8px;border-radius:2px;pointer-events:none;z-index:4;animation:burst .7s ease-out forwards}
 @keyframes burst{to{transform:translate(var(--dx),var(--dy)) rotate(200deg);opacity:0}}
-.ov{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(30,36,51,.45);padding:16px;
+.ov{position:fixed;top:0;right:0;bottom:0;left:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(30,36,51,.45);padding:16px;
   padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 .sheet{width:100%;max-width:420px;max-height:100%;overflow-y:auto;background:var(--bg);border:1.5px solid var(--ink);border-radius:20px;padding:18px 16px;
   display:flex;flex-direction:column;gap:10px;animation:up .2s ease-out}
@@ -290,8 +290,8 @@ a{color:inherit}
 }
 
 /* ---------- the TV: everything in em, scaled to the screen ---------- */
-body.tv{font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6em;cursor:default}
-#tv{position:fixed;inset:0;display:flex;flex-direction:column;padding:1.8em 3.2em 1.2em;gap:.9em;overflow:hidden}
+body.tv{font-size:1.45vw;font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6em;cursor:default}
+#tv{position:fixed;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;padding:1.8em 3.2em 1.2em;gap:.9em;overflow:hidden}
 .ttop{display:flex;align-items:center;gap:1em;min-height:2.6em}
 .tlogo{font-size:1.5em;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
 #tv.home .tlogo{visibility:hidden}.tlogo b{color:var(--tom)}
@@ -412,7 +412,7 @@ body.tv{font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6em;cursor:default}
 #tv.xm.home #tmain{overflow:visible}
 #tv.xm:not(.home) .xman{left:21%}      /* off the footer line, which is centred */
 #tv.xm>.xdeco{position:absolute;pointer-events:none}
-.snow{inset:0;overflow:hidden;z-index:0!important}
+.snow{top:0;right:0;bottom:0;left:0;overflow:hidden;z-index:0!important}
 .snow i{position:absolute;top:-4%;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:#fff;border:.07em solid #B8C6DA;opacity:.9;animation:snowf var(--t) linear var(--dl) infinite;will-change:transform}
 .xfl{position:absolute;top:-9%;left:var(--x);width:var(--s);height:var(--s);animation:snowf var(--t) linear var(--dl) infinite;will-change:transform}
 .xfl svg{display:block;width:100%;height:100%;animation:xspin var(--r) linear infinite}
@@ -425,13 +425,13 @@ body.tv{font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6em;cursor:default}
 #tv.xm .lob{padding-bottom:3em}
 #tv.xm .lob h1{font-size:3.3em}#tv.xm .qr{width:14.5em;height:14.5em}
 .xlights{left:0;right:0;top:0;display:flex;z-index:2!important}
-.xlights svg{flex:1;min-width:0;height:auto;display:block;overflow:visible}
+.xlights svg{flex:1;min-width:0;height:5.21vw;display:block;overflow:visible}
 .xb{animation:xtw 2.6s ease-in-out infinite}
 @keyframes xtw{0%,100%{opacity:1}50%{opacity:.35}}
 .xw{position:relative;display:inline-block}
 .xhat{position:absolute;left:.47em;top:-.52em;width:.95em;height:auto;transform:rotate(16deg);pointer-events:none;overflow:visible}
 .tlogo .xhat{left:.42em;top:-.5em}
-.xtin{position:absolute;left:0;right:0;bottom:0;height:.9em;background:repeating-linear-gradient(115deg,#D2452D 0 .5em,#FFFCF6 .5em 1em,#2E7D4F 1em 1.5em,#FFFCF6 1.5em 2em);border-top:.12em solid var(--ink);z-index:2!important}
+.xtin{position:absolute;left:0;right:0;bottom:0;height:.9em;background:#2E7D4F;background:repeating-linear-gradient(115deg,#D2452D 0 .5em,#FFFCF6 .5em 1em,#2E7D4F 1em 1.5em,#FFFCF6 1.5em 2em);border-top:.12em solid var(--ink);z-index:2!important}
 .xtag{display:inline-block;vertical-align:middle;margin-left:.5em;padding:.15em .7em;border-radius:99em;background:#2E7D4F;color:#fff;font-size:.32em;font-weight:800;font-style:normal;letter-spacing:.02em;transform:rotate(-4deg)}
 .yxm{color:#2E7D4F;font-weight:700}.yxm b{font-weight:800;text-transform:uppercase}
 .ywl .yw.yx,.ylist .yw.yx{background:#2E7D4F;border-color:#2E7D4F;color:#fff}.ywl .yw.yx small,.ylist .yw.yx small{color:#FFE9A8}
@@ -496,12 +496,12 @@ body.tv{font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6em;cursor:default}
    a pass over the plainest screens; he was shown mock-ups of all three and picked all three. Charades is a little theatre, Like Minds a thought bubble over a face for each
    player, Sketch an easel with the guessers on sticky notes; each has a round timer that drains in the game's colour. Paint and layout only: nothing about play changes. ---- */
 #tmain.bleed{overflow:visible}
-.dial{position:relative;flex:none;width:7.6em;height:7.6em;border-radius:50%;background:conic-gradient(var(--pk) 0 var(--p,100%),#E9E0CF var(--p,100%) 100%);border:.2em solid var(--ink);box-shadow:0 .3em 0 var(--ink);display:flex;align-items:center;justify-content:center}
+.dial{position:relative;flex:none;width:7.6em;height:7.6em;border-radius:50%;background-color:var(--pk);background-image:conic-gradient(var(--pk) 0 var(--p,100%),#E9E0CF var(--p,100%) 100%);border:.2em solid var(--ink);box-shadow:0 .3em 0 var(--ink);display:flex;align-items:center;justify-content:center}
 .dial .lclk{width:1.9em;height:1.9em;min-width:0;border-radius:50%;background:var(--paper);border:.055em solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:2.9em}
 .chst{flex:1;position:relative;margin:0 -3em;min-height:0;display:flex;align-items:center;justify-content:center}
 .chspot{position:absolute;left:50%;top:4%;width:40em;height:92%;transform:translateX(-50%);background:radial-gradient(ellipse at 50% 100%,rgba(255,236,170,.95) 0,rgba(255,236,170,.5) 38%,rgba(255,236,170,0) 70%)}
-.chfloor{position:absolute;left:12em;right:12em;bottom:0;height:4.2em;background:repeating-linear-gradient(90deg,#C99A5B 0 3.7em,#B98848 3.7em 3.9em);border:.2em solid var(--ink);border-bottom:0;border-radius:.8em .8em 0 0}
-.chcur{position:absolute;top:0;bottom:0;width:12.4em;background:repeating-linear-gradient(90deg,#1F8A70 0 1.4em,#17755F 1.4em 1.85em,#1F8A70 1.85em 3.25em,#2A9B80 3.25em 3.55em);border:.2em solid var(--ink);box-shadow:inset 0 -2.2em 3.2em rgba(0,0,0,.18)}
+.chfloor{position:absolute;left:12em;right:12em;bottom:0;height:4.2em;background:#C99A5B;background:repeating-linear-gradient(90deg,#C99A5B 0 3.7em,#B98848 3.7em 3.9em);border:.2em solid var(--ink);border-bottom:0;border-radius:.8em .8em 0 0}
+.chcur{position:absolute;top:0;bottom:0;width:12.4em;background:#1F8A70;background:repeating-linear-gradient(90deg,#1F8A70 0 1.4em,#17755F 1.4em 1.85em,#1F8A70 1.85em 3.25em,#2A9B80 3.25em 3.55em);border:.2em solid var(--ink);box-shadow:inset 0 -2.2em 3.2em rgba(0,0,0,.18)}
 .chcur.l{left:0;border-left-width:0;border-radius:0 0 4.8em 0}.chcur.r{right:0;border-right-width:0;border-radius:0 0 0 4.8em}
 .chval{position:absolute;left:0;right:0;top:-.2em;height:3em;display:flex;z-index:2}.chval i{flex:1;background:#17755F;border:.2em solid var(--ink);border-top:0;border-radius:0 0 3.2em 3.2em;margin:0 -.1em}
 .chtie{position:absolute;top:42%;width:3.2em;height:1.4em;background:#F4BE45;border:.2em solid var(--ink);border-radius:99em;z-index:3}.chtie.l{left:8em}.chtie.r{right:8em}
@@ -563,7 +563,7 @@ body.tv{font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6em;cursor:default}
 .yside{display:flex;flex-direction:column;gap:.9em;min-width:0}
 .yclk{font-size:6.5em;font-weight:800;line-height:1;letter-spacing:-.03em}
 .yclk.low{color:var(--tom)}
-.gz{flex:1;min-height:0;position:relative}.gz canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.gz{flex:1;min-height:0;position:relative}.gz canvas{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;display:block}
 .gttl{position:absolute;left:.2em;top:.1em;display:flex;align-items:baseline;gap:.6em}.gttl b{font-size:1.6em;font-weight:800}.gttl span{font-size:1.1em;font-weight:700;color:var(--ink2)}
 .gclk{position:absolute;right:.2em;top:.05em;font-size:2.2em;font-weight:800;font-variant-numeric:tabular-nums}.gclk.low{color:var(--tom)}
 .grow{display:flex;justify-content:center;gap:.7em;padding-bottom:.35em}
@@ -582,7 +582,7 @@ body.tv{font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6em;cursor:default}
 .acard.aw{opacity:.5}.acard.win{border-color:var(--ink);border-top-color:var(--c);box-shadow:0 .3em 0 var(--ink)}
 .ahd{display:flex;align-items:baseline;gap:.5em;padding:.3em .7em .2em}.ahd .nm{flex:1;min-width:0;font-weight:800;font-size:1.15em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ahd .sc{font-weight:800;font-size:1.6em;font-variant-numeric:tabular-nums}.arow.many .ahd .sc{font-size:1.3em}.arow.many .ahd .nm{font-size:1em}
-.acv{flex:1;min-height:0;position:relative;background:linear-gradient(#2b3276,#352c82 55%,#4a2f86)}.acv canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.acv{flex:1;min-height:0;position:relative;background:linear-gradient(#2b3276,#352c82 55%,#4a2f86)}.acv canvas{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;display:block}
 .aft{padding:.25em .7em .35em;font-size:.9em;font-weight:700;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .yhint{font-size:1.35em;font-weight:600;color:var(--ink2)}
 .ycards{display:flex;flex-wrap:wrap;gap:.8em}
@@ -648,7 +648,7 @@ body.tv{font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6em;cursor:default}
 .nnext{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.7em;background:var(--paper);border:.12em solid var(--line);border-top:.6em solid var(--c);border-radius:1.2em;padding:1.2em;text-align:center;min-width:0}
 .nnext small{font-weight:800;letter-spacing:.12em;color:var(--ink2);font-size:.9em}.nng{font-weight:800;font-size:2.6em;color:var(--c);letter-spacing:-.02em;line-height:1}
 .nnext p{margin:0;font-weight:600;font-size:1.15em;color:var(--ink2);max-width:14em}
-.nring{--p:1;width:4.6em;height:4.6em;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1turn),#EDE5D6 0);display:flex;align-items:center;justify-content:center;font-size:1.5em;margin-top:.3em}
+.nring{--p:1;width:4.6em;height:4.6em;border-radius:50%;background-color:var(--c);background-image:conic-gradient(var(--c) calc(var(--p)*1turn),#EDE5D6 0);display:flex;align-items:center;justify-content:center;font-size:1.5em;margin-top:.3em}
 .nring b{width:3.76em;height:3.76em;border-radius:50%;background:var(--paper);display:flex;align-items:center;justify-content:center;font-weight:800}
 .nfin{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}
 .nwin{margin:0;font-size:4.3em;font-weight:800;letter-spacing:-.03em;line-height:1;text-align:center;animation:pop .5s cubic-bezier(.3,1.5,.5,1) 6.2s both}.nwin span{color:var(--c)}
@@ -680,6 +680,19 @@ body.tv{font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6em;cursor:default}
 .tpill button,.tpill a{padding:.25em .8em;border-radius:99em;border:.1em solid var(--line);background:var(--paper);font-size:.8em;font-weight:700;color:var(--ink2);text-decoration:none}
 .tlink{position:fixed;right:1.2em;bottom:.7em;font-size:.7em;font-weight:600;color:var(--ink2);opacity:.6;z-index:6}
 .tlink.off{color:#B8402B;opacity:1;font-size:.95em}
+/* ---------- old Chromecasts (26 Dec 2026) ----------
+   An early Chromecast's browser has no CSS grid (before Chrome 57), so the TV's grids become flex rows there. Spacing between flex items is put in by oldTV() in the script. */
+.nogap .steps li::before{margin-right:.5em}.nogap .tscp b{margin-left:.5em}
+@supports not (display:grid){
+.gts,.lob,.chl,.cjos.many,.skz,.yz,.ybd,.ycards.many,.bz{display:flex}
+.gts,.chl,.cjos.many,.ybd,.ycards.many{flex-wrap:wrap;flex-direction:row;align-content:flex-start}
+.lob>div:first-child,.skz>:last-child,.yz>:last-child,.bz>*{flex:1 1 0%;min-width:0}
+.lobR,.skz>:first-child,.yz>:first-child{flex:none}
+.gts>.gt{width:calc(33.33% - .62em)}.gts.g4>.gt{width:calc(25% - .62em)}.gts.g5>.gt{width:calc(20% - .52em)}
+.chl>*,.cjos.many>*{width:calc(50% - .72em)}
+.ybd>.yt{width:calc(25% - .23em);height:calc(25% - .23em)}
+.ycards.many>.tcard{width:calc(33.33% - .52em)}
+}
 </style>
 <!-- og:start (tools/og-tags.js — do not edit by hand) -->
 <meta property="og:site_name" content="The Daily Noodle">
@@ -3096,7 +3109,7 @@ function yboard(idx){const Y=yarnWords();if(Y.cache[idx])return Y.cache[idx];
 function ypath(tiles,w){const go=(i,pos,used)=>{const t=tiles[i];if(!w.startsWith(t,pos))return null;const p2=pos+t.length;
     if(p2===w.length)return[i];for(const j of NB4[i])if(!(used>>j&1)){const r=go(j,p2,used|1<<j);if(r)return[i].concat(r);}return null;};
   for(let i=0;i<16;i++){const r=go(i,0,1<<i);if(r)return r;}return null;}
-const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000-1e-9));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000-1e-9));return Math.floor(s/60)+':'+(s%60<10?'0':'')+s%60};
 /* ---------- Christmas (1 December to 6 January by this device's clock; Alec's picks of 8 Dec 2026) ---------- */
 const XSEASON=(()=>{if(window.__DGTEST===true&&window.__DGXMAS!=null)return !!window.__DGXMAS;const d=new Date(),m=d.getMonth();return m===11||(m===0&&d.getDate()<=6)})();
 const LMX=['Something on top of the Christmas tree','A Christmas film everyone has seen','The first chocolate to go from the tin','Something you leave out for Father Christmas','A reindeer','Something on a Christmas dinner plate','The worst Christmas present','A Christmas carol','Something inside a cracker','A job for Christmas Eve','A board game that comes out at Christmas','Something that\'s always on telly at Christmas','A present for a grandad','The first thing you do on Christmas morning','Something you\'d find in a stocking','A Christmas smell','Something that goes wrong at Christmas dinner','A Christmas song you hear too much','The best thing about Boxing Day','A good name for an elf','Something you\'d put on a snowman','Something families argue about at Christmas','A Christmas drink','The colour of Christmas','A present a child asks for every year','Something a pet does to the Christmas tree','A pantomime','Something you eat on Boxing Day','Something you only eat at Christmas','Something on a Christmas jumper','A New Year\'s resolution','A place to hide presents','The most useless thing in a cracker','Something you write in a Christmas card','A Christmas decoration','Someone in the Nativity','Something left over in January','Who falls asleep after Christmas dinner','Something under the tree on Christmas morning','A winter sport','A present you\'d give a teacher','Something you say when you open socks'];      // Like Minds' Christmas questions
@@ -3245,7 +3258,7 @@ function spriteSurface(t,R){ /* R px; returns canvas of size 2R+4 */
  if(t.kind==='dust'){const r=mkRand(7),gl=g.createRadialGradient(m,m,0,m,m,R);gl.addColorStop(0,'rgba(255,240,255,.95)');gl.addColorStop(.3,'rgba(190,150,255,.7)');gl.addColorStop(.7,'rgba(110,120,255,.28)');gl.addColorStop(1,'rgba(110,120,255,0)');g.fillStyle=gl;g.fillRect(0,0,S,S);
   for(let i=0;i<190;i++){const arm=i%2,f=r(),a=arm*Math.PI+f*4.4+(r()-.5)*.5,d=(.1+f*.86)*R;g.fillStyle=['#fff','#ffe6a8','#d7c8ff','#9fe6ff'][i%4];g.globalAlpha=.65+r()*.35;g.beginPath();g.arc(m+Math.cos(a)*d,m+Math.sin(a)*d,(.5+r()*1.5)*R/30,0,7);g.fill()}g.globalAlpha=1;return cv}
  if(t.kind==='junk'){g.translate(m,m);g.rotate(-.5);const u=R/10,pan=x=>{const q=g.createLinearGradient(x,-4*u,x,4*u);q.addColorStop(0,'#5fc3ff');q.addColorStop(1,'#1f54c4');g.fillStyle=q;g.fillRect(x,-4*u,4.6*u,8*u);g.strokeStyle='#d8f0ff';g.lineWidth=.5*u;g.strokeRect(x,-4*u,4.6*u,8*u);g.beginPath();g.moveTo(x+2.3*u,-4*u);g.lineTo(x+2.3*u,4*u);g.moveTo(x,0);g.lineTo(x+4.6*u,0);g.stroke()};
-  g.fillStyle='#cfd6e6';g.fillRect(-8*u,-.7*u,16*u,1.4*u);pan(-9.4*u);pan(4.8*u);const gr=g.createLinearGradient(-4*u,-5*u,4*u,5*u);gr.addColorStop(0,'#fff6d2');gr.addColorStop(.5,'#ffc94f');gr.addColorStop(1,'#a8701e');g.fillStyle=gr;g.beginPath();g.roundRect(-4.2*u,-5*u,8.4*u,10*u,1.6*u);g.fill();g.strokeStyle='#fff';g.lineWidth=.45*u;g.stroke();g.fillStyle='#232a63';g.beginPath();g.arc(0,-1*u,2*u,0,7);g.fill();g.fillStyle='#8fd8ff';g.beginPath();g.arc(-.6*u,-1.6*u,.7*u,0,7);g.fill();g.fillStyle='#ff6a4c';g.beginPath();g.arc(2*u,3*u,.8*u,0,7);g.fill();return cv}
+  g.fillStyle='#cfd6e6';g.fillRect(-8*u,-.7*u,16*u,1.4*u);pan(-9.4*u);pan(4.8*u);const gr=g.createLinearGradient(-4*u,-5*u,4*u,5*u);gr.addColorStop(0,'#fff6d2');gr.addColorStop(.5,'#ffc94f');gr.addColorStop(1,'#a8701e');g.fillStyle=gr;g.beginPath();g.roundRect?g.roundRect(-4.2*u,-5*u,8.4*u,10*u,1.6*u):g.rect(-4.2*u,-5*u,8.4*u,10*u);g.fill();g.strokeStyle='#fff';g.lineWidth=.45*u;g.stroke();g.fillStyle='#232a63';g.beginPath();g.arc(0,-1*u,2*u,0,7);g.fill();g.fillStyle='#8fd8ff';g.beginPath();g.arc(-.6*u,-1.6*u,.7*u,0,7);g.fill();g.fillStyle='#ff6a4c';g.beginPath();g.arc(2*u,3*u,.8*u,0,7);g.fill();return cv}
  const id=g.createImageData(S,S),d=id.data;
  for(let y=0;y<S;y++)for(let x=0;x<S;x++){const px=(x+.5-m)/R,py=(y+.5-m)/R,rr=Math.sqrt(px*px+py*py);let edge=1;if(t.lumpy){const a=Math.atan2(py,px),e=1-t.lumpy*fbm(Math.cos(a)*1.5+5,Math.sin(a)*1.5,1,3)*1.2;edge=e;if(rr>e)continue}else if(rr>1.01)continue;
   const pz=Math.sqrt(Math.max(0,1-Math.min(1,(rr/edge)*(rr/edge)))),p=[px/edge,py/edge,pz],c=t.col(p,pz),o=(y*S+x)*4;d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=cl((edge-rr)*R+.5)*255}
@@ -3396,7 +3409,7 @@ const revDur=n=>Math.min(4200,1500+600*Math.max(1,n));     // how long the TV's 
 
 /* ---------- which screen is this? ---------- */
 const TEST=window.__DGTEST===true;
-const BUILD='b3986';     // stamped by the build; shown small on both screens so a cached copy is easy to spot
+const BUILD='9afe0';     // stamped by the build; shown small on both screens so a cached copy is easy to spot
 let LASTERR='';
 window.addEventListener('error',e=>{LASTERR=String(e&&e.message||e).slice(0,70)});
 const qs=new URLSearchParams(location.search), hs=location.hash||'';
@@ -3408,6 +3421,27 @@ const MODE=joinCode.length===4||qs.has('play')?'ph':(qs.has('tv')||qs.has('scree
 const CAST_APP='33DA3C4D', CAST_NS='urn:x-cast:uk.co.dailynoodle.tv';
 function addScript(src,onload){try{const s=document.createElement('script');s.src=src;s.async=true;if(onload)s.onload=onload;s.onerror=()=>{};document.head.appendChild(s)}catch(e){}}
 
+/* ---------- old Chromecasts (26 Dec 2026) ----------
+   Alec's photo: the home screen squashed to the left, one game a row, no QR code. An early Chromecast's browser is years older than flex `gap` (Chrome 84), so where that is
+   missing the gaps written in the style sheet are put in as margins, after every draw and before anything is measured. Newer browsers never run this. */
+const oldTV=(()=>{
+  const d=document.createElement('div');d.style.cssText='position:absolute;visibility:hidden;display:flex;flex-direction:column;gap:1px';d.innerHTML='<i></i><i></i>';
+  document.body.appendChild(d);const has=d.scrollHeight===1;d.remove();
+  if(has||MODE!=='tv')return null;
+  document.body.classList.add('nogap');
+  const rules=[],css=document.querySelector('style').textContent.replace(/\/\*[\s\S]*?\*\//g,'');
+  css.replace(/([^{}]+)\{([^{}]*)\}/g,(_,sel,b)=>{const m=b.match(/(?:^|;)\s*gap:\s*([^;]+)/);if(!m)return;const v=m[1].trim().split(/\s+/);if(!v.every(x=>/^[\d.]+(em|px)$/.test(x)))return;
+    sel.split(',').forEach(q=>{q=q.trim();if(q[0]!=='@')rules.push({q,w:(q.match(/#/g)||[]).length*100+(q.match(/[.:\[]/g)||[]).length,row:v[0],col:v[1]||v[0]})})});
+  rules.forEach((r,i)=>{r.i=i});rules.sort((a,b)=>a.w-b.w||a.i-b.i);      /* sort is only stable from Chrome 70 */
+  const px=(v,f)=>parseFloat(v)*(/em$/.test(v)?f:1);
+  return root=>{const at=new Map();
+    rules.forEach(r=>{let l;try{l=root.querySelectorAll(r.q)}catch(e){return}for(let i=0;i<l.length;i++)at.set(l[i],r)});
+    at.forEach((r,el)=>{const c=getComputedStyle(el);if(!/flex$/.test(c.display))return;
+      const f=parseFloat(c.fontSize),col=/^column/.test(c.flexDirection),wrap=c.flexWrap==='wrap',side=col?'marginBottom':'marginRight',g=px(col?r.row:r.col,f),
+        k=[].filter.call(el.children,x=>{const s=getComputedStyle(x);return s.display!=='none'&&s.position!=='absolute'&&s.position!=='fixed'});
+      k.forEach((x,i)=>{x.style[side]='';if(wrap)x.style.marginBottom='';const s=getComputedStyle(x);
+        if(wrap||i<k.length-1)x.style[side]=(parseFloat(s[side])||0)+g+'px';
+        if(wrap)x.style.marginBottom=(parseFloat(s.marginBottom)||0)+px(r.row,f)+'px'})})}})();
 /* ---------- the live link: a Supabase Realtime broadcast channel named after the room code ----------
    The TV holds the game. Phones send small messages (join, guess, next) and the TV sends everyone the
    whole state on every change and every 2.5 s, so a phone that slept or reloaded is back in step at once.
@@ -3955,7 +3989,8 @@ function tvMain(){
   const tvAnims=()=>{try{const el=$('tv');return el.getAnimations?el.getAnimations({subtree:true}):[]}catch(e){return []}};
   function settle(old){const st=stageOf(),now=performance.now();if(st!==stK){stK=st;stAt=now;return}const t=now-stAt;
     tvAnims().forEach(a=>{try{if(!a.animationName||old.indexOf(a)>=0)return;const tm=a.effect&&a.effect.getComputedTiming();if(!tm||tm.iterations===Infinity)return;a.currentTime=Math.min(t,tm.endTime)}catch(e){}})}
-  function render(){try{const d0=draws,old=tvAnims();draw();if(draws!==d0)settle(old);tfit();yfit();zfit();if(S.ph!=='end'&&S.ph!=='nf')document.querySelectorAll('.conf').forEach(e=>e.remove())}catch(x){vkey='';LASTERR='draw: '+String(x&&x.message||x).slice(0,70)}}
+  let oldW=0;
+  function render(){try{const d0=draws,old=tvAnims();draw();if(draws!==d0)settle(old);if(oldTV&&(draws!==d0||oldW!==innerWidth)){oldW=innerWidth;oldTV($('tv'))}tfit();yfit();zfit();if(S.ph!=='end'&&S.ph!=='nf')document.querySelectorAll('.conf').forEach(e=>e.remove())}catch(x){vkey='';LASTERR='draw: '+String(x&&x.message||x).slice(0,70)}}
   function nclock(){const N=S.nt,r=$('nring'),b=$('nleft');if(!N||!r||!b)return;const left=N.pz||Math.max(0,N.at+ntDur()-Date.now());
     b.textContent=N.pz?'II':Math.max(1,Math.ceil(left/1000));r.style.setProperty('--p',Math.max(0,Math.min(1,left/ntDur())))}
   function drawNight(){const N=S.nt,fin=S.ph==='nf',rk=nRank(S.pl,p=>p.np||0),ord=S.pl.slice().sort((a,b)=>(b.np||0)-(a.np||0)||a.c-b.c),max=Math.max(1,ord[0].np||0),last=N.h[N.h.length-1],col=p=>COL[p.c%6];
