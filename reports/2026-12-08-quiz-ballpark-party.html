@@ -3409,7 +3409,7 @@ const revDur=n=>Math.min(4200,1500+600*Math.max(1,n));     // how long the TV's 
 
 /* ---------- which screen is this? ---------- */
 const TEST=window.__DGTEST===true;
-const BUILD='9afe0';     // stamped by the build; shown small on both screens so a cached copy is easy to spot
+const BUILD='eb601';     // stamped by the build; shown small on both screens so a cached copy is easy to spot
 let LASTERR='';
 window.addEventListener('error',e=>{LASTERR=String(e&&e.message||e).slice(0,70)});
 const qs=new URLSearchParams(location.search), hs=location.hash||'';
@@ -3429,6 +3429,9 @@ const oldTV=(()=>{
   document.body.appendChild(d);const has=d.scrollHeight===1;d.remove();
   if(has||MODE!=='tv')return null;
   document.body.classList.add('nogap');
+  /* The web font too: before Chrome 60 text stays invisible while it loads (Alec's second photo, 26 Dec 2026: a home screen with no words). The device's own font, at once. */
+  [].forEach.call(document.querySelectorAll('link[href*="fonts.g"]'),l=>l.parentNode.removeChild(l));
+  document.documentElement.style.setProperty('--f','Roboto,"Segoe UI",Arial,sans-serif');
   const rules=[],css=document.querySelector('style').textContent.replace(/\/\*[\s\S]*?\*\//g,'');
   css.replace(/([^{}]+)\{([^{}]*)\}/g,(_,sel,b)=>{const m=b.match(/(?:^|;)\s*gap:\s*([^;]+)/);if(!m)return;const v=m[1].trim().split(/\s+/);if(!v.every(x=>/^[\d.]+(em|px)$/.test(x)))return;
     sel.split(',').forEach(q=>{q=q.trim();if(q[0]!=='@')rules.push({q,w:(q.match(/#/g)||[]).length*100+(q.match(/[.:\[]/g)||[]).length,row:v[0],col:v[1]||v[0]})})});
