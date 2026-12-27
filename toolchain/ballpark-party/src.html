@@ -680,6 +680,17 @@ body.tv{font-size:1.45vw;font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6e
 .tpill button,.tpill a{padding:.25em .8em;border-radius:99em;border:.1em solid var(--line);background:var(--paper);font-size:.8em;font-weight:700;color:var(--ink2);text-decoration:none}
 .tlink{position:fixed;right:1.2em;bottom:.7em;font-size:.7em;font-weight:600;color:var(--ink2);opacity:.6;z-index:6}
 .tlink.off{color:#B8402B;opacity:1;font-size:.95em}
+/* ---------- light mode (27 Dec 2026): a slow Chromecast spends its whole frame on decoration. Set by setLite() in the script. ---------- */
+.lite .xb,.lite .ncn.on,.lite .xfl,.lite .xfl svg,.lite .snow i,.lite .chbulbs i{animation:none!important;will-change:auto}
+.lite .xfl,.lite .snow i{top:var(--y)}
+.lite #thurf{transition:none}
+.gsp{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden;pointer-events:none}
+.gsp>*{position:absolute;left:0;top:0;box-sizing:border-box}.gsp>[hidden]{display:none}
+.gsb{border-radius:50%;background:var(--c);will-change:transform}
+.gsa{height:0;transform-origin:0 0;will-change:transform}.gsa i{position:absolute;left:0;background:var(--c);border:.1em solid #fff}.gsa b{position:absolute;right:0;top:0;width:0;height:0;border-style:solid;border-color:transparent transparent transparent var(--c)}
+.gsg{transform-origin:0 0;background:repeating-linear-gradient(90deg,#1E2433 0,#1E2433 .6em,#F4BE45 .6em,#F4BE45 1.4em);border:.15em solid var(--ink);border-radius:9em;will-change:transform}
+.gsf{border-radius:50%;border:.25em solid var(--c);animation:gsf .9s ease-out forwards}@keyframes gsf{from{transform:scale(.3)}to{transform:scale(1);opacity:0}}
+.gst{left:50%!important;top:50%!important;transform:translate(-50%,-50%);font-size:3em;font-weight:800;white-space:nowrap;background:#FFFCF5;border:.07em solid var(--ink);border-radius:.4em;padding:.25em .6em}
 /* ---------- old Chromecasts (26 Dec 2026) ----------
    An early Chromecast's browser has no CSS grid (before Chrome 57), so the TV's grids become flex rows there. Spacing between flex items is put in by oldTV() in the script. */
 .nogap .steps li::before{margin-right:.5em}.nogap .tscp b{margin-left:.5em}
@@ -1417,8 +1428,17 @@ const oldTV=(()=>{
       const f=parseFloat(c.fontSize),col=/^column/.test(c.flexDirection),wrap=c.flexWrap==='wrap',side=col?'marginBottom':'marginRight',g=px(col?r.row:r.col,f),
         k=[].filter.call(el.children,x=>{const s=getComputedStyle(x);return s.display!=='none'&&s.position!=='absolute'&&s.position!=='fixed'});
       k.forEach((x,i)=>{x.style[side]='';if(wrap)x.style.marginBottom='';const s=getComputedStyle(x);
-        if(wrap||i<k.length-1)x.style[side]=(parseFloat(s[side])||0)+g+'px';
-        if(wrap)x.style.marginBottom=(parseFloat(s.marginBottom)||0)+px(r.row,f)+'px'})})}})();
+        if(wrap||i<k.length-1)x.style[side]=(((parseFloat(s[side])||0)+g)/parseFloat(s.fontSize)).toFixed(4)+'em';      /* in em, so a screen that is scaled to fit takes its gaps with it */
+        if(wrap)x.style.marginBottom=(((parseFloat(s.marginBottom)||0)+px(r.row,f))/parseFloat(s.fontSize)).toFixed(4)+'em'})})}})();
+/* ---------- light mode (27 Dec 2026) ----------
+   Alec, after an evening on an early Chromecast: "the refresh rate on most was slow... crazy golf response was so slow it was very difficult to play". Measured on Chrome 53 held to a
+   slow processor: 8 frames a second on golf, 4 on the home screen, nearly all of it falling snow, twinkling bulbs and golf's whole course redrawn every frame. Light mode keeps the
+   decoration still and draws only what has changed. On for any browser too old for flex `gap`, and for a cast that is measured under 24 frames a second twice running. */
+let LITE=false;
+function setLite(){if(LITE||MODE!=='tv')return;LITE=true;document.body.classList.add('lite')}
+if(oldTV||(TEST&&window.__DGLITE))setLite();
+function liteWatch(){let slow=0;const go=()=>{if(LITE)return;if(document.hidden){setTimeout(go,8000);return}let n=0,t0=0;
+  const f=t=>{if(!t0)t0=t;if(++n<=40){requestAnimationFrame(f);return}slow=t-t0>1700?slow+1:0;if(slow>=2)setLite();else setTimeout(go,slow?1000:8000)};requestAnimationFrame(f)};setTimeout(go,6000)}
 /* ---------- the live link: a Supabase Realtime broadcast channel named after the room code ----------
    The TV holds the game. Phones send small messages (join, guess, next) and the TV sends everyone the
    whole state on every change and every 2.5 s, so a phone that slept or reloaded is back in step at once.
@@ -1947,7 +1967,7 @@ function tvMain(){
   function yfit(){const m=$('tmain'),z=m.querySelector('.yz');if(!z)return;const H=m.clientHeight-6,k=m.clientWidth+'x'+H;if(z.dataset.fit===k)return;z.dataset.fit=k;
     /* The results screen stretches its two columns to the full height, so measured as they stood they were always "too tall" and everything shrank to half size
        (12 Dec 2026: tiny words in big empty cards on the projector). Measure them unstretched, and let the word cards grow to use the room they have. */
-    const rv=z.classList.contains('yrv');if(rv)z.style.alignItems='start';
+    const rv=z.classList.contains('yrv');if(rv)z.style.alignItems='flex-start';      /* not 'start': an old Chromecast does not know it, so the columns stayed stretched and shrank to half size (Alec, 27 Dec 2026) */
     [].forEach.call(z.children,c=>{c.style.fontSize='';
       if(rv&&c.classList.contains('ycols')){const many=c.classList.contains('many'),over=()=>c.offsetHeight>H||[].some.call(c.querySelectorAll('.ywl'),l=>l.scrollWidth>l.clientWidth+1);
         let f=many?1:1.6;for(let i=0;i<24;i++){c.style.fontSize=f.toFixed(3)+'em';if(f<.5||!over())break;f*=.94}return}
@@ -2219,8 +2239,8 @@ function tvMain(){
   const XSF=[0,60,120,180,240,300].map(a=>'<path transform="rotate('+a+')" d="M0 0V-45M0-17l-11-11M0-17l11-11M0-31l-8-8M0-31l8-8"/>').join('');
   function xScene(){let h='';
     for(let i=0;i<18;i++){const sz=(1.1+Math.random()*2.1).toFixed(2),t=(13+Math.random()*13).toFixed(1);
-      h+='<span class="xfl" style="--x:'+(Math.random()*98).toFixed(1)+'%;--s:'+sz+'em;--t:'+t+'s;--dl:-'+(Math.random()*26).toFixed(1)+'s;--dx:'+((Math.random()*10-5).toFixed(1))+'vw;--r:'+(8+Math.random()*14).toFixed(1)+'s"><svg viewBox="-52 -52 104 104" fill="none" stroke-linecap="round"><g class="o">'+XSF+'</g><g class="w">'+XSF+'</g></svg></span>'}
-    for(let i=0;i<16;i++){const sz=(0.3+Math.random()*0.4).toFixed(2),t=(10+Math.random()*10).toFixed(1);h+='<i style="--x:'+(Math.random()*100).toFixed(1)+'%;--s:'+sz+'em;--t:'+t+'s;--dl:-'+(Math.random()*20).toFixed(1)+'s;--dx:'+((Math.random()*8-4).toFixed(1))+'vw"></i>'}
+      h+='<span class="xfl" style="--y:'+(Math.random()*88).toFixed(1)+'%;--x:'+(Math.random()*98).toFixed(1)+'%;--s:'+sz+'em;--t:'+t+'s;--dl:-'+(Math.random()*26).toFixed(1)+'s;--dx:'+((Math.random()*10-5).toFixed(1))+'vw;--r:'+(8+Math.random()*14).toFixed(1)+'s"><svg viewBox="-52 -52 104 104" fill="none" stroke-linecap="round"><g class="o">'+XSF+'</g><g class="w">'+XSF+'</g></svg></span>'}
+    for(let i=0;i<16;i++){const sz=(0.3+Math.random()*0.4).toFixed(2),t=(10+Math.random()*10).toFixed(1);h+='<i style="--y:'+(Math.random()*88).toFixed(1)+'%;--x:'+(Math.random()*100).toFixed(1)+'%;--s:'+sz+'em;--t:'+t+'s;--dl:-'+(Math.random()*20).toFixed(1)+'s;--dx:'+((Math.random()*8-4).toFixed(1))+'vw"></i>'}
     h+='<svg class="xgr" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 46C110 10 230 58 370 40s250-34 390-8 170 26 240 2V100H0z" fill="#fff" stroke="#C3D0E3" stroke-width="2.500"/></svg>'+
       '<svg class="xman" viewBox="0 0 80 100" aria-hidden="true"><circle cx="40" cy="70" r="26" fill="#fff" stroke="#1E2433" stroke-width="3.500"/><circle cx="40" cy="32" r="17" fill="#fff" stroke="#1E2433" stroke-width="3.500"/><path d="M22 17h36M28 17V3h24v14" fill="#1E2433" stroke="#1E2433" stroke-width="3.500" stroke-linejoin="round"/><circle cx="34" cy="29" r="2.500" fill="#1E2433"/><circle cx="46" cy="29" r="2.500" fill="#1E2433"/><path d="M40 34l13 3-13 3z" fill="#E8862B" stroke="#1E2433" stroke-width="2"/><path d="M24 46c10 6 22 6 32 0" fill="none" stroke="#D2452D" stroke-width="6" stroke-linecap="round"/><circle cx="40" cy="62" r="2.800" fill="#1E2433"/><circle cx="40" cy="76" r="2.800" fill="#1E2433"/></svg>'+
       '<svg class="xtree" viewBox="0 0 150 190" aria-hidden="true"><rect x="64" y="150" width="20" height="26" fill="#8B5A2B" stroke="#1E2433" stroke-width="3.500"/><path d="M74 22L112 74H96l30 40H104l32 42H12l32-42H22l30-40H36z" fill="#2E7D4F" stroke="#1E2433" stroke-width="3.500" stroke-linejoin="round"/><path d="M74 2l5.600 11.800 12.900 1.700-9.500 8.900 2.500 12.800L74 31l-11.500 6.200 2.500-12.800-9.500-8.900 12.900-1.700z" fill="#F0B43C" stroke="#1E2433" stroke-width="3"/>'+
@@ -2253,8 +2273,9 @@ function tvMain(){
     const gr=q.createLinearGradient(0,y0,0,y0+FH);gr.addColorStop(0,'rgba(130,170,255,.03)');gr.addColorStop(1,'rgba(130,170,255,.2)');edge();q.fillStyle=gr;q.fill();
     q.lineWidth=Math.max(1.5,U/110);q.lineJoin='round';q.shadowBlur=Math.max(6,U/16);q.shadowColor='#b7d6ff';q.strokeStyle='#b7d6ff';edge();q.stroke();q.shadowBlur=0;return adBg[k]=c}
   function adWarm(U){const k=String(Math.round(U));if(adWarmK===k)return;adWarmK=k;let i=0;const f=()=>{if(adWarmK!==k||i>10)return;ADART.get(i,ADR(i)*U);i++;setTimeout(f,25)};setTimeout(f,25)}      /* one sprite a tick, during the count-in */
-  function adPaint(cv,st,now,seed){const dpr=Math.min(2,window.devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
+  function adPaint(cv,st,now,seed){const dpr=Math.min(2,window.devicePixelRatio||1)*(LITE?.75:1),w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
     if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+    if(LITE){const live=st&&(now-st.at<460||(st.bust&&now-st.bust<1750)||(st.fx||[]).some(f=>now-f.at<500)),k=live?'':cv.width+'|'+(st?st.at:'-');if(k&&cv._k===k)return;cv._k=k}      /* light mode: a field that is still is not drawn again */
     const g=cv.getContext('2d'),HEAD=.2,U=Math.min(w-12,(h-10)/(ADH+HEAD)),x0=(w-U)/2,y0=(h-U*(ADH+HEAD))/2+U*HEAD,an=now/1000;      /* y0 is the top line */
     g.setTransform(1,0,0,1,0,0);g.drawImage(adBack(w,h,dpr,U,x0,y0,seed|0),0,0);g.setTransform(dpr,0,0,dpr,0,0);
     g.fillStyle='rgba(255,255,255,.75)';for(let i=0;i<12;i++){const x=(i*73+now*.004*(1+i%3))%w,y=(i*131+(seed|0)*47)%h;g.beginPath();g.arc(x,y,.6+(i%3)*.3,0,7);g.fill()}      /* a few stars drifting, as on the phone */
@@ -2272,7 +2293,7 @@ function tvMain(){
   let adRaf=0;
   let adLast=0;
   function adLoop(){if(adRaf)return;const f=()=>{adRaf=0;const row=$('arow');if(!row||S.game!=='ad'||(S.ph!=='q'&&S.ph!=='r'))return;const now=performance.now(),q=S.ph==='q',lead=Date.now()<S.qAt+ADLEAD;
-      if(q&&now-adLast<30){adRaf=requestAnimationFrame(f);return}adLast=now;      /* thirty frames a second is plenty for fields that hear from their phones three times a second, and half the work for a Chromecast */
+      if(q&&now-adLast<(LITE?60:30)){adRaf=requestAnimationFrame(f);return}adLast=now;      /* thirty frames a second is plenty for fields that hear from their phones three times a second, and half the work for a Chromecast */
       S.pl.forEach(p=>{const c=row.querySelector('.acard[data-id="'+p.id+'"]');if(!c)return;const a=AV[p.id];adPaint(c.querySelector('canvas'),a,q?now:now+5000,S.pl.indexOf(p));
         if(q){c.querySelector('.sc').textContent=(a?Math.round(a.sc):0).toLocaleString();c.querySelector('.aft').textContent=p.aw?'Away':p.lk?'All dropped':lead?'Get ready…':(a&&a.dl>=0?a.dl+' to drop':'Playing…')+(a&&a.sp?' · '+(a.sp>1?a.sp+' busts':'bust'):a&&a.top>=0&&S.pl.length<5?' · '+ADN[a.top]:'')}});
       if(q)adRaf=requestAnimationFrame(f)};adRaf=requestAnimationFrame(f)}
@@ -2360,20 +2381,36 @@ function tvMain(){
     {const x=h.cup[0],y=h.cup[1],gr=g.createRadialGradient(x,y+GCUP*.5,GCUP*.1,x,y,GCUP);gr.addColorStop(0,'#3A435C');gr.addColorStop(1,'#0C101C');
       g.beginPath();g.arc(x,y,GCUP+.75,0,6.2832);g.fillStyle='rgba(255,255,255,.4)';g.fill();g.beginPath();g.arc(x,y,GCUP,0,6.2832);g.fillStyle=gr;g.fill();g.lineWidth=.35;g.strokeStyle=INK;g.stroke()}
     return c}
+  /* light mode's golf: a ball, an aim arrow, the gate and a splash are each a small element moved by transform, so nothing else on the screen is drawn again */
+  function gSprites(cv,now,h,v,t){let L=cv.parentNode.querySelector('.gsp');if(!L){L=document.createElement('div');L.className='gsp';cv.parentNode.insertBefore(L,cv.nextSibling)}
+    const q=S.ph==='q',u=v.s,X=x=>x*u+v.ox,Y=y=>y*u+v.oy,el=(k,c,h2)=>{let e=L['_'+k];if(!e){e=L['_'+k]=document.createElement('div');e.className=c;if(h2)e.innerHTML=h2;L.appendChild(e)}return e},set=(e,k,x)=>{if(e['_'+k]!==x){e['_'+k]=x;if(k==='hide')e.hidden=x;else e.style[k]=x}};
+    if(h.gate){const g=gGate(h.gate,q?t:0),e=el('g','gsg'),dx=g[2]-g[0],dy=g[3]-g[1],n=Math.hypot(dx,dy),w=2.9*u;set(e,'width',(n*u+w).toFixed(1)+'px');set(e,'height',w.toFixed(1)+'px');
+      set(e,'transform','translate('+X(g[0]).toFixed(1)+'px,'+Y(g[1]).toFixed(1)+'px) rotate('+Math.atan2(dy,dx).toFixed(4)+'rad) translate('+(-w/2).toFixed(1)+'px,'+(-w/2).toFixed(1)+'px)')}
+    S.pl.forEach(p=>{const b=gBall(p),c=COL[p.c%6],a=GA[p.id],e=el('b'+p.id,'gsb'),D=GR*2.6*u,out=!!(b.in||b.wet);
+      set(e,'hide',out);if(!e._w||e._w!==D){e._w=D;e.style.width=e.style.height=D.toFixed(1)+'px';e.style.setProperty('--c',c);e.style.border=(GR*.36*u).toFixed(1)+'px solid #fff';e.style.boxShadow='0 0 0 '+(u*.4).toFixed(1)+'px #1E2433,'+(u*.6).toFixed(1)+'px '+(u*1).toFixed(1)+'px 0 '+(u*.5).toFixed(1)+'px rgba(30,36,51,.3)'}
+      if(!out)set(e,'transform','translate3d('+(X(b.x)-D/2).toFixed(1)+'px,'+(Y(b.y)-D/2).toFixed(1)+'px,0)');
+      const on=!!(q&&a&&!out&&!b.mv&&now-a.at<700),r=el('a'+p.id,'gsa','<i></i><b></b>');set(r,'hide',!on);if(!on)return;
+      if(a.sa==null||now-(a.dt||0)>400){a.sa=a.a;a.sp=a.p}else{const k=1-Math.exp(-(now-a.dt)/50);let d=a.a-a.sa;d=Math.atan2(Math.sin(d),Math.cos(d));a.sa+=d*k;a.sp+=(a.p-a.sp)*k}a.dt=now;
+      const len=(7+a.sp*36+3)*u,H=2.4*u;if(!r._z){r._z=1;r.style.setProperty('--c',c);const i=r.firstChild,m=r.lastChild,T=1.7*u;i.style.height=T.toFixed(1)+'px';i.style.top=(-T/2).toFixed(1)+'px';i.style.right=(4*u).toFixed(1)+'px';m.style.borderWidth=H.toFixed(1)+'px 0 '+H.toFixed(1)+'px '+(4.6*u).toFixed(1)+'px';m.style.top=(-H).toFixed(1)+'px'}
+      set(r,'width',Math.round(len)+'px');set(r,'transform','translate('+X(b.x).toFixed(1)+'px,'+Y(b.y).toFixed(1)+'px) rotate('+a.sa.toFixed(3)+'rad)')});
+    GFX=GFX.filter(f=>{if(!f.el){const R=(f.k==='in'?12:8.5)*u,e=f.el=document.createElement('div');e.className='gsf';e.style.cssText='width:'+R*2+'px;height:'+R*2+'px;left:'+(X(f.x)-R)+'px;top:'+(Y(f.y)-R)+'px;--c:'+(f.c||'#fff');L.appendChild(e)}if(now-f.t<900)return true;f.el.remove();return false});
+    const lead=q&&Date.now()<S.qAt+GLEAD;if(lead||L._t){const e=el('t','gst');set(e,'hide',!lead);if(lead&&!e.textContent)e.textContent='Hole '+(S.qi+1)+': '+h.n}}
   function gPaint(cv,now){const dpr=Math.min(2,window.devicePixelRatio||1),w=cv.clientWidth,ht=cv.clientHeight;if(!w||!ht)return;
     if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(ht*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(ht*dpr)}
-    const h=gHole(),v=gView(h,w,ht),key=S.ids[S.qi]+'|'+cv.width+'|'+cv.height,g=cv.getContext('2d'),INK='#1E2433',t=gT(),an=now/1000;
+    const h=gHole(),v=gView(h,w,ht),key=S.ids[S.qi]+'|'+cv.width+'|'+cv.height,g=cv.getContext('2d'),INK='#1E2433',t=gT(),an=LITE?0:now/1000;
     if(!gStat||gStat.key!==key)gStat={key:key,c:gCourse(h,w,ht,dpr,v,S.ids[S.qi])};
+    if(LITE){gSprites(cv,now,h,v,t);if(cv._k===key)return;cv._k=key}      /* light mode: this canvas is painted once a hole; what moves is gSprites' */
     g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.drawImage(gStat.c,0,0);g.setTransform(dpr*v.s,0,0,dpr*v.s,dpr*v.ox,dpr*v.oy);g.lineCap=g.lineJoin='round';
     (h.water||[]).forEach((e,i)=>{g.lineWidth=.45;for(let k=0;k<6;k++){const x=e[0]+Math.cos(k*2.4+i)*e[2]*.52+Math.sin(an*.5+k)*1.4,y=e[1]+Math.sin(k*1.7+i)*e[3]*.48;g.strokeStyle='rgba(255,255,255,'+(.3+.3*Math.sin(an*1.3+k*2)).toFixed(2)+')';g.beginPath();g.arc(x,y,2.4,3.6,5.8);g.stroke()}});      /* light on the water */
     (h.slope||[]).forEach(z=>{const a=Math.atan2(z[5],z[4]),L=Math.hypot(z[4],z[5])||1,ph=(an*5)%12,ox=z[4]/L*ph,oy=z[5]/L*ph;g.save();g.beginPath();g.rect(z[0],z[1],z[2]-z[0],z[3]-z[1]);g.clip();g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=.9;      /* arrows running downhill */
       for(let x=z[0]-12;x<z[2]+12;x+=12)for(let y=z[1]-12;y<z[3]+12;y+=12){g.save();g.translate(x+7+ox,y+8+oy);g.rotate(a);g.beginPath();g.moveTo(-2,-2.4);g.lineTo(1.2,0);g.lineTo(-2,2.4);g.stroke();g.restore()}g.restore()});
-    if(h.gate){const q=gGate(h.gate,S.ph==='q'?t:0),P=()=>{g.beginPath();g.moveTo(q[0],q[1]);g.lineTo(q[2],q[3])};g.save();g.translate(.6,1);P();g.lineWidth=2.6;g.strokeStyle='rgba(14,56,36,.28)';g.stroke();g.restore();      /* the gate: a striped barrier with a cap at each end */
+    if(h.gate&&!LITE){const q=gGate(h.gate,S.ph==='q'?t:0),P=()=>{g.beginPath();g.moveTo(q[0],q[1]);g.lineTo(q[2],q[3])};g.save();g.translate(.6,1);P();g.lineWidth=2.6;g.strokeStyle='rgba(14,56,36,.28)';g.stroke();g.restore();      /* the gate: a striped barrier with a cap at each end */
       P();g.lineWidth=2.9;g.strokeStyle=INK;g.stroke();P();g.lineWidth=1.8;g.strokeStyle='#F4BE45';g.stroke();g.lineCap='butt';P();g.lineWidth=1.8;g.strokeStyle=INK;g.setLineDash([1.6,2.4]);g.lineDashOffset=-1.2;g.stroke();g.setLineDash([]);g.lineDashOffset=0;g.lineCap='round';
       [[q[0],q[1]],[q[2],q[3]]].forEach(e=>{g.beginPath();g.arc(e[0],e[1],1.55,0,6.2832);g.fillStyle='#F4BE45';g.fill();g.lineWidth=.5;g.strokeStyle=INK;g.stroke()})}
     {const x=h.cup[0],y=h.cup[1],wv=Math.sin(an*3.1)*.7;g.fillStyle='rgba(30,36,51,.2)';g.beginPath();g.ellipse(x+3.4,y+1,3.6,.8,0,0,6.2832);g.fill();      /* the flag, in a breeze */
       g.lineWidth=1;g.strokeStyle=INK;g.beginPath();g.moveTo(x,y);g.lineTo(x,y-11.4);g.stroke();g.lineWidth=.45;g.strokeStyle='#fff';g.beginPath();g.moveTo(x,y-.4);g.lineTo(x,y-11.2);g.stroke();
       g.beginPath();g.moveTo(x,y-11.2);g.quadraticCurveTo(x+3.3,y-11.9+wv,x+7,y-9.3+wv*.6);g.quadraticCurveTo(x+3.3,y-8.3-wv*.5,x,y-7);g.closePath();g.fillStyle='#E04B33';g.fill();g.lineWidth=.5;g.strokeStyle=INK;g.stroke()}
+    if(LITE)return;
     GFX=GFX.filter(f=>now-f.t<900);for(const f of GFX){const k=(now-f.t)/900;g.beginPath();g.arc(f.x,f.y,(f.k==='in'?GCUP:1.5)+k*(f.k==='in'?9:7),0,6.2832);g.lineWidth=.8*(1-k)+.1;g.strokeStyle=f.k==='in'?f.c:'rgba(255,255,255,'+(1-k)+')';g.globalAlpha=1-k;g.stroke();g.globalAlpha=1}
     const q=S.ph==='q';
     S.pl.forEach(p=>{const b=gBall(p),c=COL[p.c%6],a=GA[p.id];if(b.in||b.wet)return;
@@ -2390,8 +2427,9 @@ function tvMain(){
       g.fillStyle='rgba(255,252,245,.94)';g.strokeStyle=INK;g.lineWidth=2.5;g.beginPath();const bx=(w-tw)/2-fs*.6,by=ht/2-fs*.85,bw=tw+fs*1.2,bh=fs*1.7,r=fs*.4;g.moveTo(bx+r,by);g.arcTo(bx+bw,by,bx+bw,by+bh,r);g.arcTo(bx+bw,by+bh,bx,by+bh,r);g.arcTo(bx,by+bh,bx,by,r);g.arcTo(bx,by,bx+bw,by,r);g.closePath();g.fill();g.stroke();
       g.fillStyle=INK;g.textAlign='center';g.textBaseline='middle';g.fillText(tx,w/2,ht/2)}}
   let gRaf=0,gLast=0,gAcc=0;
-  function gLoop(){if(gRaf)return;gLast=performance.now();const f=now=>{gRaf=0;const cv=$('gcv');if(!cv||S.game!=='gf'||(S.ph!=='q'&&S.ph!=='r'))return;const dt=Math.min(0.12,Math.max(0,(now-gLast)/1000));gLast=now;
-      if(S.ph==='q'&&Date.now()>=S.qAt+GLEAD){gAcc+=dt;let n=0;while(gAcc>=1/120&&n<16){gPhys(1/120);gAcc-=1/120;n++}if(n===16)gAcc=0}
+  function gLoop(){if(gRaf)return;gLast=performance.now();const f=now=>{gRaf=0;const cv=$('gcv');if(!cv||S.game!=='gf'||(S.ph!=='q'&&S.ph!=='r'))return;const dt=Math.min(0.4,Math.max(0,(now-gLast)/1000));      /* up to 0.4 s made good, so a slow TV shows fewer frames, not a ball in slow motion */
+      gLast=now;
+      if(S.ph==='q'&&Date.now()>=S.qAt+GLEAD){gAcc+=dt;let n=0;while(gAcc>=1/120&&n<50){gPhys(1/120);gAcc-=1/120;n++}if(n===50)gAcc=0}
       gPaint(cv,now);gRaf=requestAnimationFrame(f)};gRaf=requestAnimationFrame(f)}
   function gclock(){const e=$('gclk');if(!e||S.ph!=='q')return;const now=Date.now();e.textContent=now<S.qAt+GLEAD?'':mmss(S.hurAt-now);e.classList.toggle('low',S.hurAt-now<=10000)}
   function yclock(){const e=$('yclk');if(!e||S.ph!=='q')return;const now=Date.now(),lead=S.qAt+YLEAD-now;
@@ -2459,7 +2497,7 @@ function tvMain(){
     ctx.addEventListener(fw.system.EventType.READY,()=>{castRx=true;pills();if(qs.has('awake'))keepVideo()});
     ctx.start(o)}catch(e){}});
   link=Link(S.code,onMsg,u=>{if(u)snap()},()=>snap());lines();
-  ac();awake();render();pills();setInterval(pills,3000);keep();
+  ac();awake();render();pills();setInterval(pills,3000);keep();if(isCast||castRx)liteWatch();
 
   if(TEST)window.__dg={
     mode:'tv',
