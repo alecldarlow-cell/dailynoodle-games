@@ -52,7 +52,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(c,m)=>{co
  await A.tap('#vEnd [data-act="tolobby"]');await sleep(2200);ok(await mus()>m6+5,'and it comes back on the home screen');
  // the sound check: every sound by name, on the phone or on the TV
  await A.tap('#vLobby [data-act="sck"]');await sleep(500);const rows=await A.evaluate(()=>({open:!document.getElementById('sck').hidden,n:document.querySelectorAll('#sckL .sckr').length,tv:document.querySelectorAll('#sckL [data-sck^="t:"]').length,ph:document.querySelectorAll('#sckL [data-sck^="p:"]').length}));
- ok(rows.open&&rows.n===16&&rows.tv===16&&rows.ph===16,'the phone’s Sound check lists sixteen sounds, each to play on the phone or on the TV');await A.screenshot({path:SHOTS+'/ph-sound-check.png'});
+ ok(rows.open&&rows.n===18&&rows.tv===18&&rows.ph===18,'the phone’s Sound check lists eighteen sounds, each to play on the phone or on the TV');await A.screenshot({path:SHOTS+'/ph-sound-check.png'});
  const n2=(await tones()).length;await A.tap('#sckL [data-sck="t:finale"]');await sleep(700);tn=(await tones()).slice(n2);ok(tn.filter(t=>t[2]==='snare').length>40&&tn.some(t=>t[2]==='crash'&&t[1]===6.2),'TV plays the podium’s drum rolls and crash when asked');
  await A.tap('#sckL [data-sck="p:bull"]');await sleep(400);ok(await A.evaluate(()=>(window.__tones||[]).some(t=>t[2]==='bell'&&t[0]===1319)),'Phone plays the bullseye on the phone');
  await A.tap('#sckL [data-sck="p:musicx"]');await sleep(400);ok(await A.evaluate(()=>(window.__tones||[]).some(t=>t[2]==='sleigh')&&(window.__tones||[]).filter(t=>t[2]==='bell'&&t[3]===0.04).length>8),'the Christmas music has its tune on bells, with sleigh bells');

@@ -6,7 +6,7 @@
 <title>Noodle TV</title>
 <meta name="dn:kind"       content="game">
 <meta name="dn:headline"   content="Noodle TV">
-<meta name="dn:standfirst" content="Games for the TV, with your phones as the controllers. Eight games from Ballpark to Charades and Crazy Golf, two more for Christmas, or a Noodle Night: several back to back with one winner.">
+<meta name="dn:standfirst" content="Games for the TV, with your phones as the controllers. Nine games from Ballpark to Petty Serious and Crazy Golf, two more for Christmas, or a Noodle Night: several back to back with one winner.">
 <meta name="dn:topic"      content="Quiz">
 <meta name="dn:date"       content="2026-12-08">
 <meta name="dn:read"       content="~5 min">
@@ -208,6 +208,9 @@ a{color:inherit}
 .lgo>span{flex:1;min-width:0;overflow-wrap:anywhere}.lgo small{font-size:12px;color:var(--ink2);font-weight:700}
 .lgo[disabled]{opacity:.55;box-shadow:none}.lgo.on{background:var(--me);color:#fff;opacity:1}.lgo.on small{color:#fff}
 .lgo.real{background:#2E7D4F;color:#fff;border-color:#1E2433;opacity:1}.lgo.real small{color:#fff}
+/* Petty Serious on the phone */
+.pqc{background:#1D4A3C;color:#FFF6E0}.pqc small{display:block;font-size:14px;font-weight:700;opacity:.85;margin-bottom:3px}
+.pvs{display:flex;flex-direction:column;gap:12px}.pv{min-height:74px;padding:12px 16px;border-radius:16px;background:#F2C14E;color:#2A1710;border:1.5px solid var(--ink);box-shadow:0 4px 0 var(--ink);font-size:21px;font-weight:800}.pv:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}.pvs.g .pv{background:var(--paper)}
 /* Like Minds on the phone */
 .lin{display:flex;flex-direction:column;gap:10px}
 .lin input{width:100%;font:inherit;font-size:22px;font-weight:700;padding:14px 16px;border-radius:14px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);box-shadow:0 3px 0 var(--ink);outline-offset:3px}
@@ -322,7 +325,7 @@ body.tv{font-size:1.45vw;font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6e
 .gti svg{width:1.4em;height:1.4em;fill:#fff}
 .gtn{font-size:1.35em;font-weight:800;line-height:1.05;min-width:0;text-wrap:balance}
 .gts.g4 .gt{gap:.5em;padding:.5em .6em}.gts.g4 .gti{width:1.9em;height:1.9em}.gts.g4 .gtn{font-size:1.12em}
-.gts.g5{gap:.5em}.gts.g5 .gt{flex-direction:column;justify-content:center;text-align:center;gap:.25em;padding:.4em .3em;min-height:0}.gts.g5 .gti{width:1.7em;height:1.7em}.gts.g5 .gti svg{width:1.1em;height:1.1em}.gts.g5 .gtn{font-size:.92em}      /* nine games at Christmas: five across, icon over name, still two rows */      /* four across in a Christmas game: Borderline must fit its tile */
+.gts.g6 .gtn{font-size:.86em!important}.gts.g5{gap:.5em}.gts.g5 .gt{flex-direction:column;justify-content:center;text-align:center;gap:.25em;padding:.4em .3em;min-height:0}.gts.g5 .gti{width:1.7em;height:1.7em}.gts.g5 .gti svg{width:1.1em;height:1.1em}.gts.g5 .gtn{font-size:.92em}      /* nine games at Christmas: five across, icon over name, still two rows */      /* four across in a Christmas game: Borderline must fit its tile */
 .gt{min-height:3.9em}
 .gsel{margin-top:.7em;display:flex;align-items:center;gap:.6em;font-size:1.2em;font-weight:600;color:var(--ink2);min-height:1.6em}
 .gsel b{color:var(--ink);font-weight:800;white-space:nowrap}
@@ -484,6 +487,21 @@ body.tv{font-size:1.45vw;font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6e
 .skword{font-size:4em;font-weight:800;line-height:1;letter-spacing:-.02em;animation:pop .5s cubic-bezier(.3,1.5,.5,1) both}
 .skword::first-letter{text-transform:uppercase}
 .skside.many .skp{font-size:1.1em}
+/* Petty Serious on the TV: a green courtroom panel, the four of them on the left, what is being said on the right, the jury along the bottom */
+.pst{flex:1;display:flex;flex-direction:column;gap:.8em;min-height:0;background:#1D4A3C;color:#FFF6E0;border:.2em solid var(--ink);border-radius:1.6em;padding:.9em 1.3em 1em}
+.psh{display:flex;align-items:center;justify-content:space-between;gap:1em;min-height:4em}.psn{font-size:2.5em;font-weight:800;letter-spacing:-.02em;line-height:1.05}.psn small{font-size:.5em;font-weight:700;letter-spacing:0;opacity:.8;margin-right:.3em}
+.psh .dial{font-size:.52em;color:var(--ink);--pk:#F2C14E;border-color:#0F2A22;box-shadow:none}.pslogo{font-size:1.5em;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.pslogo s{position:relative;display:inline-block;text-decoration:none;color:#8FA59A}.pslogo s::before{content:"";position:absolute;left:-22%;right:-22%;top:56%;height:.12em;border-radius:1em;background:#F0506B;transform:rotate(-38deg)}
+.psm{flex:1 0 auto;display:flex;gap:1.4em;align-items:center}.psc{flex:0 1 36em;min-width:0;border:.2em solid #0F2A22;border-radius:1em;overflow:hidden}.psc svg{display:block;width:100%;height:auto}
+.pw.up{transform:translateY(-6px)}.pw.up .pm{transform-box:fill-box;transform-origin:center;animation:pstalk .22s 9 alternate}@keyframes pstalk{to{transform:scaleY(.25)}}
+.pss{flex:1;min-width:0;display:flex;flex-direction:column;gap:.7em}
+.psb{background:var(--paper);color:var(--ink);border-radius:1em;padding:.55em 1em .65em;animation:up .35s ease-out both;animation-delay:var(--d)}.psb b{display:block;font-size:1.05em;color:#B3142F}.psb span{display:block;font-size:1.35em;font-weight:600;line-height:1.25}
+.psb.q span{font-size:1.9em;font-weight:800;line-height:1.15;text-wrap:balance}.psb.j span{font-size:1.6em;font-weight:700}.psb.nat{background:#F2C14E}.psb u{text-decoration:none;font-weight:800;color:var(--c)}
+.psans{display:flex;align-items:center;gap:.7em;font-size:1.35em;font-weight:800}.psans span{background:#F2C14E;color:#2A1710;border-radius:.6em;padding:.3em .8em}.psans i{font-style:normal;font-weight:600;opacity:.8}
+.psst{align-self:flex-start;animation:psst .28s ease-in both;animation-delay:var(--d)}.psst span{display:block;transform:rotate(-3deg);background:var(--paper);color:#B3142F;border:.12em solid;border-radius:.2em;font-size:3em;font-weight:800;letter-spacing:-.02em;line-height:1.1;padding:.08em .45em .12em}@keyframes psst{from{opacity:0;transform:scale(2.2)}to{opacity:1;transform:none}}
+.psob{font-size:2.6em;font-weight:800;line-height:1;color:#F2C14E;letter-spacing:-.02em;animation:pop .35s cubic-bezier(.3,1.7,.5,1) both}
+.pst .trow{color:var(--ink);margin-top:0}.tcard.psv{animation:up .3s ease-out both;animation-delay:var(--d);padding:.45em .9em .5em}.tcard.psv .nm{display:flex;align-items:baseline;justify-content:space-between;gap:.6em;max-width:none}.tcard.psv em{font-style:normal;font-size:.95em}.tcard.psv .pva{font-size:1.15em;font-weight:800;color:#1D4A3C}.tcard.psv.b .pva{color:#B3142F}.tcard.psv .stt{font-size:1em;white-space:nowrap}
+.pst .trow.many .tcard{flex:1 1 0%;min-width:0}.psfp{align-self:center;margin:.2em auto 0;background:var(--paper);border:.12em solid var(--ink);padding:.35em 1.4em .5em;text-align:center;transform:rotate(-1deg)}.psfp small{display:block;font-size:1em;font-weight:700;color:var(--ink2)}.psfp b{font-size:1.7em;font-weight:800;letter-spacing:-.01em;line-height:1.1}
 /* Like Minds on the TV */
 .lz{flex:1;display:flex;flex-direction:column;justify-content:center;gap:1.1em;min-height:0}
 .lz.still .cjo,.lz.still .tcard.trv,.lz.still .lcard{animation:none;opacity:1}
@@ -699,7 +717,7 @@ body.tv{font-size:1.45vw;font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6e
 .gts,.chl,.cjos.many,.ybd,.ycards.many{flex-wrap:wrap;flex-direction:row;align-content:flex-start}
 .lob>div:first-child,.skz>:last-child,.yz>:last-child,.bz>*{flex:1 1 0%;min-width:0}
 .lobR,.skz>:first-child,.yz>:first-child{flex:none}
-.gts>.gt{width:calc(33.33% - .62em)}.gts.g4>.gt{width:calc(25% - .62em)}.gts.g5>.gt{width:calc(20% - .52em)}
+.gts>.gt{width:calc(33.33% - .62em)}.gts.g4>.gt{width:calc(25% - .62em)}.gts.g5>.gt{width:calc(20% - .52em)}.gts.g6>.gt{width:calc(16.66% - .52em)}
 .chl>*,.cjos.many>*{width:calc(50% - .72em)}
 .ybd>.yt{width:calc(25% - .23em);height:calc(25% - .23em)}
 .ycards.many>.tcard{width:calc(33.33% - .52em)}
@@ -738,7 +756,7 @@ body.tv{font-size:1.45vw;font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6e
     <li>Pick a game on your phone and press Start. Watch the TV, play on your phone.</li>
    </ol>
    <p><b>What you need:</b> one big screen, a phone each, and everyone on the internet. Nothing to install and no accounts.</p>
-   <p>One to six players. Eight games: Ballpark (guess the number), Borderline (name the country), Yarn (find words in the grid), Like Minds (think alike), Sketch (draw and guess), Charades (act it out), Astro Drop (merge planets) and Crazy Golf, with two more at Christmas. Or play a Noodle Night: several games back to back with one winner.</p>
+   <p>One to six players. Nine games: Ballpark (guess the number), Borderline (name the country), Yarn (find words in the grid), Like Minds (think alike), Sketch (draw and guess), Charades (act it out), Petty Serious (a courtroom for household rows), Astro Drop (merge planets) and Crazy Golf, with two more at Christmas. Or play a Noodle Night: several games back to back with one winner.</p>
   </div>
   <a class="btn" href="?screen" id="asTV">Use this screen as the TV</a>
   <div class="togs" data-togs></div>
@@ -857,6 +875,20 @@ body.tv{font-size:1.45vw;font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6e
    <div class="lgs" id="lgs"></div>
    <p class="wmsg" id="lmsg"></p>
    <button class="btn ink act" data-act="bnext" id="lnext" hidden>Next</button>
+  </div>
+
+  <!-- Petty Serious: a vote, then how somebody else voted -->
+  <div class="mid" id="vP" hidden>
+   <div class="hbar" id="pbar" hidden><i id="pfill"></i></div>
+   <div class="qcard pqc"><small id="pN"></small><p class="q" id="pQ"></p></div>
+   <p class="big" id="pA"></p>
+   <div class="pvs" id="pO"></div>
+   <div class="fb" id="pfb" role="status" aria-live="polite" hidden>
+    <div class="fbv"><b id="pfV"></b><span id="pfP"></span></div>
+    <div class="fbl" id="pfL"></div>
+   </div>
+   <p class="wmsg" id="pmsg"></p>
+   <button class="btn ink act" data-act="bnext" id="pnext" hidden>Next</button>
   </div>
 
   <!-- Yarn: the letter grid to trace words on -->
@@ -1194,7 +1226,87 @@ const CHW=[['A penguin','Animal'],['A kangaroo','Animal'],['An elephant','Animal
 const CHX=[['Wrapping a present','Christmas'],['Decorating the tree','Christmas'],['Father Christmas coming down the chimney','Christmas'],['Building a snowman','Christmas'],['Pulling a cracker','Christmas'],['Carving the turkey','Christmas'],['Sledging','Christmas'],['A snowball fight','Christmas'],['Opening an advent calendar door','Christmas'],['Carol singing','Christmas'],['A reindeer','Christmas'],['Hanging up a stocking','Christmas'],['Kissing under the mistletoe','Christmas'],['Untangling the fairy lights','Christmas'],['Putting the star on the tree','Christmas'],['Writing Christmas cards','Christmas'],['Making a snow angel','Christmas'],['Peeling sprouts','Christmas'],['Eating a mince pie','Christmas'],['Wearing a paper hat','Christmas'],['Shaking a present to guess what it is','Christmas'],['An elf making toys','Christmas'],['Lighting the Christmas pudding','Christmas'],['Stirring the Christmas pudding','Christmas'],['Falling asleep after dinner','Christmas'],['Riding a sleigh','Christmas'],['Roasting chestnuts','Christmas'],['Posting a letter to Father Christmas','Christmas'],['The nativity play','Christmas'],['A Christmas angel','Christmas'],['A nutcracker soldier','Christmas'],['Ice skating outdoors','Christmas'],['Building a gingerbread house','Christmas'],['Leaving out a carrot for the reindeer','Christmas'],['A robin','Christmas'],['Scraping ice off the car','Christmas'],['Putting on a Christmas jumper','Christmas'],['The Boxing Day walk','Christmas'],['Watching the King’s speech','Christmas'],['A snow globe','Christmas']];
 const CHALL=CHW.concat(CHX);
 GAMES.ch={k:'ch',name:'Charades',slug:'charades',tag:'Act it out, no talking. Tap who gets it.',c:'#0F766E',ic:'<path d="M12 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM3.2 6.1l1.4-1.5L9.8 9h4.4l5.2-4.4 1.4 1.5L15 11.2V21h-2v-5.5h-2V21H9v-9.8z"/>'};
-const need2=g=>g==='lm'||g==='sk'||g==='cj'||g==='ch';
+// Petty Serious (31 Dec 2026, Alec's idea and name; design agreed from a playable mock-up the same evening): a courtroom for petty household disputes. The room is the jury.
+// Everyone votes in secret on their phone, then says how one other player voted. The winning side scores PSSIDE, knowing your player PSKNOW, and the last case counts double.
+// The reveal has two halves (S.ps.st): 0 the votes and the Judge's verdict; 1 Mrs Pargeter's objection from the public gallery and the Stenographer's note about one real player.
+// A case: name, question, answer a, answer b, the Expert, [stamp, Judge] if a wins, [stamp, Judge] if b wins, the Judge on a tie, Mrs Pargeter, whose note it is (a or b voters), the note ({x} a player), a national figure if there is one.
+const PSQ=[
+['The Milk Carton','Is it acceptable to put the milk back when there is “a bit left”?','Acceptable','Unacceptable','A pint lasts most homes two days. Mine lasts eleven. I’ve stopped sniffing it.',['Permitted','“A bit” means enough for one tea. I have done this. This morning. We shall not dwell on it.'],['Guilty','That carton was not put back. It was left there to die.'],'I’ll have it black. Thirty years at the bar, and I’ll have it black.','We had a milkman. Ron never liked him.','a','{x} put it back empty, then said “we’re low on milk”.'],
+['The Dishwasher','Someone has loaded it badly. Do you rearrange it?','Rearrange it','Leave it alone','There is a correct way. It’s in the manual. I’ve read the manual aloud at parties. One party.',['Lawful','You may rearrange it. You may sigh, twice. You may not announce that you’re rearranging it.'],['Leave it','Step away from the dishwasher. Hands where I can see them.'],'Take a rack each and never speak of it. That’s how my marriage works.','I never had a dishwasher. I had Ron.','a','{x} has a system. There’s a diagram!'],
+['Five Minutes Away','You text “I’m five minutes away”. Where are you?','Five minutes away','Still at home','The average is 22 minutes. She said five. That was 2009.',['Accepted','The court accepts your evidence. The court has also met you.'],['Guilty','“Five minutes” is a mood, not a measurement. You’ll be told the wrong start time for life.'],'We’ll decide when everybody gets here.','I’m always early. You see things, when you’re early.','b','{x} sent that from the bath!'],
+['The Last Roast Potato','One is left. What is the correct procedure?','Offer it round','Just take it','A last roast potato survives nine seconds. At mine it can be there till Tuesday.',['Offer it','You must offer it, and mean it. Offering with your mouth full doesn’t count.'],['Take it','Finders keepers. I’d like it noted that I was looking the other way.'],'Cut it in half. Everybody’s miserable. That’s justice.','I did fourteen. Who’s had five?','b','{x} has stopped chewing.'],
+['The Thermostat','You are cold. What happens first?','Put on a jumper','Heating up','It was 19 when I came in. It’s 23 now. Nobody leaves this room.',['Jumper','Put a jumper on. I’m in two robes and a dead horse and I’m perfectly happy.'],['Heating','One degree. If I find it on 24 again I’ll know who it was. It was my wife.'],'Nineteen. No questions. Nineteen.','We had ice on the inside. We called it curtains.','a','{x} said “it’s not even cold” in a coat.','One in five secretly change the thermostat behind their partner’s back. (Uswitch, 2026)'],
+['The Box Set','You watch the next episode without them. Do you confess?','Confess','Act surprised','94% of fake gasps are spotted. You do need someone else in the room.',['Confess','You have until bedtime. “It was on in the background” is not a confession.'],['Permitted','Act surprised. But never gasp early. I gasped early. It was a long winter.'],'Somebody in this room has gone very quiet.','It was the brother-in-law. There. Saved you both the bother.','b','{x} knows who did it. And now so do I!'],
+['The Last Good Biscuit','There is one good biscuit left in the tin. Do you tell anyone?','Declare it','Say nothing','I counted the biscuits at ten, and again at eleven. I can’t explain the shortfall. I was alone with them.',['Declare it','Honesty is everything. Hand it up here. As evidence.'],['Say nothing','You have the right to remain silent. I’d also wipe your chin.'],'The biscuit stays with the court. The court has had the biscuit.','There’s a second layer. There’s always a second layer. Nobody asked me.','b','{x} has crumbs. The judge said not to write that down!'],
+['The Teabag','Tea in a mug. What goes in first?','Teabag and water','Milk','A perfect brew takes four minutes. Most people give it nine seconds and a squeeze.',['Tea first','Milk goes in last. I’ve jailed people for less. I haven’t, but I’ve wanted to.'],['Milk first','Milk first. I’m as shocked as you are. My own mother, and I turned her in.'],'Leave it to brew. We’ll forget about it and it’ll go cold.','Use the POT. What’s wrong with the pot?','b','{x} is banned from making tea. I think that was the plan.','79% put the milk in last, 20% first. (YouGov, 2018)'],
+['The Scone','A scone, jam and cream. Which goes on first?','Jam','Cream','It lands cream side down. I dropped forty to be sure. I can’t go back to that garden centre.',['Jam first','So ordered. Somebody ring Devon. Not me.'],['Cream first','So ordered. I’ve a caravan in Cornwall. I had a caravan in Cornwall.'],'One of each. I’ll need to see them both again.','It’s pronounced “scone”.','b','{x} can’t go back to Cornwall.','62% go jam first, 28% cream first. (YouGov, 2024)'],
+['The Ketchup','Where does the ketchup live?','In the fridge','In the cupboard','It keeps for a month once opened. Mine has outlasted six prime ministers.',['Fridge','Cold sauce on hot chips. That’s the price of living in a society.'],['Cupboard','It sits out all day in the café and it’s never once complained.'],'It lives on the table now. We’ll eat round it.','Brown sauce. Next.','b','{x} adds water to the bottle and shakes it!','53% keep it in the fridge. (YouGov)'],
+['The Reclined Seat','A daytime flight. Is it acceptable to recline your seat?','Acceptable','Unacceptable','You gain two inches. I’ve had a stranger asleep in my lap to Alicante. It was nice, actually.',['Permitted','You may recline. They may tut. Both are ancient rights.'],['Guilty','That button is a test of character. I failed it over Belgium.'],'One inch. Slowly. Looking sorry.','I went to Tenerife bolt upright and I’d do it again.','a','{x} went back while someone was pouring.','53% said unacceptable, 27% acceptable. (YouGov, 2014)'],
+['The Bus Driver','You get off the bus. Do you always thank the driver?','Always','Not always','I watched one bus for a week. One man thanked the driver, the door and a lamp post. It was me.',['Compulsory','“Cheers, drive” will do. I once thanked a man who turned out to be a passenger.'],['Optional','I’m not angry. I’m disappointed. You can walk home.'],'A noise will do, so long as it goes up at the end.','I thank the cash machine.','b','{x} blames the headphones.','60% always thank the driver. In London it is 21%. (YouGov)'],
+['The Toilet Roll','The roll is empty. Do you replace it?','Replace it','Leave the tube','It takes eleven seconds. I timed it. I’ve also timed how long people can stare at the tube.',['Replace it','On the holder. Not near the holder. Not on top of the holder. On it.'],['Not guilty','The tube may stay. So may you. In there. Without any.'],'Stand the new one next to the empty one and call it progress.','We had newspaper. At least you could read it first.','b','{x} balanced the new roll on top of the old one!'],
+['Shoes Indoors','A guest walks in with their shoes on. Do you say something?','Say something','Suffer in silence','I took mine off once, at a party. There was a toe out. I’ve worn boots to everything since.',['Shoes off','You may ask, kindly. A small sign by the door is a step too far.'],['Suffer','Say nothing. Look at the carpet. Look at the shoes. Look at the carpet.'],'Line your own shoes up by the door and stare at them until somebody cracks.','In our house you wiped your feet on the way OUT.','b','{x} hoovered while they were still there.'],
+['The Duvet','Who is entitled to more of the duvet?','Whoever is colder','Exactly half each','I sleep in the middle, like a starfish. People tell me it’s the dream. They say it quite quickly.',['To the cold','The cold one gets more. You will both now claim to be the cold one.'],['Half each','Exactly half. Bring a tape measure and a witness.'],'Two duvets. It isn’t romantic. Neither is three in the morning.','We had coats. You’d wake up with a bus ticket on you.','a','{x} woke up with all of it and said “what?”'],
+['The Parking Space','Someone is waiting for your parking space. Do you hurry?','Hurry up','Take my time','People take longer when they’re being watched. I proved it. I was in that car park until it shut.',['Move along','Seat belt, mirror, go. This is not the time to find a podcast.'],['No rush','It’s your space until the wheels turn. Adjust the radio. Adjust it back.'],'Reverse halfway out, then have a think.','Ron waited for a space in Yarmouth once. We’d only gone for the day.','b','{x} sat there and ate an entire sausage roll.'],
+['The Divider','Who puts the divider down on the checkout belt?','Person in front','Person behind','It’s called a divider. That’s my evidence. That’s all of it.',['In front','You finish your shopping, you close the border.'],['Behind','You want a border, you build it.'],'Leave a gap and hope. That’s how I came to own a stranger’s salmon.','I’ve never seen it done right. I’ve been going since it opened.','a','{x} puts the divider down like they’re laying a wreath.'],
+['The Letter K','Someone sends you a long message. You reply “K”. Is that rude?','Rude','Perfectly fine','“OK” was read as calm. “K” was read as fury. “Kk” was read as wine.',['Guilty','It was two letters long to begin with. You couldn’t manage the O.'],['Innocent','It’s a full reply. So is “No”. So is “Take him down.”'],'Send a thumbs-up. No. Don’t. I don’t know any more.','I ring people. They don’t like that either.','b','{x} sent “K”, then “fine”, then “no honestly it’s fine”.'],
+['The Forgotten Reply','You read a message a week ago and forgot to answer. What now?','Own up','“Only just seen this!”','Everyone who has “only just seen this” was holding the phone at the time.',['Own up','Say sorry. Don’t say your phone’s been funny. Your phone’s been fine.'],['Permitted','It’s a lie, but it’s our lie. It’s holding the country together.'],'Leave it until it’s too late, then move house.','I’ve a letter from 1991 I’m still thinking about.','b','{x} has “only just seen” something from March.'],
+['The Stolen Chip','“I don’t want any chips.” Then they eat yours. Is it theft?','Theft','Sharing','A person who doesn’t want chips will eat, on average, nine chips.',['Theft','Order your own chips. I’ve waited my whole career to say that.'],['Sharing','A chip on a plate is a public chip.'],'They may have three. The small ones. And the burnt one.','Ron never wanted chips. I’ve not had a full portion since the wedding.','b','{x} said “I’ll just have one of yours” and pulled up a chair.'],
+['The Bill','Dinner with friends. How do you split the bill?','Equally','Pay for what you had','I had the soup. I’ve paid for eleven steaks in my life. I’ve never eaten a steak.',['Equally','Divide it up and smile. Whoever had the lobster knows who they are.'],['Itemised','Get the calculator out. You’ll be right, and you won’t be asked again.'],'Everybody puts in twenty pounds and it’s still short. It’s always short.','I bring my own. In foil.','b','{x} remembers who had the extra naan.'],
+['The Queue','Someone pushes in. What do you do?','Say something','Tut loudly','A good tut carries four metres. I’ve had it measured. I’ve been stood in front of a lot of tuts.',['Speak up','“There’s a queue, actually.” Four words. You’ll go over them all night.'],['Tut','One tut. Two if they turn round. Three is assault.'],'Tell the person behind you, just loud enough.','I push in. Nobody says a word. How do you think I got this seat?','b','{x} tutted, then held the door open for them.'],
+['The Full Bin','The kitchen bin is full. What do you do?','Empty it','Press it down','A bin holds three times what it says. After that it holds a grudge.',['Empty it','If the lid needs two hands, it’s not a bin any more. It’s a job.'],['Press on','Push it down. Rest something on top. Leave the room.'],'Balance one more thing on it. Whoever makes it fall takes it out.','We only had one bin, and nothing to put in it.','b','{x} got in and used a foot!'],
+['The Snooze Button','Someone else is in the bed. Is it fair to snooze your alarm?','Fair','Not fair','Nobody has ever felt better after nine more minutes. I checked eleven times this morning.',['One snooze','One. After two you’re not an alarm, you’re a radio station.'],['Guilty','You set the alarm. The alarm went off. What part of this surprised you?'],'Vibrate only. Under your own pillow. Where your conscience should be.','I’m up at five. Nobody’s asked me to be.','a','{x} has six alarms and has never met the first one.'],
+['The Leftovers','There are leftovers in the fridge with no name on them. Fair game?','Fair game','Hands off','I label mine. “Property of the Expert.” It’s never once been stolen. I’ve started to take it personally.',['Fair game','No name, no claim. That’s the oldest law we’ve got.'],['Hands off','You know whose it is. There are only so many of you.'],'Eat half, then fluff up the rest so it looks bigger.','There’s no such thing as leftovers. There’s tomorrow.','a','{x} ate it, then washed the tub up to hide it.'],
+['Left to Soak','“I’ve left it to soak.” Does that count as washing up?','It counts','It does not','After eight hours the pan is no cleaner, but you’re asleep. That’s how it works.',['It counts','Soaking is a process. It takes as long as it takes somebody else to do it.'],['Guilty','That isn’t soaking. That’s a small cold pond.'],'One hour. After that it’s evidence.','Ron left a pan to soak in 1979. I left Ron to soak.','a','{x} has a casserole dish in there from Sunday.'],
+['The Armrests','Three seats in a row. Who gets the middle armrests?','The middle seat','Whoever’s first','Two armrests, three people. I’ve run it forty times. Somebody always cries.',['The middle','Both of them. They’ve got nothing else.'],['First come','Get there early. Put your elbow down. Pretend to sleep on it.'],'Take turns. Swap at Swindon.','I’ve a big handbag. I’ve never lost an armrest.','b','{x} has had an elbow in my ribs since we sat down.'],
+['No Presents','“Don’t get me anything for my birthday.” Do they mean it?','They mean it','It’s a trap','I said it once, to see what would happen. They’re very good listeners.',['Believe them','They said it out loud, in front of people. I’d still get a card.'],['It’s a trap','Get something. Wrap it. Say “it’s only small”.'],'Buy it, hide it, and watch their face.','I say what I want. I want a chair with arms.','a','{x} believed it once. Once!'],
+['“Who’s That?”','You’re watching a film and someone asks “who’s that?” Do you answer?','Answer them','Shush them','They’ve seen exactly as much of the film as you have. That’s not opinion, that’s maths.',['Answer','Once, in a whisper. You won’t be drawing the family tree.'],['Shush','We’re all finding out together. That’s what a film is.'],'Pause it, explain everything, and never finish it.','He’s the one from the other thing. With the boat.','b','{x} paused it to say “just WATCH it”.'],
+['Phones at the Table','Dinner’s on the table. Is one quick look at your phone allowed?','Allowed','Not allowed','A quick look lasts eleven minutes. I looked it up. My soup went cold.',['One look','To settle an argument. You may then show us one dog.'],['Put it away','Phones in the bowl. Not the trifle bowl. Whose is that?'],'Look at it under the table. We can all see your face lit up.','I’ve got a phone. It’s on the wall, minding its own business.','a','{x} has been watching the darts since the starter.'],
+['The Good Scissors','Someone used the good scissors on wrapping paper. Forgivable?','Forgivable','Unforgivable','Every home has one good pair and nine others. Nobody knows where the nine come from.',['Forgiven','They’re scissors. It’s the best day they’ve had all year.'],['Guilty','There’s a whole drawer of bad ones. This is what they’re for.'],'Hide them. Then forget where. That’s what everybody does.','Those are FABRIC scissors.','a','{x} once opened a tin with them.'],
+['The Bag for Life','You forgot your bags. What now?','Buy another bag','Carry it all','The average home has forty. They live in a bag. It’s the only one doing any work.',['Buy it','Put it with the others. One day they’ll rise up.'],['Carry it','Arms full, loaf under the chin. That’s what the chin is for.'],'Buy one, and tell yourself it’s the last.','I’ve had this bag since 1994. It’s been to more funerals than you have.','b','{x} dropped the eggs by the trolleys.'],
+['Pineapple','Does pineapple belong on a pizza?','It belongs','It does not','It’s a fruit. So is a tomato. I said that at a party and somebody turned the music up.',['It belongs','Let it be. I’ve seen worse on a pizza. I’ve seen sweetcorn.'],['Banned','Remove it. Quietly. Before it gets ideas about the curry.'],'Half and half. And keep your half over there.','I had a pizza once. I didn’t finish it.','a','{x} asked for EXTRA pineapple. In front of everyone.'],
+['The End of the Loaf','The crusty end of the loaf. Treat or rubbish?','A treat','Rubbish','Every loaf has two ends. I’ve only ever found one. Somebody knows something.',['A treat','Best bit. Butter right to the edges. That’s an order.'],['Rubbish','It’s a lid. It’s there to look after the others.'],'Push it to the back, buy another loaf, and start again.','We fought over that end. I’ve still got the scar.','b','{x} reaches past it to get to the good slices.'],
+['The Double Dip','Dipping the same crisp twice, among friends. Acceptable?','Acceptable','Never','Turn it round and it’s technically a new crisp. I was asked to leave a wedding over this.',['Permitted','Among friends. You’ll find out who your friends are by the houmous.'],['Banned','One crisp, one dip. We’re not animals. We’re very close to animals.'],'Snap it in half first. You’ve found the loophole. Well done.','What’s houmous?','a','{x} went in a third time with half a carrot.'],
+['The Bedroom Window','Bedroom window at night. Open or shut?','Open','Shut','I have mine open for the fresh air. And for the fox. He’s called Martin.',['Open','A crack. If you can see your breath, that’s a door.'],['Shut','There’s a whole outside for being cold in.'],'Open until one of you nods off. Then it’s anybody’s.','Ours didn’t have glass.','a','{x} opened it, then took the whole duvet.'],
+['The Instructions','Flat-pack furniture. Do you read the instructions?','Every page','Only when stuck','I followed them to the letter. I’ve a wardrobe with the door on the inside.',['Read them','Lay out the pieces. Count them. One is missing. It’s always missing.'],['Wing it','You built it. It leans. We all lean.'],'One reads, one builds, neither speaks.','Ron put a shelf up. We don’t put things on it.','b','{x} has four screws left and says they’re spares.'],
+['Completely Lost','You are clearly lost. What do you do?','Ask someone','Keep driving','I’m never lost. I’ve been coming here on the wrong bus since June, but I know which bus.',['Ask','Wind the window down. Nod a lot. Forget all of it at “second left”.'],['Drive on','You’re not lost. You’re on a road. Roads go places.'],'Ask, then argue with the answer.','Turn left where Woolworths was.','b','{x} has passed that church three times.'],
+['The Long Shower','Someone had a long shower and used all the hot water. A crime?','A crime','Tough luck','Nobody has ever got cleaner after minute six. After that you’re just winning arguments.',['Guilty','Twenty-five minutes? What were you washing, a horse?'],['Tough luck','Get up earlier. The early bird gets the boiler.'],'Everyone gets four minutes and a kitchen timer. Like eggs.','Bath night was Sunday. I was fourth in.','b','{x} did an encore in there!'],
+['The Wet Towel','A wet towel left on the bed. How bad is it?','Very bad','It’ll dry','It takes six hours to dry on a bed, and six hours on a rail. But nobody shouts at a rail.',['Guilty','There’s a hook. It’s been there the whole time.'],['It’ll dry','Everything dries in the end. Except my side.'],'Move it to their side. That’s justice.','One towel between six of us. You learned to drip.','b','{x} did it on the day of the clean sheets!'],
+['Your Usual Seat','Someone’s sitting in your usual seat on the sofa. What do you do?','Say so','Sit elsewhere','I can sit anywhere on mine. I’ve still only worn out the one bit.',['Say so','Say “no, no, you’re all right there.” They’ll know. They’ll get up.'],['Let it go','Sit somewhere else. See the telly from a new angle. Hate it.'],'Stand behind it until they feel it.','You’re in MY seat.','b','{x} perched on the arm, breathing.'],
+['The Volume Number','Must the TV volume be an even number, or a five?','Obviously','Any number’s fine','I ran it at 17 for a week. Nothing happened. I didn’t enjoy it, though.',['Even only','Evens and fives. We’re not savages.'],['Any number','It’s a volume. It isn’t your lucky number.'],'Twenty. It’s always been twenty.','Turn it UP.','a','{x} got out of bed to change it from 23.'],
+['The Bacon Sandwich','A bacon sandwich. Red sauce or brown?','Red','Brown','I asked two thousand people. I forgot to write it down. Lovely day out, though.',['Red','Red it is. The bacon will learn to live with it.'],['Brown','Brown. The colour of gravy, and of wisdom.'],'No sauce. You’ve both lost. Eat it dry.','Brown. I’ve SAID brown.','a','{x} has some on their chin. Exhibit A!'],
+['Tea or Dinner','The evening meal. What is it called?','Tea','Dinner','Before six, it’s tea. If there’s a candle, it’s dinner. If it’s in the tin, it’s Thursday.',['It’s tea','You drink it and you eat it. Do keep up.'],['It’s dinner','Lunch is lunch and dinner’s dinner. I won’t be taking questions from the north.'],'Say “food”. Nobody’s ever argued with “food”.','Supper’s a biscuit. Before anybody starts.','b','{x} said “supper” earlier and thought nobody heard.'],
+['The Bread Roll','A small, round bread. Is it called a roll?','It’s a roll','It’s something else','There are at least nine names for it. I was asked to leave Rochdale.',['It’s a roll','Put down the bap. Put down the cob. Nobody needs to get hurt.'],['Not a roll','It’s whatever your nan called it. I’m not going up against your nan.'],'Point at it. Say “one of them”.','It’s a BAP.','b','{x} called it something I’m not sure how to spell.'],
+['The Quiet Coach','The quiet coach. Someone’s on the phone. What do you do?','Speak up','Glare','Glaring has never worked. I’ve glared from Norwich to Liverpool Street. I had a sore face.',['Speak up','Point at the sign. Let the sign do the talking.'],['Glare','Glare. Sigh. Turn a page hard. That’s as far as the law goes.'],'Ring them. See how they like it.','I know all about her operation. It went very well.','b','{x} moved seats and called it “stretching my legs”.'],
+['Hug or Handshake','You bump into someone you half know. Hug or handshake?','Hug','Handshake','I went for the handshake, he went for the hug. We were stuck like that until the bus came.',['Hug','One pat on the back. Two pats means it’s over.'],['Handshake','Firm and brief. Let go before it becomes a hobby.'],'Try both. Bang heads. Apologise.','I nod.','a','{x} went in for a hug and got a mouthful of coat.'],
+['Next Door’s Parcel','You’ve taken in next door’s parcel. Do you take it round?','Take it round','They can collect it','I’ve taken in forty this year. Some of them I’ve ordered next door myself. It’s nice to have a chat.',['Take it round','Say “no trouble at all”. It was a bit of trouble.'],['They collect','You’re a neighbour, not a depot.'],'Put it in the window and wait to be noticed.','I’ve had one since Easter. It’s stopped ticking.','b','{x} has given it a shake to guess what’s in it.'],
+['Leaving the Party','You want to leave a party. How do you do it?','Say goodbye to all','Slip away','I slipped away once. Nobody noticed. I went back in, and nobody noticed that either.',['Say goodbye','To everyone. It’ll take fifty minutes. That’s the party now.'],['Slip away','Coat. Door. Gone. I may do it myself in a minute.'],'Shout “BYE” at the room and knock something over.','You slap your knees and say “right”. Then it’s an hour.','b','{x} said they were going to the loo. That was Tuesday.'],
+['The Bad Haircut','They’ve had a bad haircut. They ask what you think.','Tell the truth','Lie','I was told “don’t worry, it’ll grow out”. I hadn’t had it cut.',['The truth','Say “it’s different”. Everybody knows what different means.'],['Lie','“It really suits you.” Say it fast, then mention the weather.'],'Say “you’ve had your HAIR cut!” That’s not an opinion. That’s a fact.','I’d tell them. I’d tell them if they didn’t ask.','b','{x} said “ooh, very summery”.'],
+['The Children’s Sweets','Is it all right to eat your children’s sweets?','Perfectly all right','It’s theft','They count them. You think they don’t count them. They count them.',['It’s a tax','It’s a tax. Better they learn about it now.'],['Guilty','They’re small. They trusted you. And you took the good one.'],'Only the ones they don’t like. Only after dark.','Mine never had sweets. They know what they did.','a','{x} blamed the dog. There’s no dog.'],
+['Letting Them Win','A board game with children. Do you let them win?','Let them win','No mercy','I play myself at chess. I’m on a terrible run.',['Let them win','They’ll be choosing your care home.'],['No mercy','Crush them. Take the stations. Life has stations.'],'Let them win the first. Destroy them in the second.','I cheated. They never knew. Well, they do now.','b','{x} did a lap of honour. The other player is six.'],
+['The Dog on the Bed','Should the dog be allowed on the bed?','Allowed','Not allowed','A dog is one tenth the size of a bed and uses nine tenths of it.',['Allowed','It was never your bed. You’ve been allowed on the dog’s.'],['Off the bed','On the floor. Don’t look at its face. I said don’t look.'],'Until somebody snores. My money’s on you.','We had a goat.','a','{x} sleeps right on the edge so the dog’s comfy.'],
+['Making a Tea','You’re making yourself a tea. Must you offer everyone one?','Offer','Make one, quietly','You can fill a kettle in total silence. I’ve a technique. It involves a flannel.',['Offer','You must ask. You may ask very softly, from the kitchen.'],['Quietly','One mug. Lift the kettle before it clicks.'],'Offer once yours is already in your hand.','I’ve been sat here all day. I’d have loved one.','b','{x} came back with one mug and no shame.'],
+['The Towel on the Sunbed','There’s a towel on the sunbed. It’s been there an hour. Yours now?','It’s mine now','Respect the towel','I put a towel down and fell asleep on the next one along. When I woke up, somebody had moved me.',['It’s yours','A towel is not a person. Fold it. Lie down. Look asleep.'],['Respect it','The towel was there first. The towel has rights.'],'Share it. Meet the family. Send cards at Christmas.','I don’t lie down in public.','a','{x} is on somebody else’s towel right now.'],
+['The Middle Lane','A car sits in the middle lane with the inside lane empty. A crime?','A crime','Leave them be','I drove in the middle lane for a year, for research. I’ve never been waved at so much.',['Guilty','Move over. The left lane isn’t a punishment.'],['Leave them','They’re happy there. Let one of us be happy.'],'Overtake. Indicate for a very long time. Shake your head.','Ron did fifty in the middle all the way to Rhyl. It was like leading a parade.','b','{x} is that car. It’s them. They’re the car!'],
+['The Big Light','Evening, in the living room. Is the big light allowed?','Big light on','Lamps only','It adds ten years to a face. I’m thirty-one.',['Big light on','On. I’d like to see what I’m eating.'],['Lamps only','Lamps. We’re relaxing, not removing an appendix.'],'Light a candle. Fall over the dog.','Put that big light OFF, it’s like Blackpool in here.','a','{x} switched it on and said “that’s better”. It wasn’t.'],
+['Music in the Car','Who chooses the music in the car?','The driver','The passenger','I like the indicators. Give them a few miles. You start to hear a tune.',['The driver','The driver chooses. The passenger may hum, if invited.'],['Passenger','They’ve got one job and no wheel. Let them have this.'],'Local radio. The traffic news for a town you’ve just left.','Ron used to sing. That’s why I learned to drive.','b','{x} put their playlist on. It’s mostly whales.'],
+['The Microwave Seconds','You stop the microwave early. Do you clear the seconds left?','Clear it','Leave them','Mine’s had 14 seconds on it since March. I’m saving them.',['Clear it','Nobody wants your leftover seconds.'],['Leave them','A small gift to the next person. Fourteen seconds. No card.'],'Shut the door gently and never speak of it.','I can hear that beep from my house.','b','{x} left one second on it. ONE!']];
+const PSX=[
+['The Christmas Yorkshire','Does a Yorkshire pudding belong on a Christmas dinner?','It belongs','It does not','There’s no meal it doesn’t improve. They come in packs of twelve. I manage.',['Admitted','It may sit by the turkey. It’s only here for the gravy. So am I.'],['Refused','It has every Sunday of the year. The sprouts only have this.'],'One each. And nobody ask why there are fifteen.','If it’s on the table, it’s Christmas dinner. That’s how I got rid of the lasagne.','b','{x} said no and then had two.','49% have them with Christmas dinner. (YouGov)'],
+['The Chocolate Tin','One good chocolate left in the tin, and nine coconut. Do you own up?','Own up','Eat it quickly','By Boxing Day it’s all coconut. I like coconut. It’s my busiest time of year.',['Own up','Hold it up. Let them all see it. Then eat it slowly.'],['Eat it','Quick and quiet. Cough to cover the wrapper.'],'Cut it in four with the bread knife.','I took the toffees out in November. You want to get in early.','b','{x} put the empty wrapper back in the tin!'],
+['The Regift','You’re given a candle you don’t want. Can you give it to someone else?','Pass it on','Keep it','There’s only one candle going round Norwich. I’ve had it twice.',['Pass it on','Check for a tag. I once gave my sister her own bath salts.'],['Keep it','In the cupboard, with the others. That’s where they live.'],'Light it. At last. Somebody light one.','I know that candle. I gave you that candle.','a','{x} passed it on with the old tag still in the box.'],
+['The Decorations','When do the Christmas decorations come down?','By Twelfth Night','When I’m ready','I left mine up until March. I had three people ask if I was all right. Best March I’ve had.',['Twelfth Night','By the sixth. It’s the law. I’ve just made it the law.'],['Your own time','Leave them. It’s dark out. What’s the rush?'],'Take the tree down. Miss one bit of tinsel. Find it in August.','We had one string of lights. Ron plugged it in and the street went dark.','b','{x} still had a snowman up at Easter.'],
+['Christmas Eve','One present on Christmas Eve. Is it allowed?','Allowed','Wait','I opened mine early one year. Then it was Christmas Day, and I’d seen it.',['Just one','A small one. Not the one that rattles.'],['Wait','You’ve waited all year. You can manage one more sleep.'],'You may squeeze it. You may not smell it.','We had an orange. We opened it in segments.','a','{x} has already had a corner off the big one.'],
+['The Sprout','Must everyone have at least one sprout?','One each','No sprouts needed','They’re extremely good for you. I wouldn’t stand behind me.',['One each','One sprout. Look at it. Chew it. Merry Christmas.'],['No sprouts','Nobody was ever made merry by force.'],'Hide it under the Yorkshire like everybody else.','Mine have been on since the clocks went back.','b','{x} gave it to the dog, and the dog gave it back.']];
+const PSALL=PSQ.concat(PSX);                                  // S.ids index this: the everyday cases, then the Christmas ones
+const PSROUNDS=7, PSTIME=(window.__DGTEST===true&&window.__DGPT)||45000, PSSIDE=25, PSKNOW=100, PSAUTO=(window.__DGTEST===true&&window.__DGPA)||9000;      // PSAUTO: the objection comes by itself if nobody presses for it
+const PSOV=['Overruled, Mrs Pargeter.','Overruled. How did you get in?','Overruled. Is that a flask?','Overruled. Put the sandwich away, Mrs Pargeter.','Overruled. No, you can’t have a go of the hammer.','Overruled. Whose coat is that?','Overruled. We’ve spoken about this.','Overruled. That seat is for the press.','Overruled. Please stop knitting.','Overruled. You’re not even on the list.'];
+const psOver=(n,qi,last)=>qi===last?'Overruled. Same time tomorrow, Mrs Pargeter?':qi===last-1?'Sustained. I’m tired.':PSOV[(n*4+qi)%PSOV.length];
+const PSNONE=['nobody owned up. I’ve drawn a little face next to it.','it went very quiet.','everyone looked at the floor.','nobody here has ever done anything wrong. Apparently.'];
+const PSCOURT='<svg viewBox="0 7 360 168" aria-hidden="true"><path d="M0 0h360v182H0z" fill="#c9a067"/><g fill="#dbb87f"><path d="M8 10h82v110H8zM98 10h100v110H98zM206 10h74v110h-74zM288 10h64v110h-64z"/></g><path d="M104 10h88v78h-88z" fill="#8f1230"/><path d="M104 10h12v78h-12zM128 10h10v78h-10zM160 10h10v78h-10zM182 10h10v78h-10z" fill="#a91b3d"/><g class="pw expert"><path d="M18 140q2-34 34-36 32 2 34 36z" fill="#7a5230"/><path d="M42 103l10 14 10-14v-9H42z" fill="#fffaf0"/><path d="M49 108h6l4 26h-14z" fill="#d9a441"/><path d="M34 62q0-22 18-22t18 22v16q-2 24-18 25-16-1-18-25z" fill="#f0c3a0"/><path d="M33 72q-5-24 6-31l4 14zM71 72q5-24-6-31l-4 14z" fill="#6b4a2e"/><path d="M38 46q12-12 29 2M37 50q13-12 31 1" fill="none" stroke="#6b4a2e" stroke-width="2"/><g fill="#fff" stroke="#38190f" stroke-width="2.5"><circle cx="43" cy="69" r="8"/><circle cx="62" cy="69" r="8"/></g><circle cx="44" cy="70" r="2.6"/><circle cx="61" cy="70" r="2.6"/><path d="M36 58l10-3M69 58l-10-3" stroke="#6b4a2e" stroke-width="2.5" stroke-linecap="round"/><path d="M53 72q5 8-2 9" fill="none" stroke="#c98d68" stroke-width="2.5"/><path class="pm" d="M46 92h13v4H46z" fill="#7d1026"/><path d="M41 89q11-9 23 0-11-3-23 0z" fill="#6b4a2e"/></g><g class="pw judge"><path d="M98 130q4-34 50-38 46 4 50 38z" fill="#c3193a"/><path d="M136 88h24l4 30h-12l-4-12-4 12h-12z" fill="#fffaf0"/><g fill="#d9d5cc"><circle cx="122" cy="46" r="11"/><circle cx="174" cy="46" r="11"/><circle cx="118" cy="62" r="11"/><circle cx="178" cy="62" r="11"/><circle cx="118" cy="79" r="11"/><circle cx="178" cy="79" r="11"/><circle cx="121" cy="95" r="10"/><circle cx="175" cy="95" r="10"/></g><path d="M124 58q0-20 24-20t24 20v18q-1 22-24 23-23-1-24-23z" fill="#eba98c"/><path d="M120 56q-2-34 28-34t28 34q-10-14-28-14t-28 14z" fill="#efece4"/><path d="M130 29q18-9 36 0M125 38q23-11 46 0" fill="none" stroke="#c9c4b8" stroke-width="2.5"/><g fill="none" stroke="#38190f" stroke-width="2.5"><circle cx="138" cy="47" r="6.5"/><circle cx="158" cy="47" r="6.5"/><path d="M144 46h7"/></g><circle cx="138" cy="66" r="6" fill="#fff"/><circle cx="158" cy="66" r="6" fill="#fff"/><circle cx="138" cy="68" r="2.8"/><circle cx="158" cy="68" r="2.8"/><path d="M131 66a7 7 0 0 1 14 0zM151 66a7 7 0 0 1 14 0z" fill="#d18d70"/><path d="M129 59q8-6 16 1M167 59q-8-6-16 1" fill="none" stroke="#efece4" stroke-width="5" stroke-linecap="round"/><ellipse cx="148" cy="77" rx="6" ry="5" fill="#d97c67"/><path class="pm" d="M139 90q9-7 18 0-9 4-18 0z" fill="#7d1026"/></g><g class="pw steno"><circle cx="243" cy="40" r="13" fill="#2b1712"/><circle cx="243" cy="66" r="28" fill="#2b1712"/><path d="M208 150q2-40 35-42 33 2 35 42z" fill="#1f8a84"/><path d="M235 96h16v14q-8 7-16 0z" fill="#8f5636"/><ellipse cx="243" cy="76" rx="20" ry="24" fill="#a9683f"/><path d="M222 72q2-20 21-20t21 20q-9-11-21-11t-21 11z" fill="#2b1712"/><circle cx="235" cy="76" r="6.5" fill="#fff"/><circle cx="252" cy="76" r="6.5" fill="#fff"/><circle cx="236" cy="75" r="3.6"/><circle cx="253" cy="75" r="3.6"/><path d="M229 65q6-5 11-1M247 64q6-4 11 1" fill="none" stroke="#2b1712" stroke-width="2.5" stroke-linecap="round"/><path class="pm" d="M233 87h20q-2 9-10 9t-10-9z" fill="#fff" stroke="#7d1026" stroke-width="2"/><circle cx="221" cy="87" r="3.5" fill="#f8d56b"/><circle cx="265" cy="87" r="3.5" fill="#f8d56b"/></g><g class="pw gallery"><path d="M286 130q2-34 35-37 33 3 35 37z" fill="#5b3a78"/><path d="M309 90l12 14 12-14v-8h-24z" fill="#f7c6cf"/><g fill="#d8cdea"><circle cx="304" cy="42" r="11"/><circle cx="320" cy="34" r="12"/><circle cx="337" cy="41" r="11"/><circle cx="299" cy="57" r="10"/><circle cx="343" cy="57" r="10"/><circle cx="301" cy="71" r="8"/><circle cx="341" cy="71" r="8"/></g><path d="M303 58q0-14 18-14t18 14v11q-1 19-18 20-17-1-18-20z" fill="#f3c7ae"/><g fill="#fff" stroke="#c3193a" stroke-width="2.5"><path d="M304 59l15 2q0 11-8 11t-7-13zM338 59l-15 2q0 11 8 11t7-13z"/></g><circle cx="313" cy="65" r="2.6"/><circle cx="329" cy="65" r="2.6"/><path d="M304 52l12 5M338 52l-12 5" stroke="#8d7aa8" stroke-width="3" stroke-linecap="round"/><ellipse class="pm" cx="321" cy="80" rx="5" ry="4" fill="#b01438"/></g><g fill="#6d3520"><path d="M6 116h92v66H6z"/><path d="M94 104h108v78H94z"/><path d="M284 106h76v76h-76z"/></g><path d="M200 132h86v50h-86z" fill="#5a2a19"/><g fill="#8a4a2a"><path d="M2 111h98v8H2zM90 99h116v8H90zM280 101h80v8h-80zM196 128h92v7h-92z"/></g><path d="M12 96h26v5H12zM10 101h30v5H10zM13 106h26v5H13z" fill="#fffaf0" stroke="#c98f35"/><path d="M168 92h22v7h-22z" fill="#38190f"/><path d="M172 78h15v10h-15z" fill="#8a4a2a" stroke="#38190f" stroke-width="2"/><path d="M186 83l16-5" stroke="#38190f" stroke-width="4" stroke-linecap="round"/><path d="M222 116h42l6 13h-54z" fill="#3a3a42"/><g stroke="#fffaf0" stroke-width="3" stroke-linecap="round"><path d="M227 121h32M224 126h38" stroke-dasharray="1 6"/></g><path d="M288 88h20v13h-20z" fill="#38190f"/><path d="M292 88q6-11 12 0" fill="none" stroke="#38190f" stroke-width="3"/><path d="M345 82h9v19h-9z" fill="#1f8a84"/><path d="M345 77h9v6h-9z" fill="#c3193a"/><g fill="#fffaf0"><rect x="22" y="146" width="58" height="22" rx="3"/><rect x="121" y="146" width="54" height="22" rx="3"/><rect x="198" y="146" width="92" height="22" rx="3"/><rect x="294" y="135" width="63" height="37" rx="3"/></g><g font-weight="700" font-size="12.5" text-anchor="middle" fill="#38190f"><text x="51" y="162">Expert</text><text x="148" y="162">Judge</text><text x="244" y="162">Stenographer</text><text x="325.5" y="150">Mrs</text><text x="325.5" y="165">Pargeter</text></g></svg>';
+const psCourt=who=>PSCOURT.replace('class="pw '+who+'"','class="pw '+who+' up"');
+const PSLOGO='<span class="pslogo">P<s>r</s>etty Serious</span>';
+GAMES.ps={k:'ps',name:'Petty Serious',slug:'petty-serious',tag:'You’re the jury. Vote, then say how someone else voted.',c:'#1D4A3C',ic:'<path d="M13.2 2.6l6.200 6.200-1.700 1.700-.9-.3-3.700 3.700.4 1-1.600 1.600-6.300-6.300 1.600-1.600 1 .4 3.700-3.700-.3-.9zM9.700 13.400l1.900 1.900-6.300 6.300a1.340 1.340 0 0 1-1.900-1.900zM13 19h8v2.500h-8z"/>'};
+const need2=g=>g==='lm'||g==='sk'||g==='cj'||g==='ch'||g==='ps';
 // Astro Drop Versus: the real Astro Drop, framed on each phone (its page, opened with ?versus). Three rounds of 90 seconds on a seed the TV picks,
 // so everyone gets the same objects in the same order, and the same number of them (ADDROPS): placing them well wins, not tapping fast. The round's score is Astro Drop's own. The names, sizes and colours below are copied from Astro Drop
 // to draw each phone's field small on the TV (PARTY-01 checks they still match).
@@ -1324,10 +1436,10 @@ function gShot(h,x,y,a,p,t){const b={x:x,y:y,vx:Math.cos(a)*GVMAX*p,vy:Math.sin(
 // Crazy Golf: six holes in order, everyone putting at once from their phone; a hole is over when everyone is in, out of putts, or out of time.
 const GTIME=(window.__DGTEST===true&&window.__DGGT)||75000, GLEAD=2500, GSOLO=[300,400,480];
 GAMES.gf={k:'gf',name:'Crazy Golf',slug:'crazy-golf',tag:'Pull back and let go. Fewest putts wins the hole.',c:'#2E7D4F',ic:'<path d="M7 2h1.500v1.200l9 3.800-9 3.800V20h3v2H5v-2h2z"/>'};
-const GORDER=['bp','bl','yn','lm','sk','ch','ad','gf'], XGAMES=['nc','cj'];
+const GORDER=['bp','bl','yn','lm','sk','ch','ps','ad','gf'], XGAMES=['nc','cj'];
 /* Noodle Night (9 Dec 2026): several games back to back, points for where you finish each one, the last game double, a table between games and a podium at the end.
-   NCAT sorts the games into quiz, words-and-pictures and arcade, so a night is a mix; NSHORT trims the three longest matches so the night keeps moving. */
-const NPTS=[10,7,5,3,2,1], NLENS=[3,5,7], NSHORT={yn:2,ad:2,gf:4}, NCAT=[['bp','bl','nc'],['yn','lm','sk','ch','cj'],['ad','gf']];
+   NCAT sorts the games into quiz, words-and-pictures and arcade, so a night is a mix; NSHORT trims the longest matches so the night keeps moving. */
+const NPTS=[10,7,5,3,2,1], NLENS=[3,5,7], NSHORT={yn:2,ad:2,gf:4,ps:5}, NCAT=[['bp','bl','nc'],['yn','lm','sk','ch','ps','cj'],['ad','gf']];
 const NINTRO=(window.__DGTEST===true&&window.__DGNI)||9000, NTABLE=(window.__DGTEST===true&&window.__DGNB)||13000;
 const nth=n=>n+(n===1?'st':n===2?'nd':n===3?'rd':'th');
 /* Hall of fame (9 Dec 2026): kept on the TV and on every player's phone, with nothing on a server. It is a list of events, one a match ('g') and one a night ('n'),
@@ -1349,7 +1461,7 @@ const hallStats=ev=>{const pl={},rec={},cnt={},who=id=>pl[id]||(pl[id]={id:id,na
 const CROWN='<svg class="kn" viewBox="0 0 24 24"><path d="M3 17.5h18l1.5-10-5.5 4-5-7-5 7-5.5-4zM4 19h16v2H4z"/></svg>';
 const nf=v=>(+v||0).toLocaleString('en-GB');           // XGAMES: only in a Christmas game
 const gList=st=>GORDER.concat(st&&st.xm?XGAMES:[]);
-const roundsOf=(g,st)=>st&&st.nt&&NSHORT[g]?NSHORT[g]:g==='sk'||g==='ch'?((st&&st.nr)||4):g==='gf'?GMATCH:g==='ad'?ADROUNDS:g==='yn'?YROUNDS:g==='lm'?LMROUNDS:g==='nc'?NCROUNDS:g==='cj'?CJROUNDS:NQ;
+const roundsOf=(g,st)=>st&&st.nt&&NSHORT[g]?NSHORT[g]:g==='sk'||g==='ch'?((st&&st.nr)||4):g==='gf'?GMATCH:g==='ad'?ADROUNDS:g==='yn'?YROUNDS:g==='lm'?LMROUNDS:g==='nc'?NCROUNDS:g==='cj'?CJROUNDS:g==='ps'?PSROUNDS:NQ;
 // alone there is nobody to beat, so each game has its own pass mark (Yarn's is a share of the boards' common-word points)
 const soloStars=(g,sc,max)=>g==='gf'?GSOLO.filter(v=>sc>=v).length:g==='ad'?ADSOLO.filter(v=>sc>=v).length:g==='lm'||g==='nc'?(sc>=700?3:sc>=500?2:sc>=300?1:0):g==='bl'?(sc>=1000?3:sc>=900?2:sc>=BLPASS?1:0):g==='yn'?YSOLO.filter(f=>sc>=Math.max(1,Math.round(f*(max||0)))).length:stars(sc);
 const soloPass=(g,sc,max)=>soloStars(g,sc,max)>0;
@@ -1553,6 +1665,8 @@ const SND={
   roll(d){for(let t=0;t<(d||0.3);t+=0.05)INS.snare(t,0.13)},      /* a short drum roll under a reveal */
   up(n){for(let i=0;i<Math.min(8,n||6);i++)INS.pluck(700+i*70,i*0.075,0.12,0.12)},      /* scores counting up */
   lead(){[659,784,1047].forEach((f,i)=>INS.brass(f,i*0.1,0.3,0.18));INS.brass(1319,0.34,0.6,0.17);INS.crash(0.34,0.09)},
+  gavel(t){t=t||0;[0,0.24].forEach(d=>{INS.kick(t+d,0.5);INS.snare(t+d,0.16)})},      /* Petty Serious: two knocks of the gavel as the verdict is stamped */
+  objection(){INS.brass(392,0,0.12,0.12);INS.brass(587,0.12,0.4,0.13);INS.kick(0.12,0.3)},
   win(){INS.kick(0,0.45);[523,659,784,1047,1319].forEach((f,i)=>INS.brass(f,i*0.11,0.4,0.11));[523,659,784,1047].forEach(f=>INS.brass(f,0.62,1.2,0.07));INS.crash(0.62,0.16);[1568,2093].forEach((f,i)=>INS.bell(f,0.78+i*0.14,0.9,0.08))}      /* the run up, then the chord held with a crash and a sparkle on top */
 };
 /* Lobby music: eight bars at 92 beats a minute. A soft kick and brushed snare, hats, a bass line, broken chords (C major 7, A minor 7, F major 7, G) under a pad, and a tune on top;
@@ -1566,9 +1680,9 @@ function musStep(step,at,xm){const k=step%8,bar=Math.floor(step/8)%8,ch=MUSC[bar
   if(m){if(xm)INS.bell(m*2,at,0.9,0.04);else INS.pluck(m,at,0.45,0.05)}if(xm)INS.sleigh(at,k%2?0.01:0.018)}
 function musDemo(xm){for(let i=0;i<32;i++)musStep(i,0.1+i*MUSB,xm)}
 /* the sound check: every sound by name, for the phone's Sound check sheet and for the TV when a phone asks */
-const SCK=[['music','Lobby music'],['musicx','Lobby music at Christmas'],['join','Someone joins'],['go','A game starts'],['lock','Locked in'],['hurry','The last five seconds'],['roll','Drum roll at a reveal'],['bull','Bullseye'],['near','A near miss'],['miss','A miss'],['up','Scores counting up'],['lead','Takes the lead'],['win','Win fanfare'],['night','Noodle Night table'],['finale','The podium'],['carol','A carol']];
+const SCK=[['music','Lobby music'],['musicx','Lobby music at Christmas'],['join','Someone joins'],['go','A game starts'],['lock','Locked in'],['hurry','The last five seconds'],['roll','Drum roll at a reveal'],['bull','Bullseye'],['near','A near miss'],['gavel','The gavel'],['objection','Objection!'],['miss','A miss'],['up','Scores counting up'],['lead','Takes the lead'],['win','Win fanfare'],['night','Noodle Night table'],['finale','The podium'],['carol','A carol']];
 function sfxPlay(k){const f={music:()=>musDemo(false),musicx:()=>musDemo(true),join:()=>SND.join(),go:()=>SND.go(),lock:()=>SND.lock(),hurry:()=>{[5,4,3,2,1].forEach((x,i)=>setTimeout(()=>SND.hurry(x),i*1000))},roll:()=>SND.roll(0.6),
-  bull:()=>SND.res(0,0),near:()=>SND.res(1,0),miss:()=>SND.res(4,0),up:()=>SND.up(6),lead:()=>SND.lead(),win:()=>SND.win(),night:()=>SND.night(),finale:()=>SND.finale(),carol:()=>ncPlay(0,14)}[k];ac();if(f)f()}
+  bull:()=>SND.res(0,0),near:()=>SND.res(1,0),miss:()=>SND.res(4,0),gavel:()=>SND.gavel(0),objection:()=>SND.objection(),up:()=>SND.up(6),lead:()=>SND.lead(),win:()=>SND.win(),night:()=>SND.night(),finale:()=>SND.finale(),carol:()=>ncPlay(0,14)}[k];ac();if(f)f()}
 const isRM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
 
 /* ---------- keep the screen awake while a game is on ---------- */
@@ -1631,9 +1745,9 @@ function tvMain(){
   let lzK='';const lzStill=k=>{const same=lzK===k&&!!$('tmain').querySelector('.lz');lzK=k;return same?' still':''};
   let GB={},GA={},GFX=[],gStat=null,gKnock=0;      /* Crazy Golf: the balls, where players are aiming, splashes; TV only */
   let AV={};      /* Astro Drop: what each phone last reported of its field (TV only, never broadcast) */
-  const pub=()=>({code:S.code,ph:S.ph,game:S.game,pk:S.pk,n:S.n,qi:S.qi,ids:S.ids,lo:S.lo,opts:S.opts,seq:S.seq,tot:S.tot,ymax:S.ymax||0,xm:S.xm?1:0,xs:XSEASON?1:0,ch:S.game==='ch'&&S.ch?{dr:S.ch.dr,w:S.ch.w,done:S.ch.done}:null,mu:S.mu===0?0:1,hk:hallKey(hallEv()),hv:S.hv?1:0,nt:S.nt?{len:S.nt.len,i:S.nt.i,ord:S.nt.ord,pz:S.nt.pz?1:0,won:S.nt.won||null,aw:S.nt.aw||null,at:S.nt.at,gw:S.nt.h.map(h=>{const w=S.pl.filter(p=>h.pl[p.id]===1);return [h.g,w.length===1?w[0].name:'',h.rec||0]})}:null,xq:S.game==='bl'?S.xq||[]:null,ncp:S.game==='nc'?S.ncp:null,cj:S.game==='cj'&&S.cj?{st:S.cj.st,opts:(S.cj.opts||[]).map(o=>S.ph==='r'?o:{t:o.t}),nv:Object.keys(S.cj.votes||{}).length,votes:S.ph==='r'?S.cj.votes:null,hv:S.ph==='r'?S.cj.hv:null}:null,nr:S.nr||0,sk:S.game==='sk'&&S.sk?{dr:S.sk.dr,opts:S.sk.opts,w:S.sk.w,got:Object.keys(S.sk.got),h:S.sk.h}:null,lg:S.ph==='r'&&S.lg?S.lg:null,lv:S.ph==='r'&&S.lv?S.lv:null,
+  const pub=()=>({code:S.code,ph:S.ph,game:S.game,pk:S.pk,n:S.n,qi:S.qi,ids:S.ids,lo:S.lo,opts:S.opts,seq:S.seq,tot:S.tot,ymax:S.ymax||0,xm:S.xm?1:0,xs:XSEASON?1:0,ch:S.game==='ch'&&S.ch?{dr:S.ch.dr,w:S.ch.w,done:S.ch.done}:null,mu:S.mu===0?0:1,hk:hallKey(hallEv()),hv:S.hv?1:0,nt:S.nt?{len:S.nt.len,i:S.nt.i,ord:S.nt.ord,pz:S.nt.pz?1:0,won:S.nt.won||null,aw:S.nt.aw||null,at:S.nt.at,gw:S.nt.h.map(h=>{const w=S.pl.filter(p=>h.pl[p.id]===1);return [h.g,w.length===1?w[0].name:'',h.rec||0]})}:null,xq:S.game==='bl'?S.xq||[]:null,ncp:S.game==='nc'?S.ncp:null,ps:S.game==='ps'&&S.ps?{t:S.ps.t,st:S.ps.st,o:S.ph==='r'?S.ps.o:null,h:S.ph==='r'?S.ps.h:null,x:S.ph==='r'?S.ps.x:null,acc:S.ph==='end'?S.psa||null:null}:null,cj:S.game==='cj'&&S.cj?{st:S.cj.st,opts:(S.cj.opts||[]).map(o=>S.ph==='r'?o:{t:o.t}),nv:Object.keys(S.cj.votes||{}).length,votes:S.ph==='r'?S.cj.votes:null,hv:S.ph==='r'?S.cj.hv:null}:null,nr:S.nr||0,sk:S.game==='sk'&&S.sk?{dr:S.sk.dr,opts:S.sk.opts,w:S.sk.w,got:Object.keys(S.sk.got),h:S.sk.h}:null,lg:S.ph==='r'&&S.lg?S.lg:null,lv:S.ph==='r'&&S.lv?S.lv:null,
     hl:S.ph==='q'&&S.hurAt?Math.max(0,S.hurAt-Date.now()):0,ra:S.ph==='r'?Date.now()-S.rvAt:0,
-    pl:S.pl.map(p=>({id:p.id,name:p.name,c:p.c,u:link&&link.subUp(lineOf(S.code,p.id))?1:0,sc:p.sc,g:p.g,z:p.z,p:p.p,b:p.b,lk:p.lk,aw:p.aw,nw:p.nw||0,np:p.np||0,nd:p.nd||0,nq:p.nq||0,kn:p.kn||0,yn:(p.yw||[]).length,gn:p.gn||0,gh:p.gh||0,gm:p.gm||0,as:S.game==='ad'&&AV[p.id]?Math.round(AV[p.id].sc):0,al:S.game==='ad'&&AV[p.id]&&AV[p.id].dl>=0?AV[p.id].dl:ADDROPS,yl:p.yl||[],cr:p.cr||0,co:S.game==='cj'&&S.cj&&S.cj.opts?S.cj.opts.findIndex(o=>!o.real&&o.ids.indexOf(p.id)>=0):-1}))});
+    pl:S.pl.map(p=>({id:p.id,name:p.name,c:p.c,u:link&&link.subUp(lineOf(S.code,p.id))?1:0,sc:p.sc,g:p.g,z:p.z,p:p.p,b:p.b,lk:p.lk,aw:p.aw,nw:p.nw||0,np:p.np||0,nd:p.nd||0,nq:p.nq||0,kn:p.kn||0,yn:(p.yw||[]).length,pv:S.game==='ps'&&p.pv!=null?1:0,gn:p.gn||0,gh:p.gh||0,gm:p.gm||0,as:S.game==='ad'&&AV[p.id]?Math.round(AV[p.id].sc):0,al:S.game==='ad'&&AV[p.id]&&AV[p.id].dl>=0?AV[p.id].dl:ADDROPS,yl:p.yl||[],cr:p.cr||0,co:S.game==='cj'&&S.cj&&S.cj.opts?S.cj.opts.findIndex(o=>!o.real&&o.ids.indexOf(p.id)>=0):-1}))});
   function snap(){lastSnap=Date.now();if(link)link.send({t:'s',s:pub()})}
   function changed(){S.seq++;keep();snap();render()}
 
@@ -1672,17 +1786,29 @@ function tvMain(){
     return pick.map(i=>{const b=BXM[i],bad=(b[2]||'').split(',');
       return{i:i,ci:b.ci,o:shuffle([b.ci].concat(shuffle(BXC.filter(ci=>ci!==b.ci&&bad.indexOf(CTRY[ci].n)<0)).slice(0,3)))}})}
   function openQ(){SC0={};S.pl.forEach(p=>{SC0[p.id]=p.sc});{const t=Math.max.apply(null,S.pl.map(p=>p.sc)),L=S.pl.filter(p=>p.sc===t);LEAD0=L.length===1&&t>0?L[0].id:null}
-    S.pl.forEach(p=>{p.lk=0;p.cg=null;p.ct=0;p.yw=[];p.la=''});S.ph='q';S.qAt=Date.now();S.lg=null;S.lv={};
+    S.pl.forEach(p=>{p.lk=0;p.cg=null;p.ct=0;p.yw=[];p.la='';p.pv=null});S.ph='q';S.qAt=Date.now();S.lg=null;S.lv={};
     if(S.game==='sk')skOpen();
     else if(S.game==='ch')chOpen();
     else if(S.game==='nc'){ncStop();const pl=ncPlan(S.ids[S.qi]);S.tot=pl.total;S.hurAt=S.qAt+pl.total;S.ncp=-1}      /* a new tune: the last one stops */
     else if(S.game==='cj'){S.cj={st:'w'};S.pl.forEach(p=>{p.cr=0});S.tot=CJW;S.hurAt=S.qAt+CJW}
+    else if(S.game==='ps'){S.ps={t:{},st:0,o:null,h:{},x:null,at:0};psWho();S.tot=PSTIME;S.hurAt=S.qAt+PSTIME}      /* Petty Serious: who each player has to read, then the clock */
     else if(S.game==='lm'){S.tot=LMTIME;S.hurAt=S.qAt+LMTIME}                                       // Like Minds: thirty seconds to type
     else if(S.game==='gf'){S.tot=GTIME;S.hurAt=S.qAt+GLEAD+GTIME;GB={};GA={};GFX=[];S.pl.forEach(p=>{p.gn=0;p.gh=0;p.gm=0})}      /* Crazy Golf: every ball back on the tee */
     else if(S.game==='ad'){S.tot=ADTIME;S.hurAt=S.qAt+ADLEAD+ADTIME;AV={}}                             /* Astro Drop: a count-in, then ninety seconds on every phone at once */
     else if(S.game==='yn'){S.tot=YTIME;S.hurAt=S.qAt+YLEAD+YTIME}                                  // Yarn: a short count-in, then the clock
     else if(S.game==='bl'){S.tot=(blx(S,S.qi)?BXTIME:BLTIME)+1500;S.hurAt=S.qAt+S.tot}else{S.tot=HURRY;S.hurAt=0}     // Borderline is against the clock from the start
     changed()}
+  /* Petty Serious: whose vote each player has to know. Everyone here has one other person, a different one from case to case; anybody who joins in the middle of a case gets one too. */
+  function psWho(){const k=S.ps,here=S.pl.filter(p=>!p.aw),n=here.length;S.pl.forEach(p=>{const cur=k.t[p.id];if(cur&&S.pl.some(x=>x.id===cur))return;delete k.t[p.id];
+      const o=p.aw?here:here.filter(x=>x!==p);if(!o.length)return;const i=here.indexOf(p);k.t[p.id]=i<0?o[S.qi%o.length].id:here[(i+1+S.qi%(n-1))%n].id})}
+  function psScore(){const qi=S.qi,k=S.ps,C=PSALL[S.ids[qi]],a=S.pl.filter(p=>p.pv===0).length,b=S.pl.filter(p=>p.pv===1).length,o=a>b?0:b>a?1:2,x2=qi===roundsOf('ps',S)-1?2:1;k.o=o;k.h={};k.st=0;k.at=Date.now();
+    S.pl.forEach(p=>{const t=S.pl.find(x=>x.id===k.t[p.id]),hit=!!t&&t.pv!=null&&p.cg!=null&&p.cg===t.pv,side=p.pv!=null&&p.pv===o;k.h[p.id]=hit?1:0;
+      p.g[qi]=p.pv==null?null:p.pv;p.p[qi]=((side?PSSIDE:0)+(hit?PSKNOW:0))*x2;p.z[qi]=hit?0:side?2:4;p.b[qi]=0});
+    // the accused: somebody who gave the answer the note is about, the least-named so far
+    if(!S.psa)S.psa={};const w=shuffle(S.pl.filter(p=>p.pv===(C[9]==='a'?0:1))).sort((x,y)=>(S.psa[x.id]||0)-(S.psa[y.id]||0));k.x=w.length?w[0].id:'';if(k.x)S.psa[k.x]=(S.psa[k.x]||0)+1}
+  function psObj(){if(S.game!=='ps'||S.ph!=='r'||!S.ps||S.ps.st)return;S.ps.st=1;S.rvAt=Date.now();S.ps.at=S.rvAt;SND.objection();changed()}
+  /* the front page at the end of a match: whoever was named most */
+  const psPage=()=>{const a=S.psa||{},w=S.pl.slice().sort((x,y)=>(a[y.id]||0)-(a[x.id]||0))[0],n=w?a[w.id]||0:0;return n?w.name.toUpperCase()+' NAMED '+(n===1?'IN':n===2?'TWICE IN':n+' TIMES IN')+' PETTY TRIAL':'NOBODY DID ANYTHING, COURT TOLD'};
   // Sketch: whose turn to draw (in a shuffled order, skipping anyone who has left), three words to choose from, then the clock
   function skDrawer(){const ord=(S.ord||[]).filter(id=>S.pl.some(p=>p.id===id));S.pl.forEach(p=>{if(ord.indexOf(p.id)<0)ord.push(p.id)});S.ord=ord;
     for(let k=0;k<ord.length;k++){const id=ord[(S.qi+k)%ord.length],p=S.pl.find(x=>x.id===id);if(p&&!p.aw)return id}      /* the turn skips anyone who is away */
@@ -1721,6 +1847,9 @@ function tvMain(){
       const ids=shuffle(pool).slice(0,NCROUNDS);T.ageN=T.ageN.concat(ids);S.ids=ids;S.lo=[];
       S.opts=ids.map(id=>shuffle([id].concat(shuffle(NCT.map((_,i)=>i).filter(i=>i!==id)).slice(0,3))))}
     else if(S.game==='sk'||S.game==='ch'){S.ord=shuffle(S.pl.map(p=>p.id));S.nr=skRounds(S.pl.length);S.ids=[];S.opts=[];S.lo=[]}
+    else if(S.game==='ps'){ // seven cases this TV has not heard for a while; in a Christmas game three of them are Christmas ones
+      if(!Array.isArray(T.ageP))T.ageP=[];const N=roundsOf('ps',S),take=(lo,n,k)=>{const f=()=>{const o=[];for(let i=lo;i<lo+n;i++)if(T.ageP.indexOf(i)<0)o.push(i);return o};let pool=f();if(pool.length<k){T.ageP=T.ageP.filter(i=>i<lo||i>=lo+n);pool=f()}const out=shuffle(pool).slice(0,k);T.ageP=T.ageP.concat(out);return out};
+      const x=S.xm?take(PSQ.length,PSX.length,N>5?3:2):[];S.ids=shuffle(x.concat(take(0,PSQ.length,N-x.length)));S.psa={};S.opts=[];S.lo=[]}
     else if(S.game==='lm'){ // eight questions this TV has not asked for a while
       if(!Array.isArray(T.ageL))T.ageL=[];const ids=[],lo=S.xm?LMQ.length:0,n=S.xm?LMX.length:LMQ.length;     // in a Christmas game, the Christmas questions
       let pool=[];for(let i=lo;i<lo+n;i++)if(T.ageL.indexOf(i)<0)pool.push(i);
@@ -1791,7 +1920,7 @@ function tvMain(){
     N.h.forEach(h=>{const w=S.pl.filter(p=>h.pl[p.id]===1);if(w.length===1)add(GAMES[h.g].name+' champion',w[0].id,nf(h.sc[w[0].id])+' points')});
     S.pl.slice().sort((a,b)=>fin[a.id]-fin[b.id]).forEach(p=>{let bh=null;N.h.forEach(h=>{if(!bh||h.pl[p.id]<bh.pl[p.id])bh=h});if(bh)add('Best game',p.id,nth(bh.pl[p.id])+' in '+GAMES[bh.g].name)});      /* anyone still without one: their best game */
     return out}
-  function checkAll(){if(S.ph!=='q'||S.game==='yn'||S.game==='sk')return;const here=S.pl.filter(p=>!p.aw);if(here.length&&here.every(p=>p.lk)){if(S.game==='cj'&&S.cj&&S.cj.st==='w')cjVote();else reveal()}}
+  function checkAll(){if(S.ph!=='q'||S.game==='yn'||S.game==='sk')return;if(S.game==='ps'&&S.ps)psWho();const here=S.pl.filter(p=>!p.aw);if(here.length&&here.every(p=>p.lk)){if(S.game==='cj'&&S.cj&&S.cj.st==='w')cjVote();else reveal()}}
   // Cracker Jokes: the punchlines go into a line-up with the real one. Anyone who wrote the real one outright has scored already and sits the vote out.
   function cjVote(){if(!S.cj||S.cj.st!=='w')return;const J=CJQ[S.ids[S.qi]],rk=lmKey(J[1]),opts=[{k:rk,t:J[1],ids:[],real:1}];
     S.pl.forEach(p=>{const a=(p.la||'').trim(),k=lmKey(a);p.cr=0;p.lk=0;if(!a||!k)return;
@@ -1823,6 +1952,7 @@ function tvMain(){
       T.sks=SKS}
     else if(S.game==='ch'){const k=S.ch||{dr:'',done:[]},got=k.done.filter(d=>d.by);      /* a guesser scores for each one they got, the actor for each one anybody got */
       S.pl.forEach(p=>{const pts=p.id===k.dr?got.length*CHACT:got.filter(d=>d.by===p.id).length*CHGOT;p.g[qi]=pts?1:null;p.p[qi]=pts;p.z[qi]=pts?0:4;p.b[qi]=0})}
+    else if(S.game==='ps')psScore();
     else if(S.game==='cj'){if(!S.cj||S.cj.st!=='v'){S.cj={st:'v',opts:[{k:'',t:CJQ[S.ids[qi]][1],ids:[],real:1}],votes:{},hv:{}}}S.pl.forEach(p=>{p.p[qi]=0;p.z[qi]=4;p.b[qi]=0});cjScore()}
     else if(S.game==='nc'){const right=S.ids[qi],n=ncPlan(right).st.length;
       // right scores by how few notes had been played when you answered: 100, 75, 50, then 25 for the whole excerpt; wrong scores nothing
@@ -1859,6 +1989,7 @@ function tvMain(){
       p.sc=p.p.reduce((s,x)=>s+(x||0),0)});
     S.ph='r';S.rvAt=Date.now();S.hurAt=0;changed();
     if(S.game==='cj'){SND.res(S.pl.some(p=>p.z[qi]===0)?0:4,0.15);return}
+    if(S.game==='ps'){SND.gavel(0.35+S.pl.length*0.22);return}
     if(S.game==='nc'){SND.res(S.pl.some(p=>p.z[qi]===0)?0:4,0.1);ncPlay(S.ids[qi],NCT[S.ids[qi]].m.length,1.3,1);return}      /* and the whole tune, once, for everyone */
     if(sk){SND.res(Object.keys(S.sk.got).length?0:4,0.15);return}
     if(lm){SND.res(S.lg.some(g=>g.ids.length>1)?0:4,0.15);return}
@@ -1913,6 +2044,10 @@ function tvMain(){
         if(S.pl.filter(x=>x.id!==S.sk.dr&&!x.aw).every(x=>S.sk.got[x.id]!=null))reveal();else changed()}
       else if(g&&!(S.sk.feed.length&&S.sk.feed[S.sk.feed.length-1].id===p.id&&S.sk.feed[S.sk.feed.length-1].t===g)){S.sk.feed.push({id:p.id,t:g});S.sk.feed=S.sk.feed.slice(-6);S.sk.fn++;SND.tick();changed()}}}
     else if(m.t==='sk'||m.t==='ske'||m.t==='sku'||m.t==='skc'||m.t==='skn'){if(S.game==='sk'&&S.ph==='q'&&S.sk&&S.sk.dr===p.id&&S.sk.w>=0&&m.n===S.n&&m.qi===S.qi)skStroke(m,p)}
+    else if(m.t==='psv'){if(S.game==='ps'&&S.ph==='q'&&S.ps&&m.n===S.n&&m.qi===S.qi&&!p.lk){let ch=false;      /* a vote (v), then how their player voted (g); sent together again until the TV has both */
+      if((m.v===0||m.v===1)&&p.pv==null){p.pv=m.v;ch=true;SND.tick()}psWho();
+      if(p.pv!=null&&(m.g===0||m.g===1||!S.ps.t[p.id])){if(m.g===0||m.g===1)p.cg=m.g;p.lk=1;ch=true;SND.lock()}
+      if(ch){changed();checkAll()}}}
     else if(m.t==='cjv'){if(S.game==='cj'&&S.ph==='q'&&S.cj&&S.cj.st==='v'&&m.n===S.n&&m.qi===S.qi&&!p.lk){const k=m.k|0,o=S.cj.opts[k];
       if(o&&o.ids.indexOf(p.id)<0){S.cj.votes[p.id]=k;p.lk=1;SND.tick();changed();checkAll()}}}                     /* you cannot pick your own */
     else if(m.t==='cjh'){if(S.game==='cj'&&S.ph==='r'&&S.cj&&m.n===S.n&&m.qi===S.qi){const k=m.k|0,o=S.cj.opts[k];
@@ -1930,6 +2065,7 @@ function tvMain(){
     else if(m.t==='gs'){if(S.game==='gf'&&S.ph==='q'&&m.n===S.n&&m.qi===S.qi&&now>=S.qAt+GLEAD&&!p.lk&&!p.gh&&!p.gm&&(p.gn||0)<GMAXS&&(m.k|0)===(p.gn||0)&&isFinite(+m.a)&&+m.p>0)gShoot(p,+m.a,Math.max(0.08,Math.min(1,+m.p)))}
     else if(m.t==='av'){if(S.game==='ad'&&S.ph==='q'&&m.n===S.n&&m.qi===S.qi&&Array.isArray(m.b)&&!p.lk){adTake(p.id,m)}}      /* a phone's field, a few times a second: drawn, never rebroadcast */
     else if(m.t==='ae'){if(S.game==='ad'&&S.ph==='q'&&m.n===S.n&&m.qi===S.qi&&!p.lk&&now>=S.qAt+ADLEAD){if(Array.isArray(m.b))adTake(p.id,m);p.cg=Math.max(0,Math.round(+m.sc||0));p.ct=Math.max(-1,Math.min(10,m.top|0));p.lk=1;changed();checkAll()}}
+    else if(m.t==='next'&&S.game==='ps'&&S.ps){if(S.ph==='r'&&m.n===S.n&&m.qi===S.qi&&(m.st|0)===S.ps.st&&now-S.rvAt>=1500){if(S.ps.st)nextQ();else psObj()}}      /* st: two people pressing at once must not skip the objection */
     else if(m.t==='next'){if(S.ph==='r'&&m.n===S.n&&m.qi===S.qi&&now-S.rvAt>=(S.game==='ad'||S.game==='gf'||S.game==='yn'||S.game==='lm'||S.game==='sk'||S.game==='ch'||S.game==='cj'?1500:S.game==='bl'||S.game==='nc'?900:revDur(S.pl.length)-300))nextQ()}
     else if(m.t==='bye'){const wasDr=S.game==='sk'&&S.ph==='q'&&S.sk&&S.sk.dr===p.id;S.pl.splice(S.pl.indexOf(p),1);if(!S.pl.length&&S.ph!=='lobby'){S.ph='lobby';S.hurAt=0}changed();if(wasDr&&S.ph==='q')reveal();checkAll()}
   }
@@ -1962,7 +2098,7 @@ function tvMain(){
   /* Yarn's screen is a board beside a column (clock, hint, a card each), both sized in type, not by the room there is. With three players at Christmas the column
      (a longer hint, cards on two rows) was taller than the screen, and the board, centred beside it, lost its bottom row off the screen: Alec's photo, 11 Dec 2026,
      "Bottom row cut off". After every draw: a board taller than the room is scaled to fit it, and a column that is too tall first gets the compact cards, then smaller type. */
-  function zfit(){const m=$('tmain'),z=m.querySelector('.lmz,.skz,.chst');if(!z)return;const H=m.clientHeight-4,k=m.clientWidth+'x'+H;if(z.dataset.fit===k)return;z.dataset.fit=k;      /* the same care for the three new-look screens: if what is in them is taller than the room, all of it shrinks together */
+  function zfit(){const m=$('tmain'),z=m.querySelector('.lmz,.skz,.chst,.pst');if(!z)return;const H=m.clientHeight-4,k=m.clientWidth+'x'+H;if(z.dataset.fit===k)return;z.dataset.fit=k;      /* the same care for the three new-look screens: if what is in them is taller than the room, all of it shrinks together */
     const c=z.classList.contains('chst')?z.querySelector('.chmid'):z;c.style.fontSize='';let f=1;for(let i=0;i<10&&(z.classList.contains('chst')?c.offsetHeight>H:z.scrollHeight>z.clientHeight);i++){f*=.95;c.style.fontSize=f.toFixed(3)+'em'}}
   function yfit(){const m=$('tmain'),z=m.querySelector('.yz');if(!z)return;const H=m.clientHeight-6,k=m.clientWidth+'x'+H;if(z.dataset.fit===k)return;z.dataset.fit=k;
     /* The results screen stretches its two columns to the full height, so measured as they stood they were always "too tall" and everything shrank to half size
@@ -1982,7 +2118,7 @@ function tvMain(){
      arrived and what was still arriving carries on. Loops (snow, lights) and animations that were already running are left alone. */
   const dialSet=(e,f)=>{const d=e.parentNode;if(d&&d.classList.contains('dial'))d.style.setProperty('--p',(Math.max(0,Math.min(1,f))*100).toFixed(1)+'%')};      /* the round timers: how much of the ring is left */
   let stK='',stAt=0;
-  const stageOf=()=>[S.ph,S.game,S.n,S.qi,S.ph==='lobby'?S.pl.length+(S.hv?'H':''):'',S.game==='cj'&&S.cj?S.cj.st:'',S.game==='nc'?S.ncp:'',S.game==='sk'&&S.sk?S.sk.dr+'.'+S.sk.fn:'',S.game==='yn'&&S.ph==='q'&&Date.now()<S.qAt+YLEAD?'L':'',S.game==='ch'&&S.ph==='q'&&Date.now()<S.qAt+CHLEAD?'L':'',S.nt?S.nt.i+(S.nt.pz?'p':''):''].join('~');
+  const stageOf=()=>[S.ph,S.game,S.n,S.qi,S.ph==='lobby'?S.pl.length+(S.hv?'H':''):'',S.game==='cj'&&S.cj?S.cj.st:'',S.game==='ps'&&S.ps?S.ps.st:'',S.game==='nc'?S.ncp:'',S.game==='sk'&&S.sk?S.sk.dr+'.'+S.sk.fn:'',S.game==='yn'&&S.ph==='q'&&Date.now()<S.qAt+YLEAD?'L':'',S.game==='ch'&&S.ph==='q'&&Date.now()<S.qAt+CHLEAD?'L':'',S.nt?S.nt.i+(S.nt.pz?'p':''):''].join('~');
   const tvAnims=()=>{try{const el=$('tv');return el.getAnimations?el.getAnimations({subtree:true}):[]}catch(e){return []}};
   function settle(old){const st=stageOf(),now=performance.now();if(st!==stK){stK=st;stAt=now;return}const t=now-stAt;
     tvAnims().forEach(a=>{try{if(!a.animationName||old.indexOf(a)>=0)return;const tm=a.effect&&a.effect.getComputedTiming();if(!tm||tm.iterations===Infinity)return;a.currentTime=Math.min(t,tm.endTime)}catch(e){}})}
@@ -2014,7 +2150,7 @@ function tvMain(){
     $('tfoot').textContent=ord.length>3?ord.slice(3).map(p=>nth(rk[p.id])+' '+p.name+' '+(p.np||0)).join(' · '):'Play another night or pick a game from a phone.'}
   function draw(){
     if(S.nt&&(S.ph==='nt'||S.ph==='nf')){const nk=['N',S.ph,S.nt.i,S.nt.pz?1:0,S.nt.ord.join(''),S.pl.map(p=>p.id+p.name).join('|'),S.xm?'X':''].join('~');if(nk===vkey)return;vkey=nk;draws++;setTimeout(pills,0);$('tmain').classList.remove('bleed');drawNight();return}
-    const pk=packOf(S.pk)||MIX,G=GAMES[S.game]||GAMES.bp,sig=(S.xm?'X':'')+S.pl.map(p=>p.id+p.name+p.c+p.lk+p.aw+p.sc+(p.nw||0)+'.'+(p.yw||[]).length).join('|')+(S.lg?'#'+S.lg.map(g=>g.k+g.ids.length+'h'+(g.h||0)).join(','):'')+(S.game==='nc'?'n'+S.ncp:'')+(S.game==='cj'&&S.cj?'c'+S.cj.st+(S.cj.opts?S.cj.opts.map(o=>(o.v?o.v.length:0)+'.'+(o.h||0)).join():'')+Object.keys(S.cj.votes||{}).length:'')+(S.game==='sk'&&S.sk?'$'+S.sk.dr+S.sk.w+Object.keys(S.sk.got).join()+S.sk.fn+S.sk.h:''),
+    const pk=packOf(S.pk)||MIX,G=GAMES[S.game]||GAMES.bp,sig=(S.xm?'X':'')+S.pl.map(p=>p.id+p.name+p.c+p.lk+p.aw+p.sc+(p.nw||0)+'.'+(p.yw||[]).length).join('|')+(S.lg?'#'+S.lg.map(g=>g.k+g.ids.length+'h'+(g.h||0)).join(','):'')+(S.game==='nc'?'n'+S.ncp:'')+(S.game==='ps'&&S.ps?'p'+S.ps.st+S.pl.map(p=>p.pv!=null?1:0).join(''):'')+(S.game==='cj'&&S.cj?'c'+S.cj.st+(S.cj.opts?S.cj.opts.map(o=>(o.v?o.v.length:0)+'.'+(o.h||0)).join():'')+Object.keys(S.cj.votes||{}).length:'')+(S.game==='sk'&&S.sk?'$'+S.sk.dr+S.sk.w+Object.keys(S.sk.got).join()+S.sk.fn+S.sk.h:''),
       ylead=S.game==='yn'&&S.ph==='q'&&Date.now()<S.qAt+YLEAD,key=[S.ph,S.game,S.n,S.qi,S.pk,sig,ylead?'L':'',S.ph==='lobby'&&S.hv?'H'+hallKey(hallEv()):'',S.game==='ch'&&S.ch?'h'+S.ch.done.length+(Date.now()<S.qAt+CHLEAD?'L':''):'',S.game==='gf'?S.pl.map(p=>'g'+(p.gn||0)+(p.gh||0)+(p.gm||0)).join(''):''].join('~');
     if(key===vkey)return;vkey=key;draws++;setTimeout(pills,0);$('tmain').classList.remove('bleed');
     $('tv').classList.toggle('home',S.ph==='lobby');snow(!!S.xm&&(S.ph==='lobby'||S.ph==='end'));
@@ -2026,7 +2162,7 @@ function tvMain(){
       $('tmid').innerHTML='';
       const any=S.pl.some(p=>p.ng);
       $('tmain').innerHTML='<div class="lob"><div><h1>Noodle <span class="xw">TV'+(S.xm?XHAT:'')+'</span>'+(S.xm?'<i class="xtag">Christmas</i>':'')+'</h1><p class="lobtag">Games on the TV. Your phone is the controller.</p>'+
-        '<div class="gts'+(gList(S).length>8?' g5':gList(S).length>6?' g4':'')+'" style="--gc:'+(gList(S).length>8?5:gList(S).length>6?4:3)+'">'+gList(S).map(k=>{const g=GAMES[k];return '<div class="gt'+(S.game===k?' on':'')+'" style="--c:'+g.c+'"><span class="gti">'+icon(g)+'</span><span class="gtn">'+g.name+'</span></div>'}).join('')+'</div>'+
+        '<div class="gts'+(gList(S).length>10?' g5 g6':gList(S).length>8?' g5':gList(S).length>6?' g4':'')+'" style="--gc:'+(gList(S).length>10?6:gList(S).length>8?5:gList(S).length>6?4:3)+'">'+gList(S).map(k=>{const g=GAMES[k];return '<div class="gt'+(S.game===k?' on':'')+'" style="--c:'+g.c+'"><span class="gti">'+icon(g)+'</span><span class="gtn">'+g.name+'</span></div>'}).join('')+'</div>'+
         '<div class="gsel"><b>'+G.name+'</b><span>'+G.tag+'</span>'+(S.game==='bp'?'<span class="gtp">'+esc(pk.name)+'</span>':'')+'</div>'+
         (S.pl.length>1?'<div class="gnite">'+STAR+'<b>Noodle Night</b><span>3, 5 or 7 games back to back, one winner.</span></div>':'<ol class="steps"><li>Scan the code</li><li>Pick a game on your phone</li><li>Press Start</li></ol>')+      /* once two are in, the three steps make way for what a night is */
         
@@ -2070,6 +2206,22 @@ function tvMain(){
       $('tmain').innerHTML='<div class="skz"><div class="skeasel"><i class="skleg a"></i><i class="skleg b"></i><div class="skcv"><canvas id="skc" width="1000" height="1000"></canvas></div><i class="sktape a"></i><i class="sktape b"></i><i class="skledge"></i><i class="skpen"></i></div><div class="skside'+(S.pl.length>4?' many':'')+'">'+side+'</div></div>';
       $('tfoot').textContent=rv?(qi<(S.nr||0)-1?'Press Next on a phone.':'Press See results on a phone.'):'';
       skDirty=true;if(!rv)lclock();return}
+    if((S.ph==='q'||S.ph==='r')&&S.game==='ps'&&S.ps){
+      const rv=S.ph==='r',qi=S.qi,k=S.ps,C=PSALL[S.ids[qi]],n=S.pl.length,last=roundsOf('ps',S)-1,many=n>3,ans=v=>v===0?C[2]:v===1?C[3]:'No vote',by=id=>S.pl.find(p=>p.id===id);
+      $('tmid').innerHTML='<span class="tchip">'+icon(G)+G.name+'</span><span>Case '+(qi+1)+' of '+(last+1)+(qi===last?' · double points':'')+'</span>';
+      document.documentElement.style.setProperty('--pk',G.c);
+      const say=(w,t,c,d)=>'<div class="psb'+(c?' '+c:'')+'" style="--d:'+(d||0)+'s"><b>'+w+'</b><span>'+t+'</span></div>';let who='judge',side='',cards='';
+      if(!rv){side=say('The Judge',esc(C[1]),'q')+'<div class="psans"><span>'+esc(C[2])+'</span><i>or</i><span>'+esc(C[3])+'</span></div>'+say('The Expert',esc(C[4]),'',1.6);
+        cards=S.pl.map(p=>'<div class="tcard'+(p.lk?' lk':'')+(p.aw?' aw':'')+'" style="--c:'+COL[p.c%6]+'"><span class="nm">'+esc(p.name)+'</span><span class="stt">'+(p.aw?'Away':p.lk?'Done':p.pv!=null?'Voted':'Voting…')+'</span></div>').join('')}
+      else{const J=k.o===2?['Hung jury',C[7]]:C[5+(k.o||0)],d0=0.35+n*0.22;
+        cards=S.pl.map((p,i)=>{const t=by(k.t[p.id]);return '<div class="tcard psv'+(p.g[qi]===1?' b':'')+(p.aw?' aw':'')+'" style="--c:'+COL[p.c%6]+';--d:'+(k.st?0:0.15+i*0.22)+'s"><span class="nm">'+esc(p.name)+'<em>+'+(p.p[qi]||0)+'</em></span><span class="pva">'+esc(ans(p.g[qi]))+'</span><span class="stt">'+(t?(k.h[p.id]?'✓ Read ':'✗ Misread ')+esc(t.name):'')+'</span></div>'}).join('');
+        if(!k.st)side='<div class="psst" style="--d:'+d0.toFixed(2)+'s"><span>'+esc(J[0])+'</span></div>'+say('The Judge',esc(J[1]),'j',d0+0.35);
+        else{who='gallery';const x=by(k.x);side='<div class="psob">Objection!</div>'+say('Mrs Pargeter, in the public gallery',esc(C[8]),'j')+say('The Judge',esc(psOver(S.n,qi,last)),'',1.5)+
+          say('The Stenographer','Let the record show '+(x?esc(C[10]).replace('{x}','<u style="--c:'+COL[x.c%6]+'">'+esc(x.name)+'</u>'):PSNONE[(S.n+qi)%PSNONE.length]),'',2.7)+(C[11]?say('The nation’s verdict',esc(C[11]),'nat',3.9):'')}}
+      $('tmain').innerHTML='<div class="pst"><div class="psh"><span class="psn"><small>The House v.</small> '+esc(C[0])+'</span>'+(rv?PSLOGO:'<div class="dial"><div class="lclk" id="lclk"></div></div>')+'</div>'+
+        '<div class="psm"><div class="psc">'+psCourt(who)+'</div><div class="pss">'+side+'</div></div>'+(rv&&k.st?'':'<div class="trow'+(many?' many':'')+'">'+cards+'</div>')+'</div>';      /* the cards have been read by the time of the objection: their room goes to what is being said */
+      $('tfoot').textContent=!rv?'Vote on your phone. Then say how one other player voted: that’s where the points are.':!k.st?'Any objections? Press on a phone.':qi<last?'Press Next case on a phone.':'Press See results on a phone.';
+      if(!rv)lclock();return}
     if((S.ph==='q'||S.ph==='r')&&S.game==='cj'&&S.cj){
       const rv=S.ph==='r',qi=S.qi,J=CJQ[S.ids[qi]],c=S.cj,n=S.pl.length,many=n>3,chip=id=>{const p=S.pl.find(x=>x.id===id);return p?'<i style="--c:'+COL[p.c%6]+'">'+esc(p.name)+'</i>':''};
       $('tmid').innerHTML='<span class="tchip">'+icon(G)+G.name+'</span><span>Joke '+(qi+1)+' of '+CJROUNDS+'</span>';
@@ -2220,6 +2372,7 @@ function tvMain(){
       h+='<div class="ecs'+(ord.length>4?' many':ord.length===4?' n4':'')+'">'+ord.map((p,i)=>'<div class="ec" style="--c:'+COL[p.c%6]+';--d:'+(0.3+i*0.2)+'s"><span class="nm">'+esc(p.name)+'</span><span class="sc2">'+nf(p.sc)+'</span>'+
         '<span class="pp">'+Array.from({length:roundsOf(S.game,S)},(_,k)=>'<i style="background:'+(p.z[k]==null?'var(--line)':ZC[p.z[k]])+'"></i>').join('')+'</span>'+
         (solo?'<span class="stars">'+[1,2,3].map(k=>STAR.replace('<svg','<svg class="'+(st1(p.sc)>=k?'on':'')+'"')).join('')+'</span>':'')+'</div>').join('')+'</div>';
+      if(S.game==='ps'&&S.psa)h+='<div class="psfp"><small>Tomorrow’s front page</small><b>'+esc(psPage())+'</b></div>';
       if(!solo&&!(lmPair&&!S.pl.some(p=>p.ng)))h+='<p class="tonight">Tonight: '+S.pl.slice().sort((a,b)=>(b.nw||0)-(a.nw||0)).map(p=>esc(p.name)+' '+(p.nw||0)).join(' · ')+'</p>';
       $('tmain').innerHTML='<div class="endz">'+h+'</div>';
       $('tfoot').textContent='Play again or pick another game from a phone.';
@@ -2449,13 +2602,14 @@ function tvMain(){
     if(S.ph==='q'&&S.hurAt){const left=S.hurAt-now,bar=$('thur'),fl=$('thurf');
       if(bar&&fl){bar.style.visibility='visible';fl.style.width=Math.max(0,Math.min(100,left/(S.game==='bl'?S.tot-1500:S.game==='lm'?LMTIME:S.game==='sk'||S.game==='nc'||S.game==='cj'?S.tot:HURRY)*100))+'%'}
       const lk=S.pl.filter(p=>p.lk).map(p=>p.name);if(S.game==='bp'&&left>0&&lk.length)$('tfoot').textContent=lk.join(', ')+(lk.length>1?' have':' has')+' locked in. '+Math.ceil(left/1000)+' seconds for everyone else.';
-      if(S.game==='yn')yclock();if(S.game==='ad')aclock();if(S.game==='gf')gclock();if(S.game==='lm'||S.game==='sk'||S.game==='cj')lclock();if(S.game==='ch')chclock();
+      if(S.game==='yn')yclock();if(S.game==='ad')aclock();if(S.game==='gf')gclock();if(S.game==='lm'||S.game==='sk'||S.game==='cj'||S.game==='ps')lclock();if(S.game==='ch')chclock();
       if(S.game==='nc'){const pl=ncPlan(S.ids[S.qi]),el=now-S.qAt;let stg=-1;pl.st.forEach((x,k)=>{if(el>=x.at)stg=k});if(stg>S.ncp){S.ncp=stg;ncPlay(S.ids[S.qi],pl.st[stg].c,0,1);changed()}}      /* the next clue */
       if(S.game==='sk'&&S.sk&&S.sk.w>=0){const stg=left<SKTIME*0.25?2:left<SKTIME*0.5?1:0;if(stg!==S.sk.h){S.sk.h=stg;changed()}}
       if(left<=5000&&left>0&&now-lastHur>950&&S.game!=='nc'){lastHur=now;SND.hurry(Math.ceil(left/1000))}
       if(S.game==='sk'&&S.sk&&S.sk.w<0){if(left<=0)skBegin(0)}
       else if(S.game==='cj'&&S.cj&&S.cj.st==='w'){if(left<-900)cjVote()}
-      else if(left<(S.game==='bl'?-500:S.game==='gf'?-300:S.game==='ad'?-2500:S.game==='yn'?-1300:S.game==='lm'?-900:S.game==='sk'?-700:S.game==='ch'?-400:S.game==='nc'?-300:S.game==='cj'?-500:-1500))reveal()}
+      else if(left<(S.game==='bl'?-500:S.game==='gf'?-300:S.game==='ad'?-2500:S.game==='yn'?-1300:S.game==='lm'?-900:S.game==='sk'?-700:S.game==='ch'?-400:S.game==='nc'?-300:S.game==='cj'?-500:S.game==='ps'?-900:-1500))reveal()}
+    if(S.ph==='r'&&S.game==='ps'&&S.ps&&!S.ps.st&&now-S.ps.at>PSAUTO+S.pl.length*250)psObj();
     if(NCGAME&&!(S.game==='nc'&&(S.ph==='q'||S.ph==='r')))ncStop();      /* the game is over, or was ended from a phone: its tune stops with it */
     if(now-lastSnap>2500)snap();
     render();     // cheap when nothing changed; makes up for any draw that failed
@@ -2520,6 +2674,7 @@ function tvMain(){
     end(win,one){if(!S.pl.length)return;if(S.ph==='lobby'||S.ph==='end')startMatch();else if(S.ph==='nt')nightNext();      /* one: stop at the first reveal */
       for(let k=0;k<NQ*2&&S.ph!=='end'&&S.ph!=='nt'&&S.ph!=='nf';k++){if(S.ph==='q'){
         if(S.game==='cj'){if(S.cj.st==='w'){S.pl.forEach((p,i)=>{p.la=win&&i===0?CJQ[S.ids[S.qi]][1]:'not it '+i;p.lk=1});cjVote()}}
+        else if(S.game==='ps'){psWho();S.pl.forEach((p,i)=>{p.pv=i%2});S.pl.forEach((p,i)=>{const t=S.pl.find(x=>x.id===S.ps.t[p.id]);p.cg=t?(win&&i===0?t.pv:1-t.pv):null;p.lk=1})}
         else if(S.game==='ch'){const o=S.pl.filter(p=>p.id!==S.ch.dr),lead=S.pl[0].id!==S.ch.dr;S.ch.done=win?(lead?[{w:S.ch.w,by:S.pl[0].id},{w:chPick(),by:S.pl[0].id}]:[{w:S.ch.w,by:null}]):[{w:S.ch.w,by:o[0].id}];S.ch.w=chPick()}
         else if(S.game==='sk'){if(S.sk.w<0)skBegin(0);S.pl.forEach((p,i)=>{if(win&&p.id!==S.sk.dr)S.sk.got[p.id]=2000+i*6000})}
         else if(S.game==='lm')S.pl.forEach((p,i)=>{p.la=win?'tea':'tea number '+i;p.lk=1});
@@ -2533,6 +2688,7 @@ function tvMain(){
     words:()=>SKW.slice(), skMask:skMask, skGuessPts:skGuessPts,
     xmas:()=>({season:XSEASON,pack:XPACK.q.map((f,i)=>({id:'xmas:'+i,q:f[0],a:f[2],easy:EASY.has('xmas:'+i)})),bxm:BXM.map(b=>({n:b[0],ci:b.ci,x:b[2]||'',t:b[1]})),lmx:LMX.slice(),skx:SKX.slice(),yxm:Object.assign({},YXM)}),
     cj:()=>S.cj?JSON.parse(JSON.stringify(S.cj)):null, joke:()=>S.game==='cj'&&S.ids.length?CJQ[S.ids[S.qi]].slice():null, jokes:()=>CJQ.map(j=>j.slice()),
+    cases:()=>PSALL.map(c=>c.slice()), casesets:()=>[PSQ.length,PSX.length], kase(i){if(S.game!=='ps'||S.ph!=='q'||!PSALL[i])return false;S.ids[S.qi]=i;vkey='';changed();return true}, object:()=>psObj(), page:()=>psPage(),
     prompt:()=>S.game==='lm'&&S.ids.length?LMALL[S.ids[S.qi]]:'', prompts:()=>LMQ.slice(), lmKey:lmKey, lmSame:(a,b)=>lmSame(lmKey(a),lmKey(b)), lmPts:lmPts,
     lands:()=>CTRY.length, land:i=>CTRY[i]&&CTRY[i].n,
     facts:()=>PACKS.map(p=>({k:p.k,n:p.q.length})), zone:zone,
@@ -2571,6 +2727,7 @@ function phMain(){
   let F=null,LAD=[],LOGS=[],CI=0,LO=0,qk='',mine=null,dragging=false,rvKey='',rvAt=0,rvShown='',hurEnd=0,hurKey='',lastHi=0,lastLock=0,lastPing=0;
   let bKey='',bMine=null,bShown='';                 // Borderline: this phone's answer to the outline on the TV
   let sKey='',SK=null,sShown='',sMiss=[],sRight=null,sSent=0,sSync=0;     // Sketch: this phone's drawing, or its guesses
+  let pKey='',pV=null,pG=null,pAt=0,pSent=0,pShown='';      // Petty Serious: this phone's vote and guess for the case on the TV
   let lKey='',lMine=null,lShown='',lDraftT=0,lSent=0,cVote=null;       // Like Minds: this phone's answer to the question on the TV
   let yKey='',Y=null,yShown='',ytiles=[],ySent=0,yNoteT=0;     // Yarn: this phone's board and the words found on it
   const gameSlug=()=>(GAMES[S&&S.game]||GAMES.bp).slug;
@@ -2585,7 +2742,7 @@ function phMain(){
     document.querySelectorAll('[data-togs]').forEach(el=>{el.innerHTML=h})}
   function renderHome(){$('bld').textContent='Build '+BUILD+'.';$('nameI').value=P.name||'';if(joinCode&&!$('codeI').value)$('codeI').value=joinCode;renderTogs();
     $('asTV').hidden=false}
-  function view(v){['vWait','vLobby','vQ','vB','vY','vL','vS','vH','vA','vN','vEnd'].forEach(id=>{$(id).hidden=id!==v});$('vG').hidden=v!=='vG';if(v!=='vA')adOff(v);$('qCtl').hidden=v!=='vQ'}
+  function view(v){['vWait','vLobby','vQ','vB','vY','vL','vP','vS','vH','vA','vN','vEnd'].forEach(id=>{$(id).hidden=id!==v});$('vG').hidden=v!=='vG';if(v!=='vA')adOff(v);$('qCtl').hidden=v!=='vQ'}
   function wait(t,s,spin){view('vWait');$('wT').textContent=t;$('wS').textContent=s||'';$('wspin').hidden=!spin;$('qn').textContent='';$('sc').textContent=''}
 
   /* ---- joining and leaving ---- */
@@ -2623,8 +2780,8 @@ function phMain(){
       if($('gms').dataset.k!==S.game+(S.xm?'x':'')){$('gms').dataset.k=S.game+(S.xm?'x':'');
         $('gms').innerHTML=gList(S).map(k=>{const g=GAMES[k];return '<button class="gm'+(S.game===k?' now':'')+'" data-act="game" data-k="'+k+'"><span class="pic" style="background:'+g.c+'">'+icon(g)+'</span><b>'+g.name+'</b><small>'+g.tag+'</small></button>'}).join('')}
       const yn=S.game==='yn',lm=S.game==='lm',sk=S.game==='sk',nc=S.game==='nc',cj=S.game==='cj',short=need2(S.game)&&S.pl.length<2;
-      if(S.game==='ad')adFrame();$('startB').textContent='Start · '+(S.game==='ch'?'Charades':S.game==='gf'?'Crazy Golf':S.game==='ad'?'Astro Drop':cj?'Cracker Jokes':nc?'Name That Carol':sk?'Sketch':lm?'Like Minds':yn?'Yarn':bl?'Borderline':'Ballpark · '+(pk.sh||pk.name));$('startB').disabled=short;
-      $('lobSub').textContent=short?GAMES[S.game].name+' needs two or more players. Get someone else to scan the code on the TV.':S.game==='ch'?'Take turns to act out what your phone shows, no talking. Everyone else shouts guesses: tap who got it and you both score. A minute each.':S.game==='gf'?'Six holes. Pull back on your phone and let go to putt; your ball is on the TV. Everyone putts at once, and fewer putts score more.':S.game==='ad'?'Three rounds: '+ADDROPS+' objects to drop in 90 seconds, the same ones for everyone. Merge two the same to make the next size up. Biggest score wins.':cj?'Six cracker jokes. Write a punchline that sounds real, then spot the real one in the line-up.':nc?'Eight tunes. The TV plays a few notes, then more. Name it early for more points; one guess each.':sk?'Take turns to draw on your phone. Everyone else guesses from the TV.':lm?'Eight questions. Type what you think '+(S.pl.length===2?others[0].name:'the others')+' will say.':yn?'Find words in the grid. Three boards, 90 seconds each. Words you both find cancel out.':bl?'Name the country from its outline. Ten outlines, easy to hard, fifteen seconds each.':'Guess the number; closest wins. Ten questions. Pick a pack below, or leave it on the Mixed bag.';
+      if(S.game==='ad')adFrame();$('startB').textContent='Start · '+(S.game==='ps'?'Petty Serious':S.game==='ch'?'Charades':S.game==='gf'?'Crazy Golf':S.game==='ad'?'Astro Drop':cj?'Cracker Jokes':nc?'Name That Carol':sk?'Sketch':lm?'Like Minds':yn?'Yarn':bl?'Borderline':'Ballpark · '+(pk.sh||pk.name));$('startB').disabled=short;
+      $('lobSub').textContent=short?GAMES[S.game].name+' needs two or more players. Get someone else to scan the code on the TV.':S.game==='ps'?'Seven petty household disputes, and you’re the jury. Vote in secret, then say how someone else voted: that’s worth four times as much.':S.game==='ch'?'Take turns to act out what your phone shows, no talking. Everyone else shouts guesses: tap who got it and you both score. A minute each.':S.game==='gf'?'Six holes. Pull back on your phone and let go to putt; your ball is on the TV. Everyone putts at once, and fewer putts score more.':S.game==='ad'?'Three rounds: '+ADDROPS+' objects to drop in 90 seconds, the same ones for everyone. Merge two the same to make the next size up. Biggest score wins.':cj?'Six cracker jokes. Write a punchline that sounds real, then spot the real one in the line-up.':nc?'Eight tunes. The TV plays a few notes, then more. Name it early for more points; one guess each.':sk?'Take turns to draw on your phone. Everyone else guesses from the TV.':lm?'Eight questions. Type what you think '+(S.pl.length===2?others[0].name:'the others')+' will say.':yn?'Find words in the grid. Three boards, 90 seconds each. Words you both find cancel out.':bl?'Name the country from its outline. Ten outlines, easy to hard, fifteen seconds each.':'Guess the number; closest wins. Ten questions. Pick a pack below, or leave it on the Mixed bag.';
       $('packs').hidden=S.game!=='bp';
       const key=S.pk+(S.xm?'~x':'');if($('packs').dataset.k!==key){$('packs').dataset.k=key;
         $('packs').innerHTML=[MIX].concat(S.xm?[XPACK]:[],PACKS).map((p,i)=>'<button class="pack'+(i===0||p.k==='xmas'?' wide':'')+(p.k===S.pk?' now':'')+'" data-act="pack" data-k="'+p.k+'">'+
@@ -2656,6 +2813,7 @@ function phMain(){
     if(armedN!==S.n&&S.ph==='q'){armedN=S.n;LEVEL=S.game==='bp'?levelOf(S.pk):1;rndArm(played++?'retry':'new')}
     $('qn').textContent=(S.qi+1)+'/'+roundsOf(S.game,S);
     if(S.game==='sk'){renderS(m,others);return}
+    if(S.game==='ps'){renderP(m,others);return}
     if(S.game==='ch'){renderH(m,others);return}
     if(S.game==='cj'){renderC(m,others);return}
     if(S.game==='lm'){renderL(m,others);return}
@@ -2826,6 +2984,28 @@ function phMain(){
     first();lMine={n:S.n,qi:S.qi,a:a};SND.lock();buzz(18);try{$('lmI').blur()}catch(_){}lmSend(false);render();return true}
   $('lmI').addEventListener('input',()=>{if(!lmWr()||S.ph!=='q'||lMine)return;first();clearTimeout(lDraftT);lDraftT=setTimeout(()=>{if(lmWr()&&S.ph==='q'&&!lMine)lmSend(true)},350)});
   $('lmI').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();lmLock()}});
+  /* Petty Serious: two taps. Your own vote, then how the player the TV gave you voted. The verdict and everything after it is on the TV. */
+  function psSend(){pSent=Date.now();if(link&&S)link.send({t:'psv',id:P.id,n:S.n,qi:S.qi,v:pV,g:pG})}
+  function psTap(k){if(!S||S.game!=='ps'||S.ph!=='q'||pKey!==kOf()||!me()||me().lk||performance.now()>=hurEnd)return false;const m=me(),voted=pV!=null||m.pv;
+    if(!voted){pV=k;pAt=performance.now()}else{if(pG!=null||performance.now()-pAt<450)return false;pG=k}      /* a double tap on your vote must not answer for somebody else */
+    first();SND.lock();buzz(18);psSend();render();return true}
+  function renderP(m,others){const C=PSALL[S.ids[S.qi]],k=S.ps,key=kOf(),qi=S.qi,last=roundsOf('ps',S)-1;if(!C||!k){wait('One moment…','',true);return}view('vP');
+    if(key!==pKey){pKey=key;pV=null;pG=null;pShown='';$('pN').textContent='The House v. '+C[0];$('pQ').textContent=C[1];$('pfb').hidden=true;$('pnext').hidden=true;$('vP').scrollTop=0}
+    const nm=id=>{const p=S.pl.find(x=>x.id===id);return p?p.name:''},tn=nm(k.t[P.id]);
+    if(S.ph==='q'){if(S.hl>0&&hurKey!==key){hurKey=key;hurEnd=performance.now()+S.hl}
+      const over=S.hl>0&&performance.now()>=hurEnd,voted=pV!=null||m.pv,done=m.lk||pG!=null||(voted&&!tn),st=over?'o':done?'d':voted?'g'+tn:'v';$('pbar').hidden=done||!(S.hl>0);
+      if(pShown!==st){pShown=st;const go=st==='v'||st.charAt(0)==='g';$('pA').hidden=!go;$('pA').textContent=st==='v'?'Your vote':'How did '+tn+' vote?';$('pO').className='pvs'+(st==='v'?'':' g');
+        $('pO').innerHTML=go?[2,3].map((f,i)=>'<button class="pv" data-act="psv" data-k="'+i+'">'+esc(C[f])+'</button>').join(''):''}
+      if(done){const w=others.filter(p=>!p.lk&&!p.aw).map(p=>p.name);$('pmsg').textContent=w.length?'Waiting for '+w.join(' and ')+'…':'Watch the TV.'}
+      else $('pmsg').textContent=over?'Time’s up.':voted?'Worth '+PSKNOW*(qi===last?2:1)+' points if you’re right.':'Nobody sees it until the verdict.';
+      return}
+    $('pbar').hidden=true;$('pA').hidden=true;$('pmsg').textContent='';
+    const rk=key+'.'+k.st;if(rvKey!==rk){rvKey=rk;rvAt=performance.now()+Math.max(0,1500-(S.ra||0))}
+    if(pShown!=='r'+key){pShown='r'+key;$('pO').innerHTML='';const hit=!!(k.h&&k.h[P.id]),t=S.pl.find(x=>x.id===k.t[P.id]),g=m.g[qi],J=k.o===2?'Hung jury':C[5+(k.o||0)][0];
+      $('pfV').textContent=hit?'You know '+(t?t.name:'them'):t?'You misread '+t.name:'No guess';$('pfP').textContent='+'+(m.p[qi]||0);$('pfP').style.background=hit?ZC[0]:(m.p[qi]||0)?ZC[2]:ZC[4];
+      $('pfL').textContent='Verdict: '+J+'. '+(g==null?'You didn’t vote.':'You voted “'+C[2+g]+'”'+(k.o===2?'.':g===k.o?', on the winning side.':', and lost.'))+(t&&t.g[qi]!=null&&t.g[qi]!==g?' '+t.name+' voted “'+C[2+t.g[qi]]+'”.':'');
+      $('pfb').hidden=false;SND.res(hit?0:4);buzz(hit?[30,60,30,60,45]:20)}
+    const nb=$('pnext');nb.hidden=false;nb.disabled=performance.now()<rvAt;nb.textContent=!k.st?'Objection!':qi<last?'Next case':'See results'}
   /* Cracker Jokes: write a punchline (Like Minds' box, 40 characters), then pick the real one from the line-up; you cannot pick your own.
      At the reveal the real one is green, each line shows who wrote it, and a heart goes to the funniest. */
   function renderC(m,others){view('vL');const key=kOf(),qi=S.qi,c=S.cj,J=CJQ[S.ids[qi]],n=S.pl.length;if(!c||!J)return;
@@ -3062,7 +3242,7 @@ function phMain(){
     SND.lock();buzz(20);render()}
   function act(){if(!S||scr!=='game')return;
     if(S.ph==='q')lockIn();
-    else if(S.ph==='r'&&performance.now()>=rvAt){ac();link.send({t:'next',id:P.id,n:S.n,qi:S.qi})}}
+    else if(S.ph==='r'&&performance.now()>=rvAt){ac();link.send({t:'next',id:P.id,n:S.n,qi:S.qi,st:S.ps?S.ps.st:0})}}
   function menu(on){menuOn=on;$('menu').hidden=!on;if(on){renderTogs();$('menuT').textContent='Game '+room;const mid=!!S&&(S.ph==='q'||S.ph==='r'),any=mid||(!!S&&(S.ph==='nt'||S.ph==='nf'||S.ph==='end'));
       $('mQuit').hidden=$('mQuitN').hidden=!any;$('mQuit').textContent=mid||(S&&S.ph==='nt')?(S.nt?'End the night':'End this game'):'Other games'}}
 
@@ -3087,10 +3267,11 @@ function phMain(){
     if(a==='skguess'){skGuess();return}
     if(a==='cjv'){if(S&&S.game==='cj'&&S.ph==='q'&&S.cj&&S.cj.st==='v'&&cVote==null&&!me().lk){first();ac();buzz(18);cVote=+b.dataset.k;lSent=Date.now();link.send({t:'cjv',id:P.id,n:S.n,qi:S.qi,k:cVote});render()}return}
     if(a==='cjh'){if(S&&S.game==='cj'&&S.ph==='r'){ac();buzz(12);link.send({t:'cjh',id:P.id,n:S.n,qi:S.qi,k:+b.dataset.k})}return}
+    if(a==='psv'){psTap(+b.dataset.k);return}
     if(a==='lmlock'){lmLock();return}
     if(a==='lmfav'){if(S&&S.ph==='r'&&S.lg){ac();buzz(12);link.send({t:'lmv',id:P.id,n:S.n,qi:S.qi,k:b.dataset.k})}return}
     if(a==='lmsame'){if(S&&S.ph==='r'&&S.lg){const g=S.lg.find(x=>x.ids.indexOf(P.id)>=0);if(g){ac();link.send({t:'lmm',id:P.id,n:S.n,qi:S.qi,a:g.k,b:b.dataset.k})}}return}
-    if(a==='bnext'){if(S&&S.ph==='r'&&performance.now()>=rvAt){ac();link.send({t:'next',id:P.id,n:S.n,qi:S.qi})}return}
+    if(a==='bnext'){if(S&&S.ph==='r'&&performance.now()>=rvAt){ac();link.send({t:'next',id:P.id,n:S.n,qi:S.qi,st:S.ps?S.ps.st:0})}return}
     if(a==='start'){ac();wantFS();awake();if(link)link.send({t:'start',id:P.id});return}
     if(a==='sck'){sckOpen();return}
     if(a==='npk'){npk=[];npkDraw();$('npk').hidden=false;return}
@@ -3118,6 +3299,7 @@ function phMain(){
   let last=performance.now();
   function loop(t){const dt=Math.min(0.25,Math.max(0,(t-last)/1000));last=t;
     if(rnd.open&&scr==='game'&&S&&S.game!=='yn'&&S.game!=='ad'&&S.game!=='gf'&&S.game!=='lm'&&S.game!=='sk'&&S.game!=='cj'&&S.ph==='q'&&me()&&!me().lk&&!mine&&!bMine&&!document.hidden)rnd.secs+=dt;
+    if(scr==='game'&&S&&S.game==='ps'&&S.ph==='q'&&!$('pbar').hidden)$('pfill').style.transform='scaleX('+Math.max(0,Math.min(1,(hurEnd-performance.now())/S.tot))+')';
     if(S&&S.game==='ad'){adTick();if(rnd.open&&A&&A.go&&!A.fin&&S.ph==='q'&&!document.hidden)rnd.secs+=dt}
     if(scr==='game'&&S&&S.game==='gf'&&S.ph==='q'&&GP&&gKey===kOf()&&!$('vG').hidden){const m=me();gTip(m);if(rnd.open&&m&&!m.lk&&!document.hidden)rnd.secs+=dt;
       if(GP.drag&&performance.now()-GP.aimAt>busy(300,600,1200)){GP.aimAt=performance.now();const q=gAim(GP.drag);link.send({t:'ga',id:P.id,n:S.n,qi:S.qi,a:+q.a.toFixed(3),p:+q.p.toFixed(3)})}      /* a finger held still: keep the aim line on the TV */
@@ -3146,6 +3328,7 @@ function phMain(){
           if(sRight&&S.sk.got.indexOf(P.id)<0&&now-sSent>1500){sSent=now;skMsg('sg',{g:sRight})}                    /* a right guess the TV has not heard yet */
           if(S.sk.dr===P.id&&SK&&!SK.cur&&now-sSync>2000){sSync=now;skMsg('skn',{k:SK.strokes.length,q:skTotal()})}}     /* does the TV have the whole drawing? */
         if(lMine&&S.ph==='q'&&lmWr()&&lMine.n===S.n&&lMine.qi===S.qi&&!m.lk&&now-lSent>1500)lmSend(false);
+        if(S.game==='ps'&&S.ph==='q'&&pKey===kOf()&&!m.lk&&now-pSent>1500&&((pV!=null&&!m.pv)||pG!=null))psSend();
         if(S.game==='cj'&&S.ph==='q'&&S.cj&&S.cj.st==='v'&&cVote!=null&&lKey===kOf()&&!m.lk&&now-lSent>1500){lSent=now;link.send({t:'cjv',id:P.id,n:S.n,qi:S.qi,k:cVote})}
         if(Y&&Y.found.length&&S.ph==='q'&&S.game==='yn'&&yKey===kOf()&&now-ySent>3000)ysend();     // the whole list again, in case a message was lost
         if(bMine&&S.ph==='q'&&(S.game==='bl'||S.game==='nc')&&bMine.n===S.n&&bMine.qi===S.qi&&!m.lk&&now-lastLock>1500){lastLock=now;link.send({t:'ans',id:P.id,n:bMine.n,qi:bMine.qi,k:bMine.k})}}}
@@ -3202,7 +3385,7 @@ function phMain(){
     end(win){if(!rnd.open){if(!rnd.armed)rndArm('new');rndStart()}finish({win:!!win,score:win?700:200})},
     card:()=>{const c=cardCanvas();return c?c.toDataURL('image/png'):''},
     state:()=>({scr:scr,room:room,up:!!(link&&link.up()),S:S?JSON.parse(JSON.stringify(S)):null,me:me()||null,mine:mine,open:rnd.open,armed:rnd.armed,secs:rnd.secs,
-      view:['vWait','vLobby','vQ','vB','vY','vL','vS','vH','vN','vEnd'].find(id=>!$(id).hidden)||'',lad:LAD.length,P:JSON.parse(JSON.stringify(P))}),
+      view:['vWait','vLobby','vQ','vB','vY','vL','vP','vS','vH','vN','vEnd'].find(id=>!$(id).hidden)||'',lad:LAD.length,P:JSON.parse(JSON.stringify(P))}),
     answer:()=>F&&F.a,
     guess(v){if(!canGuess())return false;first();touched=qk;setIdx(nearest(L10(v)),true);return true},
     lock:()=>lockIn(), next:()=>act(), pick:k=>bAns(k), join:join, leave:leave,
@@ -3213,7 +3396,7 @@ function phMain(){
       pts.forEach((xy,i)=>{SK.cur.p.push(xy[0],xy[1]);if(i===Math.floor(pts.length/2))skFlush(false)});skFlush(true);skRepaint();return true},
     skguess(g){$('skI').value=String(g);return skGuess()}, sk:()=>SK?{strokes:SK.strokes.length,pts:skTotal()/2,can:skCan()}:null,
     cjvote(k){const b=$('lgs').querySelector('[data-act="cjv"][data-k="'+k+'"]');if(!b||b.disabled)return false;b.click();return cVote===k},
-    lmtype(a){if(!lmWr()||S.ph!=='q'||lMine)return false;first();$('lmI').value=String(a);$('lmI').dispatchEvent(new Event('input'));return true},
+    psvote:k=>psTap(k), lmtype(a){if(!lmWr()||S.ph!=='q'||lMine)return false;first();$('lmI').value=String(a);$('lmI').dispatchEvent(new Event('input'));return true},
     lmans(a){if(!lmWr()||S.ph!=='q'||lMine)return false;$('lmI').value=String(a);return lmLock()}
   };
 }

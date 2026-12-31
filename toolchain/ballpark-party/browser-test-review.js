@@ -14,13 +14,13 @@ let LONG='',n=0;PACKS.forEach(p=>p.q.forEach((f,i)=>{if(f[0].length>n){n=f[0].le
  ok(await tv.evaluate(()=>{const e=document.querySelector('.codeh');return !!e&&/Go to dailynoodle\.co\.uk\/tv on your phone and type this code/.test(e.textContent)&&e.getBoundingClientRect().bottom<=innerHeight}),'the TV tells people without a camera to go to dailynoodle.co.uk/tv');
  const T=()=>tv.evaluate(()=>__dg.state());let ts=await T();const code=ts.code;
  const first=await mk({viewport:{width:390,height:780},hasTouch:true,isMobile:true});await first.goto(BASE+'#j='+code);await sleep(400);
- ok(await first.evaluate(()=>/Eight games/.test(document.body.textContent)&&/What you need:/.test(document.body.textContent)&&/Astro Drop \(merge planets\) and Crazy Golf/.test(document.body.textContent)&&!/Five games so far/.test(document.body.textContent)),'the join page says what you need and lists all eight games');
+ ok(await first.evaluate(()=>/Nine games/.test(document.body.textContent)&&/What you need:/.test(document.body.textContent)&&/Astro Drop \(merge planets\) and Crazy Golf/.test(document.body.textContent)&&!/Five games so far/.test(document.body.textContent)),'the join page says what you need and lists all eight games');
  await first.fill('#nameI','Alec');await first.tap('#joinB');await sleep(800);
  const phone=async nm=>{const p=await mk({viewport:{width:390,height:780},hasTouch:true,isMobile:true});await p.goto(BASE+'#j='+code);await sleep(300);await p.fill('#nameI',nm);await p.tap('#joinB');await sleep(800);return p};
  const A=first,B=await phone('Evelyn-Rose'),C=await phone('Christopher');      // long names: the widest cards
  // the phone's lobby: nine games at Christmas, and Start still on the first screen
  const lob=await A.evaluate(()=>{const b=document.getElementById('startB').getBoundingClientRect(),s=document.getElementById('lobSub').getBoundingClientRect();return {tiles:document.querySelectorAll('#gms .gm').length,start:Math.round(b.bottom),sub:Math.round(s.bottom),h:innerHeight,wide:[].some.call(document.querySelectorAll('#gms .gm'),t=>t.scrollWidth>t.clientWidth+1)}});
- ok(lob.tiles===10&&lob.start<=lob.h&&!lob.wide,'ten games in the phone’s lobby and Start is on the first screen (its bottom edge at '+lob.start+' of '+lob.h+')');
+ ok(lob.tiles===11&&lob.start<=lob.h&&!lob.wide,'eleven games in the phone’s lobby and Start is on the first screen (its bottom edge at '+lob.start+' of '+lob.h+')');
  await A.screenshot({path:SHOTS+'/ph-lobby-9.png'});
  await A.tap('[data-act="game"][data-k="bl"]');await sleep(400);ok(await A.evaluate(()=>/^Name the country from its outline/.test(document.getElementById('lobSub').textContent)),'what the chosen game is shows under Start');
  await A.tap('[data-act="game"][data-k="bp"]');await sleep(400);

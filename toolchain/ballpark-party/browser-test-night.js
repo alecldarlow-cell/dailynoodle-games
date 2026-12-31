@@ -19,7 +19,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(c,m)=>{co
  const lob=await A.evaluate(()=>{const r=document.getElementById('ntRow').getBoundingClientRect(),b=document.getElementById('startB').getBoundingClientRect();return {row:r.height>30&&r.right<=innerWidth,btns:document.querySelectorAll('#ntRow .ntb:not(:disabled)').length,start:Math.round(b.bottom),h:innerHeight}});
  ok(lob.row&&lob.btns===4&&lob.start<=lob.h,'the phone’s lobby offers Noodle Night at three lengths or your own pick, and Start is still on the first screen ('+lob.start+' of '+lob.h+', '+lob.btns+' buttons, row '+lob.row+')');
  await A.screenshot({path:SHOTS+'/ph-lobby-night.png'});
- ok(await tv.evaluate(()=>__dg.rounds('gf',1)===4&&__dg.rounds('yn',1)===2&&__dg.rounds('ad',1)===2&&__dg.rounds('gf',0)===6&&__dg.rounds('yn',0)===3&&__dg.rounds('bp',1)===10),'in a night the three longest matches are trimmed (golf 4 holes, Yarn 2 boards, Astro Drop 2 rounds); the rest are whole');
+ ok(await tv.evaluate(()=>__dg.rounds('gf',1)===4&&__dg.rounds('yn',1)===2&&__dg.rounds('ad',1)===2&&__dg.rounds('gf',0)===6&&__dg.rounds('yn',0)===3&&__dg.rounds('bp',1)===10&&__dg.rounds('ps',1)===5&&__dg.rounds('ps',0)===7),'in a night the three longest matches are trimmed (golf 4 holes, Yarn 2 boards, Astro Drop 2 rounds); the rest are whole');
  await A.tap('#ntRow [data-n="3"]');await sleep(700);let s=await T(),nt=await tv.evaluate(()=>__dg.state().nt);
  const cat=k=>['bp','bl','nc'].indexOf(k)>=0?0:['ad','gf'].indexOf(k)>=0?2:1;
  ok(s.ph==='nt'&&nt&&nt.len===3&&nt.i===0&&new Set(nt.ord.map(cat)).size===3,'a short night: three games, one quiz, one of words or pictures, one arcade ('+(nt&&nt.ord.join(', '))+')');
@@ -68,7 +68,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(c,m)=>{co
  ok(await narrow.evaluate(()=>{const r=document.getElementById('ntRow'),bs=[...r.querySelectorAll('.ntb')];return bs.length===4&&bs.every(b=>b.getBoundingClientRect().right<=innerWidth-8&&b.getBoundingClientRect().top===bs[0].getBoundingClientRect().top)&&r.scrollWidth<=r.clientWidth+1}),'on a 360-wide phone the night row still fits on one line with its four buttons');
  await narrow.screenshot({path:SHOTS+'/ph-lobby-360.png'});
  await PA.tap('#ntRow [data-act="npk"]');await sleep(400);
- ok(await PA.evaluate(()=>!document.getElementById('npk').hidden&&document.querySelectorAll('#npkL .npr').length===8&&document.getElementById('npkGo').disabled),'Pick opens a sheet of the eight games, and you cannot start with fewer than two');
+ ok(await PA.evaluate(()=>!document.getElementById('npk').hidden&&document.querySelectorAll('#npkL .npr').length===9&&document.getElementById('npkGo').disabled),'Pick opens a sheet of the nine games, and you cannot start with fewer than two');
  for(const g of ['ch','bp','gf']){await PA.tap('#npkL [data-npk="g:'+g+'"]');await sleep(150)}
  ok(await PA.evaluate(()=>[...document.querySelectorAll('#npkL .npr.on span')].map(e=>e.textContent).join('|')==='2|1|3 · double'&&/^Start the night · 3 games$/.test(document.getElementById('npkGo').textContent)),'tapped games are numbered in the order tapped, the last marked double');
  await PA.screenshot({path:SHOTS+'/ph-night-pick.png'});

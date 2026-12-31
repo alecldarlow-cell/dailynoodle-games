@@ -16,7 +16,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(c,m)=>{co
  // one player: cannot start
  const R1=await room(['Solo'],false);await R1.ph.Solo.tap('[data-act="game"][data-k="ch"]');await sleep(400);
  ok(await R1.ph.Solo.evaluate(()=>document.getElementById('startB').disabled&&/needs two or more/.test(document.getElementById('lobSub').textContent))&&await R1.tv.evaluate(()=>/Charades needs two or more players/.test(document.querySelector('.lobgo').textContent)),'Charades needs two: one player cannot start it, and both screens say so');
- ok(await R1.tv.evaluate(()=>{const s=__dg.chsets();return s[0]>=150&&s[1]>=40&&document.querySelectorAll('.gts .gt').length===8}),'152 things to act and 40 for Christmas; eight games on the TV’s home screen');
+ ok(await R1.tv.evaluate(()=>{const s=__dg.chsets();return s[0]>=150&&s[1]>=40&&document.querySelectorAll('.gts .gt').length===9}),'152 things to act and 40 for Christmas; nine games on the TV’s home screen');
  await R1.tv.screenshot({path:SHOTS+'/tv-home-8.png'});for(const p of [R1.tv,R1.ph.Solo])await p.context().close();
  // three players
  const {tv,ph,T}=await room(['Alec','Beth','Chris'],false);const A=ph.Alec;
