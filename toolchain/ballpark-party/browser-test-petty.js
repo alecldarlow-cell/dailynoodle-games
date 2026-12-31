@@ -59,6 +59,13 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(c,m)=>{co
  await Q.ph.Alec.tap('#pO .pv:nth-child(1)');await sleep(500);await Q.tv.reload();await sleep(1200);s=await Q.T();ok(s.ph==='q'&&s.pl[0].pv===0,'the TV reloads mid-case and still has the vote');
  s=await until(Q.T,x=>x.ph==='r',9000);ok(s.ph==='r'&&s.pl[0].g[0]===0&&s.pl[0].p[0]===25&&s.pl[1].g[0]===null&&s.pl[1].p[0]===0,'at the bell a vote counts without a guess, and no vote scores nothing');
  s=await until(Q.T,x=>x.ps.st===1,6000);ok(s.ps.st===1&&s.ph==='r','nobody presses: the objection comes by itself, and waits there');await Q.close();
+ // three players and one drops out before voting: whoever had to read them gets somebody else, and nobody waits. A vote changes the cards and nothing else
+ const D=await room(['Alec','Beth','Chris'],false);await D.ph.Alec.tap('[data-act="game"][data-k="ps"]');await sleep(300);await D.ph.Alec.tap('#startB');await sleep(600);s=await D.T();
+ const cid=s.pl[2].id,rd=s.pl.find(p=>s.ps.t[p.id]===cid),other=s.pl.find(p=>p.id!==cid&&p.id!==rd.id);await D.tv.evaluate(()=>{document.querySelector('.pst').__same=1});
+ await D.ph[rd.name].tap('#pO .pv:nth-child(1)');await sleep(500);ok(await D.tv.evaluate(()=>document.querySelector('.pst').__same===1&&/Voted/.test(document.querySelector('.pst .trow').textContent)),'a vote updates the cards without redrawing the courtroom');
+ await D.ph.Chris.close();s=await until(D.T,x=>x.pl[2].aw&&x.ps.t[rd.id]!==cid,16000);ok(s.pl[2].aw===1&&s.ps.t[rd.id]===other.id,'Chris’s phone dies before voting: '+rd.name+' is asked about '+other.name+' instead');
+ await sleep(400);await D.ph[rd.name].tap('#pO .pv:nth-child(1)');await D.ph[other.name].tap('#pO .pv:nth-child(1)');await sleep(550);await D.ph[other.name].tap('#pO .pv:nth-child(1)').catch(()=>{});s=await until(D.T,x=>x.ph==='r',3000);
+ ok(s.ph==='r'&&s.pl.find(p=>p.id===rd.id).p[0]===125,'and the case ends without waiting for Chris');await D.close();
  // six long names on a small TV at Christmas, every case at its longest
  const X=await room(['Alec','EvelynRose','Chris','Sam','Jo','Maximilian'],true,{width:1024,height:576});await X.ph.Alec.tap('[data-act="game"][data-k="ps"]');await sleep(400);await X.tv.screenshot({path:SHOTS+'/tv-home-xmas.png'});
  ok(await X.tv.evaluate(()=>{const g=document.querySelector('.lobgo').getBoundingClientRect(),m=document.getElementById('tmain').getBoundingClientRect();return document.querySelectorAll('.gts .gt').length===11&&g.bottom<=m.bottom+1}),'eleven games at Christmas still fit the home screen');

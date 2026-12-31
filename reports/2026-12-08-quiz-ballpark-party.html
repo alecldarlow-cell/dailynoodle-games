@@ -493,14 +493,14 @@ body.tv{font-size:1.45vw;font-size:min(1.45vw,2.58vh);background-size:1.6em 1.6e
 .psh .dial{font-size:.52em;color:var(--ink);--pk:#F2C14E;border-color:#0F2A22;box-shadow:none}.pslogo{font-size:1.5em;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
 .pslogo s{position:relative;display:inline-block;text-decoration:none;color:#8FA59A}.pslogo s::before{content:"";position:absolute;left:-22%;right:-22%;top:56%;height:.12em;border-radius:1em;background:#F0506B;transform:rotate(-38deg)}
 .psm{flex:1 0 auto;display:flex;gap:1.4em;align-items:center}.psc{flex:0 1 36em;min-width:0;border:.2em solid #0F2A22;border-radius:1em;overflow:hidden}.psc svg{display:block;width:100%;height:auto}
-.pw.up{transform:translateY(-6px)}.pw.up .pm{transform-box:fill-box;transform-origin:center;animation:pstalk .22s 9 alternate}@keyframes pstalk{to{transform:scaleY(.25)}}
+.pw.up{transform:translateY(-6px)}@supports (transform-box:fill-box){.pw.up .pm{transform-box:fill-box;transform-origin:center;animation:pstalk .22s 9 alternate}}@keyframes pstalk{to{transform:scaleY(.25)}}
 .pss{flex:1;min-width:0;display:flex;flex-direction:column;gap:.7em}
 .psb{background:var(--paper);color:var(--ink);border-radius:1em;padding:.55em 1em .65em;animation:up .35s ease-out both;animation-delay:var(--d)}.psb b{display:block;font-size:1.05em;color:#B3142F}.psb span{display:block;font-size:1.35em;font-weight:600;line-height:1.25}
 .psb.q span{font-size:1.9em;font-weight:800;line-height:1.15;text-wrap:balance}.psb.j span{font-size:1.6em;font-weight:700}.psb.nat{background:#F2C14E}.psb u{text-decoration:none;font-weight:800;color:var(--c)}
 .psans{display:flex;align-items:center;gap:.7em;font-size:1.35em;font-weight:800}.psans span{background:#F2C14E;color:#2A1710;border-radius:.6em;padding:.3em .8em}.psans i{font-style:normal;font-weight:600;opacity:.8}
 .psst{align-self:flex-start;animation:psst .28s ease-in both;animation-delay:var(--d)}.psst span{display:block;transform:rotate(-3deg);background:var(--paper);color:#B3142F;border:.12em solid;border-radius:.2em;font-size:3em;font-weight:800;letter-spacing:-.02em;line-height:1.1;padding:.08em .45em .12em}@keyframes psst{from{opacity:0;transform:scale(2.2)}to{opacity:1;transform:none}}
 .psob{font-size:2.6em;font-weight:800;line-height:1;color:#F2C14E;letter-spacing:-.02em;animation:pop .35s cubic-bezier(.3,1.7,.5,1) both}
-.pst .trow{color:var(--ink);margin-top:0}.tcard.psv{animation:up .3s ease-out both;animation-delay:var(--d);padding:.45em .9em .5em}.tcard.psv .nm{display:flex;align-items:baseline;justify-content:space-between;gap:.6em;max-width:none}.tcard.psv em{font-style:normal;font-size:.95em}.tcard.psv .pva{font-size:1.15em;font-weight:800;color:#1D4A3C}.tcard.psv.b .pva{color:#B3142F}.tcard.psv .stt{font-size:1em;white-space:nowrap}
+.pst .trow{color:var(--ink);margin-top:0;flex:none}.pst .tcard span{flex:none}.tcard.psv{animation:up .3s ease-out both;animation-delay:var(--d);padding:.45em .9em .5em}.tcard.psv .nm{display:flex;align-items:baseline;justify-content:space-between;gap:.6em;max-width:none}.tcard.psv em{font-style:normal;font-size:.95em}.tcard.psv .pva{font-size:1.15em;font-weight:800;color:#1D4A3C}.tcard.psv.b .pva{color:#B3142F}.tcard.psv .stt{font-size:1em;white-space:nowrap}
 .pst .trow.many .tcard{flex:1 1 0%;min-width:0}.psfp{align-self:center;margin:.2em auto 0;background:var(--paper);border:.12em solid var(--ink);padding:.35em 1.4em .5em;text-align:center;transform:rotate(-1deg)}.psfp small{display:block;font-size:1em;font-weight:700;color:var(--ink2)}.psfp b{font-size:1.7em;font-weight:800;letter-spacing:-.01em;line-height:1.1}
 /* Like Minds on the TV */
 .lz{flex:1;display:flex;flex-direction:column;justify-content:center;gap:1.1em;min-height:0}
@@ -3532,7 +3532,7 @@ const revDur=n=>Math.min(4200,1500+600*Math.max(1,n));     // how long the TV's 
 
 /* ---------- which screen is this? ---------- */
 const TEST=window.__DGTEST===true;
-const BUILD='71429';     // stamped by the build; shown small on both screens so a cached copy is easy to spot
+const BUILD='0026e';     // stamped by the build; shown small on both screens so a cached copy is easy to spot
 let LASTERR='';
 window.addEventListener('error',e=>{LASTERR=String(e&&e.message||e).slice(0,70)});
 const qs=new URLSearchParams(location.search), hs=location.hash||'';
@@ -3771,7 +3771,7 @@ function tvMain(){
   let lzK='';const lzStill=k=>{const same=lzK===k&&!!$('tmain').querySelector('.lz');lzK=k;return same?' still':''};
   let GB={},GA={},GFX=[],gStat=null,gKnock=0;      /* Crazy Golf: the balls, where players are aiming, splashes; TV only */
   let AV={};      /* Astro Drop: what each phone last reported of its field (TV only, never broadcast) */
-  const pub=()=>({code:S.code,ph:S.ph,game:S.game,pk:S.pk,n:S.n,qi:S.qi,ids:S.ids,lo:S.lo,opts:S.opts,seq:S.seq,tot:S.tot,ymax:S.ymax||0,xm:S.xm?1:0,xs:XSEASON?1:0,ch:S.game==='ch'&&S.ch?{dr:S.ch.dr,w:S.ch.w,done:S.ch.done}:null,mu:S.mu===0?0:1,hk:hallKey(hallEv()),hv:S.hv?1:0,nt:S.nt?{len:S.nt.len,i:S.nt.i,ord:S.nt.ord,pz:S.nt.pz?1:0,won:S.nt.won||null,aw:S.nt.aw||null,at:S.nt.at,gw:S.nt.h.map(h=>{const w=S.pl.filter(p=>h.pl[p.id]===1);return [h.g,w.length===1?w[0].name:'',h.rec||0]})}:null,xq:S.game==='bl'?S.xq||[]:null,ncp:S.game==='nc'?S.ncp:null,ps:S.game==='ps'&&S.ps?{t:S.ps.t,st:S.ps.st,o:S.ph==='r'?S.ps.o:null,h:S.ph==='r'?S.ps.h:null,x:S.ph==='r'?S.ps.x:null,acc:S.ph==='end'?S.psa||null:null}:null,cj:S.game==='cj'&&S.cj?{st:S.cj.st,opts:(S.cj.opts||[]).map(o=>S.ph==='r'?o:{t:o.t}),nv:Object.keys(S.cj.votes||{}).length,votes:S.ph==='r'?S.cj.votes:null,hv:S.ph==='r'?S.cj.hv:null}:null,nr:S.nr||0,sk:S.game==='sk'&&S.sk?{dr:S.sk.dr,opts:S.sk.opts,w:S.sk.w,got:Object.keys(S.sk.got),h:S.sk.h}:null,lg:S.ph==='r'&&S.lg?S.lg:null,lv:S.ph==='r'&&S.lv?S.lv:null,
+  const pub=()=>({code:S.code,ph:S.ph,game:S.game,pk:S.pk,n:S.n,qi:S.qi,ids:S.ids,lo:S.lo,opts:S.opts,seq:S.seq,tot:S.tot,ymax:S.ymax||0,xm:S.xm?1:0,xs:XSEASON?1:0,ch:S.game==='ch'&&S.ch?{dr:S.ch.dr,w:S.ch.w,done:S.ch.done}:null,mu:S.mu===0?0:1,hk:hallKey(hallEv()),hv:S.hv?1:0,nt:S.nt?{len:S.nt.len,i:S.nt.i,ord:S.nt.ord,pz:S.nt.pz?1:0,won:S.nt.won||null,aw:S.nt.aw||null,at:S.nt.at,gw:S.nt.h.map(h=>{const w=S.pl.filter(p=>h.pl[p.id]===1);return [h.g,w.length===1?w[0].name:'',h.rec||0]})}:null,xq:S.game==='bl'?S.xq||[]:null,ncp:S.game==='nc'?S.ncp:null,ps:S.game==='ps'&&S.ps?{t:S.ps.t,st:S.ps.st,o:S.ph==='r'?S.ps.o:null,h:S.ph==='r'?S.ps.h:null,w:S.ph==='r'?S.ps.w||null:null,x:S.ph==='r'?S.ps.x:null,acc:S.ph==='end'?S.psa||null:null}:null,cj:S.game==='cj'&&S.cj?{st:S.cj.st,opts:(S.cj.opts||[]).map(o=>S.ph==='r'?o:{t:o.t}),nv:Object.keys(S.cj.votes||{}).length,votes:S.ph==='r'?S.cj.votes:null,hv:S.ph==='r'?S.cj.hv:null}:null,nr:S.nr||0,sk:S.game==='sk'&&S.sk?{dr:S.sk.dr,opts:S.sk.opts,w:S.sk.w,got:Object.keys(S.sk.got),h:S.sk.h}:null,lg:S.ph==='r'&&S.lg?S.lg:null,lv:S.ph==='r'&&S.lv?S.lv:null,
     hl:S.ph==='q'&&S.hurAt?Math.max(0,S.hurAt-Date.now()):0,ra:S.ph==='r'?Date.now()-S.rvAt:0,
     pl:S.pl.map(p=>({id:p.id,name:p.name,c:p.c,u:link&&link.subUp(lineOf(S.code,p.id))?1:0,sc:p.sc,g:p.g,z:p.z,p:p.p,b:p.b,lk:p.lk,aw:p.aw,nw:p.nw||0,np:p.np||0,nd:p.nd||0,nq:p.nq||0,kn:p.kn||0,yn:(p.yw||[]).length,pv:S.game==='ps'&&p.pv!=null?1:0,gn:p.gn||0,gh:p.gh||0,gm:p.gm||0,as:S.game==='ad'&&AV[p.id]?Math.round(AV[p.id].sc):0,al:S.game==='ad'&&AV[p.id]&&AV[p.id].dl>=0?AV[p.id].dl:ADDROPS,yl:p.yl||[],cr:p.cr||0,co:S.game==='cj'&&S.cj&&S.cj.opts?S.cj.opts.findIndex(o=>!o.real&&o.ids.indexOf(p.id)>=0):-1}))});
   function snap(){lastSnap=Date.now();if(link)link.send({t:'s',s:pub()})}
@@ -3824,11 +3824,12 @@ function tvMain(){
     else if(S.game==='yn'){S.tot=YTIME;S.hurAt=S.qAt+YLEAD+YTIME}                                  // Yarn: a short count-in, then the clock
     else if(S.game==='bl'){S.tot=(blx(S,S.qi)?BXTIME:BLTIME)+1500;S.hurAt=S.qAt+S.tot}else{S.tot=HURRY;S.hurAt=0}     // Borderline is against the clock from the start
     changed()}
-  /* Petty Serious: whose vote each player has to know. Everyone here has one other person, a different one from case to case; anybody who joins in the middle of a case gets one too. */
-  function psWho(){const k=S.ps,here=S.pl.filter(p=>!p.aw),n=here.length;S.pl.forEach(p=>{const cur=k.t[p.id];if(cur&&S.pl.some(x=>x.id===cur))return;delete k.t[p.id];
+  /* Petty Serious: whose vote each player has to know. If that player goes away before voting, somebody who is here takes their place; with nobody else here, a vote is all that is asked. Everyone here has one other person, a different one from case to case; anybody who joins in the middle of a case gets one too. */
+  function psWho(){const k=S.ps,here=S.pl.filter(p=>!p.aw),n=here.length;S.pl.forEach(p=>{const cur=S.pl.find(x=>x.id===k.t[p.id]);if(cur&&(p.lk||!cur.aw||cur.pv!=null))return;delete k.t[p.id];
       const o=p.aw?here:here.filter(x=>x!==p);if(!o.length)return;const i=here.indexOf(p);k.t[p.id]=i<0?o[S.qi%o.length].id:here[(i+1+S.qi%(n-1))%n].id})}
-  function psScore(){const qi=S.qi,k=S.ps,C=PSALL[S.ids[qi]],a=S.pl.filter(p=>p.pv===0).length,b=S.pl.filter(p=>p.pv===1).length,o=a>b?0:b>a?1:2,x2=qi===roundsOf('ps',S)-1?2:1;k.o=o;k.h={};k.st=0;k.at=Date.now();
-    S.pl.forEach(p=>{const t=S.pl.find(x=>x.id===k.t[p.id]),hit=!!t&&t.pv!=null&&p.cg!=null&&p.cg===t.pv,side=p.pv!=null&&p.pv===o;k.h[p.id]=hit?1:0;
+  function psScore(){const qi=S.qi,k=S.ps,C=PSALL[S.ids[qi]],a=S.pl.filter(p=>p.pv===0).length,b=S.pl.filter(p=>p.pv===1).length,o=a>b?0:b>a?1:2,x2=qi===roundsOf('ps',S)-1?2:1;k.o=o;k.h={};k.w={};k.st=0;k.at=Date.now();
+    S.pl.forEach(p=>{const t=S.pl.find(x=>x.id===k.t[p.id]),hit=!!t&&t.pv!=null&&p.cg!=null&&p.cg===t.pv,side=p.pv!=null&&p.pv===o;k.h[p.id]=hit?1:0;k.w[p.id]=!t||p.cg==null?0:t.pv==null?2:1;      /* w: 0 no guess, 1 a real one, 2 their player never voted */
+     
       p.g[qi]=p.pv==null?null:p.pv;p.p[qi]=((side?PSSIDE:0)+(hit?PSKNOW:0))*x2;p.z[qi]=hit?0:side?2:4;p.b[qi]=0});
     // the accused: somebody who gave the answer the note is about, the least-named so far
     if(!S.psa)S.psa={};const w=shuffle(S.pl.filter(p=>p.pv===(C[9]==='a'?0:1))).sort((x,y)=>(S.psa[x.id]||0)-(S.psa[y.id]||0));k.x=w.length?w[0].id:'';if(k.x)S.psa[k.x]=(S.psa[k.x]||0)+1}
@@ -3946,7 +3947,7 @@ function tvMain(){
     N.h.forEach(h=>{const w=S.pl.filter(p=>h.pl[p.id]===1);if(w.length===1)add(GAMES[h.g].name+' champion',w[0].id,nf(h.sc[w[0].id])+' points')});
     S.pl.slice().sort((a,b)=>fin[a.id]-fin[b.id]).forEach(p=>{let bh=null;N.h.forEach(h=>{if(!bh||h.pl[p.id]<bh.pl[p.id])bh=h});if(bh)add('Best game',p.id,nth(bh.pl[p.id])+' in '+GAMES[bh.g].name)});      /* anyone still without one: their best game */
     return out}
-  function checkAll(){if(S.ph!=='q'||S.game==='yn'||S.game==='sk')return;if(S.game==='ps'&&S.ps)psWho();const here=S.pl.filter(p=>!p.aw);if(here.length&&here.every(p=>p.lk)){if(S.game==='cj'&&S.cj&&S.cj.st==='w')cjVote();else reveal()}}
+  function checkAll(){if(S.ph!=='q'||S.game==='yn'||S.game==='sk')return;if(S.game==='ps'&&S.ps){const t0=JSON.stringify(S.ps.t);psWho();S.pl.forEach(p=>{if(!p.lk&&p.pv!=null&&!S.ps.t[p.id])p.lk=1});if(JSON.stringify(S.ps.t)!==t0)changed()}const here=S.pl.filter(p=>!p.aw);if(here.length&&here.every(p=>p.lk)){if(S.game==='cj'&&S.cj&&S.cj.st==='w')cjVote();else reveal()}}
   // Cracker Jokes: the punchlines go into a line-up with the real one. Anyone who wrote the real one outright has scored already and sits the vote out.
   function cjVote(){if(!S.cj||S.cj.st!=='w')return;const J=CJQ[S.ids[S.qi]],rk=lmKey(J[1]),opts=[{k:rk,t:J[1],ids:[],real:1}];
     S.pl.forEach(p=>{const a=(p.la||'').trim(),k=lmKey(a);p.cr=0;p.lk=0;if(!a||!k)return;
@@ -4240,11 +4241,14 @@ function tvMain(){
       if(!rv){side=say('The Judge',esc(C[1]),'q')+'<div class="psans"><span>'+esc(C[2])+'</span><i>or</i><span>'+esc(C[3])+'</span></div>'+say('The Expert',esc(C[4]),'',1.6);
         cards=S.pl.map(p=>'<div class="tcard'+(p.lk?' lk':'')+(p.aw?' aw':'')+'" style="--c:'+COL[p.c%6]+'"><span class="nm">'+esc(p.name)+'</span><span class="stt">'+(p.aw?'Away':p.lk?'Done':p.pv!=null?'Voted':'Voting…')+'</span></div>').join('')}
       else{const J=k.o===2?['Hung jury',C[7]]:C[5+(k.o||0)],d0=0.35+n*0.22;
-        cards=S.pl.map((p,i)=>{const t=by(k.t[p.id]);return '<div class="tcard psv'+(p.g[qi]===1?' b':'')+(p.aw?' aw':'')+'" style="--c:'+COL[p.c%6]+';--d:'+(k.st?0:0.15+i*0.22)+'s"><span class="nm">'+esc(p.name)+'<em>+'+(p.p[qi]||0)+'</em></span><span class="pva">'+esc(ans(p.g[qi]))+'</span><span class="stt">'+(t?(k.h[p.id]?'✓ Read ':'✗ Misread ')+esc(t.name):'')+'</span></div>'}).join('');
+        cards=S.pl.map((p,i)=>{const t=by(k.t[p.id]);return '<div class="tcard psv'+(p.g[qi]===1?' b':'')+(p.aw?' aw':'')+'" style="--c:'+COL[p.c%6]+';--d:'+(k.st?0:0.15+i*0.22)+'s"><span class="nm">'+esc(p.name)+'<em>+'+(p.p[qi]||0)+'</em></span><span class="pva">'+esc(ans(p.g[qi]))+'</span><span class="stt">'+(k.h[p.id]?'✓ Read '+esc(t?t.name:''):!t||!k.w||!k.w[p.id]?'No guess':k.w[p.id]===2?esc(t.name)+' didn’t vote':'✗ Misread '+esc(t.name))+'</span></div>'}).join('');
         if(!k.st)side='<div class="psst" style="--d:'+d0.toFixed(2)+'s"><span>'+esc(J[0])+'</span></div>'+say('The Judge',esc(J[1]),'j',d0+0.35);
         else{who='gallery';const x=by(k.x);side='<div class="psob">Objection!</div>'+say('Mrs Pargeter, in the public gallery',esc(C[8]),'j')+say('The Judge',esc(psOver(S.n,qi,last)),'',1.5)+
           say('The Stenographer','Let the record show '+(x?esc(C[10]).replace('{x}','<u style="--c:'+COL[x.c%6]+'">'+esc(x.name)+'</u>'):PSNONE[(S.n+qi)%PSNONE.length]),'',2.7)+(C[11]?say('The nation’s verdict',esc(C[11]),'nat',3.9):'')}}
-      $('tmain').innerHTML='<div class="pst"><div class="psh"><span class="psn"><small>The House v.</small> '+esc(C[0])+'</span>'+(rv?PSLOGO:'<div class="dial"><div class="lclk" id="lclk"></div></div>')+'</div>'+
+      /* Built once a stage. A vote only changes the row of cards: rebuilding the lot replayed every entrance on a TV too old for getAnimations (Alec's Chromecast), at each tap. */
+      const pk='ps'+S.n+'-'+qi+'-'+S.ids[qi]+(rv?'r'+k.st:'q'),was=$('tmain').querySelector('.pst');
+      if(was&&was.dataset.k===pk){const row=was.querySelector('.trow');if(!rv&&row){row.innerHTML=cards;row.className='trow'+(many?' many':'');was.dataset.fit='';lclock()}return}
+      $('tmain').innerHTML='<div class="pst" data-k="'+pk+'"><div class="psh"><span class="psn"><small>The House v.</small> '+esc(C[0])+'</span>'+(rv?PSLOGO:'<div class="dial"><div class="lclk" id="lclk"></div></div>')+'</div>'+
         '<div class="psm"><div class="psc">'+psCourt(who)+'</div><div class="pss">'+side+'</div></div>'+(rv&&k.st?'':'<div class="trow'+(many?' many':'')+'">'+cards+'</div>')+'</div>';      /* the cards have been read by the time of the objection: their room goes to what is being said */
       $('tfoot').textContent=!rv?'Vote on your phone. Then say how one other player voted: that’s where the points are.':!k.st?'Any objections? Press on a phone.':qi<last?'Press Next case on a phone.':'Press See results on a phone.';
       if(!rv)lclock();return}
@@ -5028,7 +5032,7 @@ function phMain(){
     $('pbar').hidden=true;$('pA').hidden=true;$('pmsg').textContent='';
     const rk=key+'.'+k.st;if(rvKey!==rk){rvKey=rk;rvAt=performance.now()+Math.max(0,1500-(S.ra||0))}
     if(pShown!=='r'+key){pShown='r'+key;$('pO').innerHTML='';const hit=!!(k.h&&k.h[P.id]),t=S.pl.find(x=>x.id===k.t[P.id]),g=m.g[qi],J=k.o===2?'Hung jury':C[5+(k.o||0)][0];
-      $('pfV').textContent=hit?'You know '+(t?t.name:'them'):t?'You misread '+t.name:'No guess';$('pfP').textContent='+'+(m.p[qi]||0);$('pfP').style.background=hit?ZC[0]:(m.p[qi]||0)?ZC[2]:ZC[4];
+      $('pfV').textContent=hit?'You know '+(t?t.name:'them'):!t||!k.w||!k.w[P.id]?'No guess':k.w[P.id]===2?t.name+' didn’t vote':'You misread '+t.name;$('pfP').textContent='+'+(m.p[qi]||0);$('pfP').style.background=hit?ZC[0]:(m.p[qi]||0)?ZC[2]:ZC[4];
       $('pfL').textContent='Verdict: '+J+'. '+(g==null?'You didn’t vote.':'You voted “'+C[2+g]+'”'+(k.o===2?'.':g===k.o?', on the winning side.':', and lost.'))+(t&&t.g[qi]!=null&&t.g[qi]!==g?' '+t.name+' voted “'+C[2+t.g[qi]]+'”.':'');
       $('pfb').hidden=false;SND.res(hit?0:4);buzz(hit?[30,60,30,60,45]:20)}
     const nb=$('pnext');nb.hidden=false;nb.disabled=performance.now()<rvAt;nb.textContent=!k.st?'Objection!':qi<last?'Next case':'See results'}
